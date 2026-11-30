@@ -61,6 +61,14 @@
     "invalid": "請選擇活動類型，並輸入 1 天以上的歷史期間。"
   },
   "TenantManagement": {
+    "overview": {
+      "workspace": "管理後台",
+      "title": "租戶管理",
+      "breadcrumb": "麵包屑導覽",
+      "subdomain": "子網域",
+      "tenantId": "租戶 ID",
+      "functions": "管理功能"
+    },
     "title": "{tenantId} 活動管理",
     "membersLink": "成員管理",
     "create": {

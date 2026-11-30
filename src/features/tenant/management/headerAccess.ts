@@ -10,15 +10,18 @@ function fullMockingEnabled() {
   );
 }
 
-// The event list calls this after requireStaff. Membership RPCs enforce their
-// own permissions even when this link is available.
-export async function canReadTenantMembers(): Promise<boolean> {
-  if (fullMockingEnabled()) return true;
+// Called after requireStaff. Membership RPCs enforce these scopes separately.
+export async function readTenantMemberAccess() {
+  if (fullMockingEnabled()) return { canRead: true, canWrite: true };
   try {
     const token = await getAccessToken({ type: "tenant_access" });
-    return tokenScopes(token).has("tenant.read");
+    const scopes = tokenScopes(token);
+    return {
+      canRead: scopes.has("tenant.read"),
+      canWrite: scopes.has("tenant.write"),
+    };
   } catch {
-    return false;
+    return { canRead: false, canWrite: false };
   }
 }
 

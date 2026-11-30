@@ -30,15 +30,31 @@ const open = async (page: Page, overrides?: MockOverrides) => {
   ).toBeVisible();
 };
 
-test("イベント管理ページの「メンバー管理」からメンバー管理ページへ移り、「イベント管理」で戻れる", async ({
+test("イベント管理とテナント管理を行き来でき、メンバー管理はテナント管理から開く", async ({
   page,
 }) => {
   await page.goto("/management");
+  await expect(
+    page.getByRole("heading", { name: "イベント管理", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "メンバー管理", exact: true }),
+  ).toHaveCount(0);
+  await page.getByRole("link", { name: "テナント管理", exact: true }).click();
+  await expect(page).toHaveURL("/management/tenant");
+  await expect(
+    page.getByRole("heading", { name: "テナント管理", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("0123456789abcdef", { exact: true }),
+  ).toBeVisible();
   await page.getByRole("link", { name: "メンバー管理" }).click();
   await expect(page).toHaveURL("/management/members");
   await expect(memberList(page)).toBeVisible();
 
-  await page.getByRole("link", { name: "イベント一覧に戻る" }).click();
+  await page.getByRole("link", { name: "テナント管理", exact: true }).click();
+  await expect(page).toHaveURL("/management/tenant");
+  await page.getByRole("link", { name: "イベント管理", exact: true }).click();
   await expect(page).toHaveURL("/management");
 });
 

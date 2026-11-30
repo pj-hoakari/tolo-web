@@ -61,6 +61,14 @@
     "invalid": "Elija un tipo de evento e introduzca un periodo de historial de al menos 1 día."
   },
   "TenantManagement": {
+    "overview": {
+      "workspace": "Administración",
+      "title": "Gestión del inquilino",
+      "breadcrumb": "Ruta de navegación",
+      "subdomain": "Subdominio",
+      "tenantId": "ID del inquilino",
+      "functions": "Herramientas de gestión"
+    },
     "title": "{tenantId} Gestión de eventos",
     "membersLink": "Miembros",
     "create": {

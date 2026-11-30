@@ -1,7 +1,8 @@
 import { expect, type Page, test } from "@playwright/test";
 import { MOCK_SERVER_MESSAGE, type MockRouterOverrides } from "@/mocks/router";
 
-const eventList = (page: Page) => page.getByRole("main").getByRole("list");
+const eventList = (page: Page) =>
+  page.getByRole("region", { name: "イベント", exact: true }).getByRole("list");
 const eventRow = (page: Page, name: string) =>
   eventList(page).getByRole("listitem").filter({ hasText: name });
 const eventActions = (page: Page, name: string) =>

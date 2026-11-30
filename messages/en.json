@@ -61,6 +61,14 @@
     "invalid": "Choose an event type and enter a history window of at least 1 day."
   },
   "TenantManagement": {
+    "overview": {
+      "workspace": "Administration",
+      "title": "Tenant management",
+      "breadcrumb": "Breadcrumb",
+      "subdomain": "Subdomain",
+      "tenantId": "Tenant ID",
+      "functions": "Management tools"
+    },
     "title": "{tenantId} Event management",
     "membersLink": "Members",
     "create": {

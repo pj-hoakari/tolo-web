@@ -19,6 +19,7 @@ import { Link } from "@/components/ui/link";
 import { Toggle, ToggleButtonGroup } from "@/components/ui/toggle";
 import { matchesSearch } from "@/lib/matchesSearch";
 import { ListFilters } from "../components/ListFilters";
+import { ManagementBreadcrumb } from "../components/ManagementBreadcrumb";
 import { ManagementMain } from "../components/ManagementShell";
 import { managementPath } from "../routes";
 import { ArchiveEventDialog } from "./ArchiveEventDialog";
@@ -163,6 +164,14 @@ export function TenantEvents({ tenantId }: Props) {
         </div>
       </aside>
       <ManagementMain data-management-events>
+        <div className="border-b border-border px-4 sm:px-6">
+          <ManagementBreadcrumb
+            label={t("overview.breadcrumb")}
+            workspace={t("overview.workspace")}
+            tenantTitle={t("overview.title")}
+            current={t("pageTitle")}
+          />
+        </div>
         <div className="flex justify-end border-b border-border px-4 py-3 lg:hidden">
           <CreateEventForm tenantId={tenantId} onCreated={handleCreated} />
         </div>

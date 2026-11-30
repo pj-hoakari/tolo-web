@@ -1,3 +1,4 @@
+import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/components/ui/link";
 import { guideMapEditPath } from "@/features/guide-map-studio/routes";
@@ -29,28 +30,23 @@ export default async function TenantManagement({
     getTranslations("Management"),
     readStaffEventNavigationAccess(eventId),
   ]);
+  if (!access.canViewObservationDevices) notFound();
 
   return (
     <div data-management-canvas className="flex min-h-0 flex-col">
       <ManagementPageHeading
         title={t("title", { tenantId })}
         navigation={
-          access.canViewObservationDevices ? (
-            <>
-              {access.canEditGuideMap && (
-                <Link
-                  href={guideMapEditPath(eventId)}
-                  variant="ghost"
-                  size="sm"
-                >
-                  {t("guideMapEditLink")}
-                </Link>
-              )}
-              <Link href={observationPath(eventId)} variant="ghost" size="sm">
-                {t("observationDevicesLink")}
+          <>
+            {access.canEditGuideMap && (
+              <Link href={guideMapEditPath(eventId)} variant="ghost" size="sm">
+                {t("guideMapEditLink")}
               </Link>
-            </>
-          ) : undefined
+            )}
+            <Link href={observationPath(eventId)} variant="ghost" size="sm">
+              {t("observationDevicesLink")}
+            </Link>
+          </>
         }
       />
       <ManagementMain className="flex min-h-0 w-full flex-1 flex-col gap-2 p-2">

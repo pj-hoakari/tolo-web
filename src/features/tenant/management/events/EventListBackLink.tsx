@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { Link } from "@/components/ui/link";
+import { eventListPath } from "../routes";
 import {
   type EventListPosition,
   listStorageKey,
@@ -28,7 +29,7 @@ export function EventListBackLink({ tenantId }: { tenantId: string }) {
   }, [tenantId]);
   return (
     <Link
-      href={`/management${position?.search ? `?${position.search}` : ""}`}
+      href={`${eventListPath}${position?.search ? `?${position.search}` : ""}`}
       aria-label={t("backToList")}
       variant="ghost"
       size="icon"

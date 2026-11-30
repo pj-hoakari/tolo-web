@@ -61,6 +61,14 @@
     "invalid": "イベント種別を選び、履歴期間を 1 日以上で入力してください。"
   },
   "TenantManagement": {
+    "overview": {
+      "workspace": "管理画面",
+      "title": "テナント管理",
+      "breadcrumb": "パンくずリスト",
+      "subdomain": "サブドメイン",
+      "tenantId": "テナントID",
+      "functions": "管理機能"
+    },
     "title": "{tenantId} イベント管理",
     "membersLink": "メンバー管理",
     "create": {

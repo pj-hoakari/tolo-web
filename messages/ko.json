@@ -61,6 +61,14 @@
     "invalid": "이벤트 유형을 선택하고 이력 기간을 1일 이상으로 입력하세요."
   },
   "TenantManagement": {
+    "overview": {
+      "workspace": "관리 화면",
+      "title": "테넌트 관리",
+      "breadcrumb": "이동 경로",
+      "subdomain": "하위 도메인",
+      "tenantId": "테넌트 ID",
+      "functions": "관리 기능"
+    },
     "title": "{tenantId} 이벤트 관리",
     "membersLink": "멤버 관리",
     "create": {

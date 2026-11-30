@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { getAccessToken } from "@/server/auth";
-import { canReadTenantMembers } from "./headerAccess";
+import { readTenantMemberAccess } from "./headerAccess";
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/server/auth", () => ({ getAccessToken: vi.fn() }));
@@ -13,8 +13,9 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllEnvs());
 
 it.each([
-  ["tenant.read", true],
-  ["events.read tenant.write", false],
+  ["tenant.read", { canRead: true, canWrite: false }],
+  ["tenant.read tenant.write", { canRead: true, canWrite: true }],
+  ["events.read", { canRead: false, canWrite: false }],
 ])(
   "uses tenant scopes %s for the member management link",
   async (scope, allowed) => {
@@ -22,12 +23,15 @@ it.each([
       "base64url",
     );
     vi.mocked(getAccessToken).mockResolvedValue(`header.${payload}.signature`);
-    await expect(canReadTenantMembers()).resolves.toBe(allowed);
+    await expect(readTenantMemberAccess()).resolves.toEqual(allowed);
     expect(getAccessToken).toHaveBeenCalledWith({ type: "tenant_access" });
   },
 );
 
 it("hides member management when the token cannot be obtained", async () => {
   vi.mocked(getAccessToken).mockRejectedValue(new Error("no access"));
-  await expect(canReadTenantMembers()).resolves.toBe(false);
+  await expect(readTenantMemberAccess()).resolves.toEqual({
+    canRead: false,
+    canWrite: false,
+  });
 });

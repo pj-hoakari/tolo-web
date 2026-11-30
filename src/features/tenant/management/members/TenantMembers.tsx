@@ -16,12 +16,16 @@ import { type Remote, useTenantMembers } from "./useTenantMembers";
 
 type Props = {
   tenantId: string;
+  canWrite: boolean;
 };
 
-export function TenantMembers({ tenantId }: Props) {
+export function TenantMembers({ tenantId, canWrite }: Props) {
   const t = useTranslations("TenantMembers");
   const locale = useLocale();
-  const { members, invitations, refresh } = useTenantMembers(tenantId);
+  const { members, invitations, refresh } = useTenantMembers(
+    tenantId,
+    canWrite,
+  );
   const tenantEvents = useTenantEvents(tenantId, true);
   const events = tenantEvents.status === "ready" ? tenantEvents.events : [];
   const eventName = (eventId: string) =>
@@ -29,43 +33,54 @@ export function TenantMembers({ tenantId }: Props) {
 
   return (
     <div className="flex w-full max-w-3xl flex-col gap-8">
-      <section className="flex flex-col gap-3">
-        <h3 className="text-lg font-semibold">{t("invite.heading")}</h3>
-        <CreateInvitationForm tenantId={tenantId} onCreated={refresh} />
-      </section>
-      <section className="flex flex-col gap-2">
-        <h3 className="text-lg font-semibold">{t("invitations.heading")}</h3>
-        <RemoteList
-          remote={invitations}
-          label={t("invitations.heading")}
-          empty={t("invitations.empty")}
-          error={t("invitations.error")}
-          retry={refresh}
-        >
-          {(invitation) => (
-            <li
-              key={invitation.invitationId}
-              className="flex flex-col items-start justify-between gap-4 px-4 py-3 sm:flex-row sm:items-center"
+      {canWrite && (
+        <>
+          <section className="flex flex-col gap-3">
+            <h3 className="text-lg font-semibold">{t("invite.heading")}</h3>
+            <CreateInvitationForm tenantId={tenantId} onCreated={refresh} />
+          </section>
+          <section className="flex flex-col gap-2">
+            <h3 className="text-lg font-semibold">
+              {t("invitations.heading")}
+            </h3>
+            <RemoteList
+              remote={invitations}
+              label={t("invitations.heading")}
+              empty={t("invitations.empty")}
+              error={t("invitations.error")}
+              retry={refresh}
             >
-              <div className="flex min-w-0 flex-col wrap-anywhere">
-                <span className="font-medium">{invitation.displayName}</span>
-                {invitation.expiresAt && (
-                  <span className="text-sm text-muted-foreground">
-                    {t("invitations.expiresAt", {
-                      expiresAt: formatDateTime(invitation.expiresAt, locale),
-                    })}
-                  </span>
-                )}
-              </div>
-              <RevokeInvitationButton
-                tenantId={tenantId}
-                invitation={invitation}
-                onRevoked={refresh}
-              />
-            </li>
-          )}
-        </RemoteList>
-      </section>
+              {(invitation) => (
+                <li
+                  key={invitation.invitationId}
+                  className="flex flex-col items-start justify-between gap-4 px-4 py-3 sm:flex-row sm:items-center"
+                >
+                  <div className="flex min-w-0 flex-col wrap-anywhere">
+                    <span className="font-medium">
+                      {invitation.displayName}
+                    </span>
+                    {invitation.expiresAt && (
+                      <span className="text-sm text-muted-foreground">
+                        {t("invitations.expiresAt", {
+                          expiresAt: formatDateTime(
+                            invitation.expiresAt,
+                            locale,
+                          ),
+                        })}
+                      </span>
+                    )}
+                  </div>
+                  <RevokeInvitationButton
+                    tenantId={tenantId}
+                    invitation={invitation}
+                    onRevoked={refresh}
+                  />
+                </li>
+              )}
+            </RemoteList>
+          </section>
+        </>
+      )}
       <section className="flex flex-col gap-2">
         <h3 className="text-lg font-semibold">{t("members.heading")}</h3>
         <RemoteList
@@ -104,22 +119,24 @@ export function TenantMembers({ tenantId }: Props) {
                       })}
                 </span>
               </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <EventRolesDialog
-                  member={member}
-                  events={events}
-                  onChanged={refresh}
-                />
-                {MEMBER_ACTIONS[member.role].map((action) => (
-                  <MemberActionDialog
-                    key={action}
-                    action={action}
-                    tenantId={tenantId}
+              {canWrite && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <EventRolesDialog
                     member={member}
-                    onDone={refresh}
+                    events={events}
+                    onChanged={refresh}
                   />
-                ))}
-              </div>
+                  {MEMBER_ACTIONS[member.role].map((action) => (
+                    <MemberActionDialog
+                      key={action}
+                      action={action}
+                      tenantId={tenantId}
+                      member={member}
+                      onDone={refresh}
+                    />
+                  ))}
+                </div>
+              )}
             </li>
           )}
         </RemoteList>

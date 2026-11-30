@@ -3,7 +3,10 @@ import type { MockRouterOverrides } from "@/mocks/router";
 
 const search = (page: Page) =>
   page.getByRole("searchbox", { name: "イベント名・IDで検索" });
-const rows = (page: Page) => page.getByRole("main").getByRole("listitem");
+const rows = (page: Page) =>
+  page
+    .getByRole("region", { name: /^(イベント|Events)$/ })
+    .getByRole("listitem");
 const row = (page: Page, name: string) => rows(page).filter({ hasText: name });
 const archived = (page: Page) =>
   page.getByRole("checkbox", { name: "アーカイブ済みも表示" });
