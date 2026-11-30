@@ -42,16 +42,17 @@ for (const { name, viewport, locale, labels } of [
     test("opens the same event's guide map and returns to the event workspace", async ({
       page,
     }) => {
-      await page.goto(management);
+      const event = "/event/0000000000000002/management";
+      await page.goto(`${event}/tenant`);
       const editLink = page.getByRole("link", { name: labels.edit });
       await expect(editLink).toBeInViewport({ ratio: 1 });
       await editLink.click();
-      await expect(page).toHaveURL(`${management}/guide-map/edit`);
+      await expect(page).toHaveURL(`${event}/guide-map/edit`);
 
       await page
         .getByRole("button", { name: labels.back, exact: true })
         .click();
-      await expect(page).toHaveURL(`${management}/tenant`);
+      await expect(page).toHaveURL(`${event}/tenant`);
     });
 
     test("returns from device observation to the same event workspace", async ({
@@ -74,7 +75,7 @@ for (const { name, viewport, locale, labels } of [
   });
 }
 
-test("イベント一覧の管理からイベント別のテナント管理へ進み、→で一覧へ戻る", async ({
+test("イベント一覧の管理からイベント別のテナント管理へ進み、左矢印で一覧へ戻る", async ({
   page,
 }) => {
   await page.goto("/management");
@@ -126,6 +127,13 @@ test("テナント管理から現在のイベントの機能を開ける", async
   ).toHaveCount(0);
   await page.getByRole("link", { name: "イベント設定・ルート図" }).click();
   await expect(page).toHaveURL(`${event}/management`);
+  await expect(page.locator("[data-management-shell]")).toHaveCount(0);
+  await expect(
+    page.getByRole("link", { name: "観測デバイス管理" }),
+  ).toHaveAttribute("href", `${event}/observation`);
+  await expect(
+    page.getByRole("link", { name: "イベント一覧に戻る" }),
+  ).toHaveAttribute("href", "/management");
   await page.getByRole("link", { name: "グラフを編集" }).click();
   await expect(page).toHaveURL(`${event}/management/graph/edit`);
   await page.getByRole("button", { name: "テナント管理へ戻る" }).click();

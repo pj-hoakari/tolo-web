@@ -7,7 +7,6 @@ import { IntlTestProvider } from "@/test/IntlTestProvider";
 import TenantGraphEdit from "./(management)/event/[eventId]/management/graph/edit/page";
 import TenantGuideMapEdit from "./(management)/event/[eventId]/management/guide-map/edit/page";
 import EventMembers from "./(management)/event/[eventId]/management/members/page";
-import TenantManagement from "./(management)/event/[eventId]/management/page";
 import EventTenantManagement from "./(management)/event/[eventId]/management/tenant/page";
 import TenantObservationDevices from "./(management)/event/[eventId]/observation/page";
 import TenantDevices from "./(management)/management/devices/page";
@@ -15,6 +14,8 @@ import ManagementHome from "./(management)/management/home/page";
 import TenantMemberManagement from "./(management)/management/members/page";
 import TenantEventManagement from "./(management)/management/page";
 import TenantOverview from "./(management)/management/tenant/page";
+import EventManagementLayout from "./event/[eventId]/management/layout";
+import TenantManagement from "./event/[eventId]/management/page";
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/headers", () => ({ headers: vi.fn() }));
@@ -51,6 +52,10 @@ it.each([
   ["/management/tenant", () => TenantOverview({ params })],
   ["/management/members", () => TenantMemberManagement({ params })],
   ["/event/e1/management", () => TenantManagement({ params })],
+  [
+    "/event/e1/management",
+    () => EventManagementLayout({ params, children: null }),
+  ],
   ["/event/e1/management/tenant", () => EventTenantManagement({ params })],
   ["/event/e1/management/members", () => EventMembers({ params })],
   ["/event/e1/management/graph/edit", () => TenantGraphEdit({ params })],
@@ -149,11 +154,9 @@ it("refuses an event detail when the tenant's event grant is unavailable", async
   const eventId = "0000000000000001";
   const eventParams = Promise.resolve({ tenantId, eventId });
 
-  await expect(TenantManagement({ params: eventParams })).rejects.toMatchObject(
-    {
-      digest: "NEXT_HTTP_ERROR_FALLBACK;404",
-    },
-  );
+  await expect(
+    EventManagementLayout({ params: eventParams, children: null }),
+  ).rejects.toMatchObject({ digest: "NEXT_HTTP_ERROR_FALLBACK;404" });
   expect(accessToken).toHaveBeenLastCalledWith(expect.any(Headers), tenantId, {
     type: "event_access",
     eventId,

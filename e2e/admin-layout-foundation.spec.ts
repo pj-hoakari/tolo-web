@@ -10,7 +10,6 @@ const managementRoutes = [
   "/management/tenant",
   "/management/devices",
   "/management/members",
-  `${firstEvent}/management`,
   `${firstEvent}/management/graph/edit`,
   `${firstEvent}/management/guide-map/edit`,
   `${firstEvent}/observation`,
@@ -126,28 +125,28 @@ for (const width of [320, 768, 1440]) {
 test("同一テナント内でイベントを変えても、現在位置とリンクが表示中のイベントに切り替わる", async ({
   page,
 }) => {
-  await page.goto(`${firstEvent}/management`);
+  const eventA = "/event/0000000000000001";
+  await page.goto(`${eventA}/management/tenant`);
   const shell = page.locator("[data-management-shell]");
   const header = shell.getByRole("banner");
-  const navigation = shell.getByRole("navigation", {
-    name: "0123456789abcdef 管理ページ",
-  });
   await expect(
-    navigation.getByRole("link", { name: "案内マップを編集" }),
-  ).toHaveAttribute("href", `${firstEvent}/management/guide-map/edit`);
+    shell.getByRole("link", { name: "案内マップを編集" }),
+  ).toHaveAttribute("href", `${eventA}/management/guide-map/edit`);
   await header.evaluate((banner) =>
     banner.setAttribute("data-layout-instance", "existing"),
   );
-  await header.getByRole("button", { name: "テナント管理へ戻る" }).click();
-  await expect(page).toHaveURL(`${firstEvent}/management/tenant`);
   await header.getByRole("button", { name: "イベント一覧に戻る" }).click();
-  await shell.getByRole("link", { name: "Event B", exact: true }).click();
-  await expect(page).toHaveURL(`${secondEvent}/management`);
+  await shell
+    .getByRole("listitem")
+    .filter({ has: page.getByRole("link", { name: "Event B", exact: true }) })
+    .getByRole("link", { name: "管理", exact: true })
+    .click();
+  await expect(page).toHaveURL(`${secondEvent}/management/tenant`);
   await expect(header).toHaveAttribute("data-layout-instance", "existing");
   await expect(
-    navigation.getByRole("link", { name: "観測デバイス管理" }),
+    shell.getByRole("link", { name: "観測デバイス管理" }),
   ).toHaveAttribute("href", `${secondEvent}/observation`);
-  await navigation.getByRole("link", { name: "観測デバイス管理" }).click();
+  await shell.getByRole("link", { name: "観測デバイス管理" }).click();
   await expect(
     shell.getByRole("heading", {
       name: "0123456789abcdef 観測デバイス管理",
