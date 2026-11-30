@@ -47,7 +47,7 @@ export function TenantMembers({ tenantId }: Props) {
               key={invitation.invitationId}
               className="flex flex-col items-start justify-between gap-4 px-4 py-3 sm:flex-row sm:items-center"
             >
-              <div className="flex flex-col">
+              <div className="flex min-w-0 flex-col wrap-anywhere">
                 <span className="font-medium">{invitation.displayName}</span>
                 {invitation.expiresAt && (
                   <span className="text-sm text-muted-foreground">
@@ -80,7 +80,7 @@ export function TenantMembers({ tenantId }: Props) {
               key={member.userId}
               className="flex flex-col items-start justify-between gap-4 px-4 py-3 sm:flex-row sm:items-center"
             >
-              <div className="flex min-w-0 flex-col">
+              <div className="flex min-w-0 flex-col wrap-anywhere">
                 <div className="flex flex-wrap items-center gap-3">
                   <span className="font-medium">{member.displayName}</span>
                   <span className="rounded-full border px-2 py-0.5 text-xs text-muted-foreground">
