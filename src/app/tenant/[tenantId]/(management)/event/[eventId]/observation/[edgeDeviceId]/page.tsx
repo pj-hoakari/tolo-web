@@ -1,15 +1,18 @@
 import { getTranslations } from "next-intl/server";
-import { LocaleSelect } from "@/components/locale-select";
 import { ObservationConnectionNotice } from "@/components/pwa/staff-online-boundary";
 import { StaffStorageProvider } from "@/components/pwa/staff-storage-provider";
-import { ThemeToggle } from "@/components/theme-toggle";
 import { Link } from "@/components/ui/link";
-import { LogoutButton } from "@/features/auth/LogoutButton";
+import { ManagementPageHeading } from "@/features/tenant/management/components/ManagementPageHeading";
+import { ManagementMain } from "@/features/tenant/management/components/ManagementShell";
+import { readStaffEventNavigationAccess } from "@/features/tenant/management/headerAccess";
 import { CrowdDetection } from "@/features/tenant/observation/components/CrowdDetection";
 import { ObservationSoftLock } from "@/features/tenant/observation/components/ObservationSoftLock";
 import { ScreenWakeControl } from "@/features/tenant/observation/components/ScreenWakeControl";
 import { ScreenWakeProvider } from "@/features/tenant/observation/components/ScreenWakeProvider";
-import { observationDevicePath } from "@/features/tenant/observation/routes";
+import {
+  observationDevicePath,
+  observationPath,
+} from "@/features/tenant/observation/routes";
 import { machineSessionPath } from "@/features/tenant/webrtc/utils/cameraConnection";
 import { getPwaMetadata } from "@/lib/pwa/manifest";
 import { createStaffStorageScope } from "@/lib/pwa/staff-storage";
@@ -53,6 +56,10 @@ export default async function TenantObservation({
       : undefined;
   const t = await getTranslations("Observation");
   const viewer = await getViewer();
+  const access =
+    viewer.type === "staff"
+      ? await readStaffEventNavigationAccess(eventId)
+      : null;
   const authMocking = authMockingEnabled();
   const canReport =
     authMocking ||
@@ -64,28 +71,37 @@ export default async function TenantObservation({
   return (
     <StaffStorageProvider scope={createStaffStorageScope(tenantId, viewer)}>
       <ScreenWakeProvider>
-        <ObservationSoftLock tenantId={tenantId} eventId={eventId}>
+        <ObservationSoftLock
+          tenantId={tenantId}
+          eventId={eventId}
+          notice={<ObservationConnectionNotice />}
+        >
           <div className="flex w-full flex-col">
-            <ObservationConnectionNotice />
-            <header className="mb-4 flex w-full items-center justify-between px-10 py-5">
-              <h2 className="text-2xl font-bold">{t("title", { tenantId })}</h2>
-              <div className="flex items-center gap-2">
-                <LocaleSelect />
-                <ThemeToggle />
-                <LogoutButton />
-              </div>
-            </header>
-            <main className="flex w-full flex-col items-center gap-4">
+            <ManagementPageHeading
+              title={t("title", { tenantId })}
+              navigation={
+                access?.canViewObservationDevices ? (
+                  <Link
+                    href={observationPath(eventId)}
+                    variant="ghost"
+                    size="sm"
+                  >
+                    {t("observationDevicesBackLink")}
+                  </Link>
+                ) : undefined
+              }
+            />
+            <ManagementMain className="flex w-full flex-col items-center gap-4">
               {machineFailed && (
                 <div role="alert" className="flex flex-col items-center gap-2">
                   <p>{t("machineSessionFailed")}</p>
                   <Link
+                    variant="outline"
                     href={machineSessionPath({
                       eventId,
                       pageEdgeDeviceId: edgeDeviceId,
                       returnPath: observationDevicePath(eventId, edgeDeviceId),
                     })}
-                    variant="outline"
                   >
                     {t("machineSessionRetry")}
                   </Link>
@@ -111,7 +127,7 @@ export default async function TenantObservation({
                 edgeDeviceId={edgeDeviceId}
                 requestedCameraId={requestedCameraId}
               />
-            </main>
+            </ManagementMain>
           </div>
         </ObservationSoftLock>
       </ScreenWakeProvider>
