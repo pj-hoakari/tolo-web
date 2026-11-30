@@ -13,6 +13,7 @@ import { listStorageKey, readListPosition } from "../events/eventListState";
 import {
   eventListPath,
   graphEditPath,
+  managementHomePath,
   managementPath,
   tenantManagementPath,
   tenantMembersPath,
@@ -48,6 +49,9 @@ function hasPreviousAppEntry() {
 function parentPath(pathname: string, eventId?: string, edgeDeviceId?: string) {
   if (pathname === eventListPath || pathname === tenantMembersPath) {
     return tenantManagementPath;
+  }
+  if (pathname === tenantManagementPath) {
+    return managementHomePath;
   }
   if (!eventId) return;
   const event = encodeURIComponent(eventId);
@@ -108,7 +112,14 @@ export function ManagementBackButton({
 
   function goBack() {
     const previous = previousAppEntry();
-    if (previous) {
+    const followsManagementHierarchy =
+      pathname === eventListPath ||
+      pathname === tenantMembersPath ||
+      pathname === tenantManagementPath;
+    if (
+      previous?.url &&
+      (!followsManagementHierarchy || new URL(previous.url).pathname === parent)
+    ) {
       // Using the checked key avoids traversing an invisible cross-origin entry.
       const { committed, finished } = window.navigation.traverseTo(
         previous.key,
@@ -127,7 +138,9 @@ export function ManagementBackButton({
       variant="ghost"
       size="icon"
       className="size-11 shrink-0"
-      isDisabled={!staff || (!hasHistory && !parent)}
+      isDisabled={
+        !staff || pathname === managementHomePath || (!hasHistory && !parent)
+      }
       onPress={goBack}
     >
       <ArrowLeft aria-hidden className="size-4" />

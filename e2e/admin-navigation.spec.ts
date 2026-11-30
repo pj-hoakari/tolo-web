@@ -74,31 +74,45 @@ for (const { name, viewport, locale, labels } of [
   });
 }
 
-test("パンくずと共通ボタンで、再読み込み後も実際の閲覧順に戻る", async ({
-  page,
-}) => {
+test("イベント管理からテナント管理、管理画面へ順に戻る", async ({ page }) => {
   const back = page.getByRole("button", { name: "戻る", exact: true });
   const breadcrumb = page.getByRole("navigation", { name: "パンくずリスト" });
-  await page.goto("/management?status=open");
+  await page.goto("/management/home");
+  await page.getByRole("link", { name: "テナント管理", exact: true }).click();
+  await expect(page).toHaveURL("/management/tenant");
   await expect(breadcrumb.getByRole("listitem")).toHaveText([
-    "テナント管理",
     "管理画面",
+    "テナント管理",
+  ]);
+  await page.getByRole("link", { name: "イベント管理", exact: true }).click();
+  await expect(breadcrumb.getByRole("listitem")).toHaveText([
+    "管理画面",
+    "テナント管理",
     "イベント管理",
   ]);
-  await breadcrumb.getByRole("link", { name: "テナント管理" }).click();
-  await page.getByRole("link", { name: "メンバー管理", exact: true }).click();
-  await expect(breadcrumb.getByRole("listitem")).toHaveText([
-    "テナント管理",
-    "管理画面",
-    "メンバー管理",
-  ]);
+  await expect(
+    breadcrumb.getByRole("link", { name: "管理画面" }),
+  ).toHaveAttribute("href", "/management/home");
   await page.reload();
   await back.click();
   await expect(page).toHaveURL("/management/tenant");
   await back.click();
-  await expect(page).toHaveURL("/management?status=open");
+  await expect(page).toHaveURL("/management/home");
+  await expect(back).toBeDisabled();
   await page.goForward();
   await expect(page).toHaveURL("/management/tenant");
+});
+
+test("イベント管理の直接アクセスでもテナント管理を経由して戻る", async ({
+  page,
+}) => {
+  const back = page.getByRole("button", { name: "戻る", exact: true });
+  await page.goto("/management");
+  await back.click();
+  await expect(page).toHaveURL("/management/tenant");
+  await back.click();
+  await expect(page).toHaveURL("/management/home");
+  await expect(back).toBeDisabled();
 });
 
 test("外部サイトと別テナントの履歴を使わず親画面に戻る", async ({ page }) => {
@@ -112,12 +126,14 @@ test("外部サイトと別テナントの履歴を使わず親画面に戻る",
     await page.goto("/management/members");
     await back.click();
     await expect(page).toHaveURL("/management/tenant");
+    await back.click();
+    await expect(page).toHaveURL("/management/home");
     await expect(back).toBeDisabled();
   }
 });
 
-test("履歴のないテナント概要では戻るボタンが無効になる", async ({ page }) => {
-  await page.goto("/management/tenant");
+test("最上位の管理画面では戻るボタンが無効になる", async ({ page }) => {
+  await page.goto("/management/home");
   await expect(
     page.getByRole("button", { name: "戻る", exact: true }),
   ).toBeDisabled();

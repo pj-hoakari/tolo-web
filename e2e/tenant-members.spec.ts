@@ -30,9 +30,7 @@ const open = async (page: Page, overrides?: MockOverrides) => {
   ).toBeVisible();
 };
 
-test("イベント管理とテナント管理を行き来でき、メンバー管理はテナント管理から開く", async ({
-  page,
-}) => {
+test("テナント管理からイベント管理とメンバー管理を開く", async ({ page }) => {
   await page.goto("/management");
   await expect(
     page.getByRole("heading", { name: "イベント管理", exact: true }),

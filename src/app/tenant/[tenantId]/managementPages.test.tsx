@@ -8,6 +8,7 @@ import TenantGraphEdit from "./(management)/event/[eventId]/management/graph/edi
 import TenantGuideMapEdit from "./(management)/event/[eventId]/management/guide-map/edit/page";
 import TenantManagement from "./(management)/event/[eventId]/management/page";
 import TenantObservationDevices from "./(management)/event/[eventId]/observation/page";
+import ManagementHome from "./(management)/management/home/page";
 import TenantMemberManagement from "./(management)/management/members/page";
 import TenantEventManagement from "./(management)/management/page";
 import TenantOverview from "./(management)/management/tenant/page";
@@ -42,6 +43,7 @@ function signInAsStaff() {
 
 it.each([
   ["/management", () => TenantEventManagement({ params })],
+  ["/management/home", () => ManagementHome()],
   ["/management/tenant", () => TenantOverview({ params })],
   ["/management/members", () => TenantMemberManagement({ params })],
   ["/event/e1/management", () => TenantManagement({ params })],

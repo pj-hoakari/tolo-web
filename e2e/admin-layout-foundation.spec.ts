@@ -6,6 +6,7 @@ const secondEvent = "/event/0000000000000002";
 const deviceId = "8c1f0e2a5d4b3c6e";
 const managementRoutes = [
   "/management",
+  "/management/home",
   "/management/tenant",
   "/management/members",
   `${firstEvent}/management`,
@@ -165,6 +166,7 @@ test("ゲストルートと解決できないテナントには管理レイア�
   otherTenant.hostname = "unknown.localhost";
   for (const path of [
     "/management",
+    "/management/home",
     "/management/tenant",
     "/management/members",
   ]) {

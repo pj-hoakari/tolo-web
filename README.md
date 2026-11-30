@@ -291,7 +291,7 @@ GATEWAY_URL=http://127.0.0.1:8080 NEXT_PUBLIC_API_MOCKING=disabled TENANT_SUBDOM
 
 ## テナントのメンバー管理ページ
 
-イベント一覧は `/management`、テナント概要は `/management/tenant` です。イベント一覧のパンくずからテナント概要へ移動できます。`/management/members` は、テナント概要の「メンバー管理」から開きます。URL を直接開く場合も `tenant.read` が必要です。`web` は `tenant_access` トークンを Service Gateway へ送り、Service Gateway は呼び出しを Tenant Management の RelationAdminService へ転送します。招待の作成・一覧・取り消し、テナントロールの変更、メンバーの削除は `tenant.write` を求めます。上の手順の `TENANT_ACCESS_TOKEN` はこの 2 つの scope を持ちます。
+イベント一覧は `/management`、管理画面は `/management/home`、テナント概要は `/management/tenant` です。イベント一覧の戻るボタンはテナント概要を経由して管理画面へ戻ります。`/management/members` は、テナント概要の「メンバー管理」から開きます。URL を直接開く場合も `tenant.read` が必要です。`web` は `tenant_access` トークンを Service Gateway へ送り、Service Gateway は呼び出しを Tenant Management の RelationAdminService へ転送します。招待の作成・一覧・取り消し、テナントロールの変更、メンバーの削除は `tenant.write` を求めます。上の手順の `TENANT_ACCESS_TOKEN` はこの 2 つの scope を持ちます。
 
 招待を作るときは、招待する人の表示名を決めます。招待で付けるテナントロールはスタッフだけです。オーナーを加えるときは、スタッフとして参加した人をメンバーの一覧からオーナーにします。画面はオーナーにする前に電話や対面など別の経路で本人に確かめるよう促し、その手がかりとして参加日時を出します。最後のオーナーをスタッフにする操作と削除する操作は Tenant Management が拒否し、画面はオーナーが 1 人以上必要であることを表示します。
 

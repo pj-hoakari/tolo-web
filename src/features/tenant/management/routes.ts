@@ -5,6 +5,7 @@
  */
 
 export const eventListPath = "/management";
+export const managementHomePath = "/management/home";
 export const tenantManagementPath = "/management/tenant";
 export const tenantMembersPath = "/management/members";
 
