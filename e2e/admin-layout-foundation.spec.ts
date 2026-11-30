@@ -10,6 +10,7 @@ const managementRoutes = [
   "/management/tenant",
   "/management/devices",
   "/management/members",
+  `${firstEvent}/management`,
   `${firstEvent}/management/graph/edit`,
   `${firstEvent}/management/guide-map/edit`,
   `${firstEvent}/observation`,

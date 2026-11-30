@@ -177,7 +177,7 @@ test("不正な状態の直接URLは既定値になり、戻り先は外部ホ�
     window.location.replace("/event/0000000000000001/management"),
   );
   await expect(page).toHaveURL("/event/0000000000000001/management");
-  await page.getByRole("link", { name: "テナント管理へ戻る" }).click();
+  await page.getByRole("button", { name: "テナント管理へ戻る" }).click();
   await expect(page).toHaveURL("/event/0000000000000001/management/tenant");
   await page.getByRole("button", { name: "イベント一覧に戻る" }).click();
   await expect(page).toHaveURL("/management?status=open");
