@@ -91,7 +91,7 @@ test("テナントのイベントが状態とともに一覧に表示される",
       name: "Event A",
       exact: true,
     }),
-  ).toHaveAttribute("href", "/event/0000000000000001/management");
+  ).toHaveAttribute("href", "/event/0000000000000001/management/tenant");
 });
 
 test("作成ダイアログからイベントを作成すると一覧に追加され、次回は空の入力欄で開く", async ({
@@ -145,7 +145,9 @@ test("イベントを作成すると、イベント種別が未設定である�
   ).toHaveAttribute("href", "/event/0000000000000006/management");
 });
 
-test("イベント名から個別管理画面を開ける", async ({ page }) => {
+test("イベント名から同じイベントのテナント管理を開き、一覧に戻れる", async ({
+  page,
+}) => {
   await open(page);
   await eventRow(page, "Event B")
     .getByRole("link", { name: "Event B", exact: true })
@@ -153,10 +155,13 @@ test("イベント名から個別管理画面を開ける", async ({ page }) => 
   await expect(
     page.getByRole("heading", {
       level: 2,
-      name: "0123456789abcdef 管理ページ",
+      name: "Event B",
+      exact: true,
     }),
   ).toBeVisible();
-  await expect(page).toHaveURL("/event/0000000000000002/management");
+  await expect(page).toHaveURL("/event/0000000000000002/management/tenant");
+  await page.getByRole("button", { name: "イベント一覧に戻る" }).click();
+  await expect(page).toHaveURL("/management");
 });
 
 test("イベントIDをコピーしても管理画面には遷移せず、先頭のゼロも保持する", async ({

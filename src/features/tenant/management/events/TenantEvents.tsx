@@ -368,7 +368,7 @@ export function TenantEvents({ tenantId }: Props) {
                 >
                   <div className="col-span-2 min-w-0 md:col-span-1">
                     <Link
-                      href={managementPath(event.eventId)}
+                      href={eventTenantManagementPath(event.eventId)}
                       onPress={rememberList}
                       className="block min-w-0 rounded-sm text-sm leading-5 font-medium underline-offset-4 hover:bg-accent hover:text-accent-foreground hover:underline focus-visible:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                     >
