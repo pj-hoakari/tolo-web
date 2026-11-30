@@ -1,12 +1,19 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
+import { readStaffEventNavigationAccess } from "@/features/tenant/management/headerAccess";
 import { getViewer } from "@/server/auth";
 import { IntlTestProvider } from "@/test/IntlTestProvider";
 import TenantObservation from "./page";
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/server/auth", () => ({ getViewer: vi.fn() }));
+vi.mock("@/features/tenant/management/headerAccess", () => ({
+  readStaffEventNavigationAccess: vi.fn(async () => ({
+    canEditGuideMap: false,
+    canViewObservationDevices: true,
+  })),
+}));
 vi.mock("next-intl/server", () => ({
   getTranslations: async () => (key: string) => key,
 }));
@@ -30,7 +37,69 @@ vi.mock("@/features/tenant/observation/components/CrowdDetection", () => ({
 }));
 afterEach(() => {
   cleanup();
+  vi.clearAllMocks();
   vi.unstubAllEnvs();
+});
+
+it.each([
+  { type: "staff", userId: "staff", tenantId: "tenant" },
+  {
+    type: "machine",
+    userId: "staff",
+    tenantId: "tenant",
+    eventId: "event",
+    edgeDeviceId: "edge",
+  },
+  { type: "anonymous" },
+] as const)(
+  "shows the observation devices link only to staff ($type)",
+  async (viewer) => {
+    vi.mocked(getViewer).mockResolvedValue(viewer);
+    render(
+      await TenantObservation({
+        params: Promise.resolve({
+          tenantId: "tenant",
+          eventId: "event",
+          edgeDeviceId: "edge",
+        }),
+        searchParams: Promise.resolve({}),
+      }),
+    );
+
+    const link = screen.queryByRole("link", {
+      name: "observationDevicesBackLink",
+    });
+    if (viewer.type === "staff") {
+      expect(link?.getAttribute("href")).toBe("/event/event/observation");
+    } else {
+      expect(link).toBeNull();
+    }
+  },
+);
+
+it("hides the device list link from staff without event read access", async () => {
+  vi.mocked(getViewer).mockResolvedValue({
+    type: "staff",
+    userId: "staff",
+    tenantId: "tenant",
+  });
+  vi.mocked(readStaffEventNavigationAccess).mockResolvedValueOnce({
+    canEditGuideMap: false,
+    canViewObservationDevices: false,
+  });
+  render(
+    await TenantObservation({
+      params: Promise.resolve({
+        tenantId: "tenant",
+        eventId: "event",
+        edgeDeviceId: "edge",
+      }),
+      searchParams: Promise.resolve({}),
+    }),
+  );
+  expect(
+    screen.queryByRole("link", { name: "observationDevicesBackLink" }),
+  ).toBeNull();
 });
 
 it.each([
@@ -104,7 +173,7 @@ it.each([
   },
 );
 
-it("shows only the retry action when machine authorization fails", async () => {
+it("offers a retry without the regular authorization action after a machine authorization failure", async () => {
   vi.mocked(getViewer).mockResolvedValue({
     type: "staff",
     userId: "staff",
