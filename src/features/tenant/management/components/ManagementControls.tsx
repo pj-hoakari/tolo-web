@@ -1,7 +1,7 @@
 import { LocaleSelect } from "@/components/locale-select";
-import { PwaInstall } from "@/components/pwa/pwa-install";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { LogoutButton } from "@/features/auth/LogoutButton";
+import { ManagementPwaInstall } from "./ManagementPwa";
 
 export function ManagementControls({
   install = false,
@@ -12,7 +12,7 @@ export function ManagementControls({
 }) {
   return (
     <>
-      {install && <PwaInstall compact />}
+      {install && <ManagementPwaInstall />}
       <LocaleSelect />
       <ThemeToggle />
       {logout && <LogoutButton />}

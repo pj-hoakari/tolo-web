@@ -11,16 +11,11 @@ import {
 } from "@/features/tenant/management/routes";
 import { ObservationSettingsSection } from "@/features/tenant/management/settings/ObservationSettingsSection";
 import { observationPath } from "@/features/tenant/observation/routes";
-import { getPwaMetadata } from "@/lib/pwa/manifest";
+import { getStaffPwaMetadata } from "@/lib/pwa/staff-manifest";
 import { requireStaff } from "@/server/auth";
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ tenantId: string; eventId: string }>;
-}) {
-  const { eventId } = await params;
-  return getPwaMetadata(`/event/${encodeURIComponent(eventId)}/management`);
+export function generateMetadata() {
+  return getStaffPwaMetadata();
 }
 
 export default async function TenantManagement({

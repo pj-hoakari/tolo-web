@@ -31,6 +31,7 @@ export type ObservationSoftLockProps = {
   tenantId: string;
   eventId: string;
   children: ReactNode;
+  notice?: ReactNode;
 };
 
 const MIN_UNLOCK_CODE_LENGTH = 4;
@@ -106,6 +107,7 @@ export function ObservationSoftLock({
   tenantId,
   eventId,
   children,
+  notice,
 }: ObservationSoftLockProps) {
   const storageKey = useMemo(
     () => credentialStorageKey(tenantId, eventId),
@@ -205,6 +207,7 @@ export function ObservationSoftLock({
           blocksOperation && "opacity-30 select-none",
         )}
       >
+        {!blocksOperation && notice}
         {children}
       </div>
 
@@ -219,6 +222,7 @@ export function ObservationSoftLock({
             closeButton={false}
             className="w-[calc(100%-2rem)] max-w-sm rounded-md border-border p-5 md:w-[calc(100%-2rem)]"
           >
+            {notice}
             <form onSubmit={handleSubmit}>
               <div className="mb-4 flex items-start gap-3">
                 <div className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-md bg-muted">

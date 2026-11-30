@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { StaffStorageProvider } from "@/components/pwa/staff-storage-provider";
 import {
   GuideMapStudio,
   GuideMapStudioTitle,
@@ -6,18 +7,12 @@ import {
 } from "@/features/guide-map-studio";
 import { ManagementBackLink } from "@/features/tenant/management/components/ManagementBackLink";
 import { ManagementNavigation } from "@/features/tenant/management/components/ManagementShell";
-import { getPwaMetadata } from "@/lib/pwa/manifest";
-import { requireStaff } from "@/server/auth";
+import { getStaffPwaMetadata } from "@/lib/pwa/staff-manifest";
+import { createStaffStorageScope } from "@/lib/pwa/staff-storage";
+import { getViewer, requireStaff } from "@/server/auth";
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ tenantId: string; eventId: string }>;
-}) {
-  const { eventId } = await params;
-  return getPwaMetadata(
-    `/event/${encodeURIComponent(eventId)}/management/guide-map/edit`,
-  );
+export function generateMetadata() {
+  return getStaffPwaMetadata();
 }
 
 export default async function TenantGuideMapEdit({
@@ -25,25 +20,30 @@ export default async function TenantGuideMapEdit({
 }: {
   params: Promise<{ tenantId: string; eventId: string }>;
 }) {
-  const { eventId } = await params;
+  const { tenantId, eventId } = await params;
   await requireStaff(guideMapEditPath(eventId));
-  const t = await getTranslations("Management");
+  const [t, viewer] = await Promise.all([
+    getTranslations("Management"),
+    getViewer(),
+  ]);
 
   return (
-    <div data-management-canvas className="min-h-0">
-      <GuideMapStudio
-        eventId={eventId}
-        leading={
-          <>
-            <ManagementNavigation aria-label={t("backLink")}>
-              <ManagementBackLink eventId={eventId} />
-            </ManagementNavigation>
-            <h2 className="min-w-0 truncate text-sm font-semibold">
-              <GuideMapStudioTitle />
-            </h2>
-          </>
-        }
-      />
-    </div>
+    <StaffStorageProvider scope={createStaffStorageScope(tenantId, viewer)}>
+      <div data-management-canvas className="min-h-0">
+        <GuideMapStudio
+          eventId={eventId}
+          leading={
+            <>
+              <ManagementNavigation aria-label={t("backLink")}>
+                <ManagementBackLink eventId={eventId} />
+              </ManagementNavigation>
+              <h2 className="min-w-0 truncate text-sm font-semibold">
+                <GuideMapStudioTitle />
+              </h2>
+            </>
+          }
+        />
+      </div>
+    </StaffStorageProvider>
   );
 }

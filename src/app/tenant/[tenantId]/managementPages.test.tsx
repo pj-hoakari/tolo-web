@@ -5,6 +5,7 @@ import type { Viewer } from "@/server/auth";
 import TenantGraphEdit from "./(management)/event/[eventId]/management/graph/edit/page";
 import TenantGuideMapEdit from "./(management)/event/[eventId]/management/guide-map/edit/page";
 import TenantManagement from "./(management)/event/[eventId]/management/page";
+import TenantObservationDevices from "./(management)/event/[eventId]/observation/page";
 import TenantMemberManagement from "./(management)/management/members/page";
 import TenantEventManagement from "./(management)/management/page";
 
@@ -31,6 +32,11 @@ it.each([
   ["/event/e1/management", () => TenantManagement({ params })],
   ["/event/e1/management/graph/edit", () => TenantGraphEdit({ params })],
   ["/event/e1/management/guide-map/edit", () => TenantGuideMapEdit({ params })],
+  [
+    "/event/e1/observation",
+    () =>
+      TenantObservationDevices({ params, searchParams: Promise.resolve({}) }),
+  ],
 ])(
   "sends an anonymous viewer of %s to the login start",
   async (path, render) => {

@@ -45,7 +45,7 @@ export function TenantMembers({ tenantId }: Props) {
           {(invitation) => (
             <li
               key={invitation.invitationId}
-              className="flex flex-wrap items-center justify-between gap-4 px-4 py-3"
+              className="flex flex-col items-start justify-between gap-4 px-4 py-3 sm:flex-row sm:items-center"
             >
               <div className="flex min-w-0 flex-col wrap-anywhere">
                 <span className="font-medium">{invitation.displayName}</span>
@@ -78,7 +78,7 @@ export function TenantMembers({ tenantId }: Props) {
           {(member) => (
             <li
               key={member.userId}
-              className="flex flex-wrap items-center justify-between gap-4 px-4 py-3"
+              className="flex flex-col items-start justify-between gap-4 px-4 py-3 sm:flex-row sm:items-center"
             >
               <div className="flex min-w-0 flex-col wrap-anywhere">
                 <div className="flex flex-wrap items-center gap-3">

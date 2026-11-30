@@ -1,4 +1,6 @@
 import { getTranslations } from "next-intl/server";
+import { ObservationConnectionNotice } from "@/components/pwa/staff-online-boundary";
+import { StaffStorageProvider } from "@/components/pwa/staff-storage-provider";
 import { Link } from "@/components/ui/link";
 import { ManagementPageHeading } from "@/features/tenant/management/components/ManagementPageHeading";
 import { ManagementMain } from "@/features/tenant/management/components/ManagementShell";
@@ -13,6 +15,7 @@ import {
 } from "@/features/tenant/observation/routes";
 import { machineSessionPath } from "@/features/tenant/webrtc/utils/cameraConnection";
 import { getPwaMetadata } from "@/lib/pwa/manifest";
+import { createStaffStorageScope } from "@/lib/pwa/staff-storage";
 import { getViewer } from "@/server/auth";
 import { authMockingEnabled } from "@/server/auth/mocking";
 
@@ -66,58 +69,68 @@ export default async function TenantObservation({
     process.env.NEXT_PUBLIC_API_MOCKING === "enabled";
 
   return (
-    <ScreenWakeProvider>
-      <ObservationSoftLock tenantId={tenantId} eventId={eventId}>
-        <div className="flex w-full flex-col">
-          <ManagementPageHeading
-            title={t("title", { tenantId })}
-            navigation={
-              access?.canViewObservationDevices ? (
-                <Link href={observationPath(eventId)} variant="ghost" size="sm">
-                  {t("observationDevicesBackLink")}
-                </Link>
-              ) : undefined
-            }
-          />
-          <ManagementMain className="flex w-full flex-col items-center gap-4">
-            {machineFailed && (
-              <div role="alert" className="flex flex-col items-center gap-2">
-                <p>{t("machineSessionFailed")}</p>
+    <StaffStorageProvider scope={createStaffStorageScope(tenantId, viewer)}>
+      <ScreenWakeProvider>
+        <ObservationSoftLock
+          tenantId={tenantId}
+          eventId={eventId}
+          notice={<ObservationConnectionNotice />}
+        >
+          <div className="flex w-full flex-col">
+            <ManagementPageHeading
+              title={t("title", { tenantId })}
+              navigation={
+                access?.canViewObservationDevices ? (
+                  <Link
+                    href={observationPath(eventId)}
+                    variant="ghost"
+                    size="sm"
+                  >
+                    {t("observationDevicesBackLink")}
+                  </Link>
+                ) : undefined
+              }
+            />
+            <ManagementMain className="flex w-full flex-col items-center gap-4">
+              {machineFailed && (
+                <div role="alert" className="flex flex-col items-center gap-2">
+                  <p>{t("machineSessionFailed")}</p>
+                  <Link
+                    variant="outline"
+                    href={machineSessionPath({
+                      eventId,
+                      pageEdgeDeviceId: edgeDeviceId,
+                      returnPath: observationDevicePath(eventId, edgeDeviceId),
+                    })}
+                  >
+                    {t("machineSessionRetry")}
+                  </Link>
+                </div>
+              )}
+              <ScreenWakeControl />
+              {viewer.type === "staff" && !machineFailed && !authMocking && (
                 <Link
+                  variant="default"
                   href={machineSessionPath({
                     eventId,
                     pageEdgeDeviceId: edgeDeviceId,
                     returnPath: observationDevicePath(eventId, edgeDeviceId),
                   })}
-                  variant="outline"
                 >
-                  {t("machineSessionRetry")}
+                  {t("controls.observeOnThisDevice")}
                 </Link>
-              </div>
-            )}
-            <ScreenWakeControl />
-            {viewer.type === "staff" && !machineFailed && !authMocking && (
-              <Link
-                variant="default"
-                href={machineSessionPath({
-                  eventId,
-                  pageEdgeDeviceId: edgeDeviceId,
-                  returnPath: observationDevicePath(eventId, edgeDeviceId),
-                })}
-              >
-                {t("controls.observeOnThisDevice")}
-              </Link>
-            )}
-            <CrowdDetection
-              canReport={canReport}
-              tenantId={tenantId}
-              eventId={eventId}
-              edgeDeviceId={edgeDeviceId}
-              requestedCameraId={requestedCameraId}
-            />
-          </ManagementMain>
-        </div>
-      </ObservationSoftLock>
-    </ScreenWakeProvider>
+              )}
+              <CrowdDetection
+                canReport={canReport}
+                tenantId={tenantId}
+                eventId={eventId}
+                edgeDeviceId={edgeDeviceId}
+                requestedCameraId={requestedCameraId}
+              />
+            </ManagementMain>
+          </div>
+        </ObservationSoftLock>
+      </ScreenWakeProvider>
+    </StaffStorageProvider>
   );
 }

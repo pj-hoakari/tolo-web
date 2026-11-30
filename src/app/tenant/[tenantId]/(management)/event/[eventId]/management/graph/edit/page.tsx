@@ -4,18 +4,11 @@ import { ManagementPageHeading } from "@/features/tenant/management/components/M
 import { ManagementMain } from "@/features/tenant/management/components/ManagementShell";
 import { GraphEditor } from "@/features/tenant/management/graph";
 import { graphEditPath } from "@/features/tenant/management/routes";
-import { getPwaMetadata } from "@/lib/pwa/manifest";
+import { getStaffPwaMetadata } from "@/lib/pwa/staff-manifest";
 import { requireStaff } from "@/server/auth";
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ tenantId: string; eventId: string }>;
-}) {
-  const { eventId } = await params;
-  return getPwaMetadata(
-    `/event/${encodeURIComponent(eventId)}/management/graph/edit`,
-  );
+export function generateMetadata() {
+  return getStaffPwaMetadata();
 }
 
 export default async function TenantGraphEdit({

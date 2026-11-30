@@ -9,6 +9,9 @@ vi.mock("@/server/auth", () => ({ getViewer: vi.fn() }));
 vi.mock("@/features/tenant/management/headerAccess", () => ({
   canReadTenantMembers: vi.fn(),
 }));
+vi.mock("@/features/tenant/management/components/ManagementPwa", () => ({
+  ManagementOnlineBoundary: ({ children }: { children: ReactNode }) => children,
+}));
 vi.mock("@/features/tenant/management/components/ManagementHeader", () => ({
   ManagementHeader: ({
     staff,

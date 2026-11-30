@@ -1,10 +1,10 @@
 import { TenantEvents } from "@/features/tenant/management/events/TenantEvents";
-import { getPwaMetadata } from "@/lib/pwa/manifest";
+import { getStaffPwaMetadata } from "@/lib/pwa/staff-manifest";
 
 import { requireStaff } from "@/server/auth";
 
 export function generateMetadata() {
-  return getPwaMetadata("/management");
+  return getStaffPwaMetadata();
 }
 
 export default async function TenantEventManagement({

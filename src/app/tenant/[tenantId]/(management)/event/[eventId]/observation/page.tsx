@@ -7,15 +7,11 @@ import { managementPath } from "@/features/tenant/management/routes";
 import { observationPath } from "@/features/tenant/observation/routes";
 import { ConnectedEdges } from "@/features/tenant/webrtc/components/ConnectedEdges";
 import { cameraConnectionNotice } from "@/features/tenant/webrtc/utils/cameraConnection";
-import { getPwaMetadata } from "@/lib/pwa/manifest";
+import { getStaffPwaMetadata } from "@/lib/pwa/staff-manifest";
+import { requireStaff } from "@/server/auth";
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ tenantId: string; eventId: string }>;
-}) {
-  const { eventId } = await params;
-  return getPwaMetadata(observationPath(encodeURIComponent(eventId)));
+export function generateMetadata() {
+  return getStaffPwaMetadata();
 }
 
 export default async function TenantObservationDevices({
@@ -26,6 +22,7 @@ export default async function TenantObservationDevices({
   searchParams: Promise<{ cameraConnection?: string | string[] }>;
 }) {
   const { tenantId, eventId } = await params;
+  await requireStaff(observationPath(eventId));
   const connectionNotice = cameraConnectionNotice(
     (await searchParams).cameraConnection,
   );

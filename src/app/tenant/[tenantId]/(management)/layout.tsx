@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { ManagementHeader } from "@/features/tenant/management/components/ManagementHeader";
+import { ManagementOnlineBoundary } from "@/features/tenant/management/components/ManagementPwa";
 import { ManagementShell } from "@/features/tenant/management/components/ManagementShell";
 import { canReadTenantMembers } from "@/features/tenant/management/headerAccess";
 import { getViewer } from "@/server/auth";
@@ -16,17 +17,19 @@ export default async function ManagementLayout({
   const members = staff && (await canReadTenantMembers());
 
   return (
-    <ManagementShell
-      header={
-        <ManagementHeader
-          tenantId={tenantId}
-          staff={staff}
-          members={members}
-          logout={viewer.type !== "anonymous"}
-        />
-      }
-    >
-      {children}
-    </ManagementShell>
+    <ManagementOnlineBoundary>
+      <ManagementShell
+        header={
+          <ManagementHeader
+            tenantId={tenantId}
+            staff={staff}
+            members={members}
+            logout={viewer.type !== "anonymous"}
+          />
+        }
+      >
+        {children}
+      </ManagementShell>
+    </ManagementOnlineBoundary>
   );
 }
