@@ -66,7 +66,6 @@
       "backToTenant": "Back to tenant management",
       "unavailable": "This event is unavailable.",
       "settings": "Event settings and route map",
-      "graph": "Edit route map",
       "staff": "Event staff management",
       "guest": "Open guest page"
     },

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { listStorageKey, readListPosition } from "../events/eventListState";
@@ -71,7 +71,7 @@ export function ManagementBackButton({
         )
       }
     >
-      <ArrowRight aria-hidden className="size-4" />
+      <ArrowLeft aria-hidden className="size-4" />
     </Button>
   );
 }

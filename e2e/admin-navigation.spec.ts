@@ -107,7 +107,6 @@ test("テナント管理から現在のイベントの機能を開ける", async
   await page.goto(`${event}/management/tenant`);
   const destinations = [
     ["イベント設定・ルート図", `${event}/management`],
-    ["ルート図を編集", `${event}/management/graph/edit`],
     ["案内マップを編集", `${event}/management/guide-map/edit`],
     ["観測デバイス管理", `${event}/observation`],
     ["イベントスタッフ管理", `${event}/management/members`],
@@ -122,6 +121,16 @@ test("テナント管理から現在のイベントの機能を開ける", async
   await expect(
     page.getByRole("link", { name: "ゲストページを開く" }),
   ).toHaveAttribute("target", "_blank");
+  await expect(
+    page.getByRole("link", { name: "ルート図を編集", exact: true }),
+  ).toHaveCount(0);
+  await page.getByRole("link", { name: "イベント設定・ルート図" }).click();
+  await expect(page).toHaveURL(`${event}/management`);
+  await page.getByRole("link", { name: "グラフを編集" }).click();
+  await expect(page).toHaveURL(`${event}/management/graph/edit`);
+  await page.getByRole("button", { name: "テナント管理へ戻る" }).click();
+  await expect(page).toHaveURL(`${event}/management/tenant`);
+
   await page.getByRole("link", { name: "イベントスタッフ管理" }).click();
   await expect(
     page.getByRole("list", { name: "メンバー", exact: true }),

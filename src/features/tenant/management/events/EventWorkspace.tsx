@@ -3,7 +3,6 @@
 import {
   ExternalLink,
   Map as MapIcon,
-  Network,
   Radio,
   Settings,
   Users,
@@ -13,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Link } from "@/components/ui/link";
 import { guideMapEditPath } from "@/features/guide-map-studio/routes";
 import { observationPath } from "@/features/tenant/observation/routes";
-import { eventMembersPath, graphEditPath, managementPath } from "../routes";
+import { eventMembersPath, managementPath } from "../routes";
 import { ArchiveEventDialog } from "./ArchiveEventDialog";
 import { EventStatusControl } from "./EventStatusControl";
 import { RestoreEventButton } from "./RestoreEventButton";
@@ -66,11 +65,6 @@ export function EventWorkspace({
     },
     ...(canEdit
       ? [
-          {
-            href: graphEditPath(id),
-            label: t("eventWorkspace.graph"),
-            icon: Network,
-          },
           {
             href: guideMapEditPath(id),
             label: tManagement("guideMapEditLink"),
