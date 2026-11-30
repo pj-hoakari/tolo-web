@@ -4,7 +4,7 @@ import {
   ExternalLink,
   Map as MapIcon,
   Radio,
-  Settings,
+  Route,
   Users,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -61,7 +61,7 @@ export function EventWorkspace({
     {
       href: managementPath(id),
       label: t("eventWorkspace.settings"),
-      icon: Settings,
+      icon: Route,
     },
     ...(canEdit
       ? [

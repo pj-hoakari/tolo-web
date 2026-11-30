@@ -132,8 +132,8 @@ test("テナント管理から現在のイベントの機能を開ける", async
     page.getByRole("link", { name: "観測デバイス管理" }),
   ).toHaveAttribute("href", `${event}/observation`);
   await expect(
-    page.getByRole("link", { name: "イベント一覧に戻る" }),
-  ).toHaveAttribute("href", "/management");
+    page.getByRole("link", { name: "テナント管理へ戻る" }),
+  ).toHaveAttribute("href", `${event}/management/tenant`);
   await page.getByRole("link", { name: "グラフを編集" }).click();
   await expect(page).toHaveURL(`${event}/management/graph/edit`);
   await page.getByRole("button", { name: "テナント管理へ戻る" }).click();
@@ -151,6 +151,12 @@ test("テナント管理から現在のイベントの機能を開ける", async
 
 test("直接アクセスでも同じイベントのテナント管理へ戻る", async ({ page }) => {
   const event = "/event/0000000000000002";
+  await page.goto(`${event}/management`);
+  await page.getByRole("link", { name: "テナント管理へ戻る" }).click();
+  await expect(page).toHaveURL(`${event}/management/tenant`);
+  await expect(
+    page.getByRole("heading", { name: "Event B", exact: true }),
+  ).toBeVisible();
   await page.goto(`${event}/observation`);
   await page.getByRole("button", { name: "テナント管理へ戻る" }).click();
   await expect(page).toHaveURL(`${event}/management/tenant`);
