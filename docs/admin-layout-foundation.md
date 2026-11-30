@@ -24,15 +24,15 @@ src/app/layout.tsx
     └── event/[eventId]/guest/           ゲスト用の既存ルート
 ```
 
-| 画面 | テナント上の公開URL |
-| --- | --- |
-| イベント一覧 | `/management` |
-| メンバー管理 | `/management/members` |
-| イベント管理詳細 | `/event/[eventId]/management` |
-| ルート図編集 | `/event/[eventId]/management/graph/edit` |
-| 案内マップ・スタジオ | `/event/[eventId]/management/guide-map/edit` |
-| 観測デバイス管理 | `/event/[eventId]/observation` |
-| デバイス別観測 | `/event/[eventId]/observation/[edgeDeviceId]` |
+| 画面                 | テナント上の公開URL                           |
+| -------------------- | --------------------------------------------- |
+| イベント一覧         | `/management`                                 |
+| メンバー管理         | `/management/members`                         |
+| イベント管理詳細     | `/event/[eventId]/management`                 |
+| ルート図編集         | `/event/[eventId]/management/graph/edit`      |
+| 案内マップ・スタジオ | `/event/[eventId]/management/guide-map/edit`  |
+| 観測デバイス管理     | `/event/[eventId]/observation`                |
+| デバイス別観測       | `/event/[eventId]/observation/[edgeDeviceId]` |
 
 `/guest` と QR ロケーション付きのゲスト画面、テナントトップ、招待、オンボーディング、認証画面は従来のルートに属する。
 
@@ -42,13 +42,13 @@ src/app/layout.tsx
 
 イベント一覧のPC表示では、CSS Grid でヘッダーとコンテンツをサイドバーの右に配置する。タブレットとスマートフォンでは従来どおり全幅とする。イベント一覧と観測画面ではページのスクロールを使い、ルート図・案内マップのキャンバスはビューポートから共通バーの高さを引いた領域を使う。
 
-| コンポーネント | 用途 |
-| --- | --- |
-| `ManagementShell` | 共有ヘッダーと Layer 2 の配置を管理するルートコンテナ |
-| `ManagementBanner`、`ManagementNavigation`、`ManagementMain` | バナー、ナビゲーション、メインを画面ごとの配置に組み込むための共通領域 |
-| `ManagementHeader`、`ManagementHomeTitle` | イベント一覧の上部バーを表示し、一覧以外のスタッフ向け画面で左矢印を一覧へのリンクにする |
-| `ManagementControls` | 既存の PWA インストール、言語・テーマ切替、ログアウトを描画 |
-| `ManagementPageHeading` | Layer 2 の画面名とイベント固有のナビゲーションを表示 |
+| コンポーネント                                               | 用途                                                                                     |
+| ------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
+| `ManagementShell`                                            | 共有ヘッダーと Layer 2 の配置を管理するルートコンテナ                                    |
+| `ManagementBanner`、`ManagementNavigation`、`ManagementMain` | バナー、ナビゲーション、メインを画面ごとの配置に組み込むための共通領域                   |
+| `ManagementHeader`、`ManagementHomeTitle`                    | イベント一覧の上部バーを表示し、一覧以外のスタッフ向け画面で左矢印を一覧へのリンクにする |
+| `ManagementControls`                                         | 既存の PWA インストール、言語・テーマ切替、ログアウトを描画                              |
+| `ManagementPageHeading`                                      | Layer 2 の画面名とイベント固有のナビゲーションを表示                                     |
 
 各ページはイベントIDなどの `params`、業務データ、画面固有の状態やスクロールを管理する。イベント固有のリンクは現在のページの情報で描画し、親レイアウトはテナント単位の共通操作を表示する。イベント一覧のサイドバー・検索・フィルター・作成・「管理する」は従来の配置を使う。
 
@@ -69,10 +69,10 @@ Root Layout の翻訳・テーマ・React Aria ルーター・PWA Provider と�
 同じ Chromium、ライトテーマ、日本語、モックデータでイベント一覧の上部620pxを撮影し、ピクセル単位で比較した。
 
 | 画面幅 | 差分ピクセル | バーの位置と大きさ（変更前後共通） |
-| --- | ---: | --- |
-| 320px | 0 | 左端 x=0、幅320px、高さ141px |
-| 768px | 0 | 左端 x=0、幅768px、高さ85px |
-| 1440px | 0 | 左端 x=224、幅1216px、高さ73px |
+| ------ | -----------: | ---------------------------------- |
+| 320px  |            0 | 左端 x=0、幅320px、高さ141px       |
+| 768px  |            0 | 左端 x=0、幅768px、高さ85px        |
+| 1440px |            0 | 左端 x=224、幅1216px、高さ73px     |
 
 ## 変更ファイル
 
