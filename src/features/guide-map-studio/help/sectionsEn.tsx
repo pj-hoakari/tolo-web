@@ -513,18 +513,14 @@ export const SECTIONS_EN: Section[] = [
           "check mistakes unreachable before export overlap ok hide highlight",
       },
       {
-        q: "I want the map as an image / on paper",
+        q: "I want the map on paper",
         a: (
           <>
-            Under <B>Save image</B> in <B>File</B>, choose{" "}
-            <B>This floor only</B> or <B>All floors</B> (one PNG per floor),
-            handy for documents. For all floors, if the browser asks about
-            downloading multiple files, choose “Allow”. <B>Print</B> prints
-            every floor, one per page. Choose “Save as PDF” in the print dialog
-            to make a PDF.
+            <B>Print</B> in <B>File</B> prints every floor, one per page. Choose
+            “Save as PDF” in the print dialog to make a PDF.
           </>
         ),
-        keywords: "image png print pdf paper",
+        keywords: "print pdf paper",
       },
     ],
   },

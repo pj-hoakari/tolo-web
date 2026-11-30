@@ -326,8 +326,12 @@ export function normalizeDoc(d: GuideMapDoc): GuideMapDoc {
   };
 }
 
-export function emptyDoc(): GuideMapDoc {
-  const floorId = genId("f");
+// 開いた直後（ブラウザの保存を読み戻す前）に出す白紙の地図の階の ID。
+// サーバーで描いた画面とブラウザで描いた画面がそろうよう（タブの ID が画面に出るので）、毎回同じにする
+export const INITIAL_FLOOR_ID = "f-initial";
+
+/** 白紙の地図（1F だけ）。floorId を決めて作るのは、開いた直後の地図だけ（上の INITIAL_FLOOR_ID） */
+export function emptyDoc(floorId = genId("f")): GuideMapDoc {
   return {
     version: 1,
     floors: [{ id: floorId, name: "1F" }],

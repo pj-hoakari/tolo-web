@@ -1,8 +1,19 @@
 "use client";
 
-import { ChevronRight, Search, X } from "lucide-react";
+import { Search, X } from "lucide-react";
 import * as React from "react";
-import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import {
+  DialogContent,
+  DialogOverlay,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  Disclosure,
+  DisclosureHeader,
+  DisclosurePanel,
+} from "@/components/ui/disclosure";
+import { Input, TextField } from "@/components/ui/textfield";
 import { useI18n } from "../i18n/i18n";
 import { SECTIONS_EN } from "./sectionsEn";
 import { SECTIONS_JA } from "./sectionsJa";
@@ -38,91 +49,102 @@ export function StudioHelpDialog({ onClose }: { onClose: () => void }) {
     .filter((s) => s.items.length > 0);
 
   return (
-    <div
+    <DialogOverlay
+      isOpen
+      onOpenChange={(open) => !open && onClose()}
+      // 地図の選択を外す処理（キャンバスの外を触ったとき）から外す
       data-keep-selection
-      className="studio-fade fixed inset-0 z-[70] flex items-start justify-center bg-black/20 p-6 pt-[10vh]"
-      onPointerDown={(e) => e.target === e.currentTarget && onClose()}
+      className="z-[70] bg-black/20"
     >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={t("使い方")}
-        className="flex max-h-[80vh] w-full max-w-2xl flex-col overflow-hidden rounded-md border bg-card"
-        onKeyDown={(e) => e.key === "Escape" && onClose()}
+      <DialogContent
+        closeButton={false}
+        className="top-[10vh] flex max-h-[80vh] w-[calc(100vw-3rem)] max-w-2xl translate-y-0 flex-col gap-0 overflow-hidden rounded-md bg-card p-0 sm:rounded-md md:w-[calc(100vw-3rem)]"
       >
-        <div className="flex items-center gap-3 border-b px-8 py-6">
-          <h2 className="flex-1 text-2xl font-normal tracking-[0.06em]">
-            {t("使い方")}
-          </h2>
-          <span className="font-mono text-[11px] tracking-[0.16em] text-muted-foreground">
-            Q&amp;A
-          </span>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={t("閉じる")}
-            className="ml-2 flex size-8 items-center justify-center rounded-md text-muted-foreground hover:bg-accent"
-          >
-            <X className="size-4" />
-          </button>
-        </div>
-        <div className="border-b px-8 py-4">
-          <label className="flex items-center gap-2 rounded-md border border-input px-3">
-            <Search className="size-4 text-muted-foreground" />
-            <input
-              // biome-ignore lint/a11y/noAutofocus: 開いた・名前の編集を始めたときに、すぐ入力できるようにする
+        <div className="flex max-h-[80vh] min-h-0 flex-col">
+          <div className="flex items-center gap-3 border-b px-8 py-6">
+            <DialogTitle
+              level={2}
+              className="flex-1 text-2xl leading-normal font-normal tracking-[0.06em]"
+            >
+              {t("使い方")}
+            </DialogTitle>
+            <span className="font-mono text-[11px] tracking-[0.16em] text-muted-foreground">
+              Q&amp;A
+            </span>
+            <Button
+              variant="ghost"
+              size="icon"
+              onPress={onClose}
+              aria-label={t("閉じる")}
+              className="ml-2 size-8 text-muted-foreground"
+            >
+              <X className="size-4" />
+            </Button>
+          </div>
+          <div className="border-b px-8 py-4">
+            <TextField
+              type="search"
+              // 開いたときに、すぐ知りたいことを入力できるようにする
               autoFocus
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={t(
-                "知りたいことを入力（例：コピー、階段、そろえる）",
-              )}
-              className="h-9 flex-1 bg-transparent text-sm outline-none"
-            />
-          </label>
+              onChange={setQuery}
+              aria-label={t("知りたいことを入力")}
+              className="flex items-center gap-2 rounded-md border border-input px-3"
+            >
+              <Search className="size-4 text-muted-foreground" />
+              <Input
+                placeholder={t(
+                  "知りたいことを入力（例：コピー、階段、そろえる）",
+                )}
+                className="h-9 flex-1 border-0 bg-transparent px-0 py-0 focus:ring-0 focus:ring-offset-0"
+              />
+            </TextField>
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto px-8 py-6">
+            {sections.length === 0 ? (
+              <p className="py-6 text-center text-sm text-muted-foreground">
+                {t(
+                  "「{q}」に当てはまる質問がありません。別のことばで探してみてください。",
+                  { q: query },
+                )}
+              </p>
+            ) : (
+              sections.map((s) => (
+                <section key={s.title} className="mb-8 last:mb-0">
+                  <h3 className="mb-2 font-mono text-[11px] font-normal tracking-[0.16em] text-muted-foreground">
+                    {s.title}
+                  </h3>
+                  <div className="divide-y border-y">
+                    {s.items.map((it) => (
+                      // 探しているときは、当てはまる答えを開いておく（探し始め・やめたときに開き直す）
+                      <Disclosure
+                        key={`${it.q}:${q ? "found" : "all"}`}
+                        defaultExpanded={Boolean(q)}
+                        className="min-w-0"
+                      >
+                        <DisclosureHeader className="gap-3 rounded-none px-1 py-3.5 text-left text-sm font-normal hover:bg-accent/60 hover:no-underline">
+                          <span className="font-mono text-xs text-primary">
+                            Q
+                          </span>
+                          <span className="flex-1">{it.q}</span>
+                        </DisclosureHeader>
+                        <DisclosurePanel>
+                          <div className="studio-fade flex gap-3 px-1 pb-1 text-sm leading-loose text-muted-foreground">
+                            <span className="font-mono text-xs leading-loose text-foreground">
+                              A
+                            </span>
+                            <div className="flex-1">{it.a}</div>
+                          </div>
+                        </DisclosurePanel>
+                      </Disclosure>
+                    ))}
+                  </div>
+                </section>
+              ))
+            )}
+          </div>
         </div>
-        <div className="flex-1 overflow-y-auto px-8 py-6">
-          {sections.length === 0 ? (
-            <p className="py-6 text-center text-sm text-muted-foreground">
-              {t(
-                "「{q}」に当てはまる質問がありません。別のことばで探してみてください。",
-                { q: query },
-              )}
-            </p>
-          ) : (
-            sections.map((s) => (
-              <section key={s.title} className="mb-8 last:mb-0">
-                <h3 className="mb-2 font-mono text-[11px] font-normal tracking-[0.16em] text-muted-foreground">
-                  {s.title}
-                </h3>
-                <div className="divide-y border-y">
-                  {s.items.map((it) => (
-                    <details key={it.q} open={Boolean(q)} className="group">
-                      <summary className="flex cursor-pointer list-none items-center gap-3 px-1 py-3.5 text-sm hover:bg-accent/60">
-                        <span className="font-mono text-xs text-primary">
-                          Q
-                        </span>
-                        <span className="flex-1">{it.q}</span>
-                        <ChevronRight
-                          className={cn(
-                            "size-4 text-muted-foreground transition-transform duration-200 group-open:rotate-90",
-                          )}
-                        />
-                      </summary>
-                      <div className="studio-fade flex gap-3 px-1 pb-5 text-sm leading-loose text-muted-foreground">
-                        <span className="font-mono text-xs leading-loose text-foreground">
-                          A
-                        </span>
-                        <div className="flex-1">{it.a}</div>
-                      </div>
-                    </details>
-                  ))}
-                </div>
-              </section>
-            ))
-          )}
-        </div>
-      </div>
-    </div>
+      </DialogContent>
+    </DialogOverlay>
   );
 }

@@ -3,6 +3,8 @@
 // 右の設定の「誘導」タブ：現在地・目的地を選び、混雑を試して、お客さんの画面と同じ道を確かめる
 
 import { Check, RotateCcw, Route, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Toggle, ToggleButtonGroup } from "@/components/ui/toggle";
 import { cn } from "@/lib/utils";
 import type { RoutePreview } from "../../hooks/useRoutePreview";
 import { useI18n } from "../../i18n/i18n";
@@ -11,6 +13,7 @@ import { shortFloorNames } from "../../utils/editing";
 import { GUIDE } from "../../utils/shared";
 import { RoutePinSelect } from "../parts/Fields";
 import { FoldSection } from "../parts/FoldSection";
+import { Hint } from "../parts/Hint";
 import { ConnectorIcon } from "../parts/StudioIcons";
 import { crowdColor, PREVIEW_CROWD_CHOICES } from "./PropertyPanel";
 
@@ -60,17 +63,21 @@ export function GuidePanel({ route, doc, goFloor, onStart }: GuidePanelProps) {
           {t("混雑を避けて誘導（プレビュー）")}
         </h2>
         {(routeGoal || Object.keys(previewCrowd).length > 0) && (
-          <button
-            type="button"
-            onClick={resetRoutePreview}
-            title={t(
+          <Hint
+            text={t(
               "目的地・混雑の試しを、はじめの状態に戻します（出発＝現在地はそのまま）",
             )}
-            className="-my-1 flex items-center gap-1 rounded-md px-1.5 py-1 text-xs text-muted-foreground hover:bg-accent hover:text-foreground"
           >
-            <RotateCcw className="size-3.5" />
-            {t("リセット")}
-          </button>
+            <Button
+              variant="ghost"
+              size="sm"
+              onPress={resetRoutePreview}
+              className="-my-1 h-auto gap-1 px-1.5 py-1 text-xs font-normal text-muted-foreground hover:text-foreground"
+            >
+              <RotateCcw className="size-3.5" />
+              {t("リセット")}
+            </Button>
+          </Hint>
         )}
       </div>
       {pins.length < 2 ? (
@@ -109,13 +116,13 @@ export function GuidePanel({ route, doc, goFloor, onStart }: GuidePanelProps) {
                 "決めていないと、お客さんの画面では「{name}」が現在地になります。",
                 { name: toloDefaultStart.label },
               )}{" "}
-              <button
-                type="button"
-                onClick={() => onStart(toloDefaultStart.id)}
-                className="underline underline-offset-2"
+              <Button
+                variant="link"
+                onPress={() => onStart(toloDefaultStart.id)}
+                className="h-auto p-0 text-xs font-normal underline underline-offset-2"
               >
                 {t("ここにする")}
-              </button>
+              </Button>
             </p>
           )}
           {/* tolo-web と同じく、現在地そのものは目的地に出さない */}
@@ -139,27 +146,24 @@ export function GuidePanel({ route, doc, goFloor, onStart }: GuidePanelProps) {
                 </span>
                 <span className="flex-1" />
                 {/* 混ませる度合い（色の見本つき） */}
-                <div
-                  role="radiogroup"
+                <ToggleButtonGroup
                   aria-label={t("混雑の度合い")}
-                  className="flex items-center gap-0.5 rounded-md border p-0.5"
+                  selectionMode="single"
+                  disallowEmptySelection
+                  selectedKeys={[trialLevel]}
+                  onSelectionChange={(keys) => {
+                    const v = [...keys][0];
+                    if (v) setTrialLevel(String(v));
+                  }}
+                  className="gap-0.5 rounded-md border p-0.5"
                 >
                   {PREVIEW_CROWD_CHOICES.flatMap((c) =>
                     c.state ? [{ ...c, color: crowdColor(c.state) }] : [],
                   ).map((c) => (
-                    // biome-ignore lint/a11y/useSemanticElements: 度合いを見た目のボタンで選ぶ（React Aria の ToggleButtonGroup に置き換えるまで）
-                    <button
+                    <Toggle
                       key={c.value}
-                      type="button"
-                      role="radio"
-                      aria-checked={trialLevel === c.value}
-                      onClick={() => setTrialLevel(c.value)}
-                      className={cn(
-                        "flex items-center gap-1 rounded border px-1.5 py-0.5",
-                        trialLevel === c.value
-                          ? "bg-card font-semibold text-foreground shadow-sm"
-                          : "border-transparent text-muted-foreground hover:bg-accent",
-                      )}
+                      id={c.value}
+                      className="selected:bg-card selected:font-semibold selected:text-foreground selected:shadow-sm h-auto gap-1 rounded border border-transparent px-1.5 py-0.5 text-xs font-normal text-muted-foreground hover:bg-accent"
                       style={
                         trialLevel === c.value
                           ? {
@@ -178,9 +182,9 @@ export function GuidePanel({ route, doc, goFloor, onStart }: GuidePanelProps) {
                         />
                       )}
                       {t(c.label).replace(/^混雑：/, "")}
-                    </button>
+                    </Toggle>
                   ))}
-                </div>
+                </ToggleButtonGroup>
               </div>
 
               <p className="flex items-center gap-1.5 leading-relaxed">
@@ -217,20 +221,28 @@ export function GuidePanel({ route, doc, goFloor, onStart }: GuidePanelProps) {
                             );
                             return (
                               <th key={f.id} className="p-0 font-normal">
-                                <button
-                                  type="button"
-                                  disabled={keys.length === 0}
-                                  onClick={() => toggleTrials(keys)}
-                                  title={`${f.name}：${t("{floor}の全部の台", { floor: f.name })}`}
-                                  className={cn(
-                                    "block w-6 truncate rounded font-mono text-[10px] hover:bg-accent",
-                                    keys.length > 0 &&
-                                      keys.every((k) => previewCrowd[k]) &&
-                                      "text-primary",
-                                  )}
+                                <Hint
+                                  text={t("{floor}の全部の台", {
+                                    floor: f.name,
+                                  })}
                                 >
-                                  {shortFloors[i]}
-                                </button>
+                                  <Button
+                                    variant="ghost"
+                                    isDisabled={keys.length === 0}
+                                    onPress={() => toggleTrials(keys)}
+                                    aria-label={t("{floor}の全部の台", {
+                                      floor: f.name,
+                                    })}
+                                    className={cn(
+                                      "block h-auto w-6 truncate rounded p-0 font-mono text-[10px] font-normal",
+                                      keys.length > 0 &&
+                                        keys.every((k) => previewCrowd[k]) &&
+                                        "text-primary",
+                                    )}
+                                  >
+                                    {shortFloors[i]}
+                                  </Button>
+                                </Hint>
                               </th>
                             );
                           })}
@@ -242,24 +254,27 @@ export function GuidePanel({ route, doc, goFloor, onStart }: GuidePanelProps) {
                           return (
                             <tr key={r.link}>
                               <th className="p-0 text-left font-normal">
-                                <button
-                                  type="button"
-                                  onClick={() => toggleTrials(keys)}
-                                  title={t("{name}の全部の階", {
+                                <Hint
+                                  text={t("{name}の全部の階", {
                                     name: r.label,
                                   })}
-                                  className={cn(
-                                    "flex items-center gap-1 rounded px-1 py-0.5 whitespace-nowrap hover:bg-accent",
-                                    keys.every((k) => previewCrowd[k]) &&
-                                      "text-primary",
-                                  )}
                                 >
-                                  <ConnectorIcon
-                                    type={r.ct}
-                                    className="size-3.5 shrink-0"
-                                  />
-                                  {r.label}
-                                </button>
+                                  <Button
+                                    variant="ghost"
+                                    onPress={() => toggleTrials(keys)}
+                                    className={cn(
+                                      "h-auto justify-start gap-1 rounded px-1 py-0.5 text-xs font-normal",
+                                      keys.every((k) => previewCrowd[k]) &&
+                                        "text-primary",
+                                    )}
+                                  >
+                                    <ConnectorIcon
+                                      type={r.ct}
+                                      className="size-3.5 shrink-0"
+                                    />
+                                    {r.label}
+                                  </Button>
+                                </Hint>
                               </th>
                               {doc.floors.map((f) => {
                                 const o = r.objs.find((x) => x.floor === f.id);
@@ -275,30 +290,32 @@ export function GuidePanel({ route, doc, goFloor, onStart }: GuidePanelProps) {
                                 const st = previewCrowd[`object:${o.id}`];
                                 return (
                                   <td key={f.id} className="p-0 text-center">
-                                    <button
-                                      type="button"
-                                      aria-pressed={Boolean(st)}
-                                      aria-label={t("{name}（{floor}）", {
+                                    <Hint
+                                      text={t("{name}（{floor}）", {
                                         name: r.label,
                                         floor: f.name,
                                       })}
-                                      title={t("{name}（{floor}）", {
-                                        name: r.label,
-                                        floor: f.name,
-                                      })}
-                                      onClick={() =>
-                                        toggleTrials([`object:${o.id}`])
-                                      }
-                                      className="size-5 rounded border hover:border-primary"
-                                      style={
-                                        st
-                                          ? {
-                                              background: crowdColor(st),
-                                              borderColor: crowdColor(st),
-                                            }
-                                          : undefined
-                                      }
-                                    />
+                                    >
+                                      <Toggle
+                                        isSelected={Boolean(st)}
+                                        aria-label={t("{name}（{floor}）", {
+                                          name: r.label,
+                                          floor: f.name,
+                                        })}
+                                        onChange={() =>
+                                          toggleTrials([`object:${o.id}`])
+                                        }
+                                        className="selected:bg-transparent size-5 rounded border p-0 hover:border-primary hover:bg-transparent"
+                                        style={
+                                          st
+                                            ? {
+                                                background: crowdColor(st),
+                                                borderColor: crowdColor(st),
+                                              }
+                                            : undefined
+                                        }
+                                      />
+                                    </Hint>
                                   </td>
                                 );
                               })}
@@ -335,14 +352,14 @@ export function GuidePanel({ route, doc, goFloor, onStart }: GuidePanelProps) {
                             ? t("混雑：高")
                             : t("混雑：中")}
                       </span>
-                      <button
-                        type="button"
-                        onClick={() => setCrowdTrial(k, undefined)}
+                      <Button
+                        variant="ghost"
+                        onPress={() => setCrowdTrial(k, undefined)}
                         aria-label={t("外す")}
-                        className="shrink-0 text-muted-foreground hover:text-foreground"
+                        className="size-auto shrink-0 p-0 text-muted-foreground hover:bg-transparent hover:text-foreground"
                       >
                         <X className="size-3.5" />
-                      </button>
+                      </Button>
                       {linked.length === 0 && (
                         <span className="basis-full pl-4 text-primary">
                           {t(
@@ -355,13 +372,14 @@ export function GuidePanel({ route, doc, goFloor, onStart }: GuidePanelProps) {
                 })}
               {Object.keys(previewCrowd).length > 0 && (
                 <div className="flex justify-end">
-                  <button
-                    type="button"
-                    onClick={() => setPreviewCrowd({})}
-                    className="h-7 shrink-0 rounded-md border px-2 text-muted-foreground hover:bg-accent hover:text-foreground"
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onPress={() => setPreviewCrowd({})}
+                    className="h-7 shrink-0 px-2 text-xs font-normal text-muted-foreground hover:text-foreground"
                   >
                     {t("すべて外す")}
-                  </button>
+                  </Button>
                 </div>
               )}
             </div>
@@ -412,14 +430,13 @@ export function GuidePanel({ route, doc, goFloor, onStart }: GuidePanelProps) {
                 st.kind === "walk" ? (
                   // biome-ignore lint/suspicious/noArrayIndexKey: 道の手順は順番そのものが意味で、並べ替えない
                   <li key={i}>
-                    <button
-                      type="button"
-                      onClick={() => goFloor(st.floor)}
+                    <Button
+                      variant="outline"
+                      onPress={() => goFloor(st.floor)}
                       className={cn(
-                        "w-full rounded-md border px-2 py-1.5 text-left",
-                        st.floor === doc.activeFloorId
-                          ? "border-primary bg-accent"
-                          : "hover:bg-accent",
+                        "block h-auto w-full px-2 py-1.5 text-left text-xs font-normal whitespace-normal",
+                        st.floor === doc.activeFloorId &&
+                          "border-primary bg-accent",
                       )}
                     >
                       <span className="mr-1 text-muted-foreground">
@@ -429,7 +446,7 @@ export function GuidePanel({ route, doc, goFloor, onStart }: GuidePanelProps) {
                         <b className="mr-1">{floorName(st.floor)}</b>
                       )}
                       {titleOf(st.fromId)} → {titleOf(st.toId)}
-                    </button>
+                    </Button>
                   </li>
                 ) : (
                   // biome-ignore lint/suspicious/noArrayIndexKey: 道の手順は順番そのものが意味で、並べ替えない

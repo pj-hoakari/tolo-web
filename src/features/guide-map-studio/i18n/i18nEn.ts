@@ -243,12 +243,10 @@ export const EN: Record<string, string> = {
   お知らせ: "Notice",
   キャンセル: "Cancel",
 
-  // --- 固定・探す・チェック・見比べる・画像・印刷・保存の失敗 ---
+  // --- 固定・探す・チェック・見比べる・印刷・保存の失敗 ---
   "固定しているので消せません。固定を外してください":
     "It's locked, so it can't be deleted. Unlock it first.",
-  "{floor}を画像で保存しました": "Saved {floor} as an image",
   チェック: "Check",
-  画像で保存: "Save image",
   "全部の階を1ページずつ印刷します（PDF にも保存できます）":
     "Print every floor, one per page (you can also save as PDF)",
   印刷: "Print",
@@ -280,13 +278,7 @@ export const EN: Record<string, string> = {
   "{time}の状態に戻しました（⌘Z で取り消せます）":
     "Restored the state from {time} (undo with ⌘Z)",
   "{name}（{time}）": "{name} ({time})",
-  // --- 画像で保存のメニュー・選択を外す ---
-  "この階だけ（{floor}）": "This floor only ({floor})",
-  表示中の階を1枚の画像にします: "Save the current floor as one image",
-  "全部の階（{n}枚）": "All floors ({n} images)",
-  "階ごとに1枚ずつ、続けて保存します":
-    "Save one image per floor, one after another",
-  "全部の階（{n}枚）を画像で保存しました": "Saved all floors ({n} images)",
+  // --- 選択を外す ---
   "選択を外す（Esc）": "Deselect (Esc)",
   選択を外す: "Deselect",
   // --- 履歴（残す・削除・確認）・誘導プレビューのリセット ---
@@ -342,8 +334,6 @@ export const EN: Record<string, string> = {
   階: "Floor",
   当てはまる場所がありません: "No matching places",
   表示: "Show",
-  "画像を作れませんでした。地図が大きすぎる可能性があります。":
-    "Couldn't create the image. The map may be too large.",
   "保存できる量を超えています。このまま閉じると最後の変更が消えます。「書き出す」でファイルに保存するか、使っていないタブを減らしてください。":
     "This exceeds the space the browser allows. If you close now, your latest changes will be lost. Save a file with “Export”, or remove unused tabs.",
   // --- 定規・座標 ---
@@ -563,4 +553,14 @@ export const EN: Record<string, string> = {
     "The visitors’ screen receives crowd info per graph point and route, and guides around the linked places and zones on the map. Floors, stairs, elevators and so on link automatically to points with the same name. Only for items that couldn’t be linked automatically, select the item on the map and link it here.",
   "名前の同じポイントが無いか、いくつもあって、自動で結び付けられませんでした。階段・エレベーターは混雑を避けて階をまたぐのに使うので、上の「その他」→「つなぎ」で選んでください。":
     "It couldn’t be linked automatically (no point with the same name, or more than one). Stairs and elevators are used to change floors while avoiding crowds, so choose a point in More → Links at the top.",
+  // --- 部品の読み上げ用の名前（タブ・メニュー・切り替え） ---
+  マップのタブのメニュー: "Map tab menu",
+  階のタブのメニュー: "Floor tab menu",
+  階のタブ: "Floor tabs",
+  置く種類: "Kind to place",
+  表示の切り替え: "View mode",
+  結び付けるもの: "What to link",
+  "{floor}の結び付け先": "Link target for {floor}",
+  選んでいる物のメニュー: "Menu for the selected items",
+  知りたいことを入力: "What do you want to know?",
 };

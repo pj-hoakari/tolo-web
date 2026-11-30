@@ -3,9 +3,10 @@
 // 書き出すマップを選ぶ（タブが2つ以上のときだけ出す）
 
 import { Download } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { useI18n } from "../../i18n/i18n";
 import type { StudioPage } from "../../type";
-import { Modal } from "./Modal";
+import { Modal, ModalTitle } from "./Modal";
 
 type ExportPickerDialogProps = {
   pages: StudioPage[];
@@ -24,14 +25,8 @@ export function ExportPickerDialog({
 }: ExportPickerDialogProps) {
   const { t } = useI18n();
   return (
-    <Modal
-      labelledBy="export-picker-title"
-      className="w-full max-w-sm"
-      onClose={onClose}
-    >
-      <h2 id="export-picker-title" className="text-base">
-        {t("どのマップを書き出しますか？")}
-      </h2>
+    <Modal width="sm" onClose={onClose}>
+      <ModalTitle>{t("どのマップを書き出しますか？")}</ModalTitle>
       <p className="mt-1 text-xs text-muted-foreground">
         {t("選んだタブのマップを1つのファイルとして保存します。")}
       </p>
@@ -40,12 +35,12 @@ export function ExportPickerDialog({
           const d = p.doc;
           return (
             <li key={p.id}>
-              <button
-                type="button"
-                // biome-ignore lint/a11y/noAutofocus: 開いたときにフォーカスを中へ移し、Esc で閉じられるようにする（React Aria の Dialog に置き換えるまで）
+              <Button
+                variant="outline"
+                // 表示中のマップから選べるように、そこへフォーカスを置く
                 autoFocus={p.id === activePageId}
-                onClick={() => onPick(p.id)}
-                className="flex w-full items-center gap-3 rounded-md border px-3 py-2.5 text-left hover:bg-accent"
+                onPress={() => onPick(p.id)}
+                className="h-auto w-full justify-start gap-3 px-3 py-2.5 text-left font-normal whitespace-normal"
               >
                 <Download className="size-4 shrink-0 text-muted-foreground" />
                 <span className="min-w-0 flex-1">
@@ -64,19 +59,20 @@ export function ExportPickerDialog({
                     {t("表示中")}
                   </span>
                 )}
-              </button>
+              </Button>
             </li>
           );
         })}
       </ul>
       <div className="mt-4 flex justify-end">
-        <button
-          type="button"
-          onClick={onClose}
-          className="h-8 rounded-md border px-3 text-xs hover:bg-accent"
+        <Button
+          variant="outline"
+          size="sm"
+          onPress={onClose}
+          className="h-8 px-3 text-xs"
         >
           {t("キャンセル")}
-        </button>
+        </Button>
       </div>
     </Modal>
   );

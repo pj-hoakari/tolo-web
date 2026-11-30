@@ -37,7 +37,8 @@ export default async function TenantGuideMapEdit({
               <ManagementNavigation aria-label={t("backLink")}>
                 <ManagementBackLink eventId={eventId} />
               </ManagementNavigation>
-              <h2 className="min-w-0 truncate text-sm font-semibold">
+              {/* 見出しは画面には出さない（地図を広く使う）。読み上げでこのページが何かが分かるように残す */}
+              <h2 className="sr-only">
                 <GuideMapStudioTitle />
               </h2>
             </>

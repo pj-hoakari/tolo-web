@@ -1,0 +1,171 @@
+"use client";
+
+import { useI18n } from "../i18n/i18n";
+import type { Floor, GuideMapDoc, MapObject } from "../type";
+import { twinOn } from "../utils/copyObjects";
+import { dropDanglingStart, uniqueName } from "../utils/editing";
+import { genId, isConnector } from "../utils/guideMapDoc";
+import type { StudioState } from "./useStudioState";
+
+// 階（フロア）の操作：切り替え・追加・名前・複製・並べ替え・削除
+export function useFloorOps(
+  s: StudioState,
+  x: {
+    fitView: (d: GuideMapDoc, floorId?: string, keepZoom?: boolean) => void;
+    confirm: (
+      message: string,
+      options: { confirmLabel: string; destructive?: boolean },
+    ) => Promise<boolean>;
+  },
+) {
+  const { doc, setDoc, setSelectedIds, setFloorMenu, setShowInfo, setNotice } =
+    s;
+  const { fitView, confirm } = x;
+  const { t } = useI18n();
+  // --- フロア操作 ---
+  const goFloor = (id: string, d0: GuideMapDoc = doc) => {
+    setDoc((d) => ({ ...d, activeFloorId: id }));
+    setSelectedIds([]);
+    setShowInfo(false);
+    // 階ごとに中身の位置が違っても見えるよう、拡大率はそのままで中身を真ん中に寄せる
+    fitView(d0, id, true);
+  };
+  const addFloor = () => {
+    // いちばん上の「〇F」の次の番号にする（階の数から決めると、途中の階を消したあとで名前がかぶる）
+    const top = Math.max(
+      0,
+      ...doc.floors.map((x) =>
+        Number(/^(\d+)F$/i.exec(x.name.normalize("NFKC"))?.[1] ?? 0),
+      ),
+    );
+    const f: Floor = {
+      id: genId("f"),
+      name: uniqueName(
+        `${Math.max(top, doc.floors.length) + 1}F`,
+        doc.floors.map((x) => x.name),
+        (n) => `${Math.max(top, doc.floors.length) + n}F`,
+      ),
+    };
+    setDoc((d) => {
+      // 既存の階移動ポイント（link ごとに1つ）を新しい階の同じ位置にも置く
+      const seen = new Set<string>();
+      const twins: MapObject[] = [];
+      for (const o of d.objects) {
+        if (!isConnector(o) || seen.has(o.link)) continue;
+        seen.add(o.link);
+        twins.push(twinOn(o, f));
+      }
+      return {
+        ...d,
+        floors: [...d.floors, f],
+        activeFloorId: f.id,
+        objects: [...d.objects, ...twins],
+      };
+    });
+    setSelectedIds([]);
+  };
+  const renameFloor = (id: string, name: string) =>
+    setDoc((d) => ({
+      ...d,
+      floors: d.floors.map((f) => (f.id === id ? { ...f, name } : f)),
+    }));
+  // フロアを複製：上にある項目もまるごとコピーして、元の階のすぐ後ろ（右）に入れる。
+  // 階段・エレベーター等は全フロア共通なので、同じ link の分身として置く（新しい階ともつながる）。
+  const duplicateFloor = (id: string) => {
+    const src = doc.floors.find((f) => f.id === id);
+    if (!src) return;
+    const used = doc.floors.map((f) => f.name);
+    const copy: Floor = {
+      ...src,
+      id: genId("f"),
+      name: uniqueName(t("{name}（コピー）", { name: src.name }), used, (n) =>
+        t("{name}（コピー{n}）", { name: src.name, n }),
+      ),
+    };
+    const clones: MapObject[] = doc.objects
+      .filter((o) => o.floor === id)
+      .map((o) => ({
+        ...structuredClone(o),
+        id: genId(isConnector(o) ? "c" : o.kind[0]),
+        floor: copy.id,
+      }));
+    setDoc((d) => {
+      const i = d.floors.findIndex((f) => f.id === id);
+      const floors = [
+        ...d.floors.slice(0, i + 1),
+        copy,
+        ...d.floors.slice(i + 1),
+      ];
+      return {
+        ...d,
+        floors,
+        activeFloorId: copy.id,
+        objects: [...d.objects, ...clones],
+      };
+    });
+    setSelectedIds([]);
+    setFloorMenu(null);
+  };
+  // フロアの順番を変える（to＝入れたい位置。並びはタブの左→右）
+  const moveFloor = (id: string, to: number) => {
+    setDoc((d) => {
+      const from = d.floors.findIndex((f) => f.id === id);
+      if (from < 0) return d;
+      const floors = [...d.floors];
+      const [f] = floors.splice(from, 1);
+      floors.splice(
+        Math.max(0, Math.min(floors.length, to > from ? to - 1 : to)),
+        0,
+        f,
+      );
+      return floors.every((x, i) => x === d.floors[i]) ? d : { ...d, floors };
+    });
+    setFloorMenu(null);
+    // エスカレーターの上り・下りは「タブの右＝上の階」で決まるので、並びを変えたら向きが逆になることがある
+    if (
+      doc.objects.some(
+        (o) =>
+          isConnector(o) &&
+          o.connector === "escalator" &&
+          o.direction &&
+          o.direction !== "both",
+      )
+    ) {
+      setNotice(
+        t(
+          "階の並びを変えました。エスカレーターの上り・下りは並びで決まるので、向きを確かめてください",
+        ),
+      );
+    }
+  };
+  const deleteFloor = async (id: string) => {
+    setFloorMenu(null);
+    if (doc.floors.length <= 1) return;
+    const name = doc.floors.find((f) => f.id === id)?.name ?? "";
+    if (
+      !(await confirm(
+        t("「{name}」と、その階の項目を削除します。よろしいですか？", { name }),
+        { confirmLabel: t("削除する"), destructive: true },
+      ))
+    )
+      return;
+    setDoc((d) => {
+      const floors = d.floors.filter((f) => f.id !== id);
+      return dropDanglingStart({
+        ...d,
+        floors,
+        activeFloorId: d.activeFloorId === id ? floors[0].id : d.activeFloorId,
+        objects: d.objects.filter((o) => o.floor !== id),
+      });
+    });
+    setSelectedIds([]);
+  };
+  return {
+    goFloor,
+    addFloor,
+    renameFloor,
+    duplicateFloor,
+    moveFloor,
+    deleteFloor,
+  };
+}

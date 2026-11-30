@@ -1,0 +1,142 @@
+"use client";
+
+import * as React from "react";
+import { Tab, TabList } from "@/components/ui/tabs";
+import { cn } from "@/lib/utils";
+import { FloorNameInput } from "./Fields";
+
+// エクセルのシートのようなタブの並び（tolo-web の Tabs）。マップのタブと階のタブで使う。
+//  - 押す・矢印キーで移って Enter：そのタブを表示する（選ぶのは外側の <Tabs> が受け持つ）
+//  - ドラッグで並べ替え・ダブルクリックで名前を変更・右クリックでメニュー（タブの中の文字で受け取る）
+//  - 名前を変えている間は、タブの中に入力欄を出す（入力欄の中のキーでは、タブは切り替わらない）
+
+export type SheetTab = {
+  id: string;
+  name: string;
+  /** 名前の後ろに付ける印（道案内が通る階など） */
+  extra?: React.ReactNode;
+  className?: string;
+  style?: React.CSSProperties;
+};
+
+export function SheetTabList({
+  label,
+  tabs,
+  editingId,
+  editable = true,
+  hint,
+  inputLabel,
+  maxLength,
+  onEdit,
+  onRename,
+  onMove,
+  onMenu,
+  className,
+  tabClassName,
+  inputClassName,
+}: {
+  /** 読み上げ用の名前（タブの並び） */
+  label: string;
+  tabs: SheetTab[];
+  /** 名前を変えているタブ */
+  editingId: string | null;
+  /** 並べ替え・名前の変更・メニューを使えるか（プレビュー中は使えない） */
+  editable?: boolean;
+  /** マウスを重ねたときの説明 */
+  hint?: string;
+  /** 名前の入力欄の読み上げ用の名前 */
+  inputLabel?: string;
+  maxLength?: number;
+  /** 名前の変更を始める・終える（null） */
+  onEdit: (id: string | null) => void;
+  onRename: (id: string, name: string) => void;
+  /** 指定した位置の前へ移す */
+  onMove: (id: string, to: number) => void;
+  onMenu: (x: number, y: number, id: string) => void;
+  className?: string;
+  /** タブの見た目（選んでいるときは selected: で書く） */
+  tabClassName?: string;
+  inputClassName?: string;
+}) {
+  // 並べ替え（ドラッグ中）。to＝入れる位置
+  const [drag, setDrag] = React.useState<{
+    id: string;
+    to: number | null;
+  } | null>(null);
+  return (
+    <TabList
+      aria-label={label}
+      className={cn(
+        "studio-thin-scroll h-auto items-center justify-start gap-1 overflow-x-auto rounded-none bg-transparent p-0 text-inherit",
+        className,
+      )}
+    >
+      {tabs.map((tab, i) => (
+        <Tab
+          key={tab.id}
+          id={tab.id}
+          className={cn(
+            "selected:shadow-none relative shrink-0 p-0 font-normal whitespace-nowrap",
+            tabClassName,
+            tab.className,
+            drag?.id === tab.id && "opacity-40",
+            // 入れる位置の目印（タブの左／右に縦線）
+            drag &&
+              drag.to === i &&
+              "before:absolute before:top-0 before:-left-1 before:h-full before:w-0.5 before:rounded before:bg-primary",
+            drag &&
+              drag.to === i + 1 &&
+              i === tabs.length - 1 &&
+              "after:absolute after:top-0 after:-right-1 after:h-full after:w-0.5 after:rounded after:bg-primary",
+          )}
+          style={tab.style}
+        >
+          {editingId === tab.id ? (
+            <FloorNameInput
+              name={tab.name}
+              label={inputLabel}
+              maxLength={maxLength}
+              autoFocus
+              onCommit={(name) => onRename(tab.id, name)}
+              onDone={() => onEdit(null)}
+              className={inputClassName}
+            />
+          ) : (
+            // biome-ignore lint/a11y/noStaticElementInteractions: マウスでの並べ替え・名前の変更・メニュー（キーボードでは、タブを選んでから右クリックのメニューと同じことを上の帯でできる）
+            <span
+              draggable={editable}
+              title={editable ? hint : undefined}
+              onDragStart={(e) => {
+                e.dataTransfer.setData("text/plain", tab.id);
+                e.dataTransfer.effectAllowed = "move";
+                setDrag({ id: tab.id, to: null });
+              }}
+              onDragOver={(e) => {
+                if (!drag) return;
+                e.preventDefault();
+                const r = e.currentTarget.getBoundingClientRect();
+                const to = e.clientX < r.left + r.width / 2 ? i : i + 1;
+                if (drag.to !== to) setDrag({ ...drag, to });
+              }}
+              onDrop={(e) => {
+                e.preventDefault();
+                if (drag && drag.to !== null) onMove(drag.id, drag.to);
+                setDrag(null);
+              }}
+              onDragEnd={() => setDrag(null)}
+              onDoubleClick={() => editable && onEdit(tab.id)}
+              onContextMenu={(e) => {
+                e.preventDefault();
+                if (editable) onMenu(e.clientX, e.clientY, tab.id);
+              }}
+              className="flex h-full min-w-0 items-center gap-1 px-3"
+            >
+              <span className="truncate">{tab.name}</span>
+              {tab.extra}
+            </span>
+          )}
+        </Tab>
+      ))}
+    </TabList>
+  );
+}

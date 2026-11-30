@@ -3,6 +3,7 @@
 import { Check, Download, Redo2, Undo2, UploadCloud } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "../../i18n/i18n";
+import { Hint } from "../parts/Hint";
 
 // 上の帯の右側：元に戻す／やり直し・tolo-web に保存・ファイルに書き出す
 export function SaveActions({
@@ -33,26 +34,30 @@ export function SaveActions({
   return (
     <>
       <div className="flex items-center">
-        <button
-          type="button"
-          onClick={onUndo}
-          disabled={!canUndo}
-          title={t("元に戻す（⌘Z）")}
-          aria-label={t("元に戻す")}
-          className="flex size-8 items-center justify-center rounded-md hover:bg-accent disabled:opacity-35"
-        >
-          <Undo2 className="size-4" />
-        </button>
-        <button
-          type="button"
-          onClick={onRedo}
-          disabled={!canRedo}
-          title={t("やり直し（⌘⇧Z）")}
-          aria-label={t("やり直し")}
-          className="flex size-8 items-center justify-center rounded-md hover:bg-accent disabled:opacity-35"
-        >
-          <Redo2 className="size-4" />
-        </button>
+        <Hint text={t("元に戻す（⌘Z）")}>
+          <Button
+            variant="ghost"
+            size="icon"
+            onPress={onUndo}
+            isDisabled={!canUndo}
+            aria-label={t("元に戻す")}
+            className="size-8 disabled:opacity-35"
+          >
+            <Undo2 className="size-4" />
+          </Button>
+        </Hint>
+        <Hint text={t("やり直し（⌘⇧Z）")}>
+          <Button
+            variant="ghost"
+            size="icon"
+            onPress={onRedo}
+            isDisabled={!canRedo}
+            aria-label={t("やり直し")}
+            className="size-8 disabled:opacity-35"
+          >
+            <Redo2 className="size-4" />
+          </Button>
+        </Hint>
       </div>
       <Button
         variant="outline"
@@ -79,10 +84,9 @@ export function SaveActions({
           </>
         )}
       </Button>
-      <button
-        type="button"
-        onClick={onExport}
-        className="inline-flex h-8 min-w-[6.5rem] shrink-0 items-center justify-center gap-1.5 rounded-md bg-primary px-3.5 text-sm font-medium tracking-[0.04em] text-primary-foreground"
+      <Button
+        onPress={onExport}
+        className="h-8 min-w-[6.5rem] shrink-0 gap-1.5 px-3.5 tracking-[0.04em]"
       >
         {exportDone ? (
           <>
@@ -107,7 +111,7 @@ export function SaveActions({
             {t("書き出す")}
           </>
         )}
-      </button>
+      </Button>
     </>
   );
 }
