@@ -19,9 +19,8 @@ import { Link } from "@/components/ui/link";
 import { Toggle, ToggleButtonGroup } from "@/components/ui/toggle";
 import { matchesSearch } from "@/lib/matchesSearch";
 import { ListFilters } from "../components/ListFilters";
-import { ManagementBreadcrumb } from "../components/ManagementBreadcrumb";
 import { ManagementMain } from "../components/ManagementShell";
-import { managementPath, tenantManagementPath } from "../routes";
+import { eventTenantManagementPath, managementPath } from "../routes";
 import { ArchiveEventDialog } from "./ArchiveEventDialog";
 import { CreateEventForm } from "./CreateEventForm";
 import { EventId } from "./EventId";
@@ -163,14 +162,6 @@ export function TenantEvents({ tenantId }: Props) {
         </div>
       </aside>
       <ManagementMain data-management-events>
-        <div className="border-b border-border px-4 sm:px-6">
-          <ManagementBreadcrumb
-            label={t("overview.breadcrumb")}
-            workspace={t("overview.workspace")}
-            tenantTitle={t("overview.title")}
-            current={t("pageTitle")}
-          />
-        </div>
         <div className="flex justify-end border-b border-border px-4 py-3 lg:hidden">
           <CreateEventForm tenantId={tenantId} onCreated={handleCreated} />
         </div>
@@ -404,7 +395,7 @@ export function TenantEvents({ tenantId }: Props) {
                   </div>
                   <div className="grid grid-cols-[minmax(0,1fr)_2.75rem] items-center gap-2 lg:grid-cols-[minmax(0,1fr)_2.5rem]">
                     <Link
-                      href={tenantManagementPath}
+                      href={eventTenantManagementPath(event.eventId)}
                       onPress={rememberList}
                       variant="outline"
                       size="sm"

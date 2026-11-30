@@ -62,6 +62,14 @@
     "invalid": "Choose an event type and enter a history window of at least 1 day."
   },
   "TenantManagement": {
+    "eventWorkspace": {
+      "backToTenant": "Back to tenant management",
+      "unavailable": "This event is unavailable.",
+      "settings": "Event settings and route map",
+      "graph": "Edit route map",
+      "staff": "Event staff management",
+      "guest": "Open guest page"
+    },
     "overview": {
       "eventsLink": "Event page",
       "devicesLink": "Device management",

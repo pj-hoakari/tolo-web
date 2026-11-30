@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { useParams, usePathname } from "next/navigation";
 import { eventListPath, managementHomePath } from "../routes";
 
 export function ManagementHomeTitle({
@@ -11,7 +11,8 @@ export function ManagementHomeTitle({
   workspaceTitle: string;
 }) {
   const pathname = usePathname();
-  if (pathname === managementHomePath) return null;
+  const { eventId } = useParams<{ eventId?: string }>();
+  if (pathname === managementHomePath || eventId) return null;
   const onEventList = pathname === eventListPath;
 
   if (!onEventList) {

@@ -23,7 +23,8 @@ export async function ManagementHeader({
       <div className="flex min-w-0 flex-1 basis-48 flex-col items-start gap-2">
         <div className="flex min-w-0 items-center gap-2">
           <ManagementBackButton
-            label={tManagement("back")}
+            listLabel={t("list.backToList")}
+            tenantLabel={t("eventWorkspace.backToTenant")}
             tenantId={tenantId}
             staff={staff}
           />

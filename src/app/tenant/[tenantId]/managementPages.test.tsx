@@ -6,7 +6,9 @@ import type { Viewer } from "@/server/auth";
 import { IntlTestProvider } from "@/test/IntlTestProvider";
 import TenantGraphEdit from "./(management)/event/[eventId]/management/graph/edit/page";
 import TenantGuideMapEdit from "./(management)/event/[eventId]/management/guide-map/edit/page";
+import EventMembers from "./(management)/event/[eventId]/management/members/page";
 import TenantManagement from "./(management)/event/[eventId]/management/page";
+import EventTenantManagement from "./(management)/event/[eventId]/management/tenant/page";
 import TenantObservationDevices from "./(management)/event/[eventId]/observation/page";
 import TenantDevices from "./(management)/management/devices/page";
 import ManagementHome from "./(management)/management/home/page";
@@ -49,6 +51,8 @@ it.each([
   ["/management/tenant", () => TenantOverview({ params })],
   ["/management/members", () => TenantMemberManagement({ params })],
   ["/event/e1/management", () => TenantManagement({ params })],
+  ["/event/e1/management/tenant", () => EventTenantManagement({ params })],
+  ["/event/e1/management/members", () => EventMembers({ params })],
   ["/event/e1/management/graph/edit", () => TenantGraphEdit({ params })],
   ["/event/e1/management/guide-map/edit", () => TenantGuideMapEdit({ params })],
   [
@@ -67,6 +71,23 @@ it.each([
     expect(getURLFromRedirectError(interrupt as never)).toBe(
       `/auth/login?return=${encodeURIComponent(path)}`,
     );
+  },
+);
+
+it.each([EventTenantManagement, EventMembers])(
+  "refuses the event workspace when the tenant's event grant is unavailable",
+  async (render) => {
+    signInAsStaff();
+    const eventId = "0000000000000002";
+    accessToken.mockRejectedValue(new Error("no event grant"));
+    await expect(
+      render({ params: Promise.resolve({ tenantId, eventId }) }),
+    ).rejects.toMatchObject({ digest: "NEXT_HTTP_ERROR_FALLBACK;404" });
+    expect(accessToken).toHaveBeenCalledWith(expect.any(Headers), tenantId, {
+      type: "event_access",
+      client: "console",
+      eventId,
+    });
   },
 );
 

@@ -62,6 +62,14 @@
     "invalid": "请选择活动类型，并输入 1 天以上的历史期间。"
   },
   "TenantManagement": {
+    "eventWorkspace": {
+      "backToTenant": "返回租户管理",
+      "unavailable": "无法显示此活动。",
+      "settings": "活动设置和路线图",
+      "graph": "编辑路线图",
+      "staff": "活动人员管理",
+      "guest": "打开访客页面"
+    },
     "overview": {
       "eventsLink": "活动页面",
       "devicesLink": "设备管理",

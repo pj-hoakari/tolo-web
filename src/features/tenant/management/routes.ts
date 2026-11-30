@@ -14,6 +14,14 @@ export function managementPath(eventId: string): string {
   return `/event/${eventId}/management`;
 }
 
+export function eventTenantManagementPath(eventId: string): string {
+  return `${managementPath(eventId)}/tenant`;
+}
+
+export function eventMembersPath(eventId: string): string {
+  return `${managementPath(eventId)}/members`;
+}
+
 /** グラフの編集ページ */
 export function graphEditPath(eventId: string): string {
   return `${managementPath(eventId)}/graph/edit`;

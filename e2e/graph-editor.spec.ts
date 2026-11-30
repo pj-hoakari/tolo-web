@@ -43,15 +43,15 @@ test.beforeEach(async ({ page }) => {
   await expect(booth(page)).toBeVisible();
 });
 
-test("直接開いたグラフ編集画面から共通ボタンで管理ページに戻る", async ({
+test("直接開いたグラフ編集画面から共通ボタンでテナント管理に戻る", async ({
   page,
 }) => {
-  await page.getByRole("button", { name: "戻る", exact: true }).click();
-  await expect(page).toHaveURL("/event/test/management");
+  await page.getByRole("button", { name: "テナント管理へ戻る" }).click();
+  await expect(page).toHaveURL("/event/test/management/tenant");
   await expect(
     page.getByRole("heading", {
-      level: 2,
-      name: "0123456789abcdef 管理ページ",
+      level: 1,
+      name: "テナント管理",
     }),
   ).toBeVisible();
 });

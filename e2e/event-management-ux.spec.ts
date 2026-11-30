@@ -53,11 +53,14 @@ test("管理リンクはメニューを開かずキーボードでテナント�
     name: "管理",
     exact: true,
   });
-  await expect(manage).toHaveAttribute("href", "/management/tenant");
+  await expect(manage).toHaveAttribute(
+    "href",
+    "/event/0000000000000002/management/tenant",
+  );
   await expect(manage).not.toHaveAttribute("aria-haspopup", /.+/);
   await manage.focus();
   await manage.press("Enter");
-  await expect(page).toHaveURL("/management/tenant");
+  await expect(page).toHaveURL("/event/0000000000000002/management/tenant");
   await expect(
     page.getByRole("heading", { name: "テナント管理", exact: true }),
   ).toBeVisible();
@@ -79,7 +82,7 @@ test.describe("英語のスマートフォン表示", () => {
     });
     await expect(manage).toBeInViewport({ ratio: 1 });
     await manage.tap();
-    await expect(page).toHaveURL("/management/tenant");
+    await expect(page).toHaveURL("/event/0000000000000002/management/tenant");
   });
 });
 
@@ -141,10 +144,10 @@ for (const way of ["history", "button"] as const) {
     await event.scrollIntoViewIfNeeded();
     const y = await page.evaluate(() => window.scrollY);
     expect(y).toBeGreaterThan(500);
-    await event.getByRole("link", { name: "Event 35", exact: true }).click();
-    await expect(page).toHaveURL("/event/0000000000000023/management");
+    await event.getByRole("link", { name: "管理", exact: true }).click();
+    await expect(page).toHaveURL("/event/0000000000000023/management/tenant");
     if (way === "history") await page.goBack();
-    else await page.getByRole("button", { name: "戻る", exact: true }).click();
+    else await page.getByRole("button", { name: "イベント一覧に戻る" }).click();
     await expect(search(page)).toHaveValue("Event");
     await expect(archived(page)).toBeChecked();
     expect(new URL(page.url()).searchParams.get("status")).toBe("open");
@@ -174,7 +177,9 @@ test("不正な状態の直接URLは既定値になり、戻り先は外部ホ�
     window.location.replace("/event/0000000000000001/management"),
   );
   await expect(page).toHaveURL("/event/0000000000000001/management");
-  await page.getByRole("button", { name: "戻る", exact: true }).click();
+  await page.getByRole("button", { name: "テナント管理へ戻る" }).click();
+  await expect(page).toHaveURL("/event/0000000000000001/management/tenant");
+  await page.getByRole("button", { name: "イベント一覧に戻る" }).click();
   await expect(page).toHaveURL("/management?status=open");
 });
 

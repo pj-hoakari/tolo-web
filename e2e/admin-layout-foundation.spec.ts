@@ -54,13 +54,11 @@ for (const width of [320, 768, 1440]) {
           header.getByRole("heading", { name: "イベント管理" }),
         ).toBeVisible();
       }
-      const back = header.getByRole("button", { name: "戻る", exact: true });
-      if (path === "/management/home") {
+      const back = header.getByRole("button", { name: /戻る$/ });
+      if (path === "/management/home" || path === "/management") {
         await expect(back).toHaveCount(0);
       } else {
-        await expect(
-          page.getByRole("button", { name: "戻る", exact: true }),
-        ).toHaveCount(1);
+        await expect(back).toHaveCount(1);
         await expect(back).toBeInViewport({ ratio: 1 });
         const buttonBox = await back.boundingBox();
         const headerBox = await header.boundingBox();
@@ -140,7 +138,9 @@ test("同一テナント内でイベントを変えても、現在位置とリ�
   await header.evaluate((banner) =>
     banner.setAttribute("data-layout-instance", "existing"),
   );
-  await header.getByRole("button", { name: "戻る", exact: true }).click();
+  await header.getByRole("button", { name: "テナント管理へ戻る" }).click();
+  await expect(page).toHaveURL(`${firstEvent}/management/tenant`);
+  await header.getByRole("button", { name: "イベント一覧に戻る" }).click();
   await shell.getByRole("link", { name: "Event B", exact: true }).click();
   await expect(page).toHaveURL(`${secondEvent}/management`);
   await expect(header).toHaveAttribute("data-layout-instance", "existing");
@@ -155,7 +155,9 @@ test("同一テナント内でイベントを変えても、現在位置とリ�
   ).toBeVisible();
   await expect(
     shell.getByRole("link", { name: "管理ページ", exact: true }),
-  ).toHaveAttribute("href", `${secondEvent}/management`);
+  ).toHaveCount(0);
+  await header.getByRole("button", { name: "テナント管理へ戻る" }).click();
+  await expect(page).toHaveURL(`${secondEvent}/management/tenant`);
 });
 
 test("ゲストルートと解決できないテナントには管理レイアウトが表示されない", async ({

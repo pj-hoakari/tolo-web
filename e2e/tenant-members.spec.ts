@@ -38,7 +38,7 @@ test("テナント管理からイベント管理とメンバー管理を開く",
   await expect(
     page.getByRole("link", { name: "メンバー管理", exact: true }),
   ).toHaveCount(0);
-  await page.getByRole("link", { name: "テナント管理", exact: true }).click();
+  await page.goto("/management/tenant");
   await expect(page).toHaveURL("/management/tenant");
   await expect(
     page.getByRole("heading", { name: "テナント管理", exact: true }),
