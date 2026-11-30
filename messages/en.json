@@ -25,6 +25,7 @@
     "system": "System"
   },
   "Management": {
+    "back": "Back",
     "title": "{tenantId} Management",
     "graphEditTitle": "{tenantId} Route diagram editor",
     "backLink": "Back to management",

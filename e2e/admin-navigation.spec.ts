@@ -12,8 +12,7 @@ for (const { name, viewport, locale, labels } of [
     locale: "ja-JP",
     labels: {
       edit: "案内マップを編集",
-      management: "管理ページへ戻る",
-      devices: "観測デバイス管理へ戻る",
+      back: "戻る",
       code: "解除コード",
       confirmation: "解除コード（確認）",
       unlock: "設定して解除",
@@ -25,8 +24,7 @@ for (const { name, viewport, locale, labels } of [
     locale: "en-US",
     labels: {
       edit: "Edit guide map",
-      management: "Back to management",
-      devices: "Back to observation devices",
+      back: "Back",
       code: "Unlock code",
       confirmation: "Unlock code (confirmation)",
       unlock: "Set and unlock",
@@ -50,7 +48,9 @@ for (const { name, viewport, locale, labels } of [
       await editLink.click();
       await expect(page).toHaveURL(`${management}/guide-map/edit`);
 
-      await page.getByRole("link", { name: labels.management }).click();
+      await page
+        .getByRole("button", { name: labels.back, exact: true })
+        .click();
       await expect(page).toHaveURL(management);
     });
 
@@ -66,10 +66,59 @@ for (const { name, viewport, locale, labels } of [
         .fill("1234");
       await page.getByRole("button", { name: labels.unlock }).click();
 
-      const backLink = page.getByRole("link", { name: labels.devices });
-      await expect(backLink).toBeInViewport({ ratio: 1 });
-      await backLink.click();
+      const back = page.getByRole("button", { name: labels.back, exact: true });
+      await expect(back).toBeInViewport({ ratio: 1 });
+      await back.click();
       await expect(page).toHaveURL(devices);
     });
   });
 }
+
+test("パンくずと共通ボタンで、再読み込み後も実際の閲覧順に戻る", async ({
+  page,
+}) => {
+  const back = page.getByRole("button", { name: "戻る", exact: true });
+  const breadcrumb = page.getByRole("navigation", { name: "パンくずリスト" });
+  await page.goto("/management?status=open");
+  await expect(breadcrumb.getByRole("listitem")).toHaveText([
+    "テナント管理",
+    "管理画面",
+    "イベント管理",
+  ]);
+  await breadcrumb.getByRole("link", { name: "テナント管理" }).click();
+  await page.getByRole("link", { name: "メンバー管理", exact: true }).click();
+  await expect(breadcrumb.getByRole("listitem")).toHaveText([
+    "テナント管理",
+    "管理画面",
+    "メンバー管理",
+  ]);
+  await page.reload();
+  await back.click();
+  await expect(page).toHaveURL("/management/tenant");
+  await back.click();
+  await expect(page).toHaveURL("/management?status=open");
+  await page.goForward();
+  await expect(page).toHaveURL("/management/tenant");
+});
+
+test("外部サイトと別テナントの履歴を使わず親画面に戻る", async ({ page }) => {
+  const back = page.getByRole("button", { name: "戻る", exact: true });
+  for (const url of [
+    "https://external.example/",
+    "http://other.localhost:3100/management",
+  ]) {
+    await page.route(url, (route) => route.fulfill({ body: "Previous site" }));
+    await page.goto(url);
+    await page.goto("/management/members");
+    await back.click();
+    await expect(page).toHaveURL("/management/tenant");
+    await expect(back).toBeDisabled();
+  }
+});
+
+test("履歴のないテナント概要では戻るボタンが無効になる", async ({ page }) => {
+  await page.goto("/management/tenant");
+  await expect(
+    page.getByRole("button", { name: "戻る", exact: true }),
+  ).toBeDisabled();
+});

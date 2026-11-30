@@ -199,7 +199,7 @@ test.describe("画面ロック", () => {
     expect(reached).not.toContain("アプリをインストール");
     expect(reached).not.toContain("言語を切り替え");
     expect(reached).not.toContain("テーマを切り替え");
-    expect(reached).not.toContain("イベント一覧に戻る");
+    expect(reached).not.toContain("戻る");
     expect(reached).not.toContain("メンバー管理");
     expect(reached).not.toContain("画面の常時点灯");
   });

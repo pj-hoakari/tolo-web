@@ -162,7 +162,7 @@ test("URLの条件を再読込・戻る・進むでも維持し、条件を個�
   );
 });
 
-for (const way of ["history", "link"] as const) {
+for (const way of ["history", "button"] as const) {
   test(`個別管理画面から ${way} で戻ると条件と閲覧位置が復元される`, async ({
     page,
   }) => {
@@ -191,7 +191,7 @@ for (const way of ["history", "link"] as const) {
       .click();
     await expect(page).toHaveURL("/event/0000000000000023/management");
     if (way === "history") await page.goBack();
-    else await page.getByRole("link", { name: "イベント一覧に戻る" }).click();
+    else await page.getByRole("button", { name: "戻る", exact: true }).click();
     await expect(search(page)).toHaveValue("Event");
     await expect(archived(page)).toBeChecked();
     expect(new URL(page.url()).searchParams.get("status")).toBe("open");
@@ -217,10 +217,12 @@ test("不正な状態の直接URLは既定値になり、戻り先は外部ホ�
       }),
     ),
   );
-  await page.goto("/event/0000000000000001/management");
-  await expect(
-    page.getByRole("link", { name: "イベント一覧に戻る" }),
-  ).toHaveAttribute("href", "/management?status=open");
+  await page.evaluate(() =>
+    window.location.replace("/event/0000000000000001/management"),
+  );
+  await expect(page).toHaveURL("/event/0000000000000001/management");
+  await page.getByRole("button", { name: "戻る", exact: true }).click();
+  await expect(page).toHaveURL("/management?status=open");
 });
 
 test("未作成の案内から作成でき、作成通知が重複せず次の操作へ進める", async ({

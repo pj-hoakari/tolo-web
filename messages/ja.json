@@ -25,6 +25,7 @@
     "system": "システム"
   },
   "Management": {
+    "back": "戻る",
     "title": "{tenantId} 管理ページ",
     "graphEditTitle": "{tenantId} ルート図編集",
     "backLink": "管理ページへ戻る",

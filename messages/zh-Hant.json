@@ -25,6 +25,7 @@
     "system": "跟隨系統"
   },
   "Management": {
+    "back": "返回",
     "title": "{tenantId} 管理頁面",
     "graphEditTitle": "{tenantId} 路徑圖編輯",
     "backLink": "返回管理頁面",

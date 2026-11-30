@@ -180,7 +180,7 @@ test("navigation uses the current page's installation guide and appinstalled hid
   await page.getByRole("link", { name: "グラフを編集" }).click();
   await expect(page).toHaveURL("/event/test/management/graph/edit");
   await expect(installButton(page)).toHaveCount(0);
-  await page.getByRole("link", { name: "管理ページへ戻る" }).click();
+  await page.getByRole("button", { name: "戻る", exact: true }).click();
   await expect(page).toHaveURL("/event/test/management");
   await installButton(page).click();
   const dialog = page.getByRole("dialog", { name: ja.PwaInstall.title });
@@ -308,7 +308,7 @@ test.describe("online standalone app", () => {
       .getByRole("textbox", { name: "ラベル（日本語）" })
       .fill("PWA ブース");
     await expect(booth).toContainText("PWA ブース");
-    await page.getByRole("link", { name: "管理ページへ戻る" }).click();
+    await page.getByRole("button", { name: "戻る", exact: true }).click();
     await expect(page).toHaveURL("/event/test/management");
   });
 

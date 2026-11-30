@@ -43,8 +43,10 @@ test.beforeEach(async ({ page }) => {
   await expect(booth(page)).toBeVisible();
 });
 
-test("管理ページへ戻るリンクを押すと管理ページに移動する", async ({ page }) => {
-  await page.getByRole("link", { name: "管理ページへ戻る" }).click();
+test("直接開いたグラフ編集画面から共通ボタンで管理ページに戻る", async ({
+  page,
+}) => {
+  await page.getByRole("button", { name: "戻る", exact: true }).click();
   await expect(page).toHaveURL("/event/test/management");
   await expect(
     page.getByRole("heading", {

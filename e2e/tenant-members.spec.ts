@@ -25,7 +25,7 @@ const open = async (page: Page, overrides?: MockOverrides) => {
   await expect(
     page.getByRole("heading", {
       level: 2,
-      name: "0123456789abcdef メンバー管理",
+      name: "メンバー管理",
     }),
   ).toBeVisible();
 };

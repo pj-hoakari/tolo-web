@@ -51,10 +51,20 @@ for (const width of [320, 768, 1440]) {
         await expect(
           header.getByRole("heading", { name: "イベント管理" }),
         ).toBeVisible();
-        await expect(
-          header.getByRole("link", { name: "イベント一覧に戻る" }),
-        ).toHaveCount(0);
       }
+      const back = header.getByRole("button", { name: "戻る", exact: true });
+      await expect(
+        page.getByRole("button", { name: "戻る", exact: true }),
+      ).toHaveCount(1);
+      await expect(back).toBeInViewport({ ratio: 1 });
+      const buttonBox = await back.boundingBox();
+      const headerBox = await header.boundingBox();
+      expect(buttonBox?.width).toBe(44);
+      expect(buttonBox?.height).toBe(44);
+      if (!buttonBox || !headerBox)
+        throw new Error("Back button or header is missing");
+      expect(buttonBox.x - headerBox.x).toBe(width >= 640 ? 24 : 16);
+      expect(buttonBox.y - headerBox.y).toBe(16);
       const membersLink = page.getByRole("link", {
         name: "メンバー管理",
         exact: true,
@@ -95,9 +105,6 @@ for (const width of [320, 768, 1440]) {
         .toBeLessThanOrEqual(0);
       if (path.endsWith("guide-map/edit")) {
         await expect(
-          page.getByRole("link", { name: "管理ページへ戻る" }),
-        ).toBeInViewport({ ratio: 1 });
-        await expect(
           page.getByRole("button", { name: "保存", exact: true }),
         ).toBeInViewport({ ratio: 1 });
       }
@@ -107,13 +114,6 @@ for (const width of [320, 768, 1440]) {
         await expect(
           page.getByRole("button", { name: "保存", exact: true }),
         ).toBeInViewport({ ratio: 1 });
-      }
-      if (path.startsWith("/event/")) {
-        const back = header.getByRole("link", { name: "イベント一覧に戻る" });
-        await expect(back.locator("svg")).toBeVisible();
-        await expect(back).toHaveText("");
-        await back.click();
-        await expect(page).toHaveURL("/management");
       }
     }
   });
@@ -134,7 +134,7 @@ test("同一テナント内でイベントを変えても、現在位置とリ�
   await header.evaluate((banner) =>
     banner.setAttribute("data-layout-instance", "existing"),
   );
-  await header.getByRole("link", { name: "イベント一覧に戻る" }).click();
+  await header.getByRole("button", { name: "戻る", exact: true }).click();
   await shell.getByRole("link", { name: "Event B", exact: true }).click();
   await expect(page).toHaveURL(`${secondEvent}/management`);
   await expect(header).toHaveAttribute("data-layout-instance", "existing");

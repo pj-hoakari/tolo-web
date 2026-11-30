@@ -25,6 +25,7 @@
     "system": "Sistema"
   },
   "Management": {
+    "back": "Volver",
     "title": "{tenantId} Administración",
     "graphEditTitle": "{tenantId} Editor del diagrama de rutas",
     "backLink": "Volver a administración",

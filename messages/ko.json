@@ -25,6 +25,7 @@
     "system": "시스템"
   },
   "Management": {
+    "back": "뒤로",
     "title": "{tenantId} 관리 페이지",
     "graphEditTitle": "{tenantId} 경로도 편집",
     "backLink": "관리 페이지로 돌아가기",

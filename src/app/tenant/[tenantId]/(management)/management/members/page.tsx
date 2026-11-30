@@ -17,11 +17,11 @@ export default async function TenantMemberManagement({
   const access = await readTenantMemberAccess();
   if (!access.canRead) notFound();
 
-  const [{ tenantId }, t, tTenant] = await Promise.all([
+  const [{ tenantId }, tTenant] = await Promise.all([
     params,
-    getTranslations("TenantMembers"),
     getTranslations("TenantManagement"),
   ]);
+  const title = tTenant("membersLink");
 
   return (
     <div className="flex min-h-0 flex-col">
@@ -30,10 +30,10 @@ export default async function TenantMemberManagement({
           label={tTenant("overview.breadcrumb")}
           workspace={tTenant("overview.workspace")}
           tenantTitle={tTenant("overview.title")}
-          current={tTenant("membersLink")}
+          current={title}
         />
       </div>
-      <ManagementPageHeading title={t("title", { tenantId })} />
+      <ManagementPageHeading title={title} />
       <ManagementMain className="flex w-full justify-center px-4 py-5 sm:px-10">
         <TenantMembers tenantId={tenantId} canWrite={access.canWrite} />
       </ManagementMain>
