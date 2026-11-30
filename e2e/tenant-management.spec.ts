@@ -145,12 +145,11 @@ test("イベントを作成すると、イベント種別が未設定である�
   ).toHaveAttribute("href", "/event/0000000000000006/management");
 });
 
-test("イベント一覧の操作から個別管理画面を開ける", async ({ page }) => {
+test("イベント名から個別管理画面を開ける", async ({ page }) => {
   await open(page);
   await eventRow(page, "Event B")
-    .getByRole("button", { name: "「Event B」を管理" })
+    .getByRole("link", { name: "Event B", exact: true })
     .click();
-  await page.getByRole("menuitem", { name: "管理ページ", exact: true }).click();
   await expect(
     page.getByRole("heading", {
       level: 2,
@@ -180,7 +179,7 @@ test("イベントIDをコピーしても管理画面には遷移せず、先頭
   await expect(page).toHaveURL("/management");
 });
 
-test("PCでは絞り込みを一列に表示し、全行の管理メニューボタンの位置を揃える", async ({
+test("PCでは絞り込みを一列に表示し、全行の管理リンクの位置を揃える", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -196,7 +195,7 @@ test("PCでは絞り込みを一列に表示し、全行の管理メニューボ
   const buttons = await Promise.all(
     ["Event A", "Event B", "Event C", "Event D"].map((name) =>
       eventRow(page, name)
-        .getByRole("button", { name: `「${name}」を管理` })
+        .getByRole("link", { name: "管理", exact: true })
         .boundingBox(),
     ),
   );
@@ -714,10 +713,11 @@ for (const theme of ["light", "dark"] as const) {
         page.getByRole("button", { name: "イベントを作成" }),
       ).toBeVisible();
       await expect(
-        eventRow(page, "Event A").getByRole("button", {
-          name: "「Event A」を管理",
+        eventRow(page, "Event A").getByRole("link", {
+          name: "管理",
+          exact: true,
         }),
-      ).toHaveText("管理する");
+      ).toHaveText("管理");
       expect(
         await page.evaluate(
           () =>
@@ -769,7 +769,7 @@ for (const theme of ["light", "dark"] as const) {
         row.getByRole("button", { name: /のイベントIDをコピー/ }),
       ).toBeEnabled();
       await expect(
-        row.getByRole("button", { name: `「${name}」を管理` }),
+        row.getByRole("link", { name: "管理", exact: true }),
       ).toBeVisible();
     });
   }

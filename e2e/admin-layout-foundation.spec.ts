@@ -54,18 +54,22 @@ for (const width of [320, 768, 1440]) {
         ).toBeVisible();
       }
       const back = header.getByRole("button", { name: "戻る", exact: true });
-      await expect(
-        page.getByRole("button", { name: "戻る", exact: true }),
-      ).toHaveCount(1);
-      await expect(back).toBeInViewport({ ratio: 1 });
-      const buttonBox = await back.boundingBox();
-      const headerBox = await header.boundingBox();
-      expect(buttonBox?.width).toBe(44);
-      expect(buttonBox?.height).toBe(44);
-      if (!buttonBox || !headerBox)
-        throw new Error("Back button or header is missing");
-      expect(buttonBox.x - headerBox.x).toBe(width >= 640 ? 24 : 16);
-      expect(buttonBox.y - headerBox.y).toBe(16);
+      if (path === "/management/home") {
+        await expect(back).toHaveCount(0);
+      } else {
+        await expect(
+          page.getByRole("button", { name: "戻る", exact: true }),
+        ).toHaveCount(1);
+        await expect(back).toBeInViewport({ ratio: 1 });
+        const buttonBox = await back.boundingBox();
+        const headerBox = await header.boundingBox();
+        expect(buttonBox?.width).toBe(44);
+        expect(buttonBox?.height).toBe(44);
+        if (!buttonBox || !headerBox)
+          throw new Error("Back button or header is missing");
+        expect(buttonBox.x - headerBox.x).toBe(width >= 640 ? 24 : 16);
+        expect(buttonBox.y - headerBox.y).toBe(16);
+      }
       const membersLink = page.getByRole("link", {
         name: "メンバー管理",
         exact: true,

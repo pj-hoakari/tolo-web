@@ -95,7 +95,6 @@
       "state": "状态",
       "actions": "操作",
       "open": "管理",
-      "openLabel": "管理{name}",
       "search": "按活动名称或 ID 搜索",
       "allStatuses": "所有状态",
       "noResults": "没有符合筛选条件的活动。",

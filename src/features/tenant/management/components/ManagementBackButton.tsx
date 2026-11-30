@@ -109,6 +109,7 @@ export function ManagementBackButton({
     hasPreviousAppEntry,
     () => false,
   );
+  if (pathname === managementHomePath) return null;
 
   function goBack() {
     const previous = previousAppEntry();
@@ -138,9 +139,7 @@ export function ManagementBackButton({
       variant="ghost"
       size="icon"
       className="size-11 shrink-0"
-      isDisabled={
-        !staff || pathname === managementHomePath || (!hasHistory && !parent)
-      }
+      isDisabled={!staff || (!hasHistory && !parent)}
       onPress={goBack}
     >
       <ArrowLeft aria-hidden className="size-4" />

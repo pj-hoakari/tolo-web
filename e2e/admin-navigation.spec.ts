@@ -98,7 +98,7 @@ test("イベント管理からテナント管理、管理画面へ順に戻る",
   await expect(page).toHaveURL("/management/tenant");
   await back.click();
   await expect(page).toHaveURL("/management/home");
-  await expect(back).toBeDisabled();
+  await expect(back).toHaveCount(0);
   await page.goForward();
   await expect(page).toHaveURL("/management/tenant");
 });
@@ -112,7 +112,7 @@ test("イベント管理の直接アクセスでもテナント管理を経由�
   await expect(page).toHaveURL("/management/tenant");
   await back.click();
   await expect(page).toHaveURL("/management/home");
-  await expect(back).toBeDisabled();
+  await expect(back).toHaveCount(0);
 });
 
 test("外部サイトと別テナントの履歴を使わず親画面に戻る", async ({ page }) => {
@@ -128,13 +128,13 @@ test("外部サイトと別テナントの履歴を使わず親画面に戻る",
     await expect(page).toHaveURL("/management/tenant");
     await back.click();
     await expect(page).toHaveURL("/management/home");
-    await expect(back).toBeDisabled();
+    await expect(back).toHaveCount(0);
   }
 });
 
-test("最上位の管理画面では戻るボタンが無効になる", async ({ page }) => {
+test("最上位の管理画面には戻るボタンが表示されない", async ({ page }) => {
   await page.goto("/management/home");
   await expect(
     page.getByRole("button", { name: "戻る", exact: true }),
-  ).toBeDisabled();
+  ).toHaveCount(0);
 });

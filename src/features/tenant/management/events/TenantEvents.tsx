@@ -21,11 +21,10 @@ import { matchesSearch } from "@/lib/matchesSearch";
 import { ListFilters } from "../components/ListFilters";
 import { ManagementBreadcrumb } from "../components/ManagementBreadcrumb";
 import { ManagementMain } from "../components/ManagementShell";
-import { managementPath } from "../routes";
+import { managementPath, tenantManagementPath } from "../routes";
 import { ArchiveEventDialog } from "./ArchiveEventDialog";
 import { CreateEventForm } from "./CreateEventForm";
 import { EventId } from "./EventId";
-import { EventManagementMenu } from "./EventManagementMenu";
 import { EventStatusControl } from "./EventStatusControl";
 import { RestoreEventButton } from "./RestoreEventButton";
 import {
@@ -404,10 +403,15 @@ export function TenantEvents({ tenantId }: Props) {
                     />
                   </div>
                   <div className="grid grid-cols-[minmax(0,1fr)_2.75rem] items-center gap-2 lg:grid-cols-[minmax(0,1fr)_2.5rem]">
-                    <EventManagementMenu
-                      event={event}
-                      rememberList={rememberList}
-                    />
+                    <Link
+                      href={tenantManagementPath}
+                      onPress={rememberList}
+                      variant="outline"
+                      size="sm"
+                      className="min-h-11 w-full px-2 lg:min-h-8 lg:text-xs"
+                    >
+                      {t("list.open")}
+                    </Link>
                     {ARCHIVABLE_STATUSES.has(event.status) ? (
                       <div className="justify-self-end">
                         <ArchiveEventDialog

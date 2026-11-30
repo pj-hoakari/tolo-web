@@ -95,7 +95,6 @@
       "state": "Estado",
       "actions": "Acciones",
       "open": "Gestionar",
-      "openLabel": "Gestionar {name}",
       "search": "Buscar por nombre o ID del evento",
       "allStatuses": "Todos los estados",
       "noResults": "Ningún evento coincide con estos filtros.",

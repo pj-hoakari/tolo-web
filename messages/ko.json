@@ -95,7 +95,6 @@
       "state": "상태",
       "actions": "작업",
       "open": "관리",
-      "openLabel": "{name} 관리",
       "search": "이벤트 이름·ID로 검색",
       "allStatuses": "모든 상태",
       "noResults": "조건에 맞는 이벤트가 없습니다.",

@@ -95,7 +95,6 @@
       "state": "Status",
       "actions": "Actions",
       "open": "Manage",
-      "openLabel": "Manage {name}",
       "search": "Search by event name or ID",
       "allStatuses": "All statuses",
       "noResults": "No events match these filters.",
