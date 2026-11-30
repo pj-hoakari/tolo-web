@@ -63,6 +63,9 @@
   },
   "TenantManagement": {
     "overview": {
+      "eventsLink": "इभेन्ट पृष्ठ",
+      "devicesLink": "उपकरण व्यवस्थापन",
+      "chooseDeviceEvent": "इभेन्ट छान्नुहोस्",
       "workspace": "प्रशासन",
       "title": "टेनेन्ट व्यवस्थापन",
       "breadcrumb": "नेभिगेसन मार्ग",

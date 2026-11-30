@@ -63,6 +63,9 @@
   },
   "TenantManagement": {
     "overview": {
+      "eventsLink": "活動頁面",
+      "devicesLink": "裝置管理",
+      "chooseDeviceEvent": "選擇活動",
       "workspace": "管理後台",
       "title": "租戶管理",
       "breadcrumb": "麵包屑導覽",

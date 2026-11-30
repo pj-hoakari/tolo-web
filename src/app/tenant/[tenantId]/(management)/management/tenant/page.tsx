@@ -1,4 +1,4 @@
-import { CalendarDays, Users } from "lucide-react";
+import { CalendarDays, Radio, Users } from "lucide-react";
 import { headers } from "next/headers";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/components/ui/link";
@@ -7,6 +7,7 @@ import { ManagementMain } from "@/features/tenant/management/components/Manageme
 import { readTenantMemberAccess } from "@/features/tenant/management/headerAccess";
 import {
   eventListPath,
+  tenantDevicesPath,
   tenantManagementPath,
   tenantMembersPath,
 } from "@/features/tenant/management/routes";
@@ -64,7 +65,16 @@ export default async function TenantOverview({
             className="gap-2"
           >
             <CalendarDays aria-hidden className="size-4 shrink-0" />
-            {t("pageTitle")}
+            {t("overview.eventsLink")}
+          </Link>
+          <Link
+            href={tenantDevicesPath}
+            variant="outline"
+            size="lg"
+            className="gap-2"
+          >
+            <Radio aria-hidden className="size-4 shrink-0" />
+            {t("overview.devicesLink")}
           </Link>
           {access.canRead && (
             <Link

@@ -63,6 +63,9 @@
   },
   "TenantManagement": {
     "overview": {
+      "eventsLink": "Página de eventos",
+      "devicesLink": "Gestión de dispositivos",
+      "chooseDeviceEvent": "Seleccionar un evento",
       "workspace": "Administración",
       "title": "Gestión del inquilino",
       "breadcrumb": "Ruta de navegación",

@@ -63,6 +63,9 @@
   },
   "TenantManagement": {
     "overview": {
+      "eventsLink": "Event page",
+      "devicesLink": "Device management",
+      "chooseDeviceEvent": "Select an event",
       "workspace": "Administration",
       "title": "Tenant management",
       "breadcrumb": "Breadcrumb",

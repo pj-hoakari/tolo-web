@@ -8,6 +8,7 @@ const managementRoutes = [
   "/management",
   "/management/home",
   "/management/tenant",
+  "/management/devices",
   "/management/members",
   `${firstEvent}/management`,
   `${firstEvent}/management/graph/edit`,
@@ -172,6 +173,7 @@ test("ゲストルートと解決できないテナントには管理レイア�
     "/management",
     "/management/home",
     "/management/tenant",
+    "/management/devices",
     "/management/members",
   ]) {
     otherTenant.pathname = path;

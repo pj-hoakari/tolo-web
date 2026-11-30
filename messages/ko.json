@@ -63,6 +63,9 @@
   },
   "TenantManagement": {
     "overview": {
+      "eventsLink": "이벤트 페이지",
+      "devicesLink": "기기 관리",
+      "chooseDeviceEvent": "이벤트 선택",
       "workspace": "관리 화면",
       "title": "테넌트 관리",
       "breadcrumb": "이동 경로",

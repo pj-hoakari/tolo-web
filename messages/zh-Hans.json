@@ -63,6 +63,9 @@
   },
   "TenantManagement": {
     "overview": {
+      "eventsLink": "活动页面",
+      "devicesLink": "设备管理",
+      "chooseDeviceEvent": "选择活动",
       "workspace": "管理后台",
       "title": "租户管理",
       "breadcrumb": "面包屑导航",

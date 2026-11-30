@@ -63,6 +63,9 @@
   },
   "TenantManagement": {
     "overview": {
+      "eventsLink": "イベントページ",
+      "devicesLink": "デバイス管理",
+      "chooseDeviceEvent": "対象イベントを選択",
       "workspace": "管理画面",
       "title": "テナント管理",
       "breadcrumb": "パンくずリスト",

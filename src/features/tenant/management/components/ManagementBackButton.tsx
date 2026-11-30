@@ -15,6 +15,7 @@ import {
   graphEditPath,
   managementHomePath,
   managementPath,
+  tenantDevicesPath,
   tenantManagementPath,
   tenantMembersPath,
 } from "../routes";
@@ -47,7 +48,11 @@ function hasPreviousAppEntry() {
 }
 
 function parentPath(pathname: string, eventId?: string, edgeDeviceId?: string) {
-  if (pathname === eventListPath || pathname === tenantMembersPath) {
+  if (
+    pathname === eventListPath ||
+    pathname === tenantMembersPath ||
+    pathname === tenantDevicesPath
+  ) {
     return tenantManagementPath;
   }
   if (pathname === tenantManagementPath) {
@@ -116,6 +121,7 @@ export function ManagementBackButton({
     const followsManagementHierarchy =
       pathname === eventListPath ||
       pathname === tenantMembersPath ||
+      pathname === tenantDevicesPath ||
       pathname === tenantManagementPath;
     if (
       previous?.url &&
