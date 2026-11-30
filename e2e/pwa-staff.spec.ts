@@ -272,10 +272,12 @@ test("guide-map editing stops on disconnect and reloads after reconnect", async 
   page,
   context,
 }) => {
+  const saveButton = page
+    .locator("[data-guide-map-toolbar]")
+    .getByRole("button", { name: /^保存(?!ポイント)/ });
+
   await page.goto("/event/test/management/guide-map/edit");
-  await expect(
-    page.locator("header").getByRole("button", { name: /^保存(?!ポイント)/ }),
-  ).toBeVisible();
+  await expect(saveButton).toBeVisible();
   await expect(
     page.getByRole("button", { name: ja.PwaInstall.button, exact: true }),
   ).toHaveCount(0);
@@ -283,17 +285,13 @@ test("guide-map editing stops on disconnect and reloads after reconnect", async 
   await expect(
     page.getByRole("alert").filter({ hasText: ja.StaffConnection.title }),
   ).toContainText(ja.StaffConnection.offline);
-  await expect(
-    page.locator("header").getByRole("button", { name: /^保存(?!ポイント)/ }),
-  ).toHaveCount(0);
+  await expect(saveButton).toHaveCount(0);
   await context.setOffline(false);
   await expect(
     page.getByRole("alert").filter({ hasText: ja.StaffConnection.title }),
   ).toContainText(ja.StaffConnection.reconnected);
   await page.getByRole("button", { name: ja.StaffConnection.reload }).click();
-  await expect(
-    page.locator("header").getByRole("button", { name: /^保存(?!ポイント)/ }),
-  ).toBeVisible();
+  await expect(saveButton).toBeVisible();
 });
 
 test("camera records do not reveal another account's or unowned legacy data", async ({
