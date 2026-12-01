@@ -80,15 +80,15 @@ test("ID のない観測ページの URL を開くと観測デバイス管理ペ
   );
 });
 
-test("観測デバイス管理ページの管理ページリンクを押すと管理ページに移動する", async ({
+test("観測デバイス管理ページから同じイベントのテナント管理に戻る", async ({
   page,
 }) => {
-  await page.getByRole("link", { name: "管理ページ", exact: true }).click();
-  await expect(page).toHaveURL("/event/test/management");
+  await page.getByRole("button", { name: "テナント管理へ戻る" }).click();
+  await expect(page).toHaveURL("/event/test/management/tenant");
   await expect(
     page.getByRole("heading", {
-      level: 2,
-      name: "0123456789abcdef 管理ページ",
+      level: 1,
+      name: "テナント管理",
     }),
   ).toBeVisible();
 });

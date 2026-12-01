@@ -85,6 +85,7 @@ import {
 } from "@/mocks/fixtures/edges";
 import {
   authMockingEnabled,
+  getAccessToken,
   getRegistrationToken,
   getViewer,
   prepareOnboarding,
@@ -107,6 +108,7 @@ import {
   revokeMachineSessionsForEdge,
   revokeMachineSessionsForEvent,
 } from "./auth/machineSessionRevocation";
+import { tokenScopes } from "./auth/session";
 import {
   connectionAccessTokenKey,
   eventIdKey,
@@ -153,6 +155,12 @@ import {
 const publicId = z.string().regex(/^[0-9a-f]{16}$/);
 const displayName = z.string().trim().min(1).max(64);
 
+async function requireCurrentTenant(tenantId: string): Promise<void> {
+  const currentTenantId = await requestTenantId();
+  if (!currentTenantId) throw new ORPCError("UNAUTHORIZED");
+  if (tenantId !== currentTenantId) throw new ORPCError("FORBIDDEN");
+}
+
 const MACHINE_ALLOWED_PROCEDURES = new WeakSet<object>();
 
 const os = baseOs.use(async ({ procedure, next }) => {
@@ -162,8 +170,26 @@ const os = baseOs.use(async ({ procedure, next }) => {
       message: "this procedure is not available to observation page machines",
     });
   }
-  return next();
+  return next({ context: { viewer } });
 });
+
+function tenantMemberProcedure(scope: "tenant.read" | "tenant.write") {
+  return os.use(async ({ context: { viewer }, next }) => {
+    if (viewer.type !== "staff") throw new ORPCError("UNAUTHORIZED");
+
+    let scopes: Set<string>;
+    try {
+      scopes = tokenScopes(await getAccessToken({ type: "tenant_access" }));
+    } catch {
+      throw new ORPCError("UNAUTHORIZED");
+    }
+    if (!scopes.has(scope)) throw new ORPCError("FORBIDDEN");
+    return next();
+  });
+}
+
+const readTenantMembers = tenantMemberProcedure("tenant.read");
+const manageTenantMembers = tenantMemberProcedure("tenant.write");
 
 async function observationDeviceForViewer<
   T extends { eventId: string; edgeDeviceId: string },
@@ -589,6 +615,7 @@ function toGraphViolations({ violations }: GraphViolations): GraphViolation[] {
 
 const ORPC_ERROR_CODES: Partial<Record<Code, string>> = {
   [Code.InvalidArgument]: "BAD_REQUEST",
+  [Code.Unauthenticated]: "UNAUTHORIZED",
   [Code.FailedPrecondition]: "PRECONDITION_FAILED",
   [Code.NotFound]: "NOT_FOUND",
   [Code.AlreadyExists]: "CONFLICT",
@@ -977,6 +1004,7 @@ export const router = {
         }),
       )
       .handler(async ({ input }): Promise<{ events: TenantEvent[] }> => {
+        await requireCurrentTenant(input.tenantId);
         try {
           const res = await tenantManagementClient.listEvents(input);
           return { events: res.events.map(toTenantEvent) };
@@ -987,6 +1015,7 @@ export const router = {
     createEvent: os
       .input(z.object({ tenantId: publicId, name: z.string().trim().min(1) }))
       .handler(async ({ input }): Promise<TenantEvent> => {
+        await requireCurrentTenant(input.tenantId);
         try {
           const res = await tenantManagementClient.createEvent(input);
           return toTenantEvent(res.event);
@@ -1030,9 +1059,10 @@ export const router = {
           throw toORPCError(err);
         }
       }),
-    listMembers: os
+    listMembers: readTenantMembers
       .input(z.object({ tenantId: publicId }))
       .handler(async ({ input }): Promise<{ members: TenantMember[] }> => {
+        await requireCurrentTenant(input.tenantId);
         try {
           const res = await relationAdminClient.listMemberships({
             filter: { case: "tenantId", value: input.tenantId },
@@ -1042,9 +1072,10 @@ export const router = {
           throw toORPCError(err);
         }
       }),
-    changeMemberRole: os
+    changeMemberRole: manageTenantMembers
       .input(memberInput.extend({ role: z.enum(["owner", "staff"]) }))
       .handler(async ({ input }): Promise<TenantMember> => {
+        await requireCurrentTenant(input.tenantId);
         try {
           const res = await relationAdminClient.changeTenantRole({
             tenantId: input.tenantId,
@@ -1056,9 +1087,10 @@ export const router = {
           throw toORPCError(err);
         }
       }),
-    removeMember: os
+    removeMember: manageTenantMembers
       .input(memberInput)
       .handler(async ({ input }): Promise<void> => {
+        await requireCurrentTenant(input.tenantId);
         try {
           await relationAdminClient.revokeRole({
             userId: input.userId,
@@ -1068,7 +1100,7 @@ export const router = {
           throw toORPCError(err);
         }
       }),
-    grantEventRole: os
+    grantEventRole: manageTenantMembers
       .input(
         z.object({
           eventId: publicId,
@@ -1088,7 +1120,7 @@ export const router = {
           throw toORPCError(err);
         }
       }),
-    revokeEventRole: os
+    revokeEventRole: manageTenantMembers
       .input(z.object({ eventId: publicId, userId: z.string().min(1) }))
       .handler(async ({ input }): Promise<void> => {
         try {
@@ -1100,10 +1132,11 @@ export const router = {
           throw toORPCError(err);
         }
       }),
-    listInvitations: os
+    listInvitations: manageTenantMembers
       .input(z.object({ tenantId: publicId }))
       .handler(
         async ({ input }): Promise<{ invitations: TenantInvitation[] }> => {
+          await requireCurrentTenant(input.tenantId);
           try {
             const res = await relationAdminClient.listTenantInvitations(input);
             return { invitations: res.invitations.map(toTenantInvitation) };
@@ -1112,9 +1145,10 @@ export const router = {
           }
         },
       ),
-    createInvitation: os
+    createInvitation: manageTenantMembers
       .input(z.object({ tenantId: publicId, displayName }))
       .handler(async ({ input }): Promise<CreatedInvitation> => {
+        await requireCurrentTenant(input.tenantId);
         try {
           const res = await relationAdminClient.createTenantInvitation({
             tenantId: input.tenantId,
@@ -1149,9 +1183,10 @@ export const router = {
       await forgetInvitation();
       return { next: "/management" };
     }),
-    revokeInvitation: os
+    revokeInvitation: manageTenantMembers
       .input(z.object({ tenantId: publicId, invitationId: z.string().min(1) }))
       .handler(async ({ input }): Promise<void> => {
+        await requireCurrentTenant(input.tenantId);
         try {
           await relationAdminClient.revokeTenantInvitation(input);
         } catch (err) {

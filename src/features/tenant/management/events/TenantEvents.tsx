@@ -20,11 +20,10 @@ import { Toggle, ToggleButtonGroup } from "@/components/ui/toggle";
 import { matchesSearch } from "@/lib/matchesSearch";
 import { ListFilters } from "../components/ListFilters";
 import { ManagementMain } from "../components/ManagementShell";
-import { managementPath } from "../routes";
+import { eventTenantManagementPath, managementPath } from "../routes";
 import { ArchiveEventDialog } from "./ArchiveEventDialog";
 import { CreateEventForm } from "./CreateEventForm";
 import { EventId } from "./EventId";
-import { EventManagementMenu } from "./EventManagementMenu";
 import { EventStatusControl } from "./EventStatusControl";
 import { RestoreEventButton } from "./RestoreEventButton";
 import {
@@ -369,7 +368,7 @@ export function TenantEvents({ tenantId }: Props) {
                 >
                   <div className="col-span-2 min-w-0 md:col-span-1">
                     <Link
-                      href={managementPath(event.eventId)}
+                      href={eventTenantManagementPath(event.eventId)}
                       onPress={rememberList}
                       className="block min-w-0 rounded-sm text-sm leading-5 font-medium underline-offset-4 hover:bg-accent hover:text-accent-foreground hover:underline focus-visible:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                     >
@@ -395,10 +394,15 @@ export function TenantEvents({ tenantId }: Props) {
                     />
                   </div>
                   <div className="grid grid-cols-[minmax(0,1fr)_2.75rem] items-center gap-2 lg:grid-cols-[minmax(0,1fr)_2.5rem]">
-                    <EventManagementMenu
-                      event={event}
-                      rememberList={rememberList}
-                    />
+                    <Link
+                      href={eventTenantManagementPath(event.eventId)}
+                      onPress={rememberList}
+                      variant="outline"
+                      size="sm"
+                      className="min-h-11 w-full px-2 lg:min-h-8 lg:text-xs"
+                    >
+                      {t("list.open")}
+                    </Link>
                     {ARCHIVABLE_STATUSES.has(event.status) ? (
                       <div className="justify-self-end">
                         <ArchiveEventDialog

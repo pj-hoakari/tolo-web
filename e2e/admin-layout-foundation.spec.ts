@@ -6,6 +6,9 @@ const secondEvent = "/event/0000000000000002";
 const deviceId = "8c1f0e2a5d4b3c6e";
 const managementRoutes = [
   "/management",
+  "/management/home",
+  "/management/tenant",
+  "/management/devices",
   "/management/members",
   `${firstEvent}/management`,
   `${firstEvent}/management/graph/edit`,
@@ -15,7 +18,7 @@ const managementRoutes = [
 ];
 
 for (const width of [320, 768, 1440]) {
-  test(`管理・観測7画面の共通レイアウトが幅 ${width}px で収まる`, async ({
+  test(`管理・観測画面の共通レイアウトが幅 ${width}px で収まる`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 900 });
@@ -50,13 +53,34 @@ for (const width of [320, 768, 1440]) {
         await expect(
           header.getByRole("heading", { name: "イベント管理" }),
         ).toBeVisible();
-        await expect(
-          header.getByRole("link", { name: "イベント一覧に戻る" }),
-        ).toHaveCount(0);
       }
-      await expect(
-        header.getByRole("link", { name: "メンバー管理" }),
-      ).toHaveAttribute("href", "/management/members");
+      const back = header.getByRole("button", { name: /戻る$/ });
+      if (path === "/management/home" || path === "/management") {
+        await expect(back).toHaveCount(0);
+      } else {
+        await expect(back).toHaveCount(1);
+        await expect(back).toBeInViewport({ ratio: 1 });
+        const buttonBox = await back.boundingBox();
+        const headerBox = await header.boundingBox();
+        expect(buttonBox?.width).toBe(44);
+        expect(buttonBox?.height).toBe(44);
+        if (!buttonBox || !headerBox)
+          throw new Error("Back button or header is missing");
+        expect(buttonBox.x - headerBox.x).toBe(width >= 640 ? 24 : 16);
+        expect(buttonBox.y - headerBox.y).toBe(16);
+      }
+      const membersLink = page.getByRole("link", {
+        name: "メンバー管理",
+        exact: true,
+      });
+      if (path === "/management/tenant") {
+        await expect(membersLink).toHaveAttribute(
+          "href",
+          "/management/members",
+        );
+      } else {
+        await expect(membersLink).toHaveCount(0);
+      }
       const language = header.getByRole("button", { name: "言語を切り替え" });
       const theme = header.getByRole("button", { name: "テーマを切り替え" });
       await expect(language).toBeVisible();
@@ -69,9 +93,6 @@ for (const width of [320, 768, 1440]) {
               element.getAttribute("aria-label") ?? element.textContent?.trim(),
           ),
         );
-      expect(actions.indexOf("メンバー管理")).toBeLessThan(
-        actions.indexOf("言語を切り替え"),
-      );
       expect(actions.indexOf("言語を切り替え")).toBeLessThan(
         actions.indexOf("テーマを切り替え"),
       );
@@ -88,9 +109,6 @@ for (const width of [320, 768, 1440]) {
         .toBeLessThanOrEqual(0);
       if (path.endsWith("guide-map/edit")) {
         await expect(
-          page.getByRole("link", { name: "管理ページへ戻る" }),
-        ).toBeInViewport({ ratio: 1 });
-        await expect(
           page.getByRole("button", { name: "保存", exact: true }),
         ).toBeInViewport({ ratio: 1 });
       }
@@ -101,13 +119,6 @@ for (const width of [320, 768, 1440]) {
           page.getByRole("button", { name: "保存", exact: true }),
         ).toBeInViewport({ ratio: 1 });
       }
-      if (path !== "/management") {
-        const back = header.getByRole("link", { name: "イベント一覧に戻る" });
-        await expect(back.locator("svg")).toBeVisible();
-        await expect(back).toHaveText("");
-        await back.click();
-        await expect(page).toHaveURL("/management");
-      }
     }
   });
 }
@@ -115,26 +126,28 @@ for (const width of [320, 768, 1440]) {
 test("同一テナント内でイベントを変えても、現在位置とリンクが表示中のイベントに切り替わる", async ({
   page,
 }) => {
-  await page.goto(`${firstEvent}/management`);
+  const eventA = "/event/0000000000000001";
+  await page.goto(`${eventA}/management/tenant`);
   const shell = page.locator("[data-management-shell]");
   const header = shell.getByRole("banner");
-  const navigation = shell.getByRole("navigation", {
-    name: "0123456789abcdef 管理ページ",
-  });
   await expect(
-    navigation.getByRole("link", { name: "案内マップを編集" }),
-  ).toHaveAttribute("href", `${firstEvent}/management/guide-map/edit`);
+    shell.getByRole("link", { name: "案内マップを編集" }),
+  ).toHaveAttribute("href", `${eventA}/management/guide-map/edit`);
   await header.evaluate((banner) =>
     banner.setAttribute("data-layout-instance", "existing"),
   );
-  await header.getByRole("link", { name: "イベント一覧に戻る" }).click();
-  await shell.getByRole("link", { name: "Event B", exact: true }).click();
-  await expect(page).toHaveURL(`${secondEvent}/management`);
+  await header.getByRole("button", { name: "イベント一覧に戻る" }).click();
+  await shell
+    .getByRole("listitem")
+    .filter({ has: page.getByRole("link", { name: "Event B", exact: true }) })
+    .getByRole("link", { name: "管理", exact: true })
+    .click();
+  await expect(page).toHaveURL(`${secondEvent}/management/tenant`);
   await expect(header).toHaveAttribute("data-layout-instance", "existing");
   await expect(
-    navigation.getByRole("link", { name: "観測デバイス管理" }),
+    shell.getByRole("link", { name: "観測デバイス管理" }),
   ).toHaveAttribute("href", `${secondEvent}/observation`);
-  await navigation.getByRole("link", { name: "観測デバイス管理" }).click();
+  await shell.getByRole("link", { name: "観測デバイス管理" }).click();
   await expect(
     shell.getByRole("heading", {
       name: "0123456789abcdef 観測デバイス管理",
@@ -142,7 +155,9 @@ test("同一テナント内でイベントを変えても、現在位置とリ�
   ).toBeVisible();
   await expect(
     shell.getByRole("link", { name: "管理ページ", exact: true }),
-  ).toHaveAttribute("href", `${secondEvent}/management`);
+  ).toHaveCount(0);
+  await header.getByRole("button", { name: "テナント管理へ戻る" }).click();
+  await expect(page).toHaveURL(`${secondEvent}/management/tenant`);
 });
 
 test("ゲストルートと解決できないテナントには管理レイアウトが表示されない", async ({
@@ -156,10 +171,18 @@ test("ゲストルートと解決できないテナントには管理レイア�
   }
   const otherTenant = new URL(page.url());
   otherTenant.hostname = "unknown.localhost";
-  otherTenant.pathname = "/management";
-  const response = await page.goto(otherTenant.href);
-  expect(response?.status()).toBe(404);
-  await expect(shell).toHaveCount(0);
+  for (const path of [
+    "/management",
+    "/management/home",
+    "/management/tenant",
+    "/management/devices",
+    "/management/members",
+  ]) {
+    otherTenant.pathname = path;
+    const response = await page.goto(otherTenant.href);
+    expect(response?.status()).toBe(404);
+    await expect(shell).toHaveCount(0);
+  }
 });
 
 test("管理ヘッダーとナビゲーションが7ロケールで描画される", async ({
@@ -169,10 +192,9 @@ test("管理ヘッダーとナビゲーションが7ロケールで描画され�
 }) => {
   if (!baseURL) throw new Error("A tenant base URL is required");
   await page.setViewportSize({ width: 320, height: 900 });
-  const header = page.locator("[data-management-shell] header");
-  const listLink = header
+  const tenantLink = page
     .getByRole("link")
-    .and(header.locator('a[href="/management"]'));
+    .and(page.locator('a[href="/management/tenant"]'));
 
   for (const locale of locales) {
     await context.addCookies([
@@ -180,8 +202,8 @@ test("管理ヘッダーとナビゲーションが7ロケールで描画され�
     ]);
     await page.goto("/management/members");
     await expect(page.locator("html")).toHaveAttribute("lang", locale);
-    await expect(listLink).toHaveAttribute("href", "/management");
-    await expect(listLink).toHaveAccessibleName(/\S/);
-    await expect(listLink).toBeInViewport({ ratio: 1 });
+    await expect(tenantLink).toHaveAttribute("href", "/management/tenant");
+    await expect(tenantLink).toHaveAccessibleName(/\S/);
+    await expect(tenantLink).toBeInViewport({ ratio: 1 });
   }
 });

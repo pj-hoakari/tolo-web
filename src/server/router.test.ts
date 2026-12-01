@@ -450,6 +450,14 @@ describe("tenant.register", () => {
 
 describe("tenant members and invitations", () => {
   const tenantId = "0123456789abcdef";
+  function setTenantScopes(scope: string) {
+    const payload = Buffer.from(JSON.stringify({ scope })).toString(
+      "base64url",
+    );
+    vi.mocked(getAccessToken).mockResolvedValue(`header.${payload}.signature`);
+  }
+  beforeEach(() => setTenantScopes("tenant.read tenant.write"));
+
   const owner = {
     userId: "user-owner",
     tenantId,
@@ -458,6 +466,96 @@ describe("tenant members and invitations", () => {
     joinedAt: timestampFromDate(new Date("2026-10-01T00:00:00.000Z")),
     eventRoles: [{ eventId: "0000000000000001", role: Role.OWNER }],
   };
+
+  it("lets tenant.read list members and blocks invitations and role changes before dispatch", async () => {
+    setTenantScopes("tenant.read");
+    const list = vi
+      .mocked(relationAdminClient.listMemberships)
+      .mockResolvedValueOnce({ memberships: [] } as never);
+    const invite = vi
+      .mocked(relationAdminClient.createTenantInvitation)
+      .mockClear();
+    const change = vi.mocked(relationAdminClient.changeTenantRole).mockClear();
+    const grant = vi.mocked(relationAdminClient.grantEventRole).mockClear();
+
+    await expect(
+      call(router.tenant.listMembers, { tenantId }),
+    ).resolves.toEqual({ members: [] });
+    await expect(
+      call(router.tenant.createInvitation, { tenantId, displayName: "Staff" }),
+    ).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(
+      call(router.tenant.changeMemberRole, {
+        tenantId,
+        userId: "staff",
+        role: "staff",
+      }),
+    ).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(
+      call(router.tenant.grantEventRole, {
+        eventId,
+        userId: "staff",
+        role: "staff",
+      }),
+    ).rejects.toMatchObject({ code: "FORBIDDEN" });
+    expect(list).toHaveBeenCalled();
+    expect(invite).not.toHaveBeenCalled();
+    expect(change).not.toHaveBeenCalled();
+    expect(grant).not.toHaveBeenCalled();
+  });
+
+  it("blocks member reads and writes without a tenant scope", async () => {
+    setTenantScopes("events.read");
+    await expect(
+      call(router.tenant.listMembers, { tenantId }),
+    ).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(
+      call(router.tenant.removeMember, { tenantId, userId: "staff" }),
+    ).rejects.toMatchObject({ code: "FORBIDDEN" });
+  });
+
+  it("rejects member requests without a staff session or when the token cannot be renewed", async () => {
+    vi.mocked(getViewer).mockResolvedValueOnce({ type: "anonymous" });
+    vi.mocked(getAccessToken).mockClear();
+    await expect(
+      call(router.tenant.listMembers, { tenantId }),
+    ).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+    expect(getAccessToken).not.toHaveBeenCalled();
+
+    vi.mocked(getAccessToken).mockRejectedValueOnce(
+      new Error("session token expired"),
+    );
+    await expect(
+      call(router.tenant.createInvitation, { tenantId, displayName: "Staff" }),
+    ).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+  });
+
+  it("rejects another tenant's IDs in direct list and write requests", async () => {
+    const foreignTenant = { tenantId: "fedcba9876543210" };
+    vi.mocked(tenantManagementClient.listEvents).mockClear();
+    vi.mocked(relationAdminClient.listMemberships).mockClear();
+    vi.mocked(relationAdminClient.createTenantInvitation).mockClear();
+
+    await expect(
+      call(router.tenant.listEvents, foreignTenant),
+    ).rejects.toMatchObject({
+      code: "FORBIDDEN",
+    });
+    await expect(
+      call(router.tenant.listMembers, foreignTenant),
+    ).rejects.toMatchObject({
+      code: "FORBIDDEN",
+    });
+    await expect(
+      call(router.tenant.createInvitation, {
+        ...foreignTenant,
+        displayName: "Staff",
+      }),
+    ).rejects.toMatchObject({ code: "FORBIDDEN" });
+    expect(tenantManagementClient.listEvents).not.toHaveBeenCalled();
+    expect(relationAdminClient.listMemberships).not.toHaveBeenCalled();
+    expect(relationAdminClient.createTenantInvitation).not.toHaveBeenCalled();
+  });
 
   it("lists the tenant's members with their display name, role, the time they joined, and their event roles", async () => {
     const list = vi

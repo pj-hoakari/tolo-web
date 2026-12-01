@@ -1,7 +1,8 @@
 import { expect, type Page, test } from "@playwright/test";
 import { MOCK_SERVER_MESSAGE, type MockRouterOverrides } from "@/mocks/router";
 
-const eventList = (page: Page) => page.getByRole("main").getByRole("list");
+const eventList = (page: Page) =>
+  page.getByRole("region", { name: "イベント", exact: true }).getByRole("list");
 const eventRow = (page: Page, name: string) =>
   eventList(page).getByRole("listitem").filter({ hasText: name });
 const eventActions = (page: Page, name: string) =>
@@ -90,7 +91,7 @@ test("テナントのイベントが状態とともに一覧に表示される",
       name: "Event A",
       exact: true,
     }),
-  ).toHaveAttribute("href", "/event/0000000000000001/management");
+  ).toHaveAttribute("href", "/event/0000000000000001/management/tenant");
 });
 
 test("作成ダイアログからイベントを作成すると一覧に追加され、次回は空の入力欄で開く", async ({
@@ -144,19 +145,23 @@ test("イベントを作成すると、イベント種別が未設定である�
   ).toHaveAttribute("href", "/event/0000000000000006/management");
 });
 
-test("イベント一覧の操作から個別管理画面を開ける", async ({ page }) => {
+test("イベント名から同じイベントのテナント管理を開き、一覧に戻れる", async ({
+  page,
+}) => {
   await open(page);
   await eventRow(page, "Event B")
-    .getByRole("button", { name: "「Event B」を管理" })
+    .getByRole("link", { name: "Event B", exact: true })
     .click();
-  await page.getByRole("menuitem", { name: "管理ページ", exact: true }).click();
   await expect(
     page.getByRole("heading", {
       level: 2,
-      name: "0123456789abcdef 管理ページ",
+      name: "Event B",
+      exact: true,
     }),
   ).toBeVisible();
-  await expect(page).toHaveURL("/event/0000000000000002/management");
+  await expect(page).toHaveURL("/event/0000000000000002/management/tenant");
+  await page.getByRole("button", { name: "イベント一覧に戻る" }).click();
+  await expect(page).toHaveURL("/management");
 });
 
 test("イベントIDをコピーしても管理画面には遷移せず、先頭のゼロも保持する", async ({
@@ -179,7 +184,7 @@ test("イベントIDをコピーしても管理画面には遷移せず、先頭
   await expect(page).toHaveURL("/management");
 });
 
-test("PCでは絞り込みを一列に表示し、全行の管理メニューボタンの位置を揃える", async ({
+test("PCでは絞り込みを一列に表示し、全行の管理リンクの位置を揃える", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -195,7 +200,7 @@ test("PCでは絞り込みを一列に表示し、全行の管理メニューボ
   const buttons = await Promise.all(
     ["Event A", "Event B", "Event C", "Event D"].map((name) =>
       eventRow(page, name)
-        .getByRole("button", { name: `「${name}」を管理` })
+        .getByRole("link", { name: "管理", exact: true })
         .boundingBox(),
     ),
   );
@@ -713,10 +718,11 @@ for (const theme of ["light", "dark"] as const) {
         page.getByRole("button", { name: "イベントを作成" }),
       ).toBeVisible();
       await expect(
-        eventRow(page, "Event A").getByRole("button", {
-          name: "「Event A」を管理",
+        eventRow(page, "Event A").getByRole("link", {
+          name: "管理",
+          exact: true,
         }),
-      ).toHaveText("管理する");
+      ).toHaveText("管理");
       expect(
         await page.evaluate(
           () =>
@@ -768,7 +774,7 @@ for (const theme of ["light", "dark"] as const) {
         row.getByRole("button", { name: /のイベントIDをコピー/ }),
       ).toBeEnabled();
       await expect(
-        row.getByRole("button", { name: `「${name}」を管理` }),
+        row.getByRole("link", { name: "管理", exact: true }),
       ).toBeVisible();
     });
   }
