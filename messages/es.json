@@ -25,6 +25,7 @@
     "system": "Sistema"
   },
   "Management": {
+    "back": "Volver",
     "title": "{tenantId} Administración",
     "graphEditTitle": "{tenantId} Editor del diagrama de rutas",
     "backLink": "Volver a administración",
@@ -61,6 +62,24 @@
     "invalid": "Elija un tipo de evento e introduzca un periodo de historial de al menos 1 día."
   },
   "TenantManagement": {
+    "eventWorkspace": {
+      "backToTenant": "Volver a la gestión del inquilino",
+      "unavailable": "Este evento no está disponible.",
+      "settings": "Configuración y mapa del evento",
+      "staff": "Gestión del personal del evento",
+      "guest": "Abrir página de invitados"
+    },
+    "overview": {
+      "eventsLink": "Página de eventos",
+      "devicesLink": "Gestión de dispositivos",
+      "chooseDeviceEvent": "Seleccionar un evento",
+      "workspace": "Administración",
+      "title": "Gestión del inquilino",
+      "breadcrumb": "Ruta de navegación",
+      "subdomain": "Subdominio",
+      "tenantId": "ID del inquilino",
+      "functions": "Herramientas de gestión"
+    },
     "title": "{tenantId} Gestión de eventos",
     "membersLink": "Miembros",
     "create": {
@@ -86,7 +105,6 @@
       "state": "Estado",
       "actions": "Acciones",
       "open": "Gestionar",
-      "openLabel": "Gestionar {name}",
       "search": "Buscar por nombre o ID del evento",
       "allStatuses": "Todos los estados",
       "noResults": "Ningún evento coincide con estos filtros.",

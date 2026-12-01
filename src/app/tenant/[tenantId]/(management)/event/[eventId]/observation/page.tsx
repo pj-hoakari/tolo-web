@@ -1,9 +1,6 @@
 import { getTranslations } from "next-intl/server";
-import { Link } from "@/components/ui/link";
 import { ManagementPageHeading } from "@/features/tenant/management/components/ManagementPageHeading";
 import { ManagementMain } from "@/features/tenant/management/components/ManagementShell";
-import { getEventNavigationAccess } from "@/features/tenant/management/events/navigationAccess";
-import { managementPath } from "@/features/tenant/management/routes";
 import { observationPath } from "@/features/tenant/observation/routes";
 import { ConnectedEdges } from "@/features/tenant/webrtc/components/ConnectedEdges";
 import { cameraConnectionNotice } from "@/features/tenant/webrtc/utils/cameraConnection";
@@ -26,23 +23,11 @@ export default async function TenantObservationDevices({
   const connectionNotice = cameraConnectionNotice(
     (await searchParams).cameraConnection,
   );
-  const [t, access] = await Promise.all([
-    getTranslations("ObservationDevices"),
-    getEventNavigationAccess(eventId),
-  ]);
+  const t = await getTranslations("ObservationDevices");
 
   return (
     <div className="flex w-full flex-col">
-      <ManagementPageHeading
-        title={t("title", { tenantId })}
-        navigation={
-          access.canViewObservationDevices ? (
-            <Link href={managementPath(eventId)} variant="ghost" size="sm">
-              {t("managementLink")}
-            </Link>
-          ) : undefined
-        }
-      />
+      <ManagementPageHeading title={t("title", { tenantId })} />
       <ManagementMain className="flex w-full flex-col items-center gap-4 px-4 py-3 sm:px-10">
         <ConnectedEdges
           tenantId={tenantId}

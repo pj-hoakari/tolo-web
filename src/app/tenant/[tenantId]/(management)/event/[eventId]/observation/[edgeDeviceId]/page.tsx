@@ -4,15 +4,11 @@ import { StaffStorageProvider } from "@/components/pwa/staff-storage-provider";
 import { Link } from "@/components/ui/link";
 import { ManagementPageHeading } from "@/features/tenant/management/components/ManagementPageHeading";
 import { ManagementMain } from "@/features/tenant/management/components/ManagementShell";
-import { readStaffEventNavigationAccess } from "@/features/tenant/management/headerAccess";
 import { CrowdDetection } from "@/features/tenant/observation/components/CrowdDetection";
 import { ObservationSoftLock } from "@/features/tenant/observation/components/ObservationSoftLock";
 import { ScreenWakeControl } from "@/features/tenant/observation/components/ScreenWakeControl";
 import { ScreenWakeProvider } from "@/features/tenant/observation/components/ScreenWakeProvider";
-import {
-  observationDevicePath,
-  observationPath,
-} from "@/features/tenant/observation/routes";
+import { observationDevicePath } from "@/features/tenant/observation/routes";
 import { machineSessionPath } from "@/features/tenant/webrtc/utils/cameraConnection";
 import { getPwaMetadata } from "@/lib/pwa/manifest";
 import { createStaffStorageScope } from "@/lib/pwa/staff-storage";
@@ -56,10 +52,6 @@ export default async function TenantObservation({
       : undefined;
   const t = await getTranslations("Observation");
   const viewer = await getViewer();
-  const access =
-    viewer.type === "staff"
-      ? await readStaffEventNavigationAccess(eventId)
-      : null;
   const authMocking = authMockingEnabled();
   const canReport =
     authMocking ||
@@ -77,20 +69,7 @@ export default async function TenantObservation({
           notice={<ObservationConnectionNotice />}
         >
           <div className="flex w-full flex-col">
-            <ManagementPageHeading
-              title={t("title", { tenantId })}
-              navigation={
-                access?.canViewObservationDevices ? (
-                  <Link
-                    href={observationPath(eventId)}
-                    variant="ghost"
-                    size="sm"
-                  >
-                    {t("observationDevicesBackLink")}
-                  </Link>
-                ) : undefined
-              }
-            />
+            <ManagementPageHeading title={t("title", { tenantId })} />
             <ManagementMain className="flex w-full flex-col items-center gap-4">
               {machineFailed && (
                 <div role="alert" className="flex flex-col items-center gap-2">

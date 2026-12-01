@@ -25,6 +25,7 @@
     "system": "跟隨系統"
   },
   "Management": {
+    "back": "返回",
     "title": "{tenantId} 管理頁面",
     "graphEditTitle": "{tenantId} 路徑圖編輯",
     "backLink": "返回管理頁面",
@@ -61,6 +62,24 @@
     "invalid": "請選擇活動類型，並輸入 1 天以上的歷史期間。"
   },
   "TenantManagement": {
+    "eventWorkspace": {
+      "backToTenant": "返回租戶管理",
+      "unavailable": "無法顯示此活動。",
+      "settings": "活動設定和路線圖",
+      "staff": "活動人員管理",
+      "guest": "開啟訪客頁面"
+    },
+    "overview": {
+      "eventsLink": "活動頁面",
+      "devicesLink": "裝置管理",
+      "chooseDeviceEvent": "選擇活動",
+      "workspace": "管理後台",
+      "title": "租戶管理",
+      "breadcrumb": "麵包屑導覽",
+      "subdomain": "子網域",
+      "tenantId": "租戶 ID",
+      "functions": "管理功能"
+    },
     "title": "{tenantId} 活動管理",
     "membersLink": "成員管理",
     "create": {
@@ -86,7 +105,6 @@
       "state": "狀態",
       "actions": "操作",
       "open": "管理",
-      "openLabel": "管理{name}",
       "search": "依活動名稱或 ID 搜尋",
       "allStatuses": "所有狀態",
       "noResults": "沒有符合篩選條件的活動。",

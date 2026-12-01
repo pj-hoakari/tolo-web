@@ -1,5 +1,4 @@
 import { getTranslations } from "next-intl/server";
-import { ManagementBackLink } from "@/features/tenant/management/components/ManagementBackLink";
 import { ManagementPageHeading } from "@/features/tenant/management/components/ManagementPageHeading";
 import { ManagementMain } from "@/features/tenant/management/components/ManagementShell";
 import { GraphEditor } from "@/features/tenant/management/graph";
@@ -24,7 +23,6 @@ export default async function TenantGraphEdit({
     <div data-management-canvas className="flex min-h-0 flex-col">
       <ManagementPageHeading
         title={t("graphEditTitle", { tenantId })}
-        navigation={<ManagementBackLink eventId={eventId} />}
         className="py-1"
       />
       <ManagementMain className="flex min-h-0 w-full flex-1 flex-col items-start gap-1 px-2 pb-2">

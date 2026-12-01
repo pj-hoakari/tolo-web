@@ -9,7 +9,7 @@ export type Remote<T> =
   | { status: "ready"; value: T }
   | { status: "error" };
 
-export function useTenantMembers(tenantId: string) {
+export function useTenantMembers(tenantId: string, canWrite: boolean) {
   const [members, setMembers] = useState<Remote<TenantMember[]>>({
     status: "loading",
   });
@@ -35,14 +35,16 @@ export function useTenantMembers(tenantId: string) {
       orpc.tenant.listMembers(request).then((r) => r.members),
       setMembers,
     );
-    settle(
-      orpc.tenant.listInvitations(request).then((r) => r.invitations),
-      setInvitations,
-    );
+    if (canWrite) {
+      settle(
+        orpc.tenant.listInvitations(request).then((r) => r.invitations),
+        setInvitations,
+      );
+    }
     return () => {
       active = false;
     };
-  }, [request]);
+  }, [canWrite, request]);
 
   return { members, invitations, refresh };
 }

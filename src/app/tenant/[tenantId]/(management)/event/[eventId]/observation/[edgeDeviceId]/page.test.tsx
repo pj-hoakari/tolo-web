@@ -1,19 +1,12 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
-import { readStaffEventNavigationAccess } from "@/features/tenant/management/headerAccess";
 import { getViewer } from "@/server/auth";
 import { IntlTestProvider } from "@/test/IntlTestProvider";
 import TenantObservation from "./page";
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/server/auth", () => ({ getViewer: vi.fn() }));
-vi.mock("@/features/tenant/management/headerAccess", () => ({
-  readStaffEventNavigationAccess: vi.fn(async () => ({
-    canEditGuideMap: false,
-    canViewObservationDevices: true,
-  })),
-}));
 vi.mock("next-intl/server", () => ({
   getTranslations: async () => (key: string) => key,
 }));
@@ -52,7 +45,7 @@ it.each([
   },
   { type: "anonymous" },
 ] as const)(
-  "shows the observation devices link only to staff ($type)",
+  "leaves return navigation to the shared header ($type)",
   async (viewer) => {
     vi.mocked(getViewer).mockResolvedValue(viewer);
     render(
@@ -69,23 +62,15 @@ it.each([
     const link = screen.queryByRole("link", {
       name: "observationDevicesBackLink",
     });
-    if (viewer.type === "staff") {
-      expect(link?.getAttribute("href")).toBe("/event/event/observation");
-    } else {
-      expect(link).toBeNull();
-    }
+    expect(link).toBeNull();
   },
 );
 
-it("hides the device list link from staff without event read access", async () => {
+it("keeps the device page heading alongside the shared navigation", async () => {
   vi.mocked(getViewer).mockResolvedValue({
     type: "staff",
     userId: "staff",
     tenantId: "tenant",
-  });
-  vi.mocked(readStaffEventNavigationAccess).mockResolvedValueOnce({
-    canEditGuideMap: false,
-    canViewObservationDevices: false,
   });
   render(
     await TenantObservation({
@@ -97,9 +82,7 @@ it("hides the device list link from staff without event read access", async () =
       searchParams: Promise.resolve({}),
     }),
   );
-  expect(
-    screen.queryByRole("link", { name: "observationDevicesBackLink" }),
-  ).toBeNull();
+  expect(screen.getByRole("heading", { name: "title" })).toBeDefined();
 });
 
 it.each([

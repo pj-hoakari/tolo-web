@@ -1,4 +1,5 @@
 import { TenantEvents } from "@/features/tenant/management/events/TenantEvents";
+import { eventListPath } from "@/features/tenant/management/routes";
 import { getStaffPwaMetadata } from "@/lib/pwa/staff-manifest";
 
 import { requireStaff } from "@/server/auth";
@@ -12,7 +13,7 @@ export default async function TenantEventManagement({
 }: {
   params: Promise<{ tenantId: string }>;
 }) {
-  await requireStaff("/management");
+  await requireStaff(eventListPath);
   const { tenantId } = await params;
   return <TenantEvents tenantId={tenantId} />;
 }

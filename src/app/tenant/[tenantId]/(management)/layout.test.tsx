@@ -1,29 +1,21 @@
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it, vi } from "vitest";
-import { canReadTenantMembers } from "@/features/tenant/management/headerAccess";
 import { getViewer, type Viewer } from "@/server/auth";
 import ManagementLayout from "./layout";
 
 vi.mock("@/server/auth", () => ({ getViewer: vi.fn() }));
-vi.mock("@/features/tenant/management/headerAccess", () => ({
-  canReadTenantMembers: vi.fn(),
-}));
 vi.mock("@/features/tenant/management/components/ManagementPwa", () => ({
   ManagementOnlineBoundary: ({ children }: { children: ReactNode }) => children,
 }));
 vi.mock("@/features/tenant/management/components/ManagementHeader", () => ({
   ManagementHeader: ({
     staff,
-    members,
     logout,
   }: {
     staff: boolean;
-    members: boolean;
     logout: boolean;
-  }) => (
-    <header data-staff={staff} data-members={members} data-logout={logout} />
-  ),
+  }) => <header data-staff={staff} data-logout={logout} />,
 }));
 vi.mock("@/features/tenant/management/components/ManagementShell", () => ({
   ManagementShell: ({
@@ -51,20 +43,17 @@ const machine: Viewer = {
 };
 
 it.each([
-  { viewer: staff, permitted: true, expected: [true, true, true] },
-  { viewer: staff, permitted: false, expected: [true, false, true] },
-  { viewer: machine, permitted: true, expected: [false, false, true] },
+  { viewer: staff, expected: [true, true] },
+  { viewer: machine, expected: [false, true] },
   {
     viewer: { type: "anonymous" } satisfies Viewer,
-    permitted: true,
-    expected: [false, false, false],
+    expected: [false, false],
   },
 ])(
-  "limits shared header links for $viewer.type with member permission $permitted",
-  async ({ viewer, permitted, expected: [staffLink, membersLink, logout] }) => {
+  "limits shared header links for $viewer.type",
+  async ({ viewer, expected: [staffLink, logout] }) => {
     vi.clearAllMocks();
     vi.mocked(getViewer).mockResolvedValue(viewer);
-    vi.mocked(canReadTenantMembers).mockResolvedValue(permitted);
     const markup = renderToStaticMarkup(
       await ManagementLayout({
         params: Promise.resolve({ tenantId }),
@@ -73,8 +62,7 @@ it.each([
     );
 
     expect(markup).toContain(
-      `<header data-staff="${staffLink}" data-members="${membersLink}" data-logout="${logout}"></header><main>Workspace</main>`,
+      `<header data-staff="${staffLink}" data-logout="${logout}"></header><main>Workspace</main>`,
     );
-    expect(canReadTenantMembers).toHaveBeenCalledTimes(staffLink ? 1 : 0);
   },
 );

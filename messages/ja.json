@@ -25,6 +25,7 @@
     "system": "システム"
   },
   "Management": {
+    "back": "戻る",
     "title": "{tenantId} 管理ページ",
     "graphEditTitle": "{tenantId} ルート図編集",
     "backLink": "管理ページへ戻る",
@@ -61,6 +62,24 @@
     "invalid": "イベント種別を選び、履歴期間を 1 日以上で入力してください。"
   },
   "TenantManagement": {
+    "eventWorkspace": {
+      "backToTenant": "テナント管理へ戻る",
+      "unavailable": "対象イベントを表示できません。",
+      "settings": "イベント設定・ルート図",
+      "staff": "イベントスタッフ管理",
+      "guest": "ゲストページを開く"
+    },
+    "overview": {
+      "eventsLink": "イベントページ",
+      "devicesLink": "デバイス管理",
+      "chooseDeviceEvent": "対象イベントを選択",
+      "workspace": "管理画面",
+      "title": "テナント管理",
+      "breadcrumb": "パンくずリスト",
+      "subdomain": "サブドメイン",
+      "tenantId": "テナントID",
+      "functions": "管理機能"
+    },
     "title": "{tenantId} イベント管理",
     "membersLink": "メンバー管理",
     "create": {
@@ -85,8 +104,7 @@
       "count": "{count}件",
       "state": "状態",
       "actions": "操作",
-      "open": "管理する",
-      "openLabel": "「{name}」を管理",
+      "open": "管理",
       "search": "イベント名・IDで検索",
       "allStatuses": "すべての状態",
       "noResults": "条件に一致するイベントがありません。",

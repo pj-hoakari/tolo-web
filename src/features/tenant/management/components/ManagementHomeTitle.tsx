@@ -1,30 +1,30 @@
 "use client";
 
-import { usePathname } from "next/navigation";
-import { EventListBackLink } from "../events/EventListBackLink";
+import { useParams, usePathname } from "next/navigation";
+import { eventListPath, managementHomePath } from "../routes";
 
 export function ManagementHomeTitle({
-  title,
-  tenantId,
-  staff,
+  eventTitle,
+  workspaceTitle,
 }: {
-  title: string;
-  tenantId: string;
-  staff: boolean;
+  eventTitle: string;
+  workspaceTitle: string;
 }) {
   const pathname = usePathname();
-  const onEventList = pathname === "/management";
+  const { eventId } = useParams<{ eventId?: string }>();
+  if (pathname === managementHomePath || eventId) return null;
+  const onEventList = pathname === eventListPath;
 
-  if (staff && !onEventList) {
-    return <EventListBackLink key={pathname} tenantId={tenantId} />;
+  if (!onEventList) {
+    return <span className="text-lg font-semibold">{workspaceTitle}</span>;
   }
 
   return (
     <h1
-      aria-current={onEventList ? "page" : undefined}
+      aria-current="page"
       className="min-w-0 text-lg font-semibold tracking-tight wrap-anywhere"
     >
-      {title}
+      {eventTitle}
     </h1>
   );
 }

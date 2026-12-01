@@ -3,7 +3,10 @@ import type { MockRouterOverrides } from "@/mocks/router";
 
 const search = (page: Page) =>
   page.getByRole("searchbox", { name: "イベント名・IDで検索" });
-const rows = (page: Page) => page.getByRole("main").getByRole("listitem");
+const rows = (page: Page) =>
+  page
+    .getByRole("region", { name: /^(イベント|Events)$/ })
+    .getByRole("listitem");
 const row = (page: Page, name: string) => rows(page).filter({ hasText: name });
 const archived = (page: Page) =>
   page.getByRole("checkbox", { name: "アーカイブ済みも表示" });
@@ -42,54 +45,25 @@ test("PCでは一覧をスクロールしても共通バーとサイドバーの
   expect(header?.x).toBe(sidebar?.width);
 });
 
-test("管理メニューは再クリック・外側クリック・Escape で閉じ、キーボードで案内マップへ移動できる", async ({
+test("管理リンクはメニューを開かずキーボードでテナント管理へ移動する", async ({
   page,
 }) => {
   await open(page);
-  const origin = new URL(page.url()).origin;
-  const trigger = row(page, "Event B").getByRole("button", {
-    name: "「Event B」を管理",
+  const manage = row(page, "Event B").getByRole("link", {
+    name: "管理",
+    exact: true,
   });
-  const menu = page.getByRole("menu", { name: "「Event B」を管理" });
-  const map = menu.getByRole("menuitem", { name: "案内マップを編集" });
-
-  await expect(trigger).toHaveAttribute("aria-expanded", "false");
-  await trigger.scrollIntoViewIfNeeded();
-  const triggerBox = await trigger.boundingBox();
-  if (!triggerBox) throw new Error("Management menu button is not visible");
-  await trigger.click();
-  await expect(trigger).toHaveAttribute("aria-expanded", "true");
-  await expect(menu).toBeVisible();
-  // The popover makes the background inert and dismisses through its underlay.
-  await page.mouse.click(
-    triggerBox.x + triggerBox.width / 2,
-    triggerBox.y + triggerBox.height / 2,
-  );
-  await expect(menu).toBeHidden();
-
-  await trigger.click();
-  await page.mouse.click(8, 8);
-  await expect(menu).toBeHidden();
-
-  await trigger.press("ArrowDown");
-  await expect(
-    menu.getByRole("menuitem", { name: "管理ページ" }),
-  ).toBeFocused();
-  await page.keyboard.press("Escape");
-  await expect(trigger).toHaveAttribute("aria-expanded", "false");
-  await expect(trigger).toBeFocused();
-
-  await trigger.press("ArrowDown");
-  await expect(map).toHaveAttribute(
+  await expect(manage).toHaveAttribute(
     "href",
-    "/event/0000000000000002/management/guide-map/edit",
+    "/event/0000000000000002/management/tenant",
   );
-  await page.keyboard.press("ArrowDown");
-  await expect(map).toBeFocused();
-  await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(
-    `${origin}/event/0000000000000002/management/guide-map/edit`,
-  );
+  await expect(manage).not.toHaveAttribute("aria-haspopup", /.+/);
+  await manage.focus();
+  await manage.press("Enter");
+  await expect(page).toHaveURL("/event/0000000000000002/management/tenant");
+  await expect(
+    page.getByRole("heading", { name: "テナント管理", exact: true }),
+  ).toBeVisible();
 });
 
 test.describe("英語のスマートフォン表示", () => {
@@ -100,25 +74,15 @@ test.describe("英語のスマートフォン表示", () => {
     hasTouch: true,
   });
 
-  test("管理メニューをタップして同じイベントの観測デバイス管理へ移動できる", async ({
-    page,
-  }) => {
+  test("管理リンクをタップするとテナント管理へ移動する", async ({ page }) => {
     await open(page);
-    const origin = new URL(page.url()).origin;
-    const trigger = row(page, "Event B").getByRole("button", {
-      name: "Manage Event B",
+    const manage = row(page, "Event B").getByRole("link", {
+      name: "Manage",
+      exact: true,
     });
-    await expect(trigger).toBeInViewport({ ratio: 1 });
-    await trigger.tap();
-    const menu = page.getByRole("menu", { name: "Manage Event B" });
-    await expect(menu).toBeInViewport({ ratio: 1 });
-    await expect(
-      menu.getByRole("menuitem", { name: "Edit guide map" }),
-    ).toBeVisible();
-    await menu.getByRole("menuitem", { name: "Observation devices" }).tap();
-    await expect(page).toHaveURL(
-      `${origin}/event/0000000000000002/observation`,
-    );
+    await expect(manage).toBeInViewport({ ratio: 1 });
+    await manage.tap();
+    await expect(page).toHaveURL("/event/0000000000000002/management/tenant");
   });
 });
 
@@ -159,7 +123,7 @@ test("URLの条件を再読込・戻る・進むでも維持し、条件を個�
   );
 });
 
-for (const way of ["history", "link"] as const) {
+for (const way of ["history", "button"] as const) {
   test(`個別管理画面から ${way} で戻ると条件と閲覧位置が復元される`, async ({
     page,
   }) => {
@@ -180,15 +144,10 @@ for (const way of ["history", "link"] as const) {
     await event.scrollIntoViewIfNeeded();
     const y = await page.evaluate(() => window.scrollY);
     expect(y).toBeGreaterThan(500);
-    await event
-      .getByRole("button", { name: "「Event 35」を管理", exact: true })
-      .click();
-    await page
-      .getByRole("menuitem", { name: "管理ページ", exact: true })
-      .click();
-    await expect(page).toHaveURL("/event/0000000000000023/management");
+    await event.getByRole("link", { name: "管理", exact: true }).click();
+    await expect(page).toHaveURL("/event/0000000000000023/management/tenant");
     if (way === "history") await page.goBack();
-    else await page.getByRole("link", { name: "イベント一覧に戻る" }).click();
+    else await page.getByRole("button", { name: "イベント一覧に戻る" }).click();
     await expect(search(page)).toHaveValue("Event");
     await expect(archived(page)).toBeChecked();
     expect(new URL(page.url()).searchParams.get("status")).toBe("open");
@@ -214,10 +173,14 @@ test("不正な状態の直接URLは既定値になり、戻り先は外部ホ�
       }),
     ),
   );
-  await page.goto("/event/0000000000000001/management");
-  await expect(
-    page.getByRole("link", { name: "イベント一覧に戻る" }),
-  ).toHaveAttribute("href", "/management?status=open");
+  await page.evaluate(() =>
+    window.location.replace("/event/0000000000000001/management"),
+  );
+  await expect(page).toHaveURL("/event/0000000000000001/management");
+  await page.getByRole("button", { name: "テナント管理へ戻る" }).click();
+  await expect(page).toHaveURL("/event/0000000000000001/management/tenant");
+  await page.getByRole("button", { name: "イベント一覧に戻る" }).click();
+  await expect(page).toHaveURL("/management?status=open");
 });
 
 test("未作成の案内から作成でき、作成通知が重複せず次の操作へ進める", async ({
@@ -386,7 +349,7 @@ test("スマートフォンの主要アイコンと管理操作は44px以上の�
     event.getByRole("button", { name: /のイベントIDをコピー/ }),
     event.getByRole("button", { name: /の状態を変更/ }),
     event.getByRole("button", { name: /のその他の操作/ }),
-    event.getByRole("button", { name: "「Event A」を管理", exact: true }),
+    event.getByRole("link", { name: "管理", exact: true }),
   ]) {
     const box = await control.boundingBox();
     if (!box) throw new Error("Control is not visible");

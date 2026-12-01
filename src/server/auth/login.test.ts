@@ -28,7 +28,6 @@ import {
   type SessionLock,
   type SessionLocks,
 } from "./betterAuth";
-import { hostLockKey } from "./locks";
 import { createLoginFlow, type RegistrationGrant } from "./login";
 import { MACHINE_BINDING_COOKIE } from "./machineSession";
 import { applyMigrations } from "./migrations";
@@ -180,38 +179,6 @@ function inProcessLockMany(lock: SessionLock = inProcessLock()): SessionLocks {
         ? task()
         : lock(sorted[index], () => run(index + 1));
     return run(0);
-  };
-}
-
-function instrumentedLock() {
-  const base = inProcessLock();
-  const listeners: (() => void)[] = [];
-  const lock: SessionLock = (key, task) => {
-    const run = base(key, task);
-    listeners.shift()?.();
-    return run;
-  };
-  return {
-    lock,
-    hold(key: string) {
-      let release!: () => void;
-      const gate = new Promise<void>((resolve) => {
-        release = resolve;
-      });
-      const held = lock(key, async () => {
-        await gate;
-      });
-      return {
-        async release() {
-          release();
-          await held;
-        },
-      };
-    },
-    whenLockCalled: () =>
-      new Promise<void>((resolve) => {
-        listeners.push(resolve);
-      }),
   };
 }
 

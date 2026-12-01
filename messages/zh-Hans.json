@@ -25,6 +25,7 @@
     "system": "跟随系统"
   },
   "Management": {
+    "back": "返回",
     "title": "{tenantId} 管理页面",
     "graphEditTitle": "{tenantId} 路径图编辑",
     "backLink": "返回管理页面",
@@ -61,6 +62,24 @@
     "invalid": "请选择活动类型，并输入 1 天以上的历史期间。"
   },
   "TenantManagement": {
+    "eventWorkspace": {
+      "backToTenant": "返回租户管理",
+      "unavailable": "无法显示此活动。",
+      "settings": "活动设置和路线图",
+      "staff": "活动人员管理",
+      "guest": "打开访客页面"
+    },
+    "overview": {
+      "eventsLink": "活动页面",
+      "devicesLink": "设备管理",
+      "chooseDeviceEvent": "选择活动",
+      "workspace": "管理后台",
+      "title": "租户管理",
+      "breadcrumb": "面包屑导航",
+      "subdomain": "子域名",
+      "tenantId": "租户 ID",
+      "functions": "管理功能"
+    },
     "title": "{tenantId} 活动管理",
     "membersLink": "成员管理",
     "create": {
@@ -86,7 +105,6 @@
       "state": "状态",
       "actions": "操作",
       "open": "管理",
-      "openLabel": "管理{name}",
       "search": "按活动名称或 ID 搜索",
       "allStatuses": "所有状态",
       "noResults": "没有符合筛选条件的活动。",
