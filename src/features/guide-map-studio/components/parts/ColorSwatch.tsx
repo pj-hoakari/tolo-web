@@ -1,37 +1,44 @@
 "use client";
 
-import type * as React from "react";
+import { Toggle } from "@/components/ui/toggle";
 import { cn } from "@/lib/utils";
 import { useI18n } from "../../i18n/i18n";
 import type { PaletteKey } from "../../type";
 import { PALETTE } from "../../utils/guideMapDoc";
+import { Hint } from "./Hint";
 import { KindIcon } from "./StudioIcons";
 
-// 色（場所の種類）えらびのボタン。種類にはマークを重ね、selected のときは枠を光らせる。大きさは className で決める
+// 色（場所の種類）えらびのボタン（tolo-web の Toggle）。種類にはマークを重ね、選んでいるときは枠を光らせる。
+// 大きさは className で決める
 export function ColorSwatch({
   k,
-  selected,
+  selected = false,
+  onPick,
   className,
-  ...props
 }: {
   k: PaletteKey;
   selected?: boolean;
-} & React.ButtonHTMLAttributes<HTMLButtonElement>) {
+  onPick: () => void;
+  className?: string;
+}) {
   const { t } = useI18n();
+  const label = t(PALETTE[k].label);
   return (
-    <button
-      type="button"
-      aria-label={t(PALETTE[k].label)}
-      title={t(PALETTE[k].label)}
-      className={cn(
-        "rounded-md border",
-        className,
-        selected && "ring-2 ring-primary ring-offset-1",
-      )}
-      style={{ background: PALETTE[k].fill }}
-      {...props}
-    >
-      <KindIcon kind={k} />
-    </button>
+    <Hint text={label}>
+      <Toggle
+        isSelected={selected}
+        // 選んでいる色をもう一度押しても、外さずにその色のままにする
+        onChange={onPick}
+        aria-label={label}
+        className={cn(
+          "selected:bg-transparent h-auto rounded-md border p-0 hover:bg-transparent",
+          className,
+          "selected:ring-2 selected:ring-primary selected:ring-offset-1",
+        )}
+        style={{ background: PALETTE[k].fill }}
+      >
+        <KindIcon kind={k} />
+      </Toggle>
+    </Hint>
   );
 }

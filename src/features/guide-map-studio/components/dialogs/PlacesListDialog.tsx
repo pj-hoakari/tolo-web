@@ -3,6 +3,8 @@
 // 場所の一覧表：部屋・目印などを表で見て、名前や色を直す。「表示」でその場所へ移る
 
 import { Table2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input, TextField } from "@/components/ui/textfield";
 import { useI18n } from "../../i18n/i18n";
 import type { GuideMapDoc, MapObject } from "../../type";
 import {
@@ -11,7 +13,9 @@ import {
   shownColorOf,
 } from "../../utils/guideMapDoc";
 import { ColorSwatch } from "../parts/ColorSwatch";
-import { Modal } from "./Modal";
+import { StudioCheckbox } from "../parts/StudioCheckbox";
+import { StudioSelect } from "../parts/StudioSelect";
+import { Modal, ModalTitle } from "./Modal";
 
 /** 一覧の絞り込み（floor＝階。空はすべての階） */
 export type PlacesFilter = { floor: string; query: string; unnamed: boolean };
@@ -61,49 +65,49 @@ export function PlacesListDialog({
           : t("文字");
   return (
     <Modal
-      labelledBy="list-title"
-      className="flex h-[85vh] w-full max-w-4xl flex-col"
+      width="4xl"
+      className="flex h-[calc(85vh-2.5rem)] flex-col"
       onClose={onClose}
     >
       <div className="flex items-center gap-2">
-        <h2 id="list-title" className="flex items-center gap-2 text-base">
+        <ModalTitle>
           <Table2 className="size-4" />
           {t("場所の一覧")}
-        </h2>
+        </ModalTitle>
         <span className="text-xs text-muted-foreground">
           {t("名前・色はここで直せます。「表示」でその場所へ移動します。")}
         </span>
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
-        <select
+        <StudioSelect
+          label={t("階で絞り込む")}
           value={filter.floor}
-          onChange={(e) => onFilter({ ...filter, floor: e.target.value })}
-          aria-label={t("階で絞り込む")}
-          className="h-8 rounded-md border border-input bg-transparent px-2"
-        >
-          <option value="">{t("すべての階")}</option>
-          {doc.floors.map((f) => (
-            <option key={f.id} value={f.id}>
-              {f.name}
-            </option>
-          ))}
-        </select>
-        <input
+          onChange={(floor) => onFilter({ ...filter, floor })}
+          choices={[
+            { id: "", label: t("すべての階") },
+            ...doc.floors.map((f) => ({ id: f.id, label: f.name })),
+          ]}
+          className="w-36"
+        />
+        <TextField
           type="search"
           value={filter.query}
-          onChange={(e) => onFilter({ ...filter, query: e.target.value })}
-          placeholder={t("名前で絞り込む")}
+          onChange={(query) => onFilter({ ...filter, query })}
           aria-label={t("名前で絞り込む")}
-          className="h-8 w-48 rounded-md border border-input bg-transparent px-2"
-        />
-        <label className="flex items-center gap-1">
-          <input
-            type="checkbox"
-            checked={filter.unnamed}
-            onChange={(e) => onFilter({ ...filter, unnamed: e.target.checked })}
+          className="w-48"
+        >
+          <Input
+            placeholder={t("名前で絞り込む")}
+            className="h-8 bg-transparent px-2 text-xs"
           />
+        </TextField>
+        <StudioCheckbox
+          isSelected={filter.unnamed}
+          onChange={(unnamed) => onFilter({ ...filter, unnamed })}
+          className="gap-x-1 text-xs font-normal"
+        >
           {t("名前がないものだけ")}
-        </label>
+        </StudioCheckbox>
         <span className="ml-auto font-mono text-muted-foreground">
           {t("{n}件", { n: rows.length })}
         </span>
@@ -140,13 +144,16 @@ export function PlacesListDialog({
                   {kindOf(o)}
                 </td>
                 <td className="px-2 py-1">
-                  <input
+                  <TextField
                     value={o.title ?? ""}
-                    onChange={(e) => onChange(o.id, { title: e.target.value })}
-                    placeholder={t("（無題）")}
+                    onChange={(title) => onChange(o.id, { title })}
                     aria-label={t("名前")}
-                    className="h-7 w-full rounded border border-transparent bg-transparent px-1.5 text-sm hover:border-[var(--studio-divider)] focus:border-[var(--studio-divider)]"
-                  />
+                  >
+                    <Input
+                      placeholder={t("（無題）")}
+                      className="h-7 rounded border-transparent bg-transparent px-1.5 hover:border-[var(--studio-divider)] focus:border-[var(--studio-divider)]"
+                    />
+                  </TextField>
                 </td>
                 <td className="px-3 py-1.5">
                   <div className="flex gap-1">
@@ -155,21 +162,21 @@ export function PlacesListDialog({
                         key={k}
                         k={k}
                         selected={shownColorOf(o) === k}
-                        aria-pressed={shownColorOf(o) === k}
-                        onClick={() => onChange(o.id, { color: k })}
+                        onPick={() => onChange(o.id, { color: k })}
                         className="size-4 rounded"
                       />
                     ))}
                   </div>
                 </td>
                 <td className="px-2 py-1 text-right">
-                  <button
-                    type="button"
-                    onClick={() => onShow(o.id)}
-                    className="h-7 rounded-md border px-2 hover:bg-accent"
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onPress={() => onShow(o.id)}
+                    className="h-7 px-2 text-xs font-normal"
                   >
                     {t("表示")}
-                  </button>
+                  </Button>
                 </td>
               </tr>
             ))}
@@ -177,13 +184,14 @@ export function PlacesListDialog({
         </table>
       </div>
       <div className="mt-4 flex justify-end">
-        <button
-          type="button"
-          onClick={onClose}
-          className="h-8 rounded-md border px-3 text-xs hover:bg-accent"
+        <Button
+          variant="outline"
+          size="sm"
+          onPress={onClose}
+          className="h-8 px-3 text-xs font-normal"
         >
           {t("閉じる")}
-        </button>
+        </Button>
       </div>
     </Modal>
   );

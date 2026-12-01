@@ -5,6 +5,8 @@
 import { ChevronRight, Copy, Lock, LockOpen, Trash2 } from "lucide-react";
 import * as React from "react";
 import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/field";
+import { Input, TextArea, TextField } from "@/components/ui/textfield";
 import { Toggle, ToggleButtonGroup } from "@/components/ui/toggle";
 import { cn } from "@/lib/utils";
 import { useI18n } from "../../i18n/i18n";
@@ -34,6 +36,7 @@ import {
 import { ColorSwatch } from "../parts/ColorSwatch";
 import { ScaleSlider } from "../parts/ScaleSlider";
 import { SizeSlider } from "../parts/SizeSlider";
+import { StudioCheckbox } from "../parts/StudioCheckbox";
 import { ConnectorIcon, hasMarkScale } from "../parts/StudioIcons";
 
 // 階移動ポイントの設定（種類・つながる階・エスカレーターの向き）。同じ link の全フロア分にまとめて効く
@@ -60,24 +63,29 @@ export function ConnectorPanel({
     <div className="mb-3 space-y-2.5 rounded-lg border p-2.5 text-xs">
       <div>
         <span className="text-muted-foreground">{t("種類")}</span>
-        <div className="mt-1 flex flex-wrap gap-1">
+        <ToggleButtonGroup
+          aria-label={t("種類")}
+          selectionMode="single"
+          disallowEmptySelection
+          selectedKeys={[connector.connector]}
+          onSelectionChange={(keys) => {
+            const k = [...keys][0];
+            if (k && k !== connector.connector) onType(k as ConnectorType);
+          }}
+          className="mt-1 flex-wrap justify-start gap-1"
+        >
           {CONNECTOR_TYPES.map((ct) => (
-            <button
+            <Toggle
               key={ct}
-              type="button"
-              onClick={() => onType(ct)}
-              className={cn(
-                "flex items-center gap-1 rounded-md border px-2 py-1 whitespace-nowrap",
-                connector.connector === ct
-                  ? "bg-accent text-primary"
-                  : "hover:bg-accent",
-              )}
+              id={ct}
+              variant="outline"
+              className="selected:bg-accent selected:text-primary h-auto gap-1 px-2 py-1 text-xs font-normal whitespace-nowrap"
             >
               <ConnectorIcon type={ct} className="size-3.5" />
               {connectorName(ct)}
-            </button>
+            </Toggle>
           ))}
-        </div>
+        </ToggleButtonGroup>
       </div>
       {connector.shape === "pin" && (
         <div>
@@ -107,15 +115,15 @@ export function ConnectorPanel({
         ) : (
           <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
             {floors.map((f) => (
-              <label key={f.id} className="flex items-center gap-1">
-                <input
-                  type="checkbox"
-                  checked={linkedFloorIds.includes(f.id)}
-                  disabled={f.id === connector.floor}
-                  onChange={(e) => onToggleFloor(f.id, e.target.checked)}
-                />
+              <StudioCheckbox
+                key={f.id}
+                isSelected={linkedFloorIds.includes(f.id)}
+                isDisabled={f.id === connector.floor}
+                onChange={(on) => onToggleFloor(f.id, on)}
+                className="gap-x-1 text-xs font-normal"
+              >
                 {f.name}
-              </label>
+              </StudioCheckbox>
             ))}
           </div>
         )}
@@ -133,25 +141,32 @@ export function ConnectorPanel({
       {connector.connector === "escalator" && (
         <div>
           <span className="text-muted-foreground">{t("向き")}</span>
-          <div className="mt-1 flex gap-1">
+          <ToggleButtonGroup
+            aria-label={t("向き")}
+            selectionMode="single"
+            disallowEmptySelection
+            selectedKeys={[dir]}
+            onSelectionChange={(keys) => {
+              const d = [...keys][0];
+              if (d && d !== dir) onDirection(d as ConnectorDirection);
+            }}
+            className="mt-1 justify-start gap-1"
+          >
             {(["both", "up", "down"] as const).map((d) => (
-              <button
+              <Toggle
                 key={d}
-                type="button"
-                onClick={() => onDirection(d)}
-                className={cn(
-                  "rounded-md border px-2 py-1",
-                  dir === d ? "bg-accent text-primary" : "hover:bg-accent",
-                )}
+                id={d}
+                variant="outline"
+                className="selected:bg-accent selected:text-primary h-auto gap-1 px-2 py-1 text-xs font-normal whitespace-nowrap"
               >
                 {d === "both"
                   ? t("上り・下り")
                   : d === "up"
                     ? t("上りのみ")
                     : t("下りのみ")}
-              </button>
+              </Toggle>
             ))}
-          </div>
+          </ToggleButtonGroup>
           <p className="mt-1 text-muted-foreground">
             {t("上り＝フロアタブで右側の階へ進む向きです。")}
           </p>
@@ -197,16 +212,11 @@ export function PropertyPanel({
   if (part === "advanced")
     return (
       <div className="space-y-2.5 text-xs">
-        <button
-          type="button"
-          onClick={() => onLock(!object.locked)}
-          aria-pressed={Boolean(object.locked)}
-          className={cn(
-            "flex w-full items-center gap-1.5 rounded-md border px-2 py-1.5",
-            object.locked
-              ? "border-primary bg-accent text-primary"
-              : "hover:bg-accent",
-          )}
+        <Toggle
+          variant="outline"
+          isSelected={Boolean(object.locked)}
+          onChange={onLock}
+          className="selected:border-primary selected:bg-accent selected:text-primary h-auto w-full justify-start gap-1.5 px-2 py-1.5 text-xs font-normal"
         >
           {object.locked ? (
             <Lock className="size-3.5" />
@@ -216,44 +226,45 @@ export function PropertyPanel({
           {object.locked
             ? t("固定中（押すと外す）")
             : t("固定する（動かないようにする）")}
-        </button>
+        </Toggle>
         {object.kind === "place" && !isConnector(object) && (
           <div>
             <span className="text-muted-foreground">{t("形")}</span>
-            <div className="mt-1 flex gap-1">
+            <ToggleButtonGroup
+              aria-label={t("形")}
+              selectionMode="single"
+              disallowEmptySelection
+              selectedKeys={[(object as PlaceObject).shape]}
+              onSelectionChange={(keys) => {
+                const shape = [...keys][0];
+                if (shape && shape !== (object as PlaceObject).shape)
+                  onChange({ shape } as Partial<MapObject>);
+              }}
+              className="mt-1 justify-start gap-1"
+            >
               {(["pin", "rect", "circle"] as const).map((s) => (
-                <button
+                <Toggle
                   key={s}
-                  type="button"
-                  onClick={() => onChange({ shape: s } as Partial<MapObject>)}
-                  className={cn(
-                    "rounded-md border px-2 py-1",
-                    (object as PlaceObject).shape === s
-                      ? "bg-accent text-primary"
-                      : "hover:bg-accent",
-                  )}
+                  id={s}
+                  variant="outline"
+                  className="selected:bg-accent selected:text-primary h-auto gap-1 px-2 py-1 text-xs font-normal whitespace-nowrap"
                 >
                   {s === "pin"
                     ? t("目印")
                     : s === "rect"
                       ? t("四角い区画")
                       : t("丸い区画")}
-                </button>
+                </Toggle>
               ))}
-            </div>
+            </ToggleButtonGroup>
             {(object as PlaceObject).shape !== "pin" && (
-              <label className="mt-2 flex items-center gap-1">
-                <input
-                  type="checkbox"
-                  checked={Boolean((object as PlaceObject).pin)}
-                  onChange={(e) =>
-                    onChange({ pin: e.target.checked } as Partial<MapObject>)
-                  }
-                />
-                <span className="text-muted-foreground">
-                  {t("真ん中に目印（ピン）を表示")}
-                </span>
-              </label>
+              <StudioCheckbox
+                isSelected={Boolean((object as PlaceObject).pin)}
+                onChange={(pin) => onChange({ pin } as Partial<MapObject>)}
+                className="mt-2 gap-x-1 text-xs font-normal text-muted-foreground"
+              >
+                {t("真ん中に目印（ピン）を表示")}
+              </StudioCheckbox>
             )}
           </div>
         )}
@@ -308,15 +319,18 @@ export function PropertyPanel({
       {/* 名前と、名前の大きさ。範囲には名前を付けない（地図にも出さない） */}
       {object.kind !== "area" && (
         <>
-          <label className="block">
-            <span className="font-medium">
+          {/* Esc で入力を終えて選択を外す（画面のキー操作が受け取る）ので、ここではキーを止めない */}
+          <TextField
+            value={object.title ?? ""}
+            onChange={(title) => onChange({ title })}
+            className="block"
+          >
+            <Label className="text-xs">
               {object.kind === "text" ? t("文字") : t("名前")}
-            </span>
-            <input
-              value={object.title ?? ""}
-              onChange={(e) => onChange({ title: e.target.value })}
+            </Label>
+            <Input
               className={cn(
-                "mt-1 h-9 w-full rounded-md border border-input bg-transparent px-2.5 text-sm",
+                "mt-1 h-9 bg-transparent px-2.5",
                 !object.title?.trim() &&
                   object.kind !== "text" &&
                   "border-primary",
@@ -336,7 +350,7 @@ export function PropertyPanel({
                   )}
                 </span>
               )}
-          </label>
+          </TextField>
           {/* 名前（文字）の大きさ。部屋などは、部屋の大きさに合わせた大きさ（100%）からの倍率。文字は文字サイズそのもの */}
           {object.kind === "text" ? (
             <SizeSlider
@@ -416,8 +430,7 @@ export function PropertyPanel({
                           key={k}
                           k={k}
                           selected={shownColorOf(object) === k}
-                          aria-pressed={shownColorOf(object) === k}
-                          onClick={() => onChange({ color: k })}
+                          onPick={() => onChange({ color: k })}
                           className="size-6"
                         />
                       ))}
@@ -447,61 +460,65 @@ export function PropertyPanel({
         </>
       )}
       {object.kind === "area" && (
-        <label className="flex items-center gap-1.5">
-          <input
-            type="checkbox"
-            checked={Boolean(object.closed)}
-            onChange={(e) =>
-              onChange({ closed: e.target.checked } as Partial<MapObject>)
-            }
-          />
-          <span>{t("通行止め（ここは避けて案内）")}</span>
-        </label>
+        <StudioCheckbox
+          isSelected={Boolean(object.closed)}
+          onChange={(closed) => onChange({ closed } as Partial<MapObject>)}
+          className="gap-x-1.5 text-xs font-normal"
+        >
+          {t("通行止め（ここは避けて案内）")}
+        </StudioCheckbox>
       )}
       {object.kind !== "text" && (
         <>
-          <label className="block">
-            <span className="font-medium">{t("説明")}</span>
-            <span className="ml-1 text-muted-foreground">
-              {t("（任意・タップで表示）")}
-            </span>
-            <textarea
-              value={object.description ?? ""}
-              onChange={(e) => onChange({ description: e.target.value })}
+          <TextField
+            value={object.description ?? ""}
+            onChange={(description) => onChange({ description })}
+            className="block"
+          >
+            <Label className="text-xs">
+              {t("説明")}
+              <span className="ml-1 font-normal text-muted-foreground">
+                {t("（任意・タップで表示）")}
+              </span>
+            </Label>
+            <TextArea
               rows={3}
-              className="mt-1 w-full resize-y rounded-md border border-input bg-transparent px-2 py-1 text-sm"
+              className="mt-1 min-h-0 resize-y bg-transparent px-2 py-1"
               placeholder={t("書くとタップで情報カードに表示されます")}
             />
-          </label>
+          </TextField>
           {info && (
-            <button
-              type="button"
-              onClick={onPreview}
-              className="w-full rounded-md border px-2 py-1 text-center hover:bg-accent"
+            <Button
+              variant="outline"
+              size="sm"
+              onPress={onPreview}
+              className="h-auto w-full px-2 py-1 text-xs font-normal"
             >
               {t("情報カードを表示してみる")}
-            </button>
+            </Button>
           )}
         </>
       )}
       <div className="flex items-center gap-1">
-        <button
-          type="button"
-          onClick={onDuplicate}
-          className="flex items-center gap-1 rounded-md border px-2 py-1 hover:bg-accent"
+        <Button
+          variant="outline"
+          size="sm"
+          onPress={onDuplicate}
+          className="h-auto gap-1 px-2 py-1 text-xs font-normal"
         >
           <Copy className="size-3.5" />
           {t("複製")}
-        </button>
-        <button
-          type="button"
-          onClick={onDelete}
-          disabled={object.locked}
-          className="flex items-center gap-1 rounded-md border px-2 py-1 text-muted-foreground hover:text-foreground disabled:opacity-40"
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          onPress={onDelete}
+          isDisabled={object.locked}
+          className="h-auto gap-1 px-2 py-1 text-xs font-normal text-muted-foreground hover:text-foreground disabled:opacity-40"
         >
           <Trash2 className="size-3.5" />
           {t("削除")}
-        </button>
+        </Button>
       </div>
     </div>
   );

@@ -4,11 +4,14 @@
 
 import { BookmarkPlus, Pencil, Plus, Trash2 } from "lucide-react";
 import * as React from "react";
+import { Button } from "@/components/ui/button";
+import { Input, TextField } from "@/components/ui/textfield";
 import { cn } from "@/lib/utils";
 import { useI18n } from "../../i18n/i18n";
 import { floorSvg, type SvgTheme } from "../../utils/guideMapSvg";
 import type { Snapshot } from "../../utils/snapshots";
-import { Modal } from "./Modal";
+import { Hint } from "../parts/Hint";
+import { Modal, ModalTitle } from "./Modal";
 
 /** 保存ポイントの日時（例：11/9 14:05） */
 export const snapshotClock = (at: number) => {
@@ -66,16 +69,15 @@ export function SnapshotsDialog({
   };
   return (
     <Modal
-      labelledBy="history-title"
-      className="flex max-h-[85vh] w-full max-w-2xl flex-col outline-none"
+      width="2xl"
+      className="flex max-h-[calc(85vh-2.5rem)] flex-col"
       onClose={onClose}
       onEscape={() => (histConfirm ? setHistConfirm(null) : onClose())}
-      tabIndex={-1}
     >
-      <h2 id="history-title" className="flex items-center gap-2 text-base">
+      <ModalTitle>
         <BookmarkPlus className="size-4" />
         {t("保存ポイント")}
-      </h2>
+      </ModalTitle>
       <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
         {t(
           "いまの地図に名前を付けて保存しておき、あとでその状態に戻せます（⌘S でも保存できます）。案を試す前などに作っておくと安心です。このブラウザの中だけに残り、ページを開き直しても使えます。",
@@ -89,23 +91,28 @@ export function SnapshotsDialog({
           void onSave(snapLabel).then((ok) => ok && setSnapLabel(""));
         }}
       >
-        <input
-          // biome-ignore lint/a11y/noAutofocus: 開いた・名前の編集を始めたときに、すぐ入力できるようにする
+        <TextField
+          // 開いたときに、すぐ名前を入力できるようにする
           autoFocus
           value={snapLabel}
-          onChange={(e) => setSnapLabel(e.target.value)}
+          onChange={setSnapLabel}
           maxLength={40}
-          placeholder={t("名前（任意）例：案A・入口を広げる前")}
           aria-label={t("保存ポイントの名前")}
-          className="h-9 min-w-0 flex-1 rounded-md border border-input bg-transparent px-3 text-sm"
-        />
-        <button
+          className="min-w-0 flex-1"
+        >
+          <Input
+            placeholder={t("名前（任意）例：案A・入口を広げる前")}
+            className="h-9 bg-transparent px-3"
+          />
+        </TextField>
+        <Button
           type="submit"
-          className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md bg-primary px-3 text-xs font-medium text-primary-foreground"
+          size="sm"
+          className="h-9 shrink-0 gap-1.5 px-3 text-xs"
         >
           <Plus className="size-3.5" />
           {t("いまの状態を保存")}
-        </button>
+        </Button>
       </form>
       {list === "loading" ? (
         <p className="mt-4 text-sm text-muted-foreground">
@@ -145,58 +152,60 @@ export function SnapshotsDialog({
                   />
                   <span className="min-w-0 flex-1">
                     {snapEdit && snapEdit.id === snap.id ? (
-                      <input
-                        // biome-ignore lint/a11y/noAutofocus: 開いた・名前の編集を始めたときに、すぐ入力できるようにする
+                      <TextField
+                        // 名前の編集を始めたときに、すぐ入力できるようにする
                         autoFocus
                         value={snapEdit.label}
                         maxLength={40}
-                        onChange={(e) =>
-                          setSnapEdit({
-                            id: snapEdit.id,
-                            label: e.target.value,
-                          })
+                        onChange={(label) =>
+                          setSnapEdit({ id: snapEdit.id, label })
                         }
                         onBlur={() => void commitSnapEdit()}
                         onKeyDown={(e) => {
                           // 入力欄が消えても Esc で閉じられるよう、ダイアログにフォーカスを戻す
-                          const dialog =
-                            e.currentTarget.closest<HTMLElement>(
-                              "[role=dialog]",
-                            );
+                          // （Esc はここで止まるので、ダイアログは閉じない）
+                          const dialog = (
+                            e.target as HTMLElement
+                          ).closest<HTMLElement>("[role=dialog]");
                           if (e.key === "Enter" && !e.nativeEvent.isComposing) {
                             dialog?.focus();
                             void commitSnapEdit();
-                          }
-                          if (e.key === "Escape") {
-                            e.stopPropagation();
+                          } else if (e.key === "Escape") {
                             setSnapEdit(null);
                             dialog?.focus();
-                          }
+                          } else e.continuePropagation();
                         }}
-                        placeholder={t("名前（任意）例：案A・入口を広げる前")}
                         aria-label={t("保存ポイントの名前")}
-                        className="h-7 w-full rounded-md border border-input bg-transparent px-2 text-sm"
-                      />
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          snap.id !== undefined &&
-                          setSnapEdit({ id: snap.id, label: snap.label ?? "" })
-                        }
-                        title={t("名前を変える")}
-                        className="group -mx-1 flex max-w-full items-center gap-1.5 rounded px-1 text-left text-sm font-medium hover:bg-accent"
                       >
-                        <span
-                          className={cn(
-                            "truncate",
-                            !snap.label && "text-muted-foreground",
-                          )}
+                        <Input
+                          placeholder={t("名前（任意）例：案A・入口を広げる前")}
+                          className="h-7 bg-transparent px-2"
+                        />
+                      </TextField>
+                    ) : (
+                      <Hint text={t("名前を変える")}>
+                        <Button
+                          variant="ghost"
+                          onPress={() =>
+                            snap.id !== undefined &&
+                            setSnapEdit({
+                              id: snap.id,
+                              label: snap.label ?? "",
+                            })
+                          }
+                          className="group -mx-1 flex h-auto max-w-full justify-start gap-1.5 rounded px-1 py-0 text-left"
                         >
-                          {snap.label || t("（名前なし）")}
-                        </span>
-                        <Pencil className="size-3 shrink-0 text-muted-foreground opacity-60 group-hover:opacity-100" />
-                      </button>
+                          <span
+                            className={cn(
+                              "truncate",
+                              !snap.label && "text-muted-foreground",
+                            )}
+                          >
+                            {snap.label || t("（名前なし）")}
+                          </span>
+                          <Pencil className="size-3 shrink-0 text-muted-foreground opacity-60 group-hover:opacity-100" />
+                        </Button>
+                      </Hint>
                     )}
                     <span className="block font-mono text-[11px] text-muted-foreground">
                       {ago(snap.at)} · {snapshotClock(snap.at)} ·{" "}
@@ -208,35 +217,38 @@ export function SnapshotsDialog({
                   </span>
                   {!confirming && (
                     <>
-                      <button
-                        type="button"
-                        onClick={() => onOpenInTab(snap)}
-                        className="h-8 shrink-0 rounded-md border px-2.5 text-xs hover:bg-accent"
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onPress={() => onOpenInTab(snap)}
+                        className="h-8 shrink-0 px-2.5 text-xs font-normal"
                       >
                         {t("新しいタブで開く")}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() =>
+                      </Button>
+                      <Button
+                        size="sm"
+                        onPress={() =>
                           snap.id !== undefined &&
                           setHistConfirm({ id: snap.id, kind: "restore" })
                         }
-                        className="h-8 shrink-0 rounded-md bg-primary px-2.5 text-xs font-medium text-primary-foreground"
+                        className="h-8 shrink-0 px-2.5 text-xs"
                       >
                         {t("この状態に戻す")}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          snap.id !== undefined &&
-                          setHistConfirm({ id: snap.id, kind: "delete" })
-                        }
-                        aria-label={t("この保存ポイントを削除")}
-                        title={t("この保存ポイントを削除")}
-                        className="flex size-8 shrink-0 items-center justify-center rounded-md border text-muted-foreground hover:bg-accent hover:text-foreground"
-                      >
-                        <Trash2 className="size-3.5" />
-                      </button>
+                      </Button>
+                      <Hint text={t("この保存ポイントを削除")}>
+                        <Button
+                          variant="outline"
+                          size="icon"
+                          onPress={() =>
+                            snap.id !== undefined &&
+                            setHistConfirm({ id: snap.id, kind: "delete" })
+                          }
+                          aria-label={t("この保存ポイントを削除")}
+                          className="size-8 shrink-0 text-muted-foreground hover:text-foreground"
+                        >
+                          <Trash2 className="size-3.5" />
+                        </Button>
+                      </Hint>
                     </>
                   )}
                 </div>
@@ -255,44 +267,46 @@ export function SnapshotsDialog({
                             "この保存ポイントを削除します。削除すると元に戻せません。",
                           )}
                     </span>
-                    <button
-                      type="button"
-                      // biome-ignore lint/a11y/noAutofocus: 開いたときにフォーカスを中へ移し、Esc で閉じられるようにする（React Aria の Dialog に置き換えるまで）
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      // 確認を出したら、まず「キャンセル」へフォーカスを移す（すぐ Esc・Enter で答えられるように）
                       autoFocus
-                      onClick={() => setHistConfirm(null)}
-                      className="h-7 rounded-md border px-2.5 hover:bg-accent"
+                      onPress={() => setHistConfirm(null)}
+                      className="h-7 px-2.5 text-xs font-normal"
                     >
                       {t("キャンセル")}
-                    </button>
+                    </Button>
                     {confirming === "restore" ? (
                       <>
-                        <button
-                          type="button"
-                          onClick={() => onRestore(snap, false)}
-                          className="h-7 rounded-md border px-2.5 hover:bg-accent"
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onPress={() => onRestore(snap, false)}
+                          className="h-7 px-2.5 text-xs font-normal"
                         >
                           {t("保存せずに戻す")}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => onRestore(snap, true)}
-                          className="h-7 rounded-md bg-primary px-2.5 font-medium text-primary-foreground"
+                        </Button>
+                        <Button
+                          size="sm"
+                          onPress={() => onRestore(snap, true)}
+                          className="h-7 px-2.5 text-xs"
                         >
                           {t("保存してから戻す")}
-                        </button>
+                        </Button>
                       </>
                     ) : (
-                      <button
-                        type="button"
-                        onClick={() => {
+                      <Button
+                        size="sm"
+                        onPress={() => {
                           if (snap.id === undefined) return;
                           setHistConfirm(null);
                           onRemove(snap.id);
                         }}
-                        className="h-7 rounded-md bg-primary px-2.5 font-medium text-primary-foreground"
+                        className="h-7 px-2.5 text-xs"
                       >
                         {t("削除する")}
-                      </button>
+                      </Button>
                     )}
                   </div>
                 )}
@@ -302,13 +316,14 @@ export function SnapshotsDialog({
         </ul>
       )}
       <div className="mt-4 flex justify-end">
-        <button
-          type="button"
-          onClick={onClose}
-          className="h-8 rounded-md border px-3 text-xs hover:bg-accent"
+        <Button
+          variant="outline"
+          size="sm"
+          onPress={onClose}
+          className="h-8 px-3 text-xs font-normal"
         >
           {t("閉じる")}
-        </button>
+        </Button>
       </div>
     </Modal>
   );

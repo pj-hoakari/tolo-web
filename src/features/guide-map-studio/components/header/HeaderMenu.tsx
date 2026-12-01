@@ -52,7 +52,7 @@ export function HeaderMenu({
         <span className="hidden min-[1200px]:inline">{label}</span>
         <ChevronDown className="size-3.5 opacity-60" />
       </Button>
-      <MenuPopover placement="bottom end">
+      <MenuPopover placement="bottom end" data-studio-popup>
         <Menu
           aria-label={label}
           className="w-72"

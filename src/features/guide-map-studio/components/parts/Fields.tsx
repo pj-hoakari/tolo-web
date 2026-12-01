@@ -1,10 +1,13 @@
 "use client";
 
-// 右の設定などで使う入力欄（数字・階の名前・誘導の出発/目的地）
+// 右の設定などで使う入力欄（数字・階の名前・誘導の出発/目的地）。tolo-web の TextField・Select で作る
 
 import * as React from "react";
+import { Input, TextField } from "@/components/ui/textfield";
+import { cn } from "@/lib/utils";
 import { useI18n } from "../../i18n/i18n";
 import type { Floor } from "../../type";
+import { StudioSelect } from "./StudioSelect";
 
 // 位置・大きさを数字で入れる欄。Enter・フォーカスが外れたときに確定する（矢印キーの増減はすぐ反映）
 type NumFieldProps = {
@@ -30,28 +33,36 @@ export function NumField({
     setDraft(null);
   };
   return (
-    <label className="flex min-w-0 items-center gap-1">
-      <span className="w-4 shrink-0 font-mono text-[11px] text-muted-foreground">
+    <TextField
+      type="number"
+      aria-label={label}
+      isDisabled={disabled}
+      value={draft ?? String(Math.round(value))}
+      onBlur={(e) =>
+        draft !== null && commit((e.target as HTMLInputElement).value)
+      }
+      className="flex min-w-0 items-center gap-1"
+    >
+      <span
+        aria-hidden
+        className="w-4 shrink-0 font-mono text-[11px] text-muted-foreground"
+      >
         {label}
       </span>
-      <input
-        type="number"
-        disabled={disabled}
-        value={draft ?? String(Math.round(value))}
+      <Input
         onChange={(e) => {
           const ne = e.nativeEvent as InputEvent;
           // 矢印キー・スピンボタン（inputType が無い）はすぐ反映、打っている途中は確定まで待つ
           if (!ne.inputType) commit(e.target.value);
           else setDraft(e.target.value);
         }}
-        onBlur={(e) => draft !== null && commit(e.target.value)}
         onKeyDown={(e) => {
           if (e.key === "Enter") commit(e.currentTarget.value);
           else if (e.key === "Escape") setDraft(null);
         }}
-        className="h-7 w-full min-w-0 rounded-md border border-input bg-transparent px-1.5 font-mono text-xs tabular-nums disabled:opacity-50"
+        className="h-7 min-w-0 px-1.5 font-mono text-xs tabular-nums"
       />
-    </label>
+    </TextField>
   );
 }
 
@@ -74,40 +85,40 @@ export function RoutePinSelect({
   onChange,
 }: RoutePinSelectProps) {
   const { t } = useI18n();
+  const many = floors.length > 1;
+  const choices = [
+    { id: "", label: t("選択") },
+    ...(many
+      ? floors.flatMap((f) =>
+          pins
+            .filter((p) => p.floor === f.id)
+            .map((p) => ({
+              id: p.id,
+              label: `${p.label}（${f.name}）`,
+              group: f.name,
+            })),
+        )
+      : pins.map((p) => ({ id: p.id, label: p.label }))),
+  ];
   return (
-    <label className="flex items-center gap-2">
-      <span className="w-12 text-muted-foreground">{label}</span>
-      <select
+    <div className="flex items-center gap-2">
+      <span aria-hidden className="w-12 text-muted-foreground">
+        {label}
+      </span>
+      <StudioSelect
         id={id}
+        label={label}
         value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="h-8 min-w-0 flex-1 rounded-md border border-input bg-transparent px-2"
-      >
-        <option value="">{t("選択")}</option>
-        {floors.length > 1
-          ? floors.map((f) => {
-              const ps = pins.filter((p) => p.floor === f.id);
-              return ps.length ? (
-                <optgroup key={f.id} label={f.name}>
-                  {ps.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.label}（{f.name}）
-                    </option>
-                  ))}
-                </optgroup>
-              ) : null;
-            })
-          : pins.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.label}
-              </option>
-            ))}
-      </select>
-    </label>
+        onChange={onChange}
+        choices={choices}
+        className="min-w-0 flex-1"
+      />
+    </div>
   );
 }
 
 // フロア名の入力。Enter／フォーカスが外れたら確定、Esc で取消。前後の空白は除き、空なら元の名前に戻す。
+// キーはこの欄の中で止める（タブの中に置いても、矢印キーなどでタブが切り替わらないように）
 type FloorNameInputProps = {
   name: string;
   onCommit: (name: string) => void;
@@ -136,15 +147,15 @@ export function FloorNameInput({
     onDone?.();
   };
   return (
-    <input
+    <TextField
       value={draft}
-      // biome-ignore lint/a11y/noAutofocus: 開いた・名前の編集を始めたときに、すぐ入力できるようにする
+      // 名前の編集を始めたときに、すぐ入力できるようにする
       autoFocus={autoFocus}
-      onFocus={(e) => e.currentTarget.select()}
-      onChange={(e) => setDraft(e.target.value)}
+      onFocus={(e) => (e.target as HTMLInputElement).select()}
+      onChange={setDraft}
       onBlur={() => finish(true)}
       onKeyDown={(e) => {
-        if (e.key === "Enter") e.currentTarget.blur();
+        if (e.key === "Enter") (e.target as HTMLInputElement).blur();
         else if (e.key === "Escape") {
           setDraft(name);
           finish(false);
@@ -152,7 +163,9 @@ export function FloorNameInput({
       }}
       maxLength={maxLength}
       aria-label={label ?? t("フロア名")}
-      className={className}
-    />
+      className="contents"
+    >
+      <Input className={cn("focus:ring-0 focus:ring-offset-0", className)} />
+    </TextField>
   );
 }

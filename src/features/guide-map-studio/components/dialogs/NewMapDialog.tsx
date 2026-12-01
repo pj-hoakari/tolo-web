@@ -3,8 +3,9 @@
 // 新規作成：どんなマップ（建物＝階あり／会場＝階なし）を作るか選ぶ
 
 import { Building2, FilePlus, Trees } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { useI18n } from "../../i18n/i18n";
-import { Modal } from "./Modal";
+import { Modal, ModalTitle } from "./Modal";
 
 export function NewMapDialog({
   onPick,
@@ -15,15 +16,11 @@ export function NewMapDialog({
 }) {
   const { t } = useI18n();
   return (
-    <Modal
-      labelledBy="newmap-title"
-      className="w-full max-w-xl"
-      onClose={onClose}
-    >
-      <h2 id="newmap-title" className="flex items-center gap-2 text-base">
+    <Modal width="xl" onClose={onClose}>
+      <ModalTitle>
         <FilePlus className="size-4" />
         {t("どんなマップを作りますか？")}
-      </h2>
+      </ModalTitle>
       <p className="mt-1 text-xs text-muted-foreground">
         {t(
           "白紙のマップを新しいタブで作ります。いまのマップはそのまま残ります。",
@@ -49,31 +46,30 @@ export function NewMapDialog({
               icon: <Trees className="size-6" />,
             },
           ] as const
-        ).map((c, i) => (
-          <button
+        ).map((c) => (
+          <Button
             key={c.kind}
-            type="button"
-            // biome-ignore lint/a11y/noAutofocus: 開いたときにフォーカスを中へ移し、Esc で閉じられるようにする（React Aria の Dialog に置き換えるまで）
-            autoFocus={i === 0}
-            onClick={() => onPick(c.kind)}
-            className="flex flex-col items-start gap-2 rounded-lg border p-4 text-left hover:border-primary hover:bg-accent"
+            variant="outline"
+            onPress={() => onPick(c.kind)}
+            className="h-auto flex-col items-start justify-start gap-2 rounded-lg p-4 text-left font-normal whitespace-normal hover:border-primary"
           >
             <span className="text-primary">{c.icon}</span>
             <span className="text-sm font-medium">{c.title}</span>
             <span className="text-xs leading-relaxed text-muted-foreground">
               {c.text}
             </span>
-          </button>
+          </Button>
         ))}
       </div>
       <div className="mt-4 flex justify-end">
-        <button
-          type="button"
-          onClick={onClose}
-          className="h-8 rounded-md border px-3 text-xs hover:bg-accent"
+        <Button
+          variant="outline"
+          size="sm"
+          onPress={onClose}
+          className="h-8 px-3 text-xs"
         >
           {t("キャンセル")}
-        </button>
+        </Button>
       </div>
     </Modal>
   );

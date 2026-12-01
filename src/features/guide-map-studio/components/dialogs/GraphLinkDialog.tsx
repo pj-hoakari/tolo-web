@@ -4,11 +4,16 @@
 // 結び付けると、お客さんの画面でその場所の混雑を受け取って避けられる
 
 import { Link2, Upload, X } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { FileTrigger } from "react-aria-components";
+import { Button } from "@/components/ui/button";
+import { Toggle, ToggleButtonGroup } from "@/components/ui/toggle";
 import { useI18n } from "../../i18n/i18n";
 import type { GuideMapDoc, MapObject } from "../../type";
 import { labelOf } from "../../utils/guideMapIO";
-import { Modal } from "./Modal";
+import { Hint } from "../parts/Hint";
+import { StudioCheckbox } from "../parts/StudioCheckbox";
+import { StudioSelect } from "../parts/StudioSelect";
+import { Modal, ModalTitle } from "./Modal";
 
 export type LinkTab = "floors" | "points" | "routes";
 
@@ -90,15 +95,15 @@ export function GraphLinkDialog({
     Boolean(sel && (key === "graphPointId" || sel.kind !== "place"));
   return (
     <Modal
-      labelledBy="link-title"
-      className="flex h-[85vh] w-full max-w-4xl flex-col"
+      width="4xl"
+      className="flex h-[calc(85vh-2.5rem)] flex-col"
       onClose={onClose}
     >
       <div className="flex flex-wrap items-center gap-2">
-        <h2 id="link-title" className="flex items-center gap-2 text-base">
+        <ModalTitle>
           <Link2 className="size-4" />
           {t("混雑とのつなぎ")}
-        </h2>
+        </ModalTitle>
         <span className="flex-1" />
         {g && (
           <span className="font-mono text-[11px] text-muted-foreground">
@@ -109,20 +114,22 @@ export function GraphLinkDialog({
             })}
           </span>
         )}
-        <label className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border px-2.5 text-xs hover:bg-accent">
-          <Upload className="size-3.5" />
-          {g ? t("グラフを読み直す") : t("グラフを読み込む")}
-          <input
-            type="file"
-            accept="application/json,.json"
-            className="hidden"
-            onChange={(e) => {
-              const f = e.target.files?.[0];
-              e.target.value = "";
-              if (f) onLoadGraph(f);
-            }}
-          />
-        </label>
+        <FileTrigger
+          acceptedFileTypes={["application/json", ".json"]}
+          onSelect={(files) => {
+            const f = files?.[0];
+            if (f) onLoadGraph(f);
+          }}
+        >
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-8 gap-1.5 px-2.5 text-xs font-normal"
+          >
+            <Upload className="size-3.5" />
+            {g ? t("グラフを読み直す") : t("グラフを読み込む")}
+          </Button>
+        </FileTrigger>
       </div>
       <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
         {t(
@@ -138,35 +145,41 @@ export function GraphLinkDialog({
       ) : (
         <>
           <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
-            {(["floors", "points", "routes"] as const).map((k) => (
-              <button
-                key={k}
-                type="button"
-                onClick={() => onTab(k)}
-                aria-pressed={tab === k}
-                className={cn(
-                  "rounded-md border px-2.5 py-1",
-                  tab === k
-                    ? "border-primary bg-accent text-primary"
-                    : "hover:bg-accent",
-                )}
-              >
-                {k === "floors"
-                  ? t("階（グループ）")
-                  : k === "points"
-                    ? t("ポイント（場所）")
-                    : t("ルート（通路）")}
-              </button>
-            ))}
+            <ToggleButtonGroup
+              aria-label={t("結び付けるもの")}
+              selectionMode="single"
+              disallowEmptySelection
+              selectedKeys={[tab]}
+              onSelectionChange={(keys) => {
+                const k = [...keys][0];
+                if (k) onTab(k as LinkTab);
+              }}
+              className="gap-2"
+            >
+              {(["floors", "points", "routes"] as const).map((k) => (
+                <Toggle
+                  key={k}
+                  id={k}
+                  variant="outline"
+                  size="sm"
+                  className="selected:border-primary selected:bg-accent selected:text-primary h-auto px-2.5 py-1 text-xs font-normal"
+                >
+                  {k === "floors"
+                    ? t("階（グループ）")
+                    : k === "points"
+                      ? t("ポイント（場所）")
+                      : t("ルート（通路）")}
+                </Toggle>
+              ))}
+            </ToggleButtonGroup>
             {tab !== "floors" && (
-              <label className="ml-2 flex items-center gap-1">
-                <input
-                  type="checkbox"
-                  checked={unlinkedOnly}
-                  onChange={(e) => onUnlinkedOnly(e.target.checked)}
-                />
+              <StudioCheckbox
+                isSelected={unlinkedOnly}
+                onChange={onUnlinkedOnly}
+                className="ml-2 gap-x-1 text-xs font-normal"
+              >
                 {t("結び付いていないものだけ")}
-              </label>
+              </StudioCheckbox>
             )}
             <span className="ml-auto text-muted-foreground">
               {sel
@@ -182,18 +195,19 @@ export function GraphLinkDialog({
                     <tr key={f.id} className="border-b last:border-b-0">
                       <td className="w-40 px-3 py-2 font-mono">{f.name}</td>
                       <td className="px-3 py-1.5">
-                        <select
+                        <StudioSelect
+                          label={t("{floor}の結び付け先", { floor: f.name })}
                           value={f.groupId ?? ""}
-                          onChange={(e) => onFloorGroup(f.id, e.target.value)}
-                          className="h-8 w-64 rounded-md border border-input bg-transparent px-1.5"
-                        >
-                          <option value="">{t("（結び付けない）")}</option>
-                          {g.groups.map((x) => (
-                            <option key={x.id} value={x.id}>
-                              {labelOf(x.labels, lang) || x.id}
-                            </option>
-                          ))}
-                        </select>
+                          onChange={(id) => onFloorGroup(f.id, id)}
+                          choices={[
+                            { id: "", label: t("（結び付けない）") },
+                            ...g.groups.map((x) => ({
+                              id: x.id,
+                              label: labelOf(x.labels, lang) || x.id,
+                            })),
+                          ]}
+                          className="inline-block w-64"
+                        />
                         {!f.groupId && (
                           <span className="ml-2 text-primary">
                             {t("未設定")}
@@ -256,53 +270,60 @@ export function GraphLinkDialog({
                                 className="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5"
                               >
                                 {/* 地図の物の名前を押したら、その場所へ移る */}
-                                <button
-                                  type="button"
-                                  onClick={() => onShow(o.id)}
-                                  className="hover:underline"
+                                <Button
+                                  variant="link"
+                                  onPress={() => onShow(o.id)}
+                                  className="h-auto p-0 text-xs font-normal text-foreground"
                                 >
                                   {objName(o)}
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    // "" は「手で外した」印。自動の結び付けで付け直さないようにする
-                                    onChange(o.id, {
-                                      [r.key]: "",
-                                    } as Partial<MapObject>)
-                                  }
-                                  aria-label={t("結び付きを外す")}
-                                  title={t("結び付きを外す")}
-                                  className="text-muted-foreground hover:text-foreground"
-                                >
-                                  <X className="size-3" />
-                                </button>
+                                </Button>
+                                <Hint text={t("結び付きを外す")}>
+                                  <Button
+                                    variant="ghost"
+                                    onPress={() =>
+                                      // "" は「手で外した」印。自動の結び付けで付け直さないようにする
+                                      onChange(o.id, {
+                                        [r.key]: "",
+                                      } as Partial<MapObject>)
+                                    }
+                                    aria-label={t("結び付きを外す")}
+                                    className="size-auto p-0 text-muted-foreground hover:bg-transparent hover:text-foreground"
+                                  >
+                                    <X className="size-3" />
+                                  </Button>
+                                </Hint>
                               </span>
                             ))}
                           </div>
                         )}
                       </td>
                       <td className="px-2 py-1.5 text-right">
-                        <button
-                          type="button"
-                          disabled={!canLink(r.key) || sel?.[r.key] === r.id}
-                          onClick={() =>
-                            sel &&
-                            onChange(sel.id, {
-                              [r.key]: r.id,
-                            } as Partial<MapObject>)
-                          }
-                          title={
+                        <Hint
+                          text={
                             !sel
                               ? t("先に地図の物を選んでください")
                               : !canLink(r.key)
                                 ? t("ルートは範囲か線に結び付けます")
                                 : undefined
                           }
-                          className="h-7 rounded-md border px-2 hover:bg-accent disabled:opacity-40"
                         >
-                          {t("選んでいる物に結び付ける")}
-                        </button>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            isDisabled={
+                              !canLink(r.key) || sel?.[r.key] === r.id
+                            }
+                            onPress={() =>
+                              sel &&
+                              onChange(sel.id, {
+                                [r.key]: r.id,
+                              } as Partial<MapObject>)
+                            }
+                            className="h-7 px-2 text-xs font-normal disabled:opacity-40"
+                          >
+                            {t("選んでいる物に結び付ける")}
+                          </Button>
+                        </Hint>
                       </td>
                     </tr>
                   ))}
@@ -313,13 +334,14 @@ export function GraphLinkDialog({
         </>
       )}
       <div className="mt-4 flex justify-end">
-        <button
-          type="button"
-          onClick={onClose}
-          className="h-8 rounded-md border px-3 text-xs hover:bg-accent"
+        <Button
+          variant="outline"
+          size="sm"
+          onPress={onClose}
+          className="h-8 px-3 text-xs font-normal"
         >
           {t("閉じる")}
-        </button>
+        </Button>
       </div>
     </Modal>
   );

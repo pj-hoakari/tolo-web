@@ -1,5 +1,5 @@
 // 1つの階を、ひとつながりの SVG（文字列）として描く。
-// 画像（PNG）保存・印刷に使う。画面のキャンバスと同じ「図面風」の見た目を、色を直接書いて再現する
+// 印刷と保存ポイントの小さな画像に使う。画面のキャンバスと同じ「図面風」の見た目を、色を直接書いて再現する
 // （画像や印刷では CSS の変数が効かないため）。
 
 import type { ConnectorType, Floor, GuideMapDoc } from "../type";
@@ -313,35 +313,4 @@ export function floorSvg(
   const vb = { x: box.x, y: box.y - head, w: box.w, h: box.h + head };
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb.x} ${vb.y} ${vb.w} ${vb.h}" width="${vb.w}" height="${vb.h}">${out.join("")}</svg>`;
   return { svg, width: vb.w, height: vb.h };
-}
-
-/** SVG を PNG（Blob）にする。scale＝解像度の倍率 */
-export async function svgToPngBlob(
-  svg: string,
-  width: number,
-  height: number,
-  scale = 2,
-): Promise<Blob> {
-  const img = new Image();
-  img.decoding = "async";
-  const url = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-  await new Promise<void>((resolve, reject) => {
-    img.onload = () => resolve();
-    img.onerror = () => reject(new Error("svg"));
-    img.src = url;
-  });
-  // 大きすぎるとブラウザが描けないので、長い辺を 8000px までにする
-  const k = Math.min(scale, 8000 / Math.max(width, height));
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.round(width * k);
-  canvas.height = Math.round(height * k);
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("canvas");
-  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-  return new Promise((resolve, reject) =>
-    canvas.toBlob(
-      (b) => (b ? resolve(b) : reject(new Error("png"))),
-      "image/png",
-    ),
-  );
 }

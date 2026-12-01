@@ -1,6 +1,13 @@
 "use client";
 
 import * as React from "react";
+import { Button } from "@/components/ui/button";
+import {
+  Popover,
+  PopoverDialog,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { Toggle } from "@/components/ui/toggle";
 import { cn } from "@/lib/utils";
 import { useI18n } from "../../i18n/i18n";
 import type { PaletteKey } from "../../type";
@@ -99,28 +106,24 @@ export function ToolRail({
           onFocus={(e) => openToolCard(key, e.currentTarget, true)}
           onBlur={() => closeToolCard()}
         >
-          <button
-            type="button"
-            onClick={() => {
+          <Toggle
+            // 使っている道具をもう一度押しても、外さずにその道具のままにする
+            isSelected={tool === key}
+            onChange={() => {
               onTool(key);
               closeToolCard(0);
             }}
-            aria-pressed={tool === key}
             aria-label={t(label)}
-            aria-keyshortcuts={shortcut}
             aria-describedby={`tool-desc-${key}`}
-            className={cn(
-              "flex w-full flex-col items-center gap-1 rounded-lg px-0.5 py-2 text-[10px] leading-none font-medium whitespace-nowrap",
-              tool === key
-                ? "bg-primary text-primary-foreground"
-                : "text-foreground/80 hover:bg-accent hover:text-foreground",
-            )}
+            className="selected:bg-primary selected:text-primary-foreground h-auto w-full flex-col gap-1 rounded-lg px-0.5 py-2 text-[10px] leading-none font-medium whitespace-nowrap text-foreground/80 hover:bg-accent hover:text-foreground"
           >
             <Icon className="size-[18px]" />
             <span className="text-center">{t(short ?? label)}</span>
-          </button>
+          </Toggle>
+          {/* 使い方とキー（ボタンにキーを知らせる属性を付けられないので、説明に入れて読み上げる） */}
           <span id={`tool-desc-${key}`} className="sr-only">
             {t(desc)}
+            {shortcut && ` (${shortcut})`}
           </span>
         </div>
       ))}
@@ -142,64 +145,55 @@ export function ToolRail({
         })()}
       <span className="mx-1.5 my-1 h-px bg-border" />
       {/* 色：いまの色の1つのボタン。押すと色を選べる */}
-      <div className="relative">
-        <button
-          type="button"
-          onClick={() => setColorMenu((v) => !v)}
-          aria-expanded={colorMenu}
-          aria-haspopup="menu"
-          title={t("色")}
-          className="flex w-full flex-col items-center gap-0.5 rounded-lg py-1.5 text-[10px] font-medium hover:bg-accent"
+      <PopoverTrigger isOpen={colorMenu} onOpenChange={setColorMenu}>
+        <Button
+          variant="ghost"
+          className="h-auto w-full flex-col gap-0.5 rounded-lg px-0 py-1.5 text-[10px]"
         >
           <span
             className="size-[18px] rounded-md border"
             style={{ background: PALETTE[color].fill }}
           />
           {t("色")}
-        </button>
-        {colorMenu && (
-          <>
-            <div
-              className="fixed inset-0 z-40"
-              onPointerDown={() => setColorMenu(false)}
-            />
-            <div
-              role="menu"
-              className="studio-fade absolute bottom-0 left-full z-50 ml-2 max-h-[80vh] w-max overflow-y-auto rounded-lg border bg-card p-2 text-xs shadow-[0_12px_32px_-12px_rgba(0,0,0,0.25)]"
-            >
-              {hasSelection && (
-                <p className="mb-1.5 leading-relaxed text-muted-foreground">
-                  {t("選んでいる物の色も変わります")}
+        </Button>
+        <Popover
+          placement="right bottom"
+          offset={8}
+          data-keep-selection
+          data-studio-popup
+          className="max-h-[80vh] w-max overflow-y-auto rounded-lg bg-card text-xs shadow-[0_12px_32px_-12px_rgba(0,0,0,0.25)]"
+        >
+          <PopoverDialog aria-label={t("色")} className="p-2">
+            {hasSelection && (
+              <p className="mb-1.5 leading-relaxed text-muted-foreground">
+                {t("選んでいる物の色も変わります")}
+              </p>
+            )}
+            {PALETTE_GROUPS.map((group) => (
+              <div key={group.label} className="mb-2 last:mb-0">
+                <p className="mb-1 font-medium text-muted-foreground">
+                  {t(group.label)}
                 </p>
-              )}
-              {PALETTE_GROUPS.map((group) => (
-                <div key={group.label} className="mb-2 last:mb-0">
-                  <p className="mb-1 font-medium text-muted-foreground">
-                    {t(group.label)}
-                  </p>
-                  {/* 見出しごとに 1 行に並べる（折り返さない） */}
-                  <div className="flex flex-nowrap gap-1.5">
-                    {group.keys.map((k) => (
-                      <ColorSwatch
-                        key={k}
-                        k={k}
-                        role="menuitemradio"
-                        aria-checked={color === k}
-                        selected={color === k}
-                        onClick={() => {
-                          onColor(k);
-                          setColorMenu(false);
-                        }}
-                        className="size-8 shrink-0"
-                      />
-                    ))}
-                  </div>
+                {/* 見出しごとに 1 行に並べる（折り返さない） */}
+                <div className="flex flex-nowrap gap-1.5">
+                  {group.keys.map((k) => (
+                    <ColorSwatch
+                      key={k}
+                      k={k}
+                      selected={color === k}
+                      onPick={() => {
+                        onColor(k);
+                        setColorMenu(false);
+                      }}
+                      className="size-8 shrink-0"
+                    />
+                  ))}
                 </div>
-              ))}
-            </div>
-          </>
-        )}
-      </div>
+              </div>
+            ))}
+          </PopoverDialog>
+        </Popover>
+      </PopoverTrigger>
     </nav>
   );
 }

@@ -12,7 +12,7 @@ test.use({ viewport: { width: 1600, height: 1000 } });
 const editPath = "/event/test/management/guide-map/edit";
 const bookKey = `guide-map-studio:book:${scopeStaffStorageKey("test", createStaffStorageScope("0123456789abcdef", { type: "staff", userId: "user-owner" }))}`;
 const floorTab = (page: Page, name: string) =>
-  page.getByRole("button", { name, exact: true });
+  page.getByRole("tab", { name, exact: true });
 // 「保存ポイント」と分けるため、名前が「保存」で始まるヘッダーの保存ボタンだけを取る
 const saveButton = (page: Page) =>
   page

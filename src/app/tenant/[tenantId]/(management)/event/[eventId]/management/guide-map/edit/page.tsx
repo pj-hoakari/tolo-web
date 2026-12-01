@@ -27,9 +27,12 @@ export default async function TenantGuideMapEdit({
         <GuideMapStudio
           eventId={eventId}
           leading={
-            <h2 className="min-w-0 truncate text-sm font-semibold">
-              <GuideMapStudioTitle />
-            </h2>
+            <>
+              {/* 見出しは画面には出さない（地図を広く使う）。読み上げでこのページが何かが分かるように残す */}
+              <h2 className="sr-only">
+                <GuideMapStudioTitle />
+              </h2>
+            </>
           }
         />
       </div>

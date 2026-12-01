@@ -27,7 +27,7 @@ import {
   type CheckLevel,
   checkIssueKey,
 } from "../../utils/guideMapCheck";
-import { Modal } from "./Modal";
+import { Modal, ModalTitle } from "./Modal";
 
 type CheckDialogProps = {
   check: { issues: CheckIssue[] | null; forExport: boolean };
@@ -66,17 +66,17 @@ export function CheckDialog({
     shown.filter((is) => is.level === lv).length;
   return (
     <Modal
-      labelledBy="check-title"
-      className="flex max-h-[80vh] w-full max-w-lg flex-col"
+      width="lg"
+      className="flex max-h-[calc(80vh-2.5rem)] flex-col"
       onClose={onClose}
     >
-      <h2 id="check-title" className="flex items-center gap-2 text-base">
+      <ModalTitle>
         <ListChecks className="size-4" />
         {check.forExport ? t("書き出す前のチェック") : t("チェック")}
         {pageLabel && (
           <span className="text-xs text-muted-foreground">{pageLabel}</span>
         )}
-      </h2>
+      </ModalTitle>
       {check.issues === null ? (
         <p className="mt-4 text-sm text-muted-foreground">
           {t("確認しています…")}

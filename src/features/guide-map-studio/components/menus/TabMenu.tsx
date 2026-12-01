@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowLeft, ArrowRight, Copy, Pencil, Trash2 } from "lucide-react";
+import { MenuItem } from "@/components/ui/menu";
 import { useI18n } from "../../i18n/i18n";
 import { PopupMenu } from "../parts/PopupMenu";
 
@@ -8,6 +9,7 @@ import { PopupMenu } from "../parts/PopupMenu";
 export function TabMenu({
   x,
   y,
+  label,
   index,
   count,
   deleteBlockedTitle,
@@ -19,6 +21,8 @@ export function TabMenu({
 }: {
   x: number;
   y: number;
+  /** 読み上げ用の名前（どのタブのメニューか） */
+  label: string;
   /** そのタブの並び順（0 から） */
   index: number;
   /** タブの数 */
@@ -33,52 +37,56 @@ export function TabMenu({
   onDelete: () => void;
 }) {
   const { t } = useI18n();
+  const disabled = [
+    index <= 0 && "left",
+    index >= count - 1 && "right",
+    count <= 1 && "delete",
+  ].filter((k): k is string => Boolean(k));
+  const ITEM = "gap-2 text-xs";
   return (
-    <PopupMenu x={x} y={y} onClose={onClose} className="w-44">
-      <button
-        type="button"
-        onClick={onRename}
-        className="flex w-full items-center gap-2 rounded px-2 py-1.5 hover:bg-accent"
-      >
+    <PopupMenu
+      x={x}
+      y={y}
+      label={label}
+      onClose={onClose}
+      disabledKeys={disabled}
+      onAction={(key) => {
+        if (key === "rename") onRename();
+        else if (key === "left") onMove(index - 1);
+        else if (key === "right") onMove(index + 2);
+        else if (key === "duplicate") onDuplicate();
+        else if (key === "delete") onDelete();
+      }}
+      className="w-44"
+    >
+      <MenuItem id="rename" textValue={t("名前を変更")} className={ITEM}>
         <Pencil className="size-3.5" />
         {t("名前を変更")}
-      </button>
-      <button
-        type="button"
-        disabled={index <= 0}
-        onClick={() => onMove(index - 1)}
-        className="flex w-full items-center gap-2 rounded px-2 py-1.5 hover:bg-accent disabled:opacity-40"
-      >
+      </MenuItem>
+      <MenuItem id="left" textValue={t("左へ移動")} className={ITEM}>
         <ArrowLeft className="size-3.5" />
         {t("左へ移動")}
-      </button>
-      <button
-        type="button"
-        disabled={index >= count - 1}
-        onClick={() => onMove(index + 2)}
-        className="flex w-full items-center gap-2 rounded px-2 py-1.5 hover:bg-accent disabled:opacity-40"
-      >
+      </MenuItem>
+      <MenuItem id="right" textValue={t("右へ移動")} className={ITEM}>
         <ArrowRight className="size-3.5" />
         {t("右へ移動")}
-      </button>
-      <button
-        type="button"
-        onClick={onDuplicate}
-        className="flex w-full items-center gap-2 rounded px-2 py-1.5 hover:bg-accent"
-      >
+      </MenuItem>
+      <MenuItem id="duplicate" textValue={t("複製")} className={ITEM}>
         <Copy className="size-3.5" />
         {t("複製")}
-      </button>
-      <button
-        type="button"
-        disabled={count <= 1}
-        onClick={onDelete}
-        title={count <= 1 ? deleteBlockedTitle : undefined}
-        className="flex w-full items-center gap-2 rounded px-2 py-1.5 hover:bg-accent disabled:opacity-40"
-      >
+      </MenuItem>
+      <MenuItem id="delete" textValue={t("削除")} className={ITEM}>
         <Trash2 className="size-3.5" />
-        {t("削除")}
-      </button>
+        <span className="min-w-0">
+          {t("削除")}
+          {/* 最後の 1 つで消せないときは、その理由を添える */}
+          {count <= 1 && (
+            <span className="block text-[11px] leading-snug text-muted-foreground">
+              {deleteBlockedTitle}
+            </span>
+          )}
+        </span>
+      </MenuItem>
     </PopupMenu>
   );
 }

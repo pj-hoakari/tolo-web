@@ -1,14 +1,22 @@
 "use client";
 
 import * as React from "react";
-
+import type { Key } from "react-aria-components";
+import { Menu, MenuPopover } from "@/components/ui/menu";
 import { cn } from "@/lib/utils";
 
-// 右クリックメニュー。x・y の位置に出し、画面からはみ出すときは内側へずらす。外を押す（右クリックも）と閉じる
+// 右クリックメニュー（tolo-web の Menu）。x・y の位置に出し、画面からはみ出すときは内側へずらす。
+//  - 矢印キーで項目を移り、Enter で選ぶ。Esc・外を押す（右クリックも）と閉じる
+//  - 項目を選ぶと閉じて、フォーカスが戻ってから onAction を呼ぶ
+//  - 開いている間は、地図の選択を外す処理から外す（data-studio-popup）
 type PopupMenuProps = {
   x: number;
   y: number;
+  /** 読み上げ用の名前 */
+  label: string;
   onClose: () => void;
+  onAction: (key: Key) => void;
+  disabledKeys?: Iterable<Key>;
   className?: string;
   children: React.ReactNode;
 };
@@ -16,41 +24,60 @@ type PopupMenuProps = {
 export function PopupMenu({
   x,
   y,
+  label,
   onClose,
+  onAction,
+  disabledKeys,
   className,
   children,
 }: PopupMenuProps) {
-  const ref = React.useRef<HTMLDivElement>(null);
-  React.useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const pad = 8;
-    el.style.left = `${Math.max(pad, Math.min(x, window.innerWidth - el.offsetWidth - pad))}px`;
-    el.style.top = `${Math.max(pad, Math.min(y, window.innerHeight - el.offsetHeight - pad))}px`;
-  }, [x, y]);
+  // メニューを付ける目印（押した位置の大きさの無い点）
+  const anchorRef = React.useRef<HTMLDivElement>(null);
+  // 開いている間に右クリックしたら、ブラウザのメニューを出さずに閉じる（もう一度右クリックすると、そこに開く）
+  React.useEffect(() => {
+    const onContext = (e: MouseEvent) => {
+      e.preventDefault();
+      onClose();
+    };
+    window.addEventListener("contextmenu", onContext, true);
+    return () => window.removeEventListener("contextmenu", onContext, true);
+  }, [onClose]);
   return (
     <>
-      {/* biome-ignore lint/a11y/noStaticElementInteractions: 外を押したら閉じるための背景（キーボードでは Esc で閉じる） */}
       <div
-        data-keep-selection
-        className="fixed inset-0 z-50"
-        onPointerDown={onClose}
-        onContextMenu={(e) => {
-          e.preventDefault();
-          onClose();
-        }}
-      />
-      <div
-        ref={ref}
-        data-keep-selection
-        className={cn(
-          "studio-fade studio-thin-scroll fixed z-50 max-h-[calc(100vh-16px)] overflow-y-auto rounded-md border bg-card p-1.5 text-xs",
-          className,
-        )}
+        ref={anchorRef}
+        aria-hidden
+        className="pointer-events-none fixed size-0"
         style={{ left: x, top: y }}
+      />
+      <MenuPopover
+        triggerRef={anchorRef}
+        isOpen
+        onOpenChange={(open) => !open && onClose()}
+        placement="bottom start"
+        offset={0}
+        containerPadding={8}
+        data-keep-selection
+        data-studio-popup
+        className="max-h-[calc(100vh-16px)] bg-card"
       >
-        {children}
-      </div>
+        <Menu
+          aria-label={label}
+          autoFocus="first"
+          disabledKeys={disabledKeys}
+          onAction={(key) => {
+            onClose();
+            // メニューを閉じると、開く前の場所（タブなど）へフォーカスが戻る（次の描画で）。
+            // そのあとで動かす。先に動かすと、「名前を変更」で出した入力欄からフォーカスが外れて、すぐ閉じてしまう
+            window.requestAnimationFrame(() =>
+              window.requestAnimationFrame(() => onAction(key)),
+            );
+          }}
+          className={cn("studio-thin-scroll p-1.5 text-xs", className)}
+        >
+          {children}
+        </Menu>
+      </MenuPopover>
     </>
   );
 }
