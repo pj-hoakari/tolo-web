@@ -7,6 +7,8 @@ import {
   type Route,
   test,
 } from "@playwright/test";
+import type { DetectionSettings } from "@/features/tenant/detection/stores/detectionStore";
+import { detectionSettingsStorageKey } from "@/features/tenant/observation/utils/persistedDetectionSettings";
 import {
   createStaffStorageScope,
   scopeStaffStorageKey,
@@ -16,6 +18,7 @@ import {
   sampleObservationDevicesWire,
 } from "@/mocks/fixtures/edges";
 import type { MockRouterOverrides } from "@/mocks/router";
+import { selectRadio, tabTo } from "./keyboard-helpers";
 
 test.use({
   launchOptions: {
@@ -503,6 +506,43 @@ test.describe("カウントライン", () => {
     await expect(
       page.getByRole("button", { name: "ホールA入口を編集" }),
     ).toBeVisible();
+  });
+
+  test("2本目のラインだけの forward 方向をキーボードで反転できる", async ({
+    page,
+  }) => {
+    await selectRadio(
+      page,
+      page.getByRole("radiogroup", { name: "ライン操作モード" }),
+      "ライン生成",
+    );
+    await dragOnCanvas(page, [0.2, 0.2], [0.5, 0.3]);
+    await expect(
+      page.getByRole("button", { name: "ライン 2の編集を終了" }),
+    ).toBeVisible();
+
+    const key = scopeStaffStorageKey(
+      detectionSettingsStorageKey("test", "8c1f0e2a5d4b3c6e", "local-camera"),
+      createStaffStorageScope("0123456789abcdef", {
+        type: "staff",
+        userId: "user-owner",
+      }),
+    );
+    const savedLines = () =>
+      page.evaluate((storageKey) => {
+        const raw = localStorage.getItem(storageKey);
+        return raw ? (JSON.parse(raw) as DetectionSettings).countingLines : [];
+      }, key);
+    await expect.poll(savedLines).toHaveLength(2);
+    const [first, second] = await savedLines();
+    expect(second.p1).not.toEqual(second.p2);
+
+    const reverse = page.getByRole("button", { name: "forward方向を反転" });
+    await tabTo(page, reverse);
+    await page.keyboard.press("Enter");
+    await expect
+      .poll(savedLines)
+      .toEqual([first, { ...second, p1: second.p2, p2: second.p1 }]);
   });
 
   test("違う観測点のラインのエリアが重なると警告が出て、ラインを離すと警告が消える", async ({
