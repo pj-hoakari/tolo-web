@@ -9,6 +9,12 @@
   height: 100dvh;
 }
 
+@media (width < 48rem) {
+  .shell:has(> [data-management-canvas="desktop"]) {
+    height: auto;
+  }
+}
+
 @media (width >= 64rem) {
   .shell:has(> [data-management-events]) {
     grid-template-columns: 14rem minmax(0, 1fr);

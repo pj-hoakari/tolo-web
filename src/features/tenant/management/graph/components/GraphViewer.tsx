@@ -52,7 +52,7 @@ function GraphViewerInner({
         editHref={editHref}
         onSave={handleSave}
       />
-      <div className="flex min-h-0 flex-1">
+      <div className="flex min-h-0 flex-1 max-md:flex-col">
         {/* editing を渡さない＝表示専用（移動・接続・削除ができない）キャンバス */}
         <GraphCanvas {...canvas} />
         <ObservationLinkPanel

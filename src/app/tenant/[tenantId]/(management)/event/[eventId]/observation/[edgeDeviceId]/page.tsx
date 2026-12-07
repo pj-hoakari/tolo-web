@@ -72,7 +72,7 @@ export default async function TenantObservation({
         >
           <div className="flex w-full flex-col">
             <ManagementPageHeading title={t("title", { tenantId })} />
-            <ManagementMain className="flex w-full flex-col items-center gap-4">
+            <ManagementMain className="flex w-full flex-col items-center gap-4 px-4 sm:px-0">
               {machineFailed && (
                 <Alert variant="destructive" className="w-auto max-w-3xl">
                   <CircleAlert aria-hidden />

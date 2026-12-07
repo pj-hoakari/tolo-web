@@ -6,7 +6,7 @@ export default async function TenantTop({
   const { tenantId } = await params;
 
   return (
-    <div>
+    <div className="p-4">
       <h1>Tenant Top</h1>
       <p>Tenant ID: {tenantId}</p>
     </div>
