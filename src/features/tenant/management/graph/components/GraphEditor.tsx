@@ -68,13 +68,13 @@ function SaveErrorAlert({
   return (
     <Alert
       variant="destructive"
-      className="absolute top-3 left-3 z-10 w-auto max-w-[calc(100%-1.5rem)] shadow-md"
+      className="max-md:rounded-none max-md:border-x-0 max-md:border-t-0 max-md:border-destructive/50 md:absolute md:top-3 md:left-3 md:z-10 md:w-auto md:max-w-[calc(100%-19.5rem)] md:shadow-md"
     >
       <CircleAlert aria-hidden />
       {error instanceof GraphValidationError ? (
         <>
           <AlertTitle>{t("saveInvalid")}</AlertTitle>
-          <AlertDescription className="[&_p:not(:last-child)]:mb-0">
+          <AlertDescription className="text-pretty [&_p:not(:last-child)]:mb-0">
             {pointCount < 2 &&
               error.violations.some((v) => v.kind === "NODE_WITHOUT_ROUTE") && (
                 <p>{t("tooFewPoints")}</p>
@@ -190,20 +190,20 @@ function GraphEditorInner({
         onSave={handleSave}
         saveStatus={saveState.status}
       />
-      <div className="flex min-h-0 flex-1" onKeyDownCapture={handleEscape}>
-        <div className="relative flex min-h-0 flex-1">
+      <div className="relative flex min-h-0 flex-1 flex-col">
+        {saveState.status === "failed" && (
+          <SaveErrorAlert
+            error={saveState.error}
+            pointCount={saveState.pointCount}
+          />
+        )}
+        <div className="flex min-h-0 flex-1" onKeyDownCapture={handleEscape}>
           <GraphCanvas
             {...canvas}
             editing={{ ...canvas.editing, easyConnect }}
           />
-          {saveState.status === "failed" && (
-            <SaveErrorAlert
-              error={saveState.error}
-              pointCount={saveState.pointCount}
-            />
-          )}
+          <SidePanel ref={sidePanelRef} {...properties} graph={graph} />
         </div>
-        <SidePanel ref={sidePanelRef} {...properties} graph={graph} />
       </div>
     </div>
   );
