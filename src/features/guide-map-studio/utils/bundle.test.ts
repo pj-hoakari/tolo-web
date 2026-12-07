@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ConnectorObject, GuideMapDoc } from "../type";
-import { bundleLinksOf, isConnector } from "./guideMapDoc";
+import { autoLinkGraph } from "./graphAutoLink";
+import { bundleLinksOf, bundleMembersOf, isConnector } from "./guideMapDoc";
 import {
   sampleGuideMapDoc,
   toGuideMapLayout,
@@ -57,5 +58,73 @@ describe("グループ（bundle）", () => {
     const layout = JSON.stringify(toGuideMapLayout(doc));
     expect(layout).not.toContain("bundle");
     expect(JSON.stringify(toRouteLayout(doc))).not.toContain("bundle");
+  });
+});
+
+describe("グループのつなぎ（グラフとの結び付け）", () => {
+  it("自動の結び付けで、同じ階のグループの物は同じポイントにそろう", async () => {
+    const sample = await sampleGuideMapDoc();
+    const floor = sample.floors[0].id;
+    const elevators = sample.objects.filter(
+      (o): o is ConnectorObject =>
+        isConnector(o) && o.floor === floor && o.connector === "elevator",
+    );
+    const corridor = sample.graph?.points.find(
+      (p) =>
+        p.groupId === sample.floors[0].groupId &&
+        p.id !== elevators[0].graphPointId,
+    );
+    if (!corridor) throw new Error("見本の 1F にほかのポイントがありません");
+    // 1 つ目だけ手で別のポイントに結び付け、残りはまだ結び付いていない
+    const doc: GuideMapDoc = {
+      ...sample,
+      objects: sample.objects.map((o) => {
+        if (!isConnector(o) || !elevators.some((e) => e.link === o.link))
+          return o;
+        const bundled = { ...o, bundle: "b-1" };
+        if (o.floor !== floor) return bundled;
+        return o.id === elevators[0].id
+          ? { ...bundled, graphPointId: corridor.id }
+          : { ...bundled, graphPointId: undefined };
+      }),
+    };
+    const linked = autoLinkGraph(doc);
+    expect(
+      linked.objects
+        .filter((o) => elevators.some((e) => e.id === o.id))
+        .map((o) => o.graphPointId),
+    ).toEqual([corridor.id, corridor.id, corridor.id]);
+    // グループでなければ、名前（エレベーター）で決まるポイントに結び付く
+    const plain = autoLinkGraph({
+      ...doc,
+      objects: doc.objects.map((o) => ({ ...o, bundle: undefined })),
+    });
+    expect(
+      plain.objects.find((o) => o.id === elevators[1].id)?.graphPointId,
+    ).not.toBe(corridor.id);
+  });
+
+  it("同じ階のグループの物を返す（グループでなければ自分だけ）", async () => {
+    const sample = await sampleGuideMapDoc();
+    const floor = sample.floors[0].id;
+    const elevators = sample.objects.filter(
+      (o): o is ConnectorObject =>
+        isConnector(o) && o.floor === floor && o.connector === "elevator",
+    );
+    const objects = sample.objects.map((o) =>
+      isConnector(o) && elevators.some((e) => e.link === o.link)
+        ? { ...o, bundle: "b-1" }
+        : o,
+    );
+    const first = objects.find((o) => o.id === elevators[0].id);
+    if (!first) throw new Error("見本にエレベーターがありません");
+    expect(
+      bundleMembersOf(objects, first)
+        .map((o) => o.id)
+        .sort(),
+    ).toEqual(elevators.map((o) => o.id).sort());
+    expect(bundleMembersOf(sample.objects, elevators[0])).toEqual([
+      elevators[0],
+    ]);
   });
 });

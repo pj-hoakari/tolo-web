@@ -186,7 +186,7 @@ export function ConnectorMarkSize({
 }
 
 // part＝"basic"（名前・色・説明など、まず決めること）／"advanced"（固定・形。くわしい設定の中）
-// グラフ（混雑の情報）との結び付けは、上の「その他」→「つなぎ」でまとめて行う
+// グラフ（混雑の情報）との結び付けは、上の「つなぎ」でまとめて行う
 type PropertyPanelProps = {
   part: "basic" | "advanced";
   object: MapObject;

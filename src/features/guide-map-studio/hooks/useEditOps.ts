@@ -391,14 +391,33 @@ export function useEditOps(s: StudioState) {
     );
     if (links.size < 2) return;
     const bundle = genId("b");
-    setDoc((d) => ({
-      ...d,
-      objects: d.objects.map((o) =>
-        isConnector(o) && links.has(o.link)
-          ? ({ ...o, bundle } as MapObject)
-          : o,
-      ),
-    }));
+    setDoc((d) => {
+      // つなぎ（グラフのポイントへの結び付け）もグループで 1 つにする：階ごとに、いちばん多く使われているポイントにそろえる
+      const pointOfFloor = new Map<string, string>();
+      const counts = new Map<string, Map<string, number>>();
+      for (const o of d.objects)
+        if (isConnector(o) && links.has(o.link) && o.graphPointId) {
+          const c = counts.get(o.floor) ?? new Map<string, number>();
+          c.set(o.graphPointId, (c.get(o.graphPointId) ?? 0) + 1);
+          counts.set(o.floor, c);
+        }
+      for (const [floor, c] of counts)
+        pointOfFloor.set(floor, [...c].sort((a, b) => b[1] - a[1])[0][0]);
+      return {
+        ...d,
+        objects: d.objects.map((o) =>
+          isConnector(o) && links.has(o.link)
+            ? ({
+                ...o,
+                bundle,
+                ...(pointOfFloor.has(o.floor)
+                  ? { graphPointId: pointOfFloor.get(o.floor) }
+                  : {}),
+              } as MapObject)
+            : o,
+        ),
+      };
+    });
     setMenu(null);
     setNotice(t("グループにしました（{n}つ）", { n: links.size }));
   };

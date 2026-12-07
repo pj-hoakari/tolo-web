@@ -24,7 +24,7 @@ export type HeaderMenuItem = {
   group?: string;
 };
 
-// 上の帯のメニュー（「ファイル」「その他」）。押すと下に項目が並び、選ぶと閉じる
+// 上の帯のメニュー（「ファイル」）。押すと下に項目が並び、選ぶと閉じる
 export function HeaderMenu({
   label,
   icon: Icon,

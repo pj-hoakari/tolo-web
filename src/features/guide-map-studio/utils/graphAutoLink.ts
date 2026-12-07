@@ -8,6 +8,7 @@
 //  3. 階段・エレベーター・エスカレーター … 名前で決まらなければ、種類（階段など）の言葉を含むポイントで同じように決める。
 //     ほかの階の同じ階段（分身）がもう結び付いていれば、そのポイントとグラフでつながっているポイントに絞る
 //     （1 つの階に階段が 2 つあっても、上の階から順に決まっていく）
+// グループ（並んだエレベーターなど。スタジオの中だけ）は 1 つとして扱い、同じ階のグループの物は同じポイントに結び付ける。
 // 自動で結び付けるのは、まだ結び付いていない階・物だけ。
 //  - 手で「結び付きを外す」をした物（graphPointId が ""）は、自動では結び付け直さない
 //  - 結び付け先がグラフに無くなった物（グラフを作り直したときなど）は、勝手に付け替えず、チェックで知らせて手で選んでもらう
@@ -105,6 +106,14 @@ export function autoLinkGraph(doc: GuideMapDoc): GuideMapDoc {
       Boolean(groupOfFloor.get(o.floor)),
   );
   const titleOf = (o: MapObject) => norm(o.title ?? "");
+  // 同じグループの階段・エレベーター（別の組）か
+  const sameBundle = (a: MapObject, b: MapObject) =>
+    a.id !== b.id &&
+    isConnector(a) &&
+    isConnector(b) &&
+    Boolean(a.bundle) &&
+    a.bundle === b.bundle &&
+    a.link !== b.link;
   const matchesName = (o: MapObject, pid: string) =>
     titleOf(o) !== "" && (namesOf.get(pid)?.has(titleOf(o)) ?? false);
   const matchesType = (o: MapObject, pid: string) =>
@@ -118,6 +127,15 @@ export function autoLinkGraph(doc: GuideMapDoc): GuideMapDoc {
     let progress = false;
     for (const o of targets) {
       if (linkOf.has(o.id)) continue;
+      // グループ（並んだエレベーターなど）は 1 つとして扱う：同じ階のグループの物が結び付いていれば、同じポイントにする
+      const mate = d.objects.find(
+        (x) => sameBundle(o, x) && x.floor === o.floor && linkOf.has(x.id),
+      );
+      if (mate) {
+        linkOf.set(o.id, linkOf.get(mate.id) as string);
+        progress = true;
+        continue;
+      }
       const group = groupOfFloor.get(o.floor);
       const inFloor = points.filter((p) => p.groupId === group);
       // ほかの階の分身が結び付いているポイントと、グラフでとなり合うものだけに絞る
@@ -139,6 +157,7 @@ export function autoLinkGraph(doc: GuideMapDoc): GuideMapDoc {
               isConnector(x) &&
               x.floor === o.floor &&
               x.link !== o.link &&
+              !sameBundle(o, x) &&
               linkOf.has(x.id)
                 ? [linkOf.get(x.id) as string]
                 : [],

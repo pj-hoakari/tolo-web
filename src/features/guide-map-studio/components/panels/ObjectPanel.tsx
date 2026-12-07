@@ -16,6 +16,7 @@ import type { ConnectorObject, MapObject } from "../../type";
 import { guessConnector } from "../../utils/editing";
 import {
   bundleLinksOf,
+  bundleMembersOf,
   CONNECTOR_TYPES,
   isConnector,
   markBoxOf,
@@ -85,14 +86,7 @@ export function ObjectPanel({
     : [];
   const grouped = links.length >= 2;
   // グループのうち、いまの階にあるもの（名前・色などは階ごとに持つので、この階の分をまとめて変える）
-  const members = grouped
-    ? doc.objects.filter(
-        (o) =>
-          isConnector(o) &&
-          links.includes(o.link) &&
-          o.floor === selected.floor,
-      )
-    : [selected];
+  const members = bundleMembersOf(doc.objects, selected);
   const memberIds = members.map((o) => o.id);
   const types = new Set(
     members.flatMap((o) => (isConnector(o) ? [o.connector] : [])),

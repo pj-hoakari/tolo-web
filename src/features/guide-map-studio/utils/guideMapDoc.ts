@@ -79,6 +79,22 @@ export const bundleLinksOf = (
   ];
   return links.length >= 2 ? links : [c.link];
 };
+/**
+ * 同じ階にある、同じグループの物（自分を含む）。グループでなければ自分だけ。
+ * グループは「つなぎ」（グラフのポイントへの結び付け）や名前・色などを 1 つとして扱う。
+ * 結び付けは階ごとに持つので、同じ階の分をまとめる
+ */
+export const bundleMembersOf = (
+  objects: MapObject[],
+  o: MapObject,
+): MapObject[] => {
+  if (!isConnector(o)) return [o];
+  const links = bundleLinksOf(objects, o);
+  if (links.length < 2) return [o];
+  return objects.filter(
+    (x) => isConnector(x) && links.includes(x.link) && x.floor === o.floor,
+  );
+};
 
 // 作成ツール・ビューで共有する配色パレット（地図らしく色分けできるよう複数色を用意）。
 // 場所の種類（マーク）。色の項目（color）にこの値を書き出し、tolo-web はこれで色とアイコンを決める。

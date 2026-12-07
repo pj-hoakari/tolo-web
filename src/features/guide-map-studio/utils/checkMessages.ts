@@ -89,7 +89,7 @@ export function checkMessageOf(is: CheckIssue, t: Translate): CheckMessage {
           v,
         ),
         hint: t(
-          "名前の同じポイントが無いか、いくつもあって、自動で結び付けられませんでした。階段・エレベーターは混雑を避けて階をまたぐのに使うので、上の「その他」→「つなぎ」で選んでください。",
+          "名前の同じポイントが無いか、いくつもあって、自動で結び付けられませんでした。階段・エレベーターは混雑を避けて階をまたぐのに使うので、上の「つなぎ」で選んでください。",
         ),
         go: t("その場所を表示"),
       };
@@ -97,7 +97,7 @@ export function checkMessageOf(is: CheckIssue, t: Translate): CheckMessage {
       return {
         title: t("「{name}」の結び付け先が、グラフに見つかりません", v),
         hint: t(
-          "グラフが作り直された可能性があります。上の「その他」→「つなぎ」で、ポイントを選び直してください。",
+          "グラフが作り直された可能性があります。上の「つなぎ」で、ポイントを選び直してください。",
         ),
         go: t("その場所を表示"),
       };
@@ -105,7 +105,7 @@ export function checkMessageOf(is: CheckIssue, t: Translate): CheckMessage {
       return {
         title: t("「{name}」の結び付け先が、グラフに見つかりません", v),
         hint: t(
-          "グラフが作り直された可能性があります。上の「その他」→「つなぎ」で、ルートを選び直してください。",
+          "グラフが作り直された可能性があります。上の「つなぎ」で、ルートを選び直してください。",
         ),
         go: t("その場所を表示"),
       };

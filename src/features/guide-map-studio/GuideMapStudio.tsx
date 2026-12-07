@@ -736,7 +736,7 @@ export function GuideMapStudio({ eventId, leading }: GuideMapStudioProps) {
           onUnlinkedOnly={setLinkUnlinkedOnly}
           onLoadGraph={(f) => void loadGraphFile(f)}
           onFloorGroup={setFloorGroup}
-          onChange={updateObject}
+          onPatch={patchSelected}
           onShow={(id) => {
             setLinkOpen(false);
             focusObject(id);
