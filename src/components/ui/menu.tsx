@@ -1,6 +1,5 @@
 "use client";
 
-import type { VariantProps } from "class-variance-authority";
 import { Check, ChevronRight, Circle } from "lucide-react";
 import type * as React from "react";
 import {
@@ -12,7 +11,6 @@ import {
   type MenuProps as AriaMenuProps,
   MenuSection as AriaMenuSection,
   MenuTrigger as AriaMenuTrigger,
-  type MenuTriggerProps as AriaMenuTriggerProps,
   Separator as AriaSeparator,
   type SeparatorProps as AriaSeparatorProps,
   SubmenuTrigger as AriaSubmenuTrigger,
@@ -22,7 +20,6 @@ import {
 
 import { cn } from "@/lib/utils";
 
-import { Button, type buttonVariants } from "./button";
 import { ListBoxCollection } from "./list-box";
 import { SelectPopover } from "./select";
 
@@ -39,6 +36,7 @@ const MenuCollection = ListBoxCollection;
 function MenuPopover({ className, ...props }: PopoverProps) {
   return (
     <SelectPopover
+      data-slot="menu-content"
       className={composeRenderProps(className, (className) =>
         cn("w-auto", className),
       )}
@@ -139,34 +137,9 @@ const MenuKeyboard = ({
     />
   );
 };
-interface JollyMenuProps<T>
-  extends AriaMenuProps<T>,
-    VariantProps<typeof buttonVariants>,
-    Omit<AriaMenuTriggerProps, "children"> {
-  label?: string;
-}
-function JollyMenu<T extends object>({
-  label,
-  children,
-  variant,
-  size,
-  ...props
-}: JollyMenuProps<T>) {
-  return (
-    <MenuTrigger {...props}>
-      <Button variant={variant} size={size}>
-        {label}
-      </Button>
-      <MenuPopover className="min-w-(--trigger-width)">
-        <Menu {...props}>{children}</Menu>
-      </MenuPopover>
-    </MenuTrigger>
-  );
-}
 
-export type { JollyMenuProps, MenuHeaderProps };
+export type { MenuHeaderProps };
 export {
-  JollyMenu,
   Menu,
   MenuCollection,
   MenuHeader,
