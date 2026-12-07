@@ -12,7 +12,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { JollyTextField } from "@/components/ui/textfield";
+import { FormTextField } from "@/components/ui/textfield";
 import { orpc } from "@/lib/orpc";
 import {
   ProvisioningStoppedError,
@@ -564,14 +564,14 @@ export function CameraProvisioningDialog({
                   <>
                     {!reapproval && (
                       <>
-                        <JollyTextField
+                        <FormTextField
                           label={t("wifiSsidLabel")}
                           value={wifiSsid}
                           onChange={setWifiSsid}
                           isDisabled={state.kind !== "idle"}
                           autoComplete="off"
                         />
-                        <JollyTextField
+                        <FormTextField
                           label={t("wifiPasswordLabel")}
                           description={t("wifiPasswordDescription")}
                           value={wifiPassword}
@@ -619,7 +619,7 @@ export function CameraProvisioningDialog({
                         <p className="text-sm text-muted-foreground">
                           {t("manualDescription")}
                         </p>
-                        <JollyTextField
+                        <FormTextField
                           label={t("manualLabel")}
                           value={manualCode}
                           onChange={setManualCode}

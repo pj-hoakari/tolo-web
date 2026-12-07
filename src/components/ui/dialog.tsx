@@ -8,6 +8,7 @@ import {
   Dialog as AriaDialog,
   type DialogProps as AriaDialogProps,
   DialogTrigger as AriaDialogTrigger,
+  type DialogTriggerProps as AriaDialogTriggerProps,
   Heading as AriaHeading,
   type HeadingProps as AriaHeadingProps,
   Modal as AriaModal,
@@ -18,7 +19,9 @@ import {
 
 import { cn } from "@/lib/utils";
 
-const Dialog = AriaDialog;
+function Dialog(props: AriaDialogProps & React.RefAttributes<HTMLElement>) {
+  return <AriaDialog data-slot="dialog" {...props} />;
+}
 
 const sheetVariants = cva(
   [
@@ -42,28 +45,33 @@ const sheetVariants = cva(
   },
 );
 
-const DialogTrigger = AriaDialogTrigger;
+function DialogTrigger(props: AriaDialogTriggerProps) {
+  return <AriaDialogTrigger {...props} />;
+}
 
-const DialogOverlay = ({
+function DialogOverlay({
   className,
   isDismissable = true,
   ...props
-}: AriaModalOverlayProps) => (
-  <AriaModalOverlay
-    isDismissable={isDismissable}
-    className={composeRenderProps(className, (className) =>
-      cn(
-        "fixed inset-0 z-50 bg-black/80",
-        /* Exiting */
-        "exiting:fade-out-0 exiting:animate-out exiting:duration-300",
-        /* Entering */
-        "entering:fade-in-0 entering:animate-in",
-        className,
-      ),
-    )}
-    {...props}
-  />
-);
+}: AriaModalOverlayProps) {
+  return (
+    <AriaModalOverlay
+      data-slot="dialog-overlay"
+      isDismissable={isDismissable}
+      className={composeRenderProps(className, (className) =>
+        cn(
+          "fixed inset-0 z-50 bg-black/80",
+          /* Exiting */
+          "exiting:fade-out-0 exiting:animate-out exiting:duration-300",
+          /* Entering */
+          "entering:fade-in-0 entering:animate-in",
+          className,
+        ),
+      )}
+      {...props}
+    />
+  );
+}
 
 interface DialogContentProps
   extends Omit<React.ComponentProps<typeof AriaModal>, "children">,
@@ -73,96 +81,113 @@ interface DialogContentProps
   closeButton?: boolean;
 }
 
-const DialogContent = ({
+function DialogContent({
   className,
   children,
   side,
   role,
   closeButton = true,
   ...props
-}: DialogContentProps) => (
-  <AriaModal
-    className={composeRenderProps(className, (className) =>
-      cn(
-        side
-          ? sheetVariants({ side, className: "h-full p-6" })
-          : "entering:fade-in-0 exiting:fade-out-0 entering:zoom-in-95 exiting:zoom-out-95 entering:slide-in-from-left-1/2 entering:slide-in-from-top-[48%] exiting:slide-out-to-left-1/2 exiting:slide-out-to-top-[48%] entering:animate-in exiting:animate-out exiting:duration-300 fixed top-1/2 left-[50vw] z-50 w-full max-w-lg -translate-x-1/2 -translate-y-1/2 border bg-background p-6 shadow-lg duration-200 sm:rounded-lg md:w-full",
-        className,
-      ),
-    )}
-    {...props}
-  >
-    <AriaDialog
-      role={role}
-      className={cn(!side && "grid h-full gap-4", "h-full outline-none")}
+}: DialogContentProps) {
+  return (
+    <AriaModal
+      data-slot="dialog-content"
+      className={composeRenderProps(className, (className) =>
+        cn(
+          side
+            ? sheetVariants({ side, className: "h-full p-6" })
+            : "entering:fade-in-0 exiting:fade-out-0 entering:zoom-in-95 exiting:zoom-out-95 entering:slide-in-from-left-1/2 entering:slide-in-from-top-[48%] exiting:slide-out-to-left-1/2 exiting:slide-out-to-top-[48%] entering:animate-in exiting:animate-out exiting:duration-300 fixed top-1/2 left-[50vw] z-50 w-full max-w-lg -translate-x-1/2 -translate-y-1/2 border bg-background p-6 shadow-lg duration-200 sm:rounded-lg md:w-full",
+          className,
+        ),
+      )}
+      {...props}
     >
-      {composeRenderProps(children, (children, renderProps) => (
-        <>
-          {children}
-          {closeButton && (
-            <AriaButton
-              onPress={renderProps.close}
-              className="entering:bg-accent entering:text-muted-foreground absolute top-4 right-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none disabled:pointer-events-none"
-            >
-              <X className="size-4" />
-              <span className="sr-only">Close</span>
-            </AriaButton>
-          )}
-        </>
-      ))}
-    </AriaDialog>
-  </AriaModal>
-);
+      <AriaDialog
+        data-slot="dialog"
+        role={role}
+        className={cn(!side && "grid h-full gap-4", "h-full outline-none")}
+      >
+        {composeRenderProps(children, (children, renderProps) => (
+          <>
+            {children}
+            {closeButton && (
+              <AriaButton
+                data-slot="dialog-close"
+                onPress={renderProps.close}
+                className="entering:bg-accent entering:text-muted-foreground absolute top-4 right-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none disabled:pointer-events-none"
+              >
+                <X className="size-4" />
+                <span className="sr-only">Close</span>
+              </AriaButton>
+            )}
+          </>
+        ))}
+      </AriaDialog>
+    </AriaModal>
+  );
+}
 
-const DialogHeader = ({
+function DialogHeader({
   className,
   ...props
-}: React.HTMLAttributes<HTMLDivElement>) => (
-  <div
-    className={cn(
-      "flex flex-col space-y-1.5 text-center sm:text-left",
-      className,
-    )}
-    {...props}
-  />
-);
+}: React.HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div
+      data-slot="dialog-header"
+      className={cn(
+        "flex flex-col space-y-1.5 text-center sm:text-left",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
 
-const DialogFooter = ({
+function DialogFooter({
   className,
   ...props
-}: React.HTMLAttributes<HTMLDivElement>) => (
-  <div
-    className={cn(
-      "flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2",
-      className,
-    )}
-    {...props}
-  />
-);
+}: React.HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div
+      data-slot="dialog-footer"
+      className={cn(
+        "flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
 
-const DialogTitle = ({ className, ...props }: AriaHeadingProps) => (
-  <AriaHeading
-    slot="title"
-    className={cn(
-      "text-lg leading-none font-semibold tracking-tight",
-      className,
-    )}
-    {...props}
-  />
-);
+function DialogTitle({ className, ...props }: AriaHeadingProps) {
+  return (
+    <AriaHeading
+      data-slot="dialog-title"
+      slot="title"
+      className={cn(
+        "text-lg leading-none font-semibold tracking-tight",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
 
-const DialogDescription = ({
+function DialogDescription({
   className,
   ...props
-}: React.HTMLAttributes<HTMLParagraphElement>) => (
-  <p
-    className={cn(
-      "flex flex-col space-y-1.5 text-center sm:text-left",
-      className,
-    )}
-    {...props}
-  />
-);
+}: React.HTMLAttributes<HTMLParagraphElement>) {
+  return (
+    <p
+      data-slot="dialog-description"
+      className={cn(
+        "flex flex-col space-y-1.5 text-center sm:text-left",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
 
 export type { DialogContentProps };
 export {

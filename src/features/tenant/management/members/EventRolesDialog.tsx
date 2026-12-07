@@ -13,7 +13,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { JollySelect, SelectItem } from "@/components/ui/select";
+import { FormSelect, SelectItem } from "@/components/ui/select";
 import { errorMessageKey } from "@/lib/errorMessageKey";
 import { orpc } from "@/lib/orpc";
 import type { TenantEvent } from "../events/type";
@@ -134,7 +134,7 @@ export function EventRolesDialog({ member, events, onChanged }: Props) {
                 </ul>
               )}
               <div className="flex items-end gap-2">
-                <JollySelect
+                <FormSelect
                   label={t("eventRoles.event")}
                   placeholder={t("eventRoles.choose")}
                   items={assignable}
@@ -146,7 +146,7 @@ export function EventRolesDialog({ member, events, onChanged }: Props) {
                   {(event) => (
                     <SelectItem id={event.eventId}>{event.name}</SelectItem>
                   )}
-                </JollySelect>
+                </FormSelect>
                 <Button
                   onPress={() => selected && grant(String(selected))}
                   isDisabled={submitting || !selected}

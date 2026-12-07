@@ -19,14 +19,15 @@ import {
 
 import { cn } from "@/lib/utils";
 
-export interface DisclosureProps extends AriaDisclosureProps {
+interface AccordionItemProps extends AriaDisclosureProps {
   children: React.ReactNode;
 }
 
-function Disclosure({ children, className, ...props }: DisclosureProps) {
+function AccordionItem({ children, className, ...props }: AccordionItemProps) {
   const isInGroup = useContext(DisclosureGroupStateContext) !== null;
   return (
     <AriaDisclosure
+      data-slot="accordion-item"
       {...props}
       className={composeRenderProps(className, (className, _renderProps) =>
         cn(
@@ -41,15 +42,16 @@ function Disclosure({ children, className, ...props }: DisclosureProps) {
   );
 }
 
-export interface DisclosureHeaderProps {
+interface AccordionTriggerProps {
   children: React.ReactNode;
   className?: ButtonProps["className"];
 }
 
-function DisclosureHeader({ children, className }: DisclosureHeaderProps) {
+function AccordionTrigger({ children, className }: AccordionTriggerProps) {
   return (
     <Heading className="flex">
       <Button
+        data-slot="accordion-trigger"
         slot="trigger"
         className={composeRenderProps(className, (className) =>
           cn(
@@ -65,6 +67,7 @@ function DisclosureHeader({ children, className }: DisclosureHeaderProps) {
       >
         {children}
         <ChevronDownIcon
+          data-slot="accordion-trigger-icon"
           aria-hidden
           className={cn(
             "size-4 shrink-0 transition-transform duration-200",
@@ -77,17 +80,18 @@ function DisclosureHeader({ children, className }: DisclosureHeaderProps) {
   );
 }
 
-export interface DisclosurePanelProps extends AriaDisclosurePanelProps {
+interface AccordionContentProps extends AriaDisclosurePanelProps {
   children: React.ReactNode;
 }
 
-function DisclosurePanel({
+function AccordionContent({
   children,
   className,
   ...props
-}: DisclosurePanelProps) {
+}: AccordionContentProps) {
   return (
     <AriaDisclosurePanel
+      data-slot="accordion-content"
       {...props}
       className={composeRenderProps(className, (className) =>
         cn("overflow-hidden text-sm transition-all", className),
@@ -98,17 +102,14 @@ function DisclosurePanel({
   );
 }
 
-export interface DisclosureGroupProps extends AriaDisclosureGroupProps {
+interface AccordionProps extends AriaDisclosureGroupProps {
   children: React.ReactNode;
 }
 
-function DisclosureGroup({
-  children,
-  className,
-  ...props
-}: DisclosureGroupProps) {
+function Accordion({ children, className, ...props }: AccordionProps) {
   return (
     <AriaDisclosureGroup
+      data-slot="accordion"
       {...props}
       className={composeRenderProps(className, (className, _renderProps) =>
         cn("", className),
@@ -119,4 +120,10 @@ function DisclosureGroup({
   );
 }
 
-export { Disclosure, DisclosureGroup, DisclosureHeader, DisclosurePanel };
+export type {
+  AccordionContentProps,
+  AccordionItemProps,
+  AccordionProps,
+  AccordionTriggerProps,
+};
+export { Accordion, AccordionContent, AccordionItem, AccordionTrigger };

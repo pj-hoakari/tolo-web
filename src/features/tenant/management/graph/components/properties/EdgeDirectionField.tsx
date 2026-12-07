@@ -1,5 +1,6 @@
 import { useTranslations } from "next-intl";
-import { Toggle, ToggleButtonGroup } from "@/components/ui/toggle";
+import { Toggle } from "@/components/ui/toggle";
+import { ToggleGroup } from "@/components/ui/toggle-group";
 import type { EdgeDirection } from "../../type";
 import { PropertyNotice } from "./PropertyNotice";
 
@@ -27,7 +28,7 @@ export function EdgeDirectionField({
       <p className="mb-1 text-[11px] font-medium text-muted-foreground">
         {t("direction")}
       </p>
-      <ToggleButtonGroup
+      <ToggleGroup
         selectionMode="single"
         disallowEmptySelection
         selectedKeys={value ? [value] : []}
@@ -51,7 +52,7 @@ export function EdgeDirectionField({
         >
           {t("oneway")}
         </Toggle>
-      </ToggleButtonGroup>
+      </ToggleGroup>
       {reason ? (
         <div className="mt-1">
           <PropertyNotice message={reason} />

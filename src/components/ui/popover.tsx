@@ -4,6 +4,7 @@ import {
   Dialog as AriaDialog,
   type DialogProps as AriaDialogProps,
   DialogTrigger as AriaDialogTrigger,
+  type DialogTriggerProps as AriaDialogTriggerProps,
   Popover as AriaPopover,
   type PopoverProps as AriaPopoverProps,
   composeRenderProps,
@@ -11,29 +12,40 @@ import {
 
 import { cn } from "@/lib/utils";
 
-const PopoverTrigger = AriaDialogTrigger;
+function PopoverTrigger(props: AriaDialogTriggerProps) {
+  return <AriaDialogTrigger {...props} />;
+}
 
-const Popover = ({ className, offset = 4, ...props }: AriaPopoverProps) => (
-  <AriaPopover
-    offset={offset}
-    className={composeRenderProps(className, (className) =>
-      cn(
-        "z-50 rounded-md border bg-popover text-popover-foreground shadow-md outline-none",
-        /* Entering */
-        "entering:fade-in-0 entering:zoom-in-95 entering:animate-in",
-        /* Exiting */
-        "exiting:fade-out-0 exiting:zoom-out-95 exiting:animate-out",
-        /* Placement */
-        "placement-bottom:slide-in-from-top-2 placement-left:slide-in-from-right-2 placement-right:slide-in-from-left-2 placement-top:slide-in-from-bottom-2",
-        className,
-      ),
-    )}
-    {...props}
-  />
-);
+function Popover({ className, offset = 4, ...props }: AriaPopoverProps) {
+  return (
+    <AriaPopover
+      data-slot="popover-content"
+      offset={offset}
+      className={composeRenderProps(className, (className) =>
+        cn(
+          "z-50 rounded-md border bg-popover text-popover-foreground shadow-md outline-none",
+          /* Entering */
+          "entering:fade-in-0 entering:zoom-in-95 entering:animate-in",
+          /* Exiting */
+          "exiting:fade-out-0 exiting:zoom-out-95 exiting:animate-out",
+          /* Placement */
+          "placement-bottom:slide-in-from-top-2 placement-left:slide-in-from-right-2 placement-right:slide-in-from-left-2 placement-top:slide-in-from-bottom-2",
+          className,
+        ),
+      )}
+      {...props}
+    />
+  );
+}
 
 function PopoverDialog({ className, ...props }: AriaDialogProps) {
-  return <AriaDialog className={cn("p-4 outline-0", className)} {...props} />;
+  return (
+    <AriaDialog
+      data-slot="popover-dialog"
+      className={cn("p-4 outline-0", className)}
+      {...props}
+    />
+  );
 }
 
 export { Popover, PopoverDialog, PopoverTrigger };

@@ -1,6 +1,7 @@
 import { memo, useCallback, useId } from "react";
 import { useStore } from "zustand";
-import { Toggle, ToggleButtonGroup } from "@/components/ui/toggle";
+import { Toggle } from "@/components/ui/toggle";
+import { ToggleGroup } from "@/components/ui/toggle-group";
 import {
   applyNumberSetting,
   type DetectionSettings,
@@ -50,7 +51,7 @@ function DetectionPresetGroupComponent({
         </span>
         <span className="text-muted-foreground">{formatValue(value)}</span>
       </div>
-      <ToggleButtonGroup
+      <ToggleGroup
         aria-labelledby={titleId}
         selectionMode="single"
         disallowEmptySelection
@@ -74,7 +75,7 @@ function DetectionPresetGroupComponent({
             {preset.label}
           </Toggle>
         ))}
-      </ToggleButtonGroup>
+      </ToggleGroup>
     </div>
   );
 }

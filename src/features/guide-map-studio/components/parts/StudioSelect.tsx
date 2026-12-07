@@ -2,11 +2,11 @@
 
 import {
   Select,
-  SelectHeader,
+  SelectGroup,
   SelectItem,
-  SelectListBox,
+  SelectLabel,
+  SelectList,
   SelectPopover,
-  SelectSection,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
@@ -77,20 +77,20 @@ export function StudioSelect({
         <SelectValue />
       </SelectTrigger>
       <SelectPopover data-keep-selection data-studio-popup className="z-[80]">
-        <SelectListBox>
+        <SelectList>
           {groups.map((g) =>
             g.name === undefined ? (
               g.items.map((c) => <Item key={c.id} c={c} />)
             ) : (
-              <SelectSection key={g.name} id={`group:${g.name}`}>
-                <SelectHeader className="pl-2 text-xs">{g.name}</SelectHeader>
+              <SelectGroup key={g.name} id={`group:${g.name}`}>
+                <SelectLabel className="pl-2 text-xs">{g.name}</SelectLabel>
                 {g.items.map((c) => (
                   <Item key={c.id} c={c} />
                 ))}
-              </SelectSection>
+              </SelectGroup>
             ),
           )}
-        </SelectListBox>
+        </SelectList>
       </SelectPopover>
     </Select>
   );

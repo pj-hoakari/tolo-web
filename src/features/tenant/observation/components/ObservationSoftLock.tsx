@@ -17,8 +17,10 @@ import {
   DialogOverlay,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { FieldError, Label } from "@/components/ui/field";
-import { Input, TextField } from "@/components/ui/textfield";
+import { FieldError } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { TextField } from "@/components/ui/textfield";
 import { cn } from "@/lib/utils";
 
 type StoredCredential = {

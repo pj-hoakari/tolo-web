@@ -20,7 +20,7 @@ import dynamic from "next/dynamic";
 import { useTheme } from "next-themes";
 import { FileTrigger } from "react-aria-components";
 import { Button } from "@/components/ui/button";
-import { TabPanel, Tabs } from "@/components/ui/tabs";
+import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import { MiniMap, Rulers } from "./components/canvas/CanvasParts";
 import { CheckFocusBanner } from "./components/canvas/CheckFocusBanner";
@@ -467,7 +467,7 @@ export function GuideMapStudio({ eventId, leading }: GuideMapStudioProps) {
           leading={leading}
         />
         {/* 作業場：道具・地図・右の設定。画面いっぱいに広げるが、大きな画面では広がりすぎないよう最大幅を決める */}
-        <TabPanel
+        <TabsContent
           // いま表示しているマップのタブの中身（id が選んでいるタブと同じときだけ描かれる）
           id={activePageId}
           className="mx-auto mt-0 flex min-h-0 w-full max-w-[1760px] flex-1 gap-3 overflow-x-auto p-3 focus-visible:ring-0 focus-visible:ring-offset-0 lg:overflow-visible"
@@ -506,7 +506,7 @@ export function GuideMapStudio({ eventId, leading }: GuideMapStudioProps) {
                 toggleSide={toggleSide}
               />
               {/* 表示中の階の地図（階のタブが指す中身） */}
-              <TabPanel
+              <TabsContent
                 id={doc.activeFloorId}
                 className="relative mt-0 min-h-0 flex-1 focus-visible:ring-0 focus-visible:ring-offset-0"
               >
@@ -642,7 +642,7 @@ export function GuideMapStudio({ eventId, leading }: GuideMapStudioProps) {
                     }}
                   />
                 )}
-              </TabPanel>
+              </TabsContent>
               {/* 地図の下の細い帯：マウスの位置・定規・全体図・拡大縮小 */}
               <MapStatusBar
                 coordRef={coordRef}
@@ -706,7 +706,7 @@ export function GuideMapStudio({ eventId, leading }: GuideMapStudioProps) {
               setRouteStart={setRouteStart}
             />
           )}
-        </TabPanel>
+        </TabsContent>
       </Tabs>
 
       {helpOpen && <StudioHelpDialog onClose={() => setHelpOpen(false)} />}

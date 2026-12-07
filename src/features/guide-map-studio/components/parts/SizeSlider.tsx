@@ -2,14 +2,15 @@
 
 import * as React from "react";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Slider,
-  SliderFillTrack,
+  SliderRange,
   SliderThumb,
   SliderTrack,
 } from "@/components/ui/slider";
-import { Input, TextField } from "@/components/ui/textfield";
+import { TextField } from "@/components/ui/textfield";
 import { useI18n } from "../../i18n/i18n";
 import { niceSnapPoints, snapRadius, snapToPoints } from "./sliderSnap";
 
@@ -139,7 +140,7 @@ export function SizeSlider({
           dragging.current = true;
         }}
       >
-        <SliderFillTrack />
+        <SliderRange />
         {/* 切りのいい数字の目盛り */}
         {points.map((p) => (
           <span

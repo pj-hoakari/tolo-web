@@ -6,8 +6,6 @@ import {
   type FieldErrorProps as AriaFieldErrorProps,
   Group as AriaGroup,
   type GroupProps as AriaGroupProps,
-  Label as AriaLabel,
-  type LabelProps as AriaLabelProps,
   Text as AriaText,
   type TextProps as AriaTextProps,
   composeRenderProps,
@@ -15,21 +13,10 @@ import {
 
 import { cn } from "@/lib/utils";
 
-const labelVariants = cva([
-  "text-sm leading-none font-medium",
-  /* Disabled */
-  "disabled:cursor-not-allowed disabled:opacity-70",
-  /* Invalid */
-  "group-invalid:text-destructive",
-]);
-
-const Label = ({ className, ...props }: AriaLabelProps) => (
-  <AriaLabel className={cn(labelVariants(), className)} {...props} />
-);
-
-function FormDescription({ className, ...props }: AriaTextProps) {
+function FieldDescription({ className, ...props }: AriaTextProps) {
   return (
     <AriaText
+      data-slot="field-description"
       className={cn("text-sm text-muted-foreground", className)}
       {...props}
       slot="description"
@@ -40,6 +27,7 @@ function FormDescription({ className, ...props }: AriaTextProps) {
 function FieldError({ className, ...props }: AriaFieldErrorProps) {
   return (
     <AriaFieldError
+      data-slot="field-error"
       className={cn("text-sm font-medium text-destructive", className)}
       {...props}
     />
@@ -71,6 +59,7 @@ interface GroupProps
 function FieldGroup({ className, variant, ...props }: GroupProps) {
   return (
     <AriaGroup
+      data-slot="field-group"
       className={composeRenderProps(className, (className) =>
         cn(fieldGroupVariants({ variant }), className),
       )}
@@ -79,11 +68,4 @@ function FieldGroup({ className, variant, ...props }: GroupProps) {
   );
 }
 
-export {
-  FieldError,
-  FieldGroup,
-  FormDescription,
-  fieldGroupVariants,
-  Label,
-  labelVariants,
-};
+export { FieldDescription, FieldError, FieldGroup, fieldGroupVariants };

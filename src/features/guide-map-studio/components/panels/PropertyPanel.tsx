@@ -5,9 +5,12 @@
 import { ChevronRight, Copy, Lock, LockOpen, Trash2 } from "lucide-react";
 import * as React from "react";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/field";
-import { Input, TextArea, TextField } from "@/components/ui/textfield";
-import { Toggle, ToggleButtonGroup } from "@/components/ui/toggle";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { TextField } from "@/components/ui/textfield";
+import { Toggle } from "@/components/ui/toggle";
+import { ToggleGroup } from "@/components/ui/toggle-group";
 import { cn } from "@/lib/utils";
 import { useI18n } from "../../i18n/i18n";
 import type {
@@ -63,7 +66,7 @@ export function ConnectorPanel({
     <div className="space-y-3 text-xs">
       <div>
         <span className="font-medium">{t("種類")}</span>
-        <ToggleButtonGroup
+        <ToggleGroup
           aria-label={t("種類")}
           selectionMode="single"
           disallowEmptySelection
@@ -85,7 +88,7 @@ export function ConnectorPanel({
               {connectorName(ct)}
             </Toggle>
           ))}
-        </ToggleButtonGroup>
+        </ToggleGroup>
       </div>
       <div>
         <span className="font-medium">{t("つながる階")}</span>
@@ -122,7 +125,7 @@ export function ConnectorPanel({
       {connector.connector === "escalator" && (
         <div>
           <span className="font-medium">{t("向き")}</span>
-          <ToggleButtonGroup
+          <ToggleGroup
             aria-label={t("向き")}
             selectionMode="single"
             disallowEmptySelection
@@ -147,7 +150,7 @@ export function ConnectorPanel({
                     : t("下りのみ")}
               </Toggle>
             ))}
-          </ToggleButtonGroup>
+          </ToggleGroup>
           <p className="mt-1 text-muted-foreground">
             {t("上り＝フロアタブで右側の階へ進む向きです。")}
           </p>
@@ -248,7 +251,7 @@ export function PropertyPanel({
         {object.kind === "place" && !isConnector(object) && (
           <div>
             <span className="text-muted-foreground">{t("形")}</span>
-            <ToggleButtonGroup
+            <ToggleGroup
               aria-label={t("形")}
               selectionMode="single"
               disallowEmptySelection
@@ -274,7 +277,7 @@ export function PropertyPanel({
                       : t("丸い区画")}
                 </Toggle>
               ))}
-            </ToggleButtonGroup>
+            </ToggleGroup>
             {(object as PlaceObject).shape !== "pin" && (
               <StudioCheckbox
                 isSelected={Boolean((object as PlaceObject).pin)}
@@ -296,7 +299,7 @@ export function PropertyPanel({
       {object.kind === "area" && (
         <div>
           <span className="font-medium">{t("用途")}</span>
-          <ToggleButtonGroup
+          <ToggleGroup
             aria-label={t("用途")}
             selectionMode="single"
             disallowEmptySelection
@@ -322,7 +325,7 @@ export function PropertyPanel({
             >
               {t("区域")}
             </Toggle>
-          </ToggleButtonGroup>
+          </ToggleGroup>
           <p className="mt-1 leading-relaxed text-muted-foreground">
             {isBuildingArea
               ? t(
@@ -514,7 +517,7 @@ export function PropertyPanel({
                 {t("（任意・タップで表示）")}
               </span>
             </Label>
-            <TextArea
+            <Textarea
               rows={3}
               className="mt-1 min-h-0 resize-y bg-transparent px-2 py-1"
               placeholder={t("書くとタップで情報カードに表示されます")}

@@ -12,12 +12,12 @@ import {
   RotateCcw,
 } from "lucide-react";
 import type * as React from "react";
-import { Button } from "@/components/ui/button";
 import {
-  Disclosure,
-  DisclosureHeader,
-  DisclosurePanel,
-} from "@/components/ui/disclosure";
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import { Button } from "@/components/ui/button";
 import { useI18n } from "../../i18n/i18n";
 import type { CheckMessage } from "../../utils/checkMessages";
 import {
@@ -142,11 +142,11 @@ export function CheckDialog({
             )}
             {/* OK で消した項目。開くと見られて、「戻す」で一覧に戻せる */}
             {hidden.length > 0 && (
-              <Disclosure className="min-w-0 rounded-md border px-2">
-                <DisclosureHeader className="py-2 text-xs text-muted-foreground">
+              <AccordionItem className="min-w-0 rounded-md border px-2">
+                <AccordionTrigger className="py-2 text-xs text-muted-foreground">
                   {t("OK にした項目（{n}件）", { n: hidden.length })}
-                </DisclosureHeader>
-                <DisclosurePanel className="text-xs">
+                </AccordionTrigger>
+                <AccordionContent className="text-xs">
                   <ul className="flex flex-col gap-1.5 pb-1">
                     {hidden.map((is) => (
                       <li key={checkIssueKey(is)}>
@@ -174,8 +174,8 @@ export function CheckDialog({
                       </li>
                     ))}
                   </ul>
-                </DisclosurePanel>
-              </Disclosure>
+                </AccordionContent>
+              </AccordionItem>
             )}
           </div>
         </>

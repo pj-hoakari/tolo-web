@@ -4,8 +4,8 @@ import { useTranslations } from "next-intl";
 import { type FormEvent, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/components/ui/link";
-import { JollySelect, SelectItem } from "@/components/ui/select";
-import { JollyTextField } from "@/components/ui/textfield";
+import { FormSelect, SelectItem } from "@/components/ui/select";
+import { FormTextField } from "@/components/ui/textfield";
 import { observationPath } from "@/features/tenant/observation/routes";
 import { type ErrorMessageKeys, errorMessageKey } from "@/lib/errorMessageKey";
 import { orpc } from "@/lib/orpc";
@@ -145,13 +145,13 @@ export function RegisterEdgeDeviceForm({
       className="flex w-full max-w-3xl flex-col gap-3 rounded-md border p-4"
     >
       <h3 className="text-lg font-semibold">{t("title")}</h3>
-      <JollyTextField
+      <FormTextField
         label={t("nameLabel")}
         value={name}
         onChange={setName}
         isDisabled={submitting}
       />
-      <JollySelect<{ id: EdgeDeviceKind }>
+      <FormSelect<{ id: EdgeDeviceKind }>
         label={t("kindLabel")}
         items={REGISTER_KINDS.map((id) => ({ id }))}
         selectedKey={kind}
@@ -165,10 +165,10 @@ export function RegisterEdgeDeviceForm({
             {t(`kind.${id}`)}
           </SelectItem>
         )}
-      </JollySelect>
+      </FormSelect>
       {kind === "camera" && (
         <>
-          <JollySelect<CameraPageOption>
+          <FormSelect<CameraPageOption>
             label={t("cameraPageLabel")}
             description={t("cameraPageDescription")}
             placeholder={t("cameraPagePlaceholder")}
@@ -184,7 +184,7 @@ export function RegisterEdgeDeviceForm({
                 {option.label}
               </SelectItem>
             )}
-          </JollySelect>
+          </FormSelect>
           {options.length === 0 && (
             <p className="text-sm text-muted-foreground">
               {t("noObservationPages")}
@@ -211,7 +211,7 @@ export function RegisterEdgeDeviceForm({
               <p className="text-sm">
                 {t("cameraRegistered", { name: registration.device.name })}
               </p>
-              <JollyTextField
+              <FormTextField
                 label={t("edgeDeviceIdLabel")}
                 value={registration.device.edgeDeviceId}
                 isReadOnly
@@ -241,7 +241,7 @@ export function RegisterEdgeDeviceForm({
               <p className="text-sm">
                 {t("registered", { name: registration.device.name })}
               </p>
-              <JollyTextField
+              <FormTextField
                 label={t("urlLabel")}
                 value={registration.url ?? ""}
                 isReadOnly

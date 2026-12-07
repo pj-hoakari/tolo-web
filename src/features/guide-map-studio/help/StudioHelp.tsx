@@ -2,18 +2,19 @@
 
 import { Search, X } from "lucide-react";
 import * as React from "react";
+import {
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import {
   DialogContent,
   DialogOverlay,
   DialogTitle,
 } from "@/components/ui/dialog";
-import {
-  Disclosure,
-  DisclosureHeader,
-  DisclosurePanel,
-} from "@/components/ui/disclosure";
-import { Input, TextField } from "@/components/ui/textfield";
+import { Input } from "@/components/ui/input";
+import { TextField } from "@/components/ui/textfield";
 import { useI18n } from "../i18n/i18n";
 import { SECTIONS_EN } from "./sectionsEn";
 import { SECTIONS_JA } from "./sectionsJa";
@@ -117,26 +118,26 @@ export function StudioHelpDialog({ onClose }: { onClose: () => void }) {
                   <div className="divide-y border-y">
                     {s.items.map((it) => (
                       // 探しているときは、当てはまる答えを開いておく（探し始め・やめたときに開き直す）
-                      <Disclosure
+                      <AccordionItem
                         key={`${it.q}:${q ? "found" : "all"}`}
                         defaultExpanded={Boolean(q)}
                         className="min-w-0"
                       >
-                        <DisclosureHeader className="gap-3 rounded-none px-1 py-3.5 text-left text-sm font-normal hover:bg-accent/60 hover:no-underline">
+                        <AccordionTrigger className="gap-3 rounded-none px-1 py-3.5 text-left text-sm font-normal hover:bg-accent/60 hover:no-underline">
                           <span className="font-mono text-xs text-primary">
                             Q
                           </span>
                           <span className="flex-1">{it.q}</span>
-                        </DisclosureHeader>
-                        <DisclosurePanel>
+                        </AccordionTrigger>
+                        <AccordionContent>
                           <div className="studio-fade flex gap-3 px-1 pb-1 text-sm leading-loose text-muted-foreground">
                             <span className="font-mono text-xs leading-loose text-foreground">
                               A
                             </span>
                             <div className="flex-1">{it.a}</div>
                           </div>
-                        </DisclosurePanel>
-                      </Disclosure>
+                        </AccordionContent>
+                      </AccordionItem>
                     ))}
                   </div>
                 </section>

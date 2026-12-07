@@ -6,7 +6,8 @@
 import { Link2, Upload, X } from "lucide-react";
 import { FileTrigger } from "react-aria-components";
 import { Button } from "@/components/ui/button";
-import { Toggle, ToggleButtonGroup } from "@/components/ui/toggle";
+import { Toggle } from "@/components/ui/toggle";
+import { ToggleGroup } from "@/components/ui/toggle-group";
 import { useI18n } from "../../i18n/i18n";
 import type { GuideMapDoc, MapObject } from "../../type";
 import { bundleMembersOf, isConnector } from "../../utils/guideMapDoc";
@@ -168,7 +169,7 @@ export function GraphLinkDialog({
       ) : (
         <>
           <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
-            <ToggleButtonGroup
+            <ToggleGroup
               aria-label={t("結び付けるもの")}
               selectionMode="single"
               disallowEmptySelection
@@ -194,7 +195,7 @@ export function GraphLinkDialog({
                       : t("ルート（通路）")}
                 </Toggle>
               ))}
-            </ToggleButtonGroup>
+            </ToggleGroup>
             {tab !== "floors" && (
               <StudioCheckbox
                 isSelected={unlinkedOnly}

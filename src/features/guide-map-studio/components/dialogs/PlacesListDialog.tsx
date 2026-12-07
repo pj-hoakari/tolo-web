@@ -4,7 +4,8 @@
 
 import { Table2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input, TextField } from "@/components/ui/textfield";
+import { Input } from "@/components/ui/input";
+import { TextField } from "@/components/ui/textfield";
 import { useI18n } from "../../i18n/i18n";
 import type { GuideMapDoc, MapObject } from "../../type";
 import {

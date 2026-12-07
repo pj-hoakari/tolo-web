@@ -4,7 +4,8 @@ import { useTranslations } from "next-intl";
 import type { KeyboardEvent, PointerEvent } from "react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Input, TextField } from "@/components/ui/textfield";
+import { Input } from "@/components/ui/input";
+import { TextField } from "@/components/ui/textfield";
 
 /**
  * ノード内に表示するラベル。編集コールバックがあるときは、

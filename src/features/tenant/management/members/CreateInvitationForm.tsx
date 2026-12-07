@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { type FormEvent, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { JollyTextField } from "@/components/ui/textfield";
+import { FormTextField } from "@/components/ui/textfield";
 import { errorMessageKey } from "@/lib/errorMessageKey";
 import { orpc } from "@/lib/orpc";
 import { MEMBER_ERROR_MESSAGES } from "./errorMessages";
@@ -53,7 +53,7 @@ export function CreateInvitationForm({ tenantId, onCreated }: Props) {
     <div className="flex flex-col gap-3">
       <form onSubmit={handleSubmit} className="flex flex-col gap-2">
         <div className="flex items-end gap-2">
-          <JollyTextField
+          <FormTextField
             label={t("invite.label")}
             value={displayName}
             onChange={setDisplayName}
@@ -75,7 +75,7 @@ export function CreateInvitationForm({ tenantId, onCreated }: Props) {
       {url && (
         <div className="flex flex-col gap-2 rounded-md border p-3">
           <div className="flex items-end gap-2">
-            <JollyTextField
+            <FormTextField
               label={t("invite.url")}
               value={url}
               isReadOnly

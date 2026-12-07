@@ -11,7 +11,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { JollyTextField } from "@/components/ui/textfield";
+import { FormTextField } from "@/components/ui/textfield";
 import { errorMessageKey } from "@/lib/errorMessageKey";
 import { orpc } from "@/lib/orpc";
 import { cn } from "@/lib/utils";
@@ -78,7 +78,7 @@ export function CreateEventForm({
             <DialogTitle>{t("open")}</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-            <JollyTextField
+            <FormTextField
               label={t("label")}
               value={name}
               onChange={setName}

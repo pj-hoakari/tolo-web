@@ -3,10 +3,12 @@ import { useTranslations } from "next-intl";
 import { type FormEvent, memo, useCallback, useState } from "react";
 import { useStore } from "zustand";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/field";
-import { JollySelect, SelectItem } from "@/components/ui/select";
-import { Input, JollyTextField, TextField } from "@/components/ui/textfield";
-import { Toggle, ToggleButtonGroup } from "@/components/ui/toggle";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { FormSelect, SelectItem } from "@/components/ui/select";
+import { FormTextField, TextField } from "@/components/ui/textfield";
+import { Toggle } from "@/components/ui/toggle";
+import { ToggleGroup } from "@/components/ui/toggle-group";
 import { type ErrorMessageKeys, errorMessageKey } from "@/lib/errorMessageKey";
 import type { ObservationPoint } from "@/server/router";
 import {
@@ -115,7 +117,7 @@ function SelectedLineObservationPointFieldComponent({
   return (
     <div className="flex w-full flex-col gap-2">
       <div className="flex w-full flex-wrap items-end gap-3">
-        <JollySelect<ObservationPoint>
+        <FormSelect<ObservationPoint>
           className="w-full sm:max-w-xs"
           label={t("pointLabel")}
           items={items}
@@ -132,9 +134,9 @@ function SelectedLineObservationPointFieldComponent({
               {point.name}
             </SelectItem>
           )}
-        </JollySelect>
+        </FormSelect>
         <form onSubmit={addPoint} className="flex flex-wrap items-end gap-2">
-          <JollyTextField
+          <FormTextField
             className="sm:max-w-xs"
             label={t("newPointLabel")}
             value={newName}
@@ -262,7 +264,7 @@ function DetectionLineCreationModeToggleComponent({
   const t = useTranslations("Detection.lines");
 
   return (
-    <ToggleButtonGroup
+    <ToggleGroup
       aria-label={t("modeLabel")}
       selectionMode="single"
       disallowEmptySelection
@@ -295,7 +297,7 @@ function DetectionLineCreationModeToggleComponent({
         <Pencil aria-hidden="true" className="size-4" />
         {t("edit")}
       </Toggle>
-    </ToggleButtonGroup>
+    </ToggleGroup>
   );
 }
 

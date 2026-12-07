@@ -16,7 +16,8 @@ import { type ReactNode, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Link } from "@/components/ui/link";
-import { Toggle, ToggleButtonGroup } from "@/components/ui/toggle";
+import { Toggle } from "@/components/ui/toggle";
+import { ToggleGroup } from "@/components/ui/toggle-group";
 import { matchesSearch } from "@/lib/matchesSearch";
 import { ListFilters } from "../components/ListFilters";
 import { ManagementMain } from "../components/ManagementShell";
@@ -125,7 +126,7 @@ export function TenantEvents({ tenantId }: Props) {
           <p className="mb-3 px-3 text-xs font-medium text-muted-foreground">
             {t("list.heading")}
           </p>
-          <ToggleButtonGroup
+          <ToggleGroup
             orientation="vertical"
             selectionMode="single"
             disallowEmptySelection
@@ -153,7 +154,7 @@ export function TenantEvents({ tenantId }: Props) {
                 <span>{label}</span>
               </Toggle>
             ))}
-          </ToggleButtonGroup>
+          </ToggleGroup>
         </nav>
         <div className="mt-auto border-t border-sidebar-border px-5 py-5 text-xs text-muted-foreground">
           <p className="leading-5 break-all">

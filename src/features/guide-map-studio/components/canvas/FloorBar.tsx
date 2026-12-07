@@ -3,7 +3,8 @@
 import { Eye, PanelRightOpen, Pencil, Plus } from "lucide-react";
 import type * as React from "react";
 import { Button } from "@/components/ui/button";
-import { Toggle, ToggleButtonGroup } from "@/components/ui/toggle";
+import { Toggle } from "@/components/ui/toggle";
+import { ToggleGroup } from "@/components/ui/toggle-group";
 import type { useCheck } from "../../hooks/useCheck";
 import type { useFloorOps } from "../../hooks/useFloorOps";
 import type { RoutePreview } from "../../hooks/useRoutePreview";
@@ -117,7 +118,7 @@ export function FloorBar({
       {!preview && tool === "connector" && (
         <>
           <span className="mx-1 h-5 w-px shrink-0 bg-border" />
-          <ToggleButtonGroup
+          <ToggleGroup
             aria-label={t("置く種類")}
             selectionMode="single"
             disallowEmptySelection
@@ -142,7 +143,7 @@ export function FloorBar({
                 </Toggle>
               </Hint>
             ))}
-          </ToggleButtonGroup>
+          </ToggleGroup>
           <span className="hidden min-w-0 truncate text-xs text-muted-foreground min-[1440px]:inline">
             {t("地図をクリックして置く（全部の階の同じ位置に置かれます）")}
           </span>
@@ -156,7 +157,7 @@ export function FloorBar({
         onFocusObject={focusObject}
       />
       {/* 編集 ⇄ プレビュー 切り替え */}
-      <ToggleButtonGroup
+      <ToggleGroup
         aria-label={t("表示の切り替え")}
         selectionMode="single"
         disallowEmptySelection
@@ -189,7 +190,7 @@ export function FloorBar({
             </span>
           </Toggle>
         </Hint>
-      </ToggleButtonGroup>
+      </ToggleGroup>
       {!sideOpen && (
         <Hint text={t("右の設定を出す（\\）")}>
           <Button

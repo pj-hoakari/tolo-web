@@ -3,8 +3,6 @@
 import { cva, type VariantProps } from "class-variance-authority";
 import {
   ToggleButton as AriaToggleButton,
-  ToggleButtonGroup as AriaToggleButtonGroup,
-  type ToggleButtonGroupProps as AriaToggleButtonGroupProps,
   type ToggleButtonProps as AriaToggleButtonProps,
   composeRenderProps,
 } from "react-aria-components";
@@ -47,39 +45,24 @@ interface ToggleProps
   extends AriaToggleButtonProps,
     VariantProps<typeof toggleVariants> {}
 
-const Toggle = ({ className, variant, size, ...props }: ToggleProps) => (
-  <AriaToggleButton
-    className={composeRenderProps(className, (className) =>
-      cn(
-        "group-orientation-vertical/togglegroup:w-full",
-        toggleVariants({
-          variant,
-          size,
-          className,
-        }),
-      ),
-    )}
-    {...props}
-  />
-);
-
-const ToggleButtonGroup = ({
-  children,
-  className,
-  ...props
-}: AriaToggleButtonGroupProps) => (
-  <AriaToggleButtonGroup
-    className={composeRenderProps(className, (className) =>
-      cn(
-        "group/togglegroup orientation-vertical:flex-col flex items-center justify-center gap-1",
-        className,
-      ),
-    )}
-    {...props}
-  >
-    {children}
-  </AriaToggleButtonGroup>
-);
+function Toggle({ className, variant, size, ...props }: ToggleProps) {
+  return (
+    <AriaToggleButton
+      data-slot="toggle"
+      className={composeRenderProps(className, (className) =>
+        cn(
+          "group-orientation-vertical/togglegroup:w-full",
+          toggleVariants({
+            variant,
+            size,
+            className,
+          }),
+        ),
+      )}
+      {...props}
+    />
+  );
+}
 
 export type { ToggleProps };
-export { Toggle, ToggleButtonGroup, toggleVariants };
+export { Toggle, toggleVariants };
