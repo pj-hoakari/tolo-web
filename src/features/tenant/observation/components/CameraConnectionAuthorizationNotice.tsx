@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { Alert, AlertTitle } from "@/components/ui/alert";
 import type { CameraConnectionAuthorizationError } from "@/features/tenant/webrtc/utils/cameraConnection";
 import { useCameraConnectionAuthorization } from "../hooks/useCameraConnectionAuthorization";
 
@@ -30,8 +31,8 @@ export function CameraConnectionAuthorizationNotice({
       : t("connectionAuthorizationMachine");
 
   return (
-    <p role="alert" className="text-destructive">
-      {text}
-    </p>
+    <Alert variant="destructive">
+      <AlertTitle>{text}</AlertTitle>
+    </Alert>
   );
 }

@@ -10,6 +10,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
   type GraphKey,
   GraphValidationError,
@@ -64,29 +65,31 @@ function SaveErrorAlert({
       ? (kind as keyof typeof violationMessages)
       : "UNSPECIFIED";
   return (
-    <div
-      role="alert"
-      className="border-b border-destructive/50 bg-destructive/10 px-4 py-2 text-sm text-destructive"
+    <Alert
+      variant="destructive"
+      className="rounded-none border-x-0 border-t-0 border-destructive/50"
     >
       {error instanceof GraphValidationError ? (
         <>
-          <p className="font-semibold">{t("saveInvalid")}</p>
-          {pointCount < 2 &&
-            error.violations.some((v) => v.kind === "NODE_WITHOUT_ROUTE") && (
-              <p>{t("tooFewPoints")}</p>
-            )}
-          {[...new Set(error.violations.map((v) => violationKey(v.kind)))].map(
-            (key) => (
+          <AlertTitle>{t("saveInvalid")}</AlertTitle>
+          <AlertDescription className="[&_p:not(:last-child)]:mb-0">
+            {pointCount < 2 &&
+              error.violations.some((v) => v.kind === "NODE_WITHOUT_ROUTE") && (
+                <p>{t("tooFewPoints")}</p>
+              )}
+            {[
+              ...new Set(error.violations.map((v) => violationKey(v.kind))),
+            ].map((key) => (
               <p key={key}>{t(`violations.${key}`)}</p>
-            ),
-          )}
+            ))}
+          </AlertDescription>
         </>
       ) : (
-        <p className="font-semibold">
+        <AlertTitle>
           {t(errorMessageKey(error, SAVE_ERROR_MESSAGES))}
-        </p>
+        </AlertTitle>
       )}
-    </div>
+    </Alert>
   );
 }
 

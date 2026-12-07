@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { type FormEvent, useEffect, useState } from "react";
 import { Text } from "react-aria-components";
+import { Alert, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { FormSelect } from "@/components/ui/form-select";
 import { Input } from "@/components/ui/input";
@@ -65,8 +66,8 @@ export function ObservationSettingsSection({ eventId }: Props) {
         <p className="text-sm text-muted-foreground">{t("loading")}</p>
       )}
       {load.status === "error" && (
-        <div role="alert" className="flex items-center gap-2">
-          <p className="text-sm text-destructive">{t("loadFailed")}</p>
+        <Alert variant="destructive" className="flex items-center gap-2">
+          <AlertTitle className="flex-1">{t("loadFailed")}</AlertTitle>
           <Button
             variant="outline"
             size="sm"
@@ -77,7 +78,7 @@ export function ObservationSettingsSection({ eventId }: Props) {
           >
             {t("retry")}
           </Button>
-        </div>
+        </Alert>
       )}
       {load.status === "ready" && (
         <ObservationSettingsForm
@@ -133,7 +134,9 @@ function ObservationSettingsForm({
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-3">
       {saved.eventType === null && (
-        <p className="text-sm text-destructive">{t("unsetNotice")}</p>
+        <Alert variant="destructive" role="status">
+          <AlertTitle>{t("unsetNotice")}</AlertTitle>
+        </Alert>
       )}
       <div className="flex flex-wrap items-end gap-4">
         <FormSelect<{ id: EventType }>

@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { ObservationConnectionNotice } from "@/components/pwa/staff-online-boundary";
 import { StaffStorageProvider } from "@/components/pwa/staff-storage-provider";
+import { Alert, AlertTitle } from "@/components/ui/alert";
 import { Link } from "@/components/ui/link";
 import { ManagementPageHeading } from "@/features/tenant/management/components/ManagementPageHeading";
 import { ManagementMain } from "@/features/tenant/management/components/ManagementShell";
@@ -72,8 +73,11 @@ export default async function TenantObservation({
             <ManagementPageHeading title={t("title", { tenantId })} />
             <ManagementMain className="flex w-full flex-col items-center gap-4">
               {machineFailed && (
-                <div role="alert" className="flex flex-col items-center gap-2">
-                  <p>{t("machineSessionFailed")}</p>
+                <Alert
+                  variant="destructive"
+                  className="flex flex-col items-center gap-2"
+                >
+                  <AlertTitle>{t("machineSessionFailed")}</AlertTitle>
                   <Link
                     variant="outline"
                     href={machineSessionPath({
@@ -84,7 +88,7 @@ export default async function TenantObservation({
                   >
                     {t("machineSessionRetry")}
                   </Link>
-                </div>
+                </Alert>
               )}
               <ScreenWakeControl />
               {viewer.type === "staff" && !machineFailed && !authMocking && (

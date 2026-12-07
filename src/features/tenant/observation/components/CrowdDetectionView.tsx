@@ -1,4 +1,5 @@
 import { memo, type RefObject } from "react";
+import { Alert, AlertTitle } from "@/components/ui/alert";
 import type { LineObservationPoints } from "@/features/tenant/detection/components/DetectionLineActions";
 import { DetectionLineCountList } from "@/features/tenant/detection/components/DetectionLineCountList";
 import { DetectionSettingsPanel } from "@/features/tenant/detection/components/DetectionSettingsPanel";
@@ -72,9 +73,9 @@ function CrowdDetectionViewComponent({
         observationPoints={observationPoints}
       />
       {status === "error" && error && (
-        <p role="alert" className="text-destructive">
-          {error}
-        </p>
+        <Alert variant="destructive">
+          <AlertTitle>{error}</AlertTitle>
+        </Alert>
       )}
     </div>
   );

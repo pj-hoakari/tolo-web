@@ -8,6 +8,7 @@ import {
   Users,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { Alert, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/components/ui/link";
 import { guideMapEditPath } from "@/features/guide-map-studio/routes";
@@ -41,12 +42,15 @@ export function EventWorkspace({
     );
   if (list.status === "error")
     return (
-      <div className="mt-4 flex flex-wrap items-center gap-3">
-        <p role="alert">{t("list.error")}</p>
+      <Alert
+        variant="destructive"
+        className="mt-4 flex flex-wrap items-center gap-3"
+      >
+        <AlertTitle className="flex-1">{t("list.error")}</AlertTitle>
         <Button variant="outline" onPress={list.refresh}>
           {t("list.retry")}
         </Button>
-      </div>
+      </Alert>
     );
   const event = list.events.find((item) => item.eventId === eventId);
   if (!event)

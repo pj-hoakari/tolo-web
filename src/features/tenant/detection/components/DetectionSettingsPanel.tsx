@@ -2,6 +2,7 @@ import type { Messages } from "next-intl";
 import { useTranslations } from "next-intl";
 import { memo } from "react";
 import { useStore } from "zustand";
+import { Alert } from "@/components/ui/alert";
 import { toOverlayCountingLines } from "@/features/tenant/webrtc/utils/detectionOverlay";
 import {
   type DetectionResultStore,
@@ -77,16 +78,13 @@ function AreaOverlapWarningComponent({
     return null;
   }
   return (
-    <div
-      role="alert"
-      className="grid gap-1 text-sm text-amber-700 dark:text-amber-400"
-    >
+    <Alert className="gap-1 text-amber-700 dark:text-amber-400">
       {overlaps.map(([first, second]) => (
         <p key={JSON.stringify([first, second])}>
           {t("areaOverlapWarning", { first, second })}
         </p>
       ))}
-    </div>
+    </Alert>
   );
 }
 

@@ -118,8 +118,10 @@ describe("GraphEditor の保存", () => {
     fireEvent.click(await renderEditor());
 
     const alert = await screen.findByRole("alert");
+    expect(
+      within(alert).getByText("ルート図に保存できない箇所があります"),
+    ).toBeTruthy();
     expect([...alert.querySelectorAll("p")].map((p) => p.textContent)).toEqual([
-      "ルート図に保存できない箇所があります",
       "ポイントが2個以上必要です。外部ポイントは数に含みません。",
       "ほかのポイントとルートでつながっていないポイントがあります。ポイント同士をルートでつないでください。",
     ]);
