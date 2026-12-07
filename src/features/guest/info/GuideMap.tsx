@@ -356,7 +356,7 @@ function GuideMapContent({
         }}
         aria-label={tFloor("selectLabel")}
         // 横にはみ出す分はスクロールで見る。中央寄せだと左端の階に戻れなくなるので左から並べる
-        className="flex [scrollbar-width:none] justify-start gap-1.5 overflow-x-auto"
+        className="flex w-full min-w-0 [scrollbar-width:none] justify-start gap-1.5 overflow-x-auto"
       >
         {doc.groups.map((g) => (
           <ToggleGroupItem

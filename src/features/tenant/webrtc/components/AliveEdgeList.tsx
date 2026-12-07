@@ -135,9 +135,9 @@ export function AliveEdgeList({
             return (
               <li
                 key={edge.edgeDeviceId}
-                className="flex items-center justify-between gap-4 px-4 py-3"
+                className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
               >
-                <div className="flex flex-col">
+                <div className="flex min-w-0 flex-col">
                   <span className="flex items-center gap-2">
                     {isCamera && (
                       <span className="rounded-full border px-2 py-0.5 text-xs text-muted-foreground">
@@ -182,7 +182,7 @@ export function AliveEdgeList({
                     </>
                   )}
                 </div>
-                <div className="flex flex-wrap items-center justify-end gap-2">
+                <div className="flex flex-wrap items-center gap-2 sm:justify-end">
                   {!isCamera && !edge.online && (
                     <span className="rounded-full border px-2 py-0.5 text-xs text-muted-foreground">
                       {t("offline")}

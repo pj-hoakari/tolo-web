@@ -472,6 +472,7 @@ export function GraphCanvas({
                 fitViewOptions={FIT_VIEW_OPTIONS}
               />
               <MiniMap
+                className="max-md:hidden"
                 pannable
                 zoomable
                 nodeColor={(n: GraphCanvasNode) =>

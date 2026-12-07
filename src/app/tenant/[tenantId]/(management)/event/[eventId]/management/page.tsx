@@ -32,7 +32,7 @@ export default async function TenantManagement({
   if (!access.canViewObservationDevices) notFound();
 
   return (
-    <div data-management-canvas className="flex min-h-0 flex-col">
+    <div data-management-canvas="desktop" className="flex min-h-0 flex-col">
       <ManagementPageHeading
         title={t("title", { tenantId })}
         navigation={
@@ -41,9 +41,9 @@ export default async function TenantManagement({
           </Link>
         }
       />
-      <ManagementMain className="flex min-h-0 w-full flex-1 flex-col gap-2 p-2">
+      <ManagementMain className="flex min-h-0 w-full flex-1 flex-col gap-2 px-4 py-2 md:px-2">
         <ObservationSettingsSection key={eventId} eventId={eventId} />
-        <div className="min-h-0 w-full flex-1 overflow-hidden rounded-lg border border-border bg-background">
+        <div className="min-h-0 w-full flex-1 overflow-hidden rounded-lg border border-border bg-background max-md:h-[80dvh] max-md:flex-none">
           <GraphViewer
             tenantId={tenantId}
             eventId={eventId}

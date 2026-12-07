@@ -508,7 +508,7 @@ export function CrowdDetection({
         </Alert>
       )}
       {status === "detecting" && (
-        <div className="flex w-full max-w-3xl justify-end px-4 sm:px-0">
+        <div className="flex w-full max-w-3xl justify-end">
           <DetectionLineCreationModeToggle
             viewStateStore={selectedViewStateStore}
           />
@@ -544,7 +544,7 @@ export function CrowdDetection({
         <Tabs
           selectedKey={selectedKey ?? undefined}
           onSelectionChange={(key) => selectSource(String(key))}
-          className="w-full max-w-3xl px-4 sm:px-0"
+          className="w-full max-w-3xl"
         >
           <TabsList className="w-full justify-start overflow-x-auto">
             {cameras.map((camera) => {
@@ -652,7 +652,7 @@ function CameraSourceSelector({
         : null;
 
   return (
-    <div className="flex w-full max-w-3xl flex-col gap-2 px-4 sm:px-0">
+    <div className="flex w-full max-w-3xl flex-col gap-2">
       <span className="text-sm font-medium">{t("label")}</span>
       <ToggleGroup
         aria-label={t("label")}

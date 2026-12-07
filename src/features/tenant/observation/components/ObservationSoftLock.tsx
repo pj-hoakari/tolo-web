@@ -290,7 +290,7 @@ export function ObservationLockButton() {
   }
 
   return (
-    <div className="flex w-full max-w-3xl justify-end px-4 sm:px-0">
+    <div className="flex w-full max-w-3xl justify-end">
       <Button type="button" variant="outline" size="sm" onPress={lock}>
         <LockKeyhole className="mr-2 size-4" />
         {t("lockButton")}

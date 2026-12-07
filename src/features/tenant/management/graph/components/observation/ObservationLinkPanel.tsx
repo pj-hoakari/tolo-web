@@ -36,7 +36,7 @@ export function ObservationLinkPanel({
   const t = useTranslations("Graph.observationLink");
 
   return (
-    <aside className="flex w-72 shrink-0 flex-col border-l border-border bg-card">
+    <aside className="flex w-72 shrink-0 flex-col border-l border-border bg-card max-md:h-2/5 max-md:w-full max-md:border-t max-md:border-l-0">
       <div className="border-b border-border px-4 py-2">
         <p className="text-sm font-semibold text-foreground">{t("title")}</p>
       </div>
