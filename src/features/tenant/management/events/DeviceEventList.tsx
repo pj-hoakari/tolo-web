@@ -1,5 +1,6 @@
 "use client";
 
+import { CircleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Alert, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -16,8 +17,9 @@ export function DeviceEventList({ tenantId }: { tenantId: string }) {
     return (
       <Alert
         variant="destructive"
-        className="flex flex-wrap items-center gap-3"
+        className="flex flex-wrap items-center gap-3 *:[svg]:translate-y-0"
       >
+        <CircleAlert aria-hidden />
         <AlertTitle className="flex-1">{t("error")}</AlertTitle>
         <Button onPress={list.refresh}>{t("retry")}</Button>
       </Alert>

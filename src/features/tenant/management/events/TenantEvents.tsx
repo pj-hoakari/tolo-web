@@ -4,6 +4,7 @@ import {
   Archive,
   CalendarDays,
   CheckCircle2,
+  CircleAlert,
   FileText,
   Layers,
   List,
@@ -326,6 +327,7 @@ export function TenantEvents({ tenantId }: Props) {
               variant="destructive"
               className="mx-6 my-10 flex w-auto flex-wrap items-center gap-3"
             >
+              <CircleAlert aria-hidden />
               <AlertTitle>{t("list.error")}</AlertTitle>
               <Button size="sm" onPress={list.refresh}>
                 {t("list.retry")}

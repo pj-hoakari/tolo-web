@@ -1,5 +1,6 @@
 "use client";
 
+import { CircleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useStore } from "zustand";
@@ -458,11 +459,13 @@ export function CrowdDetection({
       <ObservationLockButton />
       {unregistered && (
         <Alert variant="destructive" className="w-auto">
+          <CircleAlert aria-hidden />
           <AlertTitle>{t("unregistered")}</AlertTitle>
         </Alert>
       )}
       {canReport && unlinkedTargets.length > 0 && (
         <Alert variant="destructive" role="status" className="w-auto">
+          <CircleAlert aria-hidden />
           <AlertTitle>
             {t("unlinkedTargets", { targets: unlinkedTargets.join(", ") })}
           </AlertTitle>
@@ -473,6 +476,7 @@ export function CrowdDetection({
       )}
       {cameraListConnectionError?.cameraEdgeDeviceId && (
         <Alert variant="destructive" className="w-auto">
+          <CircleAlert aria-hidden />
           <AlertTitle>
             {t("cameraSource", {
               camera: cameraListConnectionError.cameraEdgeDeviceId,
@@ -493,7 +497,11 @@ export function CrowdDetection({
         pageEdgeDeviceId={edgeDeviceId}
       />
       {cameraListFailed && !connectionAuthorizationError && (
-        <Alert variant="destructive" className="flex w-auto items-center gap-2">
+        <Alert
+          variant="destructive"
+          className="flex w-auto items-center gap-2 *:[svg]:translate-y-0"
+        >
+          <CircleAlert aria-hidden />
           <AlertTitle className="flex-1">{t("videoSource")}</AlertTitle>
           <Button size="sm" onPress={retryCameraList}>
             {tControls("retry")}
@@ -589,9 +597,10 @@ export function CrowdDetection({
           <Alert
             key={state.key}
             variant="destructive"
-            className="flex w-auto max-w-3xl items-center gap-2"
+            className="flex w-auto max-w-3xl flex-wrap items-center gap-2 *:[svg]:translate-y-0"
           >
-            <AlertTitle className="flex-1">
+            <CircleAlert aria-hidden />
+            <AlertTitle className="min-w-48 flex-1">
               {t("cameraSource", {
                 camera: camera?.name || state.key,
                 error: state.error ?? "",

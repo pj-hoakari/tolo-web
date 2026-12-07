@@ -1,5 +1,6 @@
 "use client";
 
+import { WifiOff } from "lucide-react";
 import { useTranslations } from "next-intl";
 import {
   type ReactNode,
@@ -74,6 +75,7 @@ export function ObservationConnectionNotice() {
   if (online) return null;
   return (
     <Alert className="rounded-none border-x-0 border-t-0 bg-muted">
+      <WifiOff aria-hidden />
       <AlertTitle>{t("cameraOffline")}</AlertTitle>
     </Alert>
   );

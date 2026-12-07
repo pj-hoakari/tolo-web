@@ -1,5 +1,6 @@
 "use client";
 
+import { CircleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Alert, AlertTitle } from "@/components/ui/alert";
 import type { CameraConnectionAuthorizationError } from "@/features/tenant/webrtc/utils/cameraConnection";
@@ -32,6 +33,7 @@ export function CameraConnectionAuthorizationNotice({
 
   return (
     <Alert variant="destructive" className="w-auto">
+      <CircleAlert aria-hidden />
       <AlertTitle>{text}</AlertTitle>
     </Alert>
   );

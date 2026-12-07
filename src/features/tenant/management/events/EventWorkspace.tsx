@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  CircleAlert,
   ExternalLink,
   Map as MapIcon,
   Radio,
@@ -46,6 +47,7 @@ export function EventWorkspace({
         variant="destructive"
         className="mt-4 flex flex-wrap items-center gap-3"
       >
+        <CircleAlert aria-hidden />
         <AlertTitle className="flex-1">{t("list.error")}</AlertTitle>
         <Button onPress={list.refresh}>{t("list.retry")}</Button>
       </Alert>

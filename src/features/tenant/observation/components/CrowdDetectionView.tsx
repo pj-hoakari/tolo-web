@@ -1,3 +1,4 @@
+import { CircleAlert } from "lucide-react";
 import { memo, type RefObject } from "react";
 import { Alert, AlertTitle } from "@/components/ui/alert";
 import type { LineObservationPoints } from "@/features/tenant/detection/components/DetectionLineActions";
@@ -74,6 +75,7 @@ function CrowdDetectionViewComponent({
       />
       {status === "error" && error && (
         <Alert variant="destructive" className="w-auto">
+          <CircleAlert aria-hidden />
           <AlertTitle>{error}</AlertTitle>
         </Alert>
       )}

@@ -1,6 +1,7 @@
 "use client";
 
 import { ReactFlowProvider, useReactFlow } from "@xyflow/react";
+import { CircleAlert } from "lucide-react";
 import { useMessages, useTranslations } from "next-intl";
 import {
   type KeyboardEvent,
@@ -69,6 +70,7 @@ function SaveErrorAlert({
       variant="destructive"
       className="rounded-none border-x-0 border-t-0 border-destructive/50"
     >
+      <CircleAlert aria-hidden />
       {error instanceof GraphValidationError ? (
         <>
           <AlertTitle>{t("saveInvalid")}</AlertTitle>

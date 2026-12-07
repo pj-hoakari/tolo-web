@@ -1,5 +1,6 @@
 "use client";
 
+import { CircleAlert } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { Alert, AlertTitle } from "@/components/ui/alert";
@@ -184,7 +185,11 @@ function RemoteList<T>({
       return <p className="text-sm text-muted-foreground">{t("loading")}</p>;
     case "error":
       return (
-        <Alert variant="destructive" className="flex items-center gap-2">
+        <Alert
+          variant="destructive"
+          className="flex items-center gap-2 *:[svg]:translate-y-0"
+        >
+          <CircleAlert aria-hidden />
           <AlertTitle className="flex-1">{error}</AlertTitle>
           <Button size="sm" onPress={retry}>
             {t("retry")}

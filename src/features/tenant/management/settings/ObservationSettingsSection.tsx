@@ -1,5 +1,6 @@
 "use client";
 
+import { CircleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { type FormEvent, useEffect, useState } from "react";
 import { Text } from "react-aria-components";
@@ -66,7 +67,11 @@ export function ObservationSettingsSection({ eventId }: Props) {
         <p className="text-sm text-muted-foreground">{t("loading")}</p>
       )}
       {load.status === "error" && (
-        <Alert variant="destructive" className="flex items-center gap-2">
+        <Alert
+          variant="destructive"
+          className="flex items-center gap-2 *:[svg]:translate-y-0"
+        >
+          <CircleAlert aria-hidden />
           <AlertTitle className="flex-1">{t("loadFailed")}</AlertTitle>
           <Button
             size="sm"
@@ -134,6 +139,7 @@ function ObservationSettingsForm({
     <form onSubmit={handleSubmit} className="flex flex-col gap-3">
       {saved.eventType === null && (
         <Alert variant="destructive" role="status">
+          <CircleAlert aria-hidden />
           <AlertTitle>{t("unsetNotice")}</AlertTitle>
         </Alert>
       )}

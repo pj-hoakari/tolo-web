@@ -1,8 +1,9 @@
+import { TriangleAlert } from "lucide-react";
 import type { Messages } from "next-intl";
 import { useTranslations } from "next-intl";
 import { memo } from "react";
 import { useStore } from "zustand";
-import { Alert } from "@/components/ui/alert";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { toOverlayCountingLines } from "@/features/tenant/webrtc/utils/detectionOverlay";
 import {
   type DetectionResultStore,
@@ -78,12 +79,15 @@ function AreaOverlapWarningComponent({
     return null;
   }
   return (
-    <Alert className="gap-1 text-amber-700 dark:text-amber-400">
-      {overlaps.map(([first, second]) => (
-        <p key={JSON.stringify([first, second])}>
-          {t("areaOverlapWarning", { first, second })}
-        </p>
-      ))}
+    <Alert className="text-amber-700 dark:text-amber-400">
+      <TriangleAlert aria-hidden />
+      <AlertDescription className="grid gap-1 text-pretty text-current [&_p:not(:last-child)]:mb-0">
+        {overlaps.map(([first, second]) => (
+          <p key={JSON.stringify([first, second])}>
+            {t("areaOverlapWarning", { first, second })}
+          </p>
+        ))}
+      </AlertDescription>
     </Alert>
   );
 }

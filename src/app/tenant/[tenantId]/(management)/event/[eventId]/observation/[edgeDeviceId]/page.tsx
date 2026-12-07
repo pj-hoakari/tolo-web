@@ -1,3 +1,4 @@
+import { CircleAlert } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { ObservationConnectionNotice } from "@/components/pwa/staff-online-boundary";
 import { StaffStorageProvider } from "@/components/pwa/staff-storage-provider";
@@ -73,21 +74,24 @@ export default async function TenantObservation({
             <ManagementPageHeading title={t("title", { tenantId })} />
             <ManagementMain className="flex w-full flex-col items-center gap-4">
               {machineFailed && (
-                <Alert
-                  variant="destructive"
-                  className="flex w-auto flex-col items-center gap-2"
-                >
+                <Alert variant="destructive" className="w-auto">
+                  <CircleAlert aria-hidden />
                   <AlertTitle>{t("machineSessionFailed")}</AlertTitle>
-                  <Link
-                    variant="default"
-                    href={machineSessionPath({
-                      eventId,
-                      pageEdgeDeviceId: edgeDeviceId,
-                      returnPath: observationDevicePath(eventId, edgeDeviceId),
-                    })}
-                  >
-                    {t("machineSessionRetry")}
-                  </Link>
+                  <div className="col-start-2 mt-2">
+                    <Link
+                      variant="default"
+                      href={machineSessionPath({
+                        eventId,
+                        pageEdgeDeviceId: edgeDeviceId,
+                        returnPath: observationDevicePath(
+                          eventId,
+                          edgeDeviceId,
+                        ),
+                      })}
+                    >
+                      {t("machineSessionRetry")}
+                    </Link>
+                  </div>
                 </Alert>
               )}
               <ScreenWakeControl />
