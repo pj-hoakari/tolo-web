@@ -2,6 +2,7 @@ import { setupWorker } from "msw/browser";
 import type { SavedGuideMap } from "@/server/router";
 import { createOrpcHandlers } from "./handlers";
 import {
+  readMockEvents,
   readMockOverrides,
   readSavedGuideMap,
   writeSavedGuideMap,
@@ -12,6 +13,8 @@ const storedOverrides = () => {
   const overrides = readMockOverrides(sessionStorage, window.location.search);
   return {
     savedGuideMap: readSavedGuideMap(localStorage),
+    // ?mockEvent=kcg-test で足した見本のイベント（「イベント設定・ルート図」が KCG本館のグラフ）
+    ...readMockEvents(localStorage, window.location.search),
     ...overrides,
     onGuideMapSaved: (saved: SavedGuideMap) =>
       writeSavedGuideMap(localStorage, saved),
