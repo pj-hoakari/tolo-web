@@ -9,10 +9,12 @@ import {
 } from "@testing-library/react";
 import { HttpResponse, http } from "msw";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { PLACEHOLDER_GRAPH } from "@/features/graph/placeholderGraph";
 import { createOrpcHandlers } from "@/mocks/handlers";
 import { MOCK_SERVER_MESSAGE } from "@/mocks/router";
 import { server } from "@/mocks/server";
 import { IntlTestProvider } from "@/test/IntlTestProvider";
+import { isExternalNode, isPointNode } from "../type";
 import { GraphEditor } from "./GraphEditor";
 
 beforeAll(() => {
@@ -68,13 +70,59 @@ describe("GraphEditor の保存", () => {
       within(alert).getByText("ルート図に保存できない箇所があります"),
     ).toBeTruthy();
     expect(
-      within(alert).getByText("ルートがつながっていないポイントがあります。"),
+      within(alert).getByText(
+        "ほかのポイントとルートでつながっていないポイントがあります。ポイント同士をルートでつないでください。",
+      ),
     ).toBeTruthy();
     expect(within(alert).queryByText(MOCK_SERVER_MESSAGE)).toBeNull();
+    expect(
+      within(alert).queryByText(
+        "ポイントが2個以上必要です。外部ポイントは数に含みません。",
+      ),
+    ).toBeNull();
     expect(
       (screen.getByRole("textbox", { name: /ラベル/ }) as HTMLInputElement)
         .value,
     ).toBe("2F ホール");
+  });
+
+  it("ポイントが1個しかないと、ポイントの数とルートの不足を別々の行で表示する", async () => {
+    const point = PLACEHOLDER_GRAPH.nodes.find(
+      (node) => isPointNode(node) && !isExternalNode(node),
+    );
+    const external = PLACEHOLDER_GRAPH.nodes.find(isExternalNode);
+    if (!point || !external) throw new Error("fixture");
+    server.use(
+      ...createOrpcHandlers({
+        graph: {
+          nodes: [
+            { ...point, parentId: undefined },
+            { ...external, parentId: undefined },
+          ],
+          edges: [],
+        },
+        saveGraphError: {
+          code: "BAD_REQUEST",
+          violations: [
+            {
+              kind: "NODE_WITHOUT_ROUTE",
+              elementKind: "node",
+              elementId: point.id,
+              relatedIds: [],
+            },
+          ],
+        },
+      }),
+    );
+
+    fireEvent.click(await renderEditor());
+
+    const alert = await screen.findByRole("alert");
+    expect([...alert.querySelectorAll("p")].map((p) => p.textContent)).toEqual([
+      "ルート図に保存できない箇所があります",
+      "ポイントが2個以上必要です。外部ポイントは数に含みません。",
+      "ほかのポイントとルートでつながっていないポイントがあります。ポイント同士をルートでつないでください。",
+    ]);
   });
 
   it("違反が複数あると、ID を持つ要素をすべて選択する", async () => {
