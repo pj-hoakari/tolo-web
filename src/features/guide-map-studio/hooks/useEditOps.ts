@@ -157,6 +157,16 @@ export function useEditOps(s: StudioState) {
     }));
     setMenu(null);
   };
+  // 選んでいる物をまとめて変える（名前・名前の大きさ・案内から外す など、同じ値を入れる）
+  const patchSelected = (ids: string[], patch: Partial<MapObject>) => {
+    const set = new Set(ids);
+    setDoc((d) => ({
+      ...d,
+      objects: d.objects.map((o) =>
+        set.has(o.id) ? ({ ...o, ...patch } as MapObject) : o,
+      ),
+    }));
+  };
   // 選択中をまとめて移動（グリッド刻み）
   const nudgeSelected = (ids: string[], dx: number, dy: number) => {
     const set = new Set(ids.filter((id) => !lockedIds.has(id)));
@@ -213,20 +223,25 @@ export function useEditOps(s: StudioState) {
   };
 
   // --- 階移動ポイント（同じ link のものが各階にあり、まとめて1つの階段/エスカレーター/エレベーター） ---
+  // link は 1 つ、またはグループ（並んだエレベーターなど）の全部の link
   const setConnectorGroup = (
-    link: string,
+    link: string | string[],
     patch: (o: ConnectorObject) => Partial<ConnectorObject>,
-  ) =>
+  ) => {
+    const links = new Set(typeof link === "string" ? [link] : link);
     setDoc((d) => ({
       ...d,
       objects: d.objects.map((o) =>
-        isTwinOf(o, link) ? ({ ...o, ...patch(o) } as MapObject) : o,
+        isConnector(o) && links.has(o.link)
+          ? ({ ...o, ...patch(o) } as MapObject)
+          : o,
       ),
     }));
+  };
   // 名前が既定の名前（日本語・英語どちらでも）のままなら、新しい種類の名前に付け替える
   const isDefaultName = (title: string | undefined, ct: ConnectorType) =>
     title === CONNECTOR_LABEL[ct] || title === connectorName(ct);
-  const changeConnectorType = (link: string, ct: ConnectorType) =>
+  const changeConnectorType = (link: string | string[], ct: ConnectorType) =>
     setConnectorGroup(link, (o) => ({
       connector: ct,
       title: isDefaultName(o.title, o.connector) ? connectorName(ct) : o.title,
@@ -266,6 +281,7 @@ export function useEditOps(s: StudioState) {
                 connector: undefined,
                 link: undefined,
                 direction: undefined,
+                bundle: undefined,
               } as MapObject)
             : x,
         ),
@@ -335,27 +351,89 @@ export function useEditOps(s: StudioState) {
     setMenu(null);
   };
 
-  // つながる階を足す（同じ位置に分身を置く）／外す（その階の分身を消す）
+  // つながる階を足す（同じ位置に分身を置く）／外す（その階の分身を消す）。
+  // グループのときは、グループの全部（いまの階にあるもの）をまとめて
   const toggleConnectorFloor = (
-    c: ConnectorObject,
+    cs: ConnectorObject | ConnectorObject[],
     floorId: string,
     on: boolean,
   ) =>
     setDoc((d) => {
-      const has = d.objects.some(
-        (o) => isTwinOf(o, c.link) && o.floor === floorId,
-      );
+      const list = Array.isArray(cs) ? cs : [cs];
+      const links = new Set(list.map((c) => c.link));
       if (!on)
         return {
           ...d,
           objects: d.objects.filter(
-            (o) => !(isTwinOf(o, c.link) && o.floor === floorId),
+            (o) =>
+              !(isConnector(o) && links.has(o.link) && o.floor === floorId),
           ),
         };
       const f = d.floors.find((x) => x.id === floorId);
-      return has || !f ? d : { ...d, objects: [...d.objects, twinOn(c, f)] };
+      if (!f) return d;
+      const added = list
+        .filter(
+          (c) =>
+            !d.objects.some((o) => isTwinOf(o, c.link) && o.floor === floorId),
+        )
+        .map((c) => twinOn(c, f));
+      return added.length ? { ...d, objects: [...d.objects, ...added] } : d;
     });
+
+  // --- グループ（並んだエレベーターなどをまとめて設定する。スタジオの中だけで、保存してもお客さんの画面には出ない） ---
+  // 選んだ階段・エレベーター（2 つ以上の組）を 1 つのグループにする。全部の階の分身にも同じ印を付ける
+  const bundleConnectors = (ids: string[]) => {
+    const set = new Set(ids);
+    const links = new Set(
+      doc.objects
+        .filter((o): o is ConnectorObject => set.has(o.id) && isConnector(o))
+        .map((o) => o.link),
+    );
+    if (links.size < 2) return;
+    const bundle = genId("b");
+    setDoc((d) => {
+      // つなぎ（グラフのポイントへの結び付け）もグループで 1 つにする：階ごとに、いちばん多く使われているポイントにそろえる
+      const pointOfFloor = new Map<string, string>();
+      const counts = new Map<string, Map<string, number>>();
+      for (const o of d.objects)
+        if (isConnector(o) && links.has(o.link) && o.graphPointId) {
+          const c = counts.get(o.floor) ?? new Map<string, number>();
+          c.set(o.graphPointId, (c.get(o.graphPointId) ?? 0) + 1);
+          counts.set(o.floor, c);
+        }
+      for (const [floor, c] of counts)
+        pointOfFloor.set(floor, [...c].sort((a, b) => b[1] - a[1])[0][0]);
+      return {
+        ...d,
+        objects: d.objects.map((o) =>
+          isConnector(o) && links.has(o.link)
+            ? ({
+                ...o,
+                bundle,
+                ...(pointOfFloor.has(o.floor)
+                  ? { graphPointId: pointOfFloor.get(o.floor) }
+                  : {}),
+              } as MapObject)
+            : o,
+        ),
+      };
+    });
+    setMenu(null);
+    setNotice(t("グループにしました（{n}つ）", { n: links.size }));
+  };
+  // グループを解く（全部の階の分身からも印を外す）
+  const unbundleConnectors = (bundle: string) => {
+    setDoc((d) => ({
+      ...d,
+      objects: d.objects.map((o) =>
+        o.bundle === bundle ? ({ ...o, bundle: undefined } as MapObject) : o,
+      ),
+    }));
+    setMenu(null);
+    setNotice(t("グループを解きました"));
+  };
   return {
+    patchSelected,
     updateObject,
     addObject,
     deleteObject,
@@ -376,5 +454,7 @@ export function useEditOps(s: StudioState) {
     copyToFloor,
     pasteClipboard,
     toggleConnectorFloor,
+    bundleConnectors,
+    unbundleConnectors,
   };
 }

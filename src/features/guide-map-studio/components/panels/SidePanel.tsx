@@ -27,6 +27,7 @@ export function SidePanel({
   setGeometry,
   lockSelected,
   closedSelected,
+  patchSelected,
   sizeSelected,
   duplicateSelected,
   setConnectorGroup,
@@ -35,6 +36,8 @@ export function SidePanel({
   unmakeConnector,
   copyToFloor,
   toggleConnectorFloor,
+  bundleConnectors,
+  unbundleConnectors,
   goFloor,
   renameFloor,
   duplicateFloor,
@@ -54,6 +57,7 @@ export function SidePanel({
   setGeometry: ReturnType<typeof useEditOps>["setGeometry"];
   lockSelected: ReturnType<typeof useEditOps>["lockSelected"];
   closedSelected: ReturnType<typeof useEditOps>["closedSelected"];
+  patchSelected: ReturnType<typeof useEditOps>["patchSelected"];
   sizeSelected: ReturnType<typeof useEditOps>["sizeSelected"];
   duplicateSelected: ReturnType<typeof useEditOps>["duplicateSelected"];
   setConnectorGroup: ReturnType<typeof useEditOps>["setConnectorGroup"];
@@ -62,6 +66,8 @@ export function SidePanel({
   unmakeConnector: ReturnType<typeof useEditOps>["unmakeConnector"];
   copyToFloor: ReturnType<typeof useEditOps>["copyToFloor"];
   toggleConnectorFloor: ReturnType<typeof useEditOps>["toggleConnectorFloor"];
+  bundleConnectors: ReturnType<typeof useEditOps>["bundleConnectors"];
+  unbundleConnectors: ReturnType<typeof useEditOps>["unbundleConnectors"];
   goFloor: ReturnType<typeof useFloorOps>["goFloor"];
   renameFloor: ReturnType<typeof useFloorOps>["renameFloor"];
   duplicateFloor: ReturnType<typeof useFloorOps>["duplicateFloor"];
@@ -200,8 +206,12 @@ export function SidePanel({
                     colorSelected={colorSelected}
                     lockSelected={lockSelected}
                     closedSelected={closedSelected}
+                    patchSelected={patchSelected}
+                    setGeometry={setGeometry}
                     sizeSelected={sizeSelected}
                     duplicateSelected={duplicateSelected}
+                    bundleConnectors={bundleConnectors}
+                    unbundleConnectors={unbundleConnectors}
                   />
                 ) : selected ? (
                   <ObjectPanel
@@ -218,6 +228,8 @@ export function SidePanel({
                     unmakeConnector={unmakeConnector}
                     copyToFloor={copyToFloor}
                     toggleConnectorFloor={toggleConnectorFloor}
+                    patchSelected={patchSelected}
+                    unbundleConnectors={unbundleConnectors}
                     shownName={shownName}
                   />
                 ) : (

@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Toggle, ToggleButtonGroup } from "@/components/ui/toggle";
 import { useI18n } from "../../i18n/i18n";
 import type { GuideMapDoc, MapObject } from "../../type";
+import { bundleMembersOf, isConnector } from "../../utils/guideMapDoc";
 import { labelOf } from "../../utils/guideMapIO";
 import { Hint } from "../parts/Hint";
 import { StudioCheckbox } from "../parts/StudioCheckbox";
@@ -27,7 +28,8 @@ type GraphLinkDialogProps = {
   onUnlinkedOnly: (on: boolean) => void;
   onLoadGraph: (file: File) => void;
   onFloorGroup: (floorId: string, groupId: string) => void;
-  onChange: (id: string, patch: Partial<MapObject>) => void;
+  /** 地図の物（グループならグループの全部）の結び付けを変える */
+  onPatch: (ids: string[], patch: Partial<MapObject>) => void;
   onShow: (id: string) => void;
   onClose: () => void;
 };
@@ -42,11 +44,11 @@ export function GraphLinkDialog({
   onUnlinkedOnly,
   onLoadGraph,
   onFloorGroup,
-  onChange,
+  onPatch,
   onShow,
   onClose,
 }: GraphLinkDialogProps) {
-  const { t, lang } = useI18n();
+  const { t, lang, connectorName } = useI18n();
   const g = doc.graph;
   const sel =
     selected &&
@@ -55,11 +57,32 @@ export function GraphLinkDialog({
       selected.kind === "route")
       ? selected
       : null;
-  // 範囲は名前を持たないので「範囲（1F）」のように示す
-  const objName = (o: MapObject) =>
-    `${o.kind === "area" ? t("範囲") : o.title || t("（無題）")}（${floorName(o.floor)}）`;
-  const linkedTo = (key: "graphPointId" | "graphRouteId", id: string) =>
-    doc.objects.filter((o) => o[key] === id);
+  // グループ（並んだエレベーターなど）は 1 つとして扱う：同じ階のグループの物をまとめて結び付ける・外す
+  const membersOf = (o: MapObject) => bundleMembersOf(doc.objects, o);
+  const selMembers = sel ? membersOf(sel) : [];
+  // 範囲は名前を持たないので「範囲（1F）」のように示す。グループは「グループ：エレベーター 3つ（1F）」
+  const objName = (o: MapObject) => {
+    const members = membersOf(o);
+    const name =
+      members.length > 1 && isConnector(o)
+        ? t("グループ：{type} {n}つ", {
+            type: connectorName(o.connector),
+            n: members.length,
+          })
+        : o.kind === "area"
+          ? t("範囲")
+          : o.title || t("（無題）");
+    return `${name}（${floorName(o.floor)}）`;
+  };
+  // 結び付いている地図の物。グループは 1 つにまとめて出す
+  const linkedTo = (key: "graphPointId" | "graphRouteId", id: string) => {
+    const seen = new Set<string>();
+    return doc.objects.filter((o) => {
+      if (o[key] !== id || seen.has(o.id)) return false;
+      for (const m of membersOf(o)) seen.add(m.id);
+      return true;
+    });
+  };
   const rows = !g
     ? []
     : tab === "points"
@@ -282,9 +305,10 @@ export function GraphLinkDialog({
                                     variant="ghost"
                                     onPress={() =>
                                       // "" は「手で外した」印。自動の結び付けで付け直さないようにする
-                                      onChange(o.id, {
-                                        [r.key]: "",
-                                      } as Partial<MapObject>)
+                                      onPatch(
+                                        membersOf(o).map((m) => m.id),
+                                        { [r.key]: "" } as Partial<MapObject>,
+                                      )
                                     }
                                     aria-label={t("結び付きを外す")}
                                     className="size-auto p-0 text-muted-foreground hover:bg-transparent hover:text-foreground"
@@ -311,13 +335,16 @@ export function GraphLinkDialog({
                             variant="outline"
                             size="sm"
                             isDisabled={
-                              !canLink(r.key) || sel?.[r.key] === r.id
+                              !canLink(r.key) ||
+                              (selMembers.length > 0 &&
+                                selMembers.every((m) => m[r.key] === r.id))
                             }
                             onPress={() =>
                               sel &&
-                              onChange(sel.id, {
-                                [r.key]: r.id,
-                              } as Partial<MapObject>)
+                              onPatch(
+                                selMembers.map((m) => m.id),
+                                { [r.key]: r.id } as Partial<MapObject>,
+                              )
                             }
                             className="h-7 px-2 text-xs font-normal disabled:opacity-40"
                           >

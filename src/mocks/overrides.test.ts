@@ -1,12 +1,18 @@
+import { call } from "@orpc/server";
 import { describe, expect, it } from "vitest";
+import { PLACEHOLDER_GRAPH } from "@/features/graph/placeholderGraph";
+import { KCG_TEST_EVENT } from "./fixtures/events";
 import { layoutFixture } from "./fixtures/graphLayout";
 import { sampleGuideMapGraph } from "./fixtures/guest";
 import {
+  MOCK_EVENTS_KEY,
+  readMockEvents,
   readMockOverrides,
   readSavedGuideMap,
   SAVED_GUIDE_MAP_KEY,
   writeSavedGuideMap,
 } from "./overrides";
+import { createMockRouter, DEFAULT_MOCK_EVENTS } from "./router";
 
 const storage = (values: Record<string, string> = {}) => ({
   getItem: (key: string) => values[key] ?? null,
@@ -102,5 +108,52 @@ describe("readSavedGuideMap / writeSavedGuideMap", () => {
     expect(
       readSavedGuideMap(storage({ [SAVED_GUIDE_MAP_KEY]: "{" })),
     ).toBeUndefined();
+  });
+});
+
+describe("readMockEvents（見本のイベントを足す）", () => {
+  const memory = (values: Record<string, string> = {}) => ({
+    values,
+    getItem: (key: string) => values[key] ?? null,
+    setItem: (key: string, value: string) => {
+      values[key] = value;
+    },
+  });
+
+  it("既定では何も足さない", () => {
+    expect(readMockEvents(memory(), "")).toBeUndefined();
+  });
+
+  it("?mockEvent=kcg-test で KCGテストのイベントを足し、ルート図を KCG本館のグラフにする。開き直しても残る", () => {
+    const storage = memory();
+    const added = readMockEvents(storage, "?mockEvent=kcg-test");
+    expect(added?.events?.map((e) => e.name)).toEqual([
+      ...DEFAULT_MOCK_EVENTS.map((e) => e.name),
+      KCG_TEST_EVENT.name,
+    ]);
+    expect(added?.graphsByEvent).toEqual({
+      [KCG_TEST_EVENT.eventId]: sampleGuideMapGraph,
+    });
+    expect(storage.values[MOCK_EVENTS_KEY]).toBe('["kcg-test"]');
+    // URL に付けずに開き直しても、覚えておいたイベントが出る
+    expect(readMockEvents(storage, "")).toEqual(added);
+  });
+
+  it("知らない名前は足さない", () => {
+    const storage = memory();
+    expect(readMockEvents(storage, "?mockEvent=unknown")).toBeUndefined();
+    expect(storage.values[MOCK_EVENTS_KEY]).toBeUndefined();
+  });
+
+  it("足したイベントの「イベント設定・ルート図」だけが KCG本館のグラフになる", async () => {
+    const router = createMockRouter(
+      readMockEvents(memory(), "?mockEvent=kcg-test"),
+    );
+    await expect(
+      call(router.graph.getGraph, { eventId: KCG_TEST_EVENT.eventId }),
+    ).resolves.toEqual(sampleGuideMapGraph);
+    await expect(
+      call(router.graph.getGraph, { eventId: "0000000000000001" }),
+    ).resolves.toEqual(PLACEHOLDER_GRAPH);
   });
 });

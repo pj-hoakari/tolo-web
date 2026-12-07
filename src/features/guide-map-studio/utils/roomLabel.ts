@@ -2,6 +2,8 @@
 //  - 基本の大きさは部屋の大きさに合わせる（11〜22px）。大きい部屋・区画ほど少し大きくするが、地図の上で目立ちすぎない程度にとどめる
 //  - 1 行で入る大きさと、2 行に分けて入る大きさ（お客さんの画面と同じ splitName の分け方）を比べ、大きく出せる方にする
 //  - それでも MIN_SIZE より小さくなるときは MIN_SIZE で 1 行にし、入らない分は … で切る（画面は CSS、SVG は fitText）
+//  - 「名前の大きさ」（scale）を変えたときは、その大きさで行の分け方を決め直す。小さくして 1 行に入るなら 1 行にし、
+//    大きくして 1 行に入らなければ 2 行にする（部屋からはみ出す大きさにはしない）
 import { splitName } from "@/features/guest/info/guideMapStyle";
 
 const MIN_SIZE = 9;
@@ -20,17 +22,21 @@ export function textEm(text: string, spacing = 0, mono = false) {
 
 /**
  * 名前を、幅 w・高さ h の部屋の中に出すときの行と文字の大きさ。
- * reserved＝名前より上に置く物（目印・マーク）の高さの合計（px）。mono＝等幅の字（番号だけの名前）
+ * reserved＝名前より上に置く物（目印・マーク）の高さの合計（px）。mono＝等幅の字（番号だけの名前）。
+ * scale＝「名前の大きさ」の倍率（1＝部屋の大きさに合わせた大きさ）。返す size はこの倍率をかけたあとの大きさ
  */
 export function roomLabel(
   text: string,
   w: number,
   h: number,
-  { reserved = 0, spacing = 0.04, mono = false } = {},
+  { reserved = 0, spacing = 0.04, mono = false, scale = 1 } = {},
 ): { lines: string[]; size: number } {
   const name = text.trim();
-  if (!name) return { lines: [], size: BASE_MIN };
-  const base = Math.max(BASE_MIN, Math.min(BASE_MAX, Math.min(w / 8, h / 4.5)));
+  if (!name) return { lines: [], size: BASE_MIN * scale };
+  const base =
+    Math.max(BASE_MIN, Math.min(BASE_MAX, Math.min(w / 8, h / 4.5))) * scale;
+  // 小さくしたときは、MIN_SIZE より小さくてもその大きさにする
+  const minSize = Math.min(MIN_SIZE, base);
   const availW = Math.max(0, w - PAD_X * 2) * 0.94;
   const availH = Math.max(0, h * 0.88 - reserved);
   const one = Math.min(
@@ -47,8 +53,8 @@ export function roomLabel(
       )
     : 0;
   // 2 行の方がはっきり大きく出せるときだけ 2 行にする（同じくらいなら 1 行のまま）
-  if (two >= MIN_SIZE && two > one * 1.15) return { lines: [a, b], size: two };
-  return { lines: [name], size: Math.max(MIN_SIZE, one) };
+  if (two >= minSize && two > one * 1.15) return { lines: [a, b], size: two };
+  return { lines: [name], size: Math.max(minSize, one) };
 }
 
 /**
@@ -62,10 +68,9 @@ export function connectorRoomLayout(
 ): { icon: number; lines: string[]; size: number } {
   const icon =
     Math.max(14, Math.min(32, Math.min(o.w, o.h) * 0.3)) * (o.markScale ?? 1);
-  const label = roomLabel(text, o.w, o.h, { reserved: icon + 4 + 19 });
-  return {
-    icon,
-    lines: label.lines,
-    size: label.size * (o.labelScale ?? 1),
-  };
+  const label = roomLabel(text, o.w, o.h, {
+    reserved: icon + 4 + 19,
+    scale: o.labelScale ?? 1,
+  });
+  return { icon, lines: label.lines, size: label.size };
 }

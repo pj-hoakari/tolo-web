@@ -270,8 +270,9 @@ export function floorSvg(
       reserved: o.pin ? 18 * ms + 6 : 0,
       spacing: name ? 0.04 : 0.12,
       mono: !name,
+      scale: o.labelScale ?? 1, // 名前の大きさ（スタジオで変えた倍率。その大きさで行の分け方も決める）
     });
-    const size = label.size * (o.labelScale ?? 1); // 名前の大きさ（スタジオで変えた倍率をかける）
+    const size = label.size;
     // 目印（18px）・すき間（6px）・名前を 1 つにまとめて、部屋の真ん中に縦に並べる（画面と同じ並び）
     const pinH = o.pin ? 18 * ms + (label.lines.length ? 6 : 0) : 0;
     const lineH = size * 1.2;

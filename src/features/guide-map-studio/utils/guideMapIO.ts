@@ -38,7 +38,7 @@ export function toGuideMapLayout(doc: GuideMapDoc): LocalizedGuideMapLayout {
     north: doc.north,
     scale: doc.scale,
     objects: doc.objects.map((o) => {
-      // スタジオだけで使う項目（floor・graphPointId・graphRouteId・locked・labelScale・markScale）は外し、名前は言語ごとの形にする
+      // スタジオだけで使う項目（floor・graphPointId・graphRouteId・locked・labelScale・markScale・bundle）は外し、名前は言語ごとの形にする
       const {
         id,
         floor,
@@ -47,6 +47,7 @@ export function toGuideMapLayout(doc: GuideMapDoc): LocalizedGuideMapLayout {
         locked: _locked,
         labelScale: _labelScale,
         markScale: _markScale,
+        bundle: _bundle,
         title,
         description,
         kind,
@@ -55,6 +56,7 @@ export function toGuideMapLayout(doc: GuideMapDoc): LocalizedGuideMapLayout {
       void _locked;
       void _labelScale;
       void _markScale;
+      void _bundle;
       return {
         id,
         kind: kind === "route" ? "line" : kind,
@@ -199,12 +201,14 @@ export function toRouteLayout(
         locked: _locked,
         labelScale: _labelScale,
         markScale: _markScale,
+        bundle: _bundle,
         kind,
         ...rest
       } = o;
       void _locked;
       void _labelScale;
       void _markScale;
+      void _bundle;
       return {
         ...rest,
         kind: kind === "route" ? "line" : kind,
@@ -219,9 +223,11 @@ export function toRouteLayout(
 // 見本（テンプレート）のマップ。tolo-web のモック（src/mocks/fixtures/ の案内マップとグラフ。KCG本館 1F〜6F）を、スタジオの形にする。
 // 使うときだけ読み込む（最初に読む量を減らすため）
 // 見本の範囲は「建物の外枠」（濃い線）で入っているので、自分で囲んで色を選んだ範囲と同じ「基本の色」にする
+// 見本の地図はスタジオ専用のファイル（sampleGuideMapLayout.json）。ゲスト画面のモック・テストが使う
+// src/mocks/fixtures/guideMapLayout.json とは別にして、見本を差し替えてもほかを壊さないようにしている
 export async function sampleGuideMapDoc(): Promise<GuideMapDoc> {
   const [layout, graph] = await Promise.all([
-    import("@/mocks/fixtures/guideMapLayout.json"),
+    import("./sampleGuideMapLayout.json"),
     import("@/mocks/fixtures/guideMapGraph.json"),
   ]);
   const d = normalizeDoc(

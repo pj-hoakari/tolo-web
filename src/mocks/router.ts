@@ -55,6 +55,15 @@ import {
   sampleSavedGuideMap,
 } from "./fixtures/guest";
 
+/** tenant.listEvents の既定のイベント一覧 */
+export const DEFAULT_MOCK_EVENTS: readonly TenantEvent[] = [
+  { eventId: "0000000000000001", name: "Event A", status: "draft" },
+  { eventId: "0000000000000002", name: "Event B", status: "open" },
+  { eventId: "0000000000000003", name: "Event C", status: "locked" },
+  { eventId: "0000000000000004", name: "Event D", status: "closed" },
+  { eventId: "0000000000000005", name: "Event E", status: "archived" },
+];
+
 export type MockRouterOverrides = {
   /** observation.listEdgeDevices が返すエッジ端末一覧（未指定なら sampleEdgeDevicesWire） */
   devices?: EdgeDevice[];
@@ -85,6 +94,8 @@ export type MockRouterOverrides = {
   getFlowElementStatesError?: boolean;
   /** graph.getGraph が返すグラフ（未指定なら PLACEHOLDER_GRAPH） */
   graph?: GraphData;
+  /** イベントごとの graph.getGraph のグラフ（graph より先に使う。見本のイベントの「イベント設定・ルート図」など） */
+  graphsByEvent?: Record<string, GraphData>;
   getGraphError?: boolean;
   saveGraphError?: {
     code: CommonORPCErrorCode;
@@ -158,6 +169,7 @@ export function createMockRouter(overrides: MockRouterOverrides = {}) {
     flowElementStates = [],
     getFlowElementStatesError = false,
     graph = PLACEHOLDER_GRAPH,
+    graphsByEvent = {},
     getGraphError = false,
     saveGraphError,
     getGuideMapLayoutError = false,
@@ -180,13 +192,7 @@ export function createMockRouter(overrides: MockRouterOverrides = {}) {
   } = overrides;
 
   const events: TenantEvent[] = structuredClone(
-    overrides.events ?? [
-      { eventId: "0000000000000001", name: "Event A", status: "draft" },
-      { eventId: "0000000000000002", name: "Event B", status: "open" },
-      { eventId: "0000000000000003", name: "Event C", status: "locked" },
-      { eventId: "0000000000000004", name: "Event D", status: "closed" },
-      { eventId: "0000000000000005", name: "Event E", status: "archived" },
-    ],
+    overrides.events ?? [...DEFAULT_MOCK_EVENTS],
   );
   let nextEventNumber = events.length + 1;
   let savedGuideMap: SavedGuideMap = overrides.savedGuideMap
@@ -221,11 +227,11 @@ export function createMockRouter(overrides: MockRouterOverrides = {}) {
     graph: {
       getGraph: os
         .input(z.object({ eventId: z.string().min(1) }))
-        .handler(async (): Promise<GraphData> => {
+        .handler(async ({ input }): Promise<GraphData> => {
           if (getGraphError) {
             throw new ORPCError("INTERNAL_SERVER_ERROR");
           }
-          return structuredClone(graph);
+          return structuredClone(graphsByEvent[input.eventId] ?? graph);
         }),
       saveGraph: os
         .input(z.object({ eventId: z.string().min(1), graph: graphDataSchema }))

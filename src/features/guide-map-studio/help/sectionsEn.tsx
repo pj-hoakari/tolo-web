@@ -279,11 +279,11 @@ export const SECTIONS_EN: Section[] = [
         q: "I want to check or fix room names all at once (list)",
         a: (
           <>
-            Press <B>List</B> under <B>More</B> at the top to see rooms,
-            markers, stairs, elevators and more in a table (zones have no names,
-            so they aren’t listed). You can edit names and colors right there,
-            filter by floor or name, or show only items without a name. Press{" "}
-            <B>Show</B> to go to that place.
+            Press <B>List</B> at the top to see rooms, markers, stairs,
+            elevators and more in a table (zones have no names, so they aren’t
+            listed). You can edit names and colors right there, filter by floor
+            or name, or show only items without a name. Press <B>Show</B> to go
+            to that place.
           </>
         ),
         keywords: "list table names edit check all",
@@ -473,11 +473,10 @@ export const SECTIONS_EN: Section[] = [
             <B>link automatically to points with the same name</B> (even if a
             floor has two points with the same name, they are worked out from
             the other floors). Only for items that couldn’t be linked
-            automatically, open <B>Links</B> (under <B>More</B> at the top),
-            select something on the map, and press “Link to selected”. For
-            corridors, draw a <B>zone</B> along the passage and link it to a
-            route. <B>Check</B> also lists stairs and elevators that aren’t
-            linked.
+            automatically, open <B>Links</B> at the top, select something on the
+            map, and press “Link to selected”. For corridors, draw a <B>zone</B>{" "}
+            along the passage and link it to a route. <B>Check</B> also lists
+            stairs and elevators that aren’t linked.
           </>
         ),
         keywords:

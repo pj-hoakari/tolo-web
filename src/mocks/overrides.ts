@@ -1,6 +1,7 @@
 import type { SavedGuideMap } from "@/server/router";
+import { mockEventFixture } from "./fixtures/events";
 import { LAYOUT_FIXTURE_KEY, layoutFixture } from "./fixtures/graphLayout";
-import type { MockRouterOverrides } from "./router";
+import { DEFAULT_MOCK_EVENTS, type MockRouterOverrides } from "./router";
 
 /**
  * 開発サーバーのモックで、案内マップエディタが保存した地図を残す場所。
@@ -46,6 +47,43 @@ export function readMockOverrides(
       storage.getItem(LAYOUT_FIXTURE_KEY);
     const graph = name ? layoutFixture(name) : undefined;
     return graph ? { ...overrides, graph } : overrides;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * 開発サーバーのモックに足す見本のイベント（fixtures/events.ts）。URL に ?mockEvent=<名前> を付けて開くと足し、
+ * このブラウザに覚えておく（ページを開き直しても、別のページでも出る）。消すときは localStorage の msw:mock-events を消す
+ */
+export const MOCK_EVENTS_KEY = "msw:mock-events";
+
+export function readMockEvents(
+  storage: Pick<Storage, "getItem" | "setItem">,
+  search: string,
+): Pick<MockRouterOverrides, "events" | "graphsByEvent"> | undefined {
+  try {
+    const stored: string[] = JSON.parse(
+      storage.getItem(MOCK_EVENTS_KEY) ?? "[]",
+    );
+    const requested = new URLSearchParams(search).get("mockEvent");
+    const names =
+      requested && mockEventFixture(requested) && !stored.includes(requested)
+        ? [...stored, requested]
+        : stored;
+    if (names !== stored)
+      storage.setItem(MOCK_EVENTS_KEY, JSON.stringify(names));
+    const fixtures = names.flatMap((n) => mockEventFixture(n) ?? []);
+    if (fixtures.length === 0) return undefined;
+    return {
+      events: [
+        ...structuredClone(DEFAULT_MOCK_EVENTS),
+        ...fixtures.map((f) => f.event),
+      ],
+      graphsByEvent: Object.fromEntries(
+        fixtures.map((f) => [f.event.eventId, f.graph]),
+      ),
+    };
   } catch {
     return undefined;
   }

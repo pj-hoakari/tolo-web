@@ -12,6 +12,9 @@ export const GUIDE = "var(--studio-accent)";
 // 選択中の強調（アクセント色の太いリング＋外側のハロー）
 export const SEL = "var(--primary)";
 
+// グループ（並んだエレベーターなどをまとめて設定する）を囲む色。選択・ガイドの色と見分けられる紫（ライト・ダークどちらでも見える）
+export const BUNDLE = "#8b5cf6";
+
 export type Tool =
   | "select"
   | "rect"
