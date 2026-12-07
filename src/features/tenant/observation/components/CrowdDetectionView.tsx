@@ -73,7 +73,7 @@ function CrowdDetectionViewComponent({
         observationPoints={observationPoints}
       />
       {status === "error" && error && (
-        <Alert variant="destructive">
+        <Alert variant="destructive" className="w-auto">
           <AlertTitle>{error}</AlertTitle>
         </Alert>
       )}

@@ -19,9 +19,7 @@ export function DeviceEventList({ tenantId }: { tenantId: string }) {
         className="flex flex-wrap items-center gap-3"
       >
         <AlertTitle className="flex-1">{t("error")}</AlertTitle>
-        <Button variant="outline" onPress={list.refresh}>
-          {t("retry")}
-        </Button>
+        <Button onPress={list.refresh}>{t("retry")}</Button>
       </Alert>
     );
   }

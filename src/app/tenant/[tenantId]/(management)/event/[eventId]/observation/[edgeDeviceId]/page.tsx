@@ -75,11 +75,11 @@ export default async function TenantObservation({
               {machineFailed && (
                 <Alert
                   variant="destructive"
-                  className="flex flex-col items-center gap-2"
+                  className="flex w-auto flex-col items-center gap-2"
                 >
                   <AlertTitle>{t("machineSessionFailed")}</AlertTitle>
                   <Link
-                    variant="outline"
+                    variant="default"
                     href={machineSessionPath({
                       eventId,
                       pageEdgeDeviceId: edgeDeviceId,

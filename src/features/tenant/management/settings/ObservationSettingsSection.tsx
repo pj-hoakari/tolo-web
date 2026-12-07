@@ -69,7 +69,6 @@ export function ObservationSettingsSection({ eventId }: Props) {
         <Alert variant="destructive" className="flex items-center gap-2">
           <AlertTitle className="flex-1">{t("loadFailed")}</AlertTitle>
           <Button
-            variant="outline"
             size="sm"
             onPress={() => {
               setLoad({ status: "loading" });

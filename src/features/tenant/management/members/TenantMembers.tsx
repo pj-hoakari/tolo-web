@@ -186,7 +186,7 @@ function RemoteList<T>({
       return (
         <Alert variant="destructive" className="flex items-center gap-2">
           <AlertTitle className="flex-1">{error}</AlertTitle>
-          <Button variant="outline" size="sm" onPress={retry}>
+          <Button size="sm" onPress={retry}>
             {t("retry")}
           </Button>
         </Alert>

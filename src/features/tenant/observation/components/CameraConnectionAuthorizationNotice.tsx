@@ -31,7 +31,7 @@ export function CameraConnectionAuthorizationNotice({
       : t("connectionAuthorizationMachine");
 
   return (
-    <Alert variant="destructive">
+    <Alert variant="destructive" className="w-auto">
       <AlertTitle>{text}</AlertTitle>
     </Alert>
   );

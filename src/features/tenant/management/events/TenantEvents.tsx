@@ -324,10 +324,10 @@ export function TenantEvents({ tenantId }: Props) {
           {list.status === "error" && (
             <Alert
               variant="destructive"
-              className="flex flex-wrap items-center gap-3 rounded-none border-0 px-6 py-10"
+              className="mx-6 my-10 flex w-auto flex-wrap items-center gap-3"
             >
               <AlertTitle>{t("list.error")}</AlertTitle>
-              <Button variant="outline" size="sm" onPress={list.refresh}>
+              <Button size="sm" onPress={list.refresh}>
                 {t("list.retry")}
               </Button>
             </Alert>

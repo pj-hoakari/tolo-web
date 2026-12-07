@@ -47,9 +47,7 @@ export function EventWorkspace({
         className="mt-4 flex flex-wrap items-center gap-3"
       >
         <AlertTitle className="flex-1">{t("list.error")}</AlertTitle>
-        <Button variant="outline" onPress={list.refresh}>
-          {t("list.retry")}
-        </Button>
+        <Button onPress={list.refresh}>{t("list.retry")}</Button>
       </Alert>
     );
   const event = list.events.find((item) => item.eventId === eventId);
