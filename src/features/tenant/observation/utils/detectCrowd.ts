@@ -59,6 +59,8 @@ export type CrowdDetectionState = {
   lineCrossingCounter: LineCrossingCounter;
   backgroundSubtractor: BackgroundSubtractor;
   capturer: ReturnType<typeof createLetterboxCapturer> | null;
+  trackPairs: Map<number, TrackPair>;
+  previousTrackIds: Set<number>;
 };
 
 export function createCrowdDetectionState(): CrowdDetectionState {
@@ -71,6 +73,8 @@ export function createCrowdDetectionState(): CrowdDetectionState {
       alpha: 0.005,
     }),
     capturer: null,
+    trackPairs: new Map(),
+    previousTrackIds: new Set(),
   };
 }
 
@@ -137,7 +141,7 @@ async function createPersonDetector(): Promise<CrowdDetector> {
     inputSize: INPUT_SIZE,
     postprocess: {
       format: "auto" as const,
-      classFilter: [0],
+      classFilter: [0, 1],
       confThreshold: 0.05,
     },
     session: {
@@ -185,6 +189,134 @@ export function footPoint({
   return { x: (x1 + x2) / 2, y: y2 };
 }
 
+type TrackPair = {
+  personId: number;
+  headId: number;
+  anchorClassId: 0 | 1;
+  offset: Point;
+  missingFrames: number;
+};
+
+function pairTrackedDetections(
+  detections: TrackedDetection[],
+  state: CrowdDetectionState,
+) {
+  const byId = new Map(detections.map((box) => [box.trackId, box]));
+  const pairIds = new Map<number, number>();
+  const pairedIds = new Set<number>();
+  const people: TrackedDetection[] = [];
+  const points: { trackId: number; point: Point }[] = [];
+
+  function addPair(trackId: number, pair: TrackPair) {
+    const person = byId.get(pair.personId);
+    const head = byId.get(pair.headId);
+    const visible = person ?? head;
+    if (!visible) {
+      pair.missingFrames += 1;
+      if (pair.missingFrames > state.tracker.trackBuffer) {
+        state.trackPairs.delete(trackId);
+      }
+      return;
+    }
+
+    pair.missingFrames = 0;
+    pairedIds.add(pair.personId);
+    pairedIds.add(pair.headId);
+    const anchor = pair.anchorClassId === 0 ? person : head;
+    const other = pair.anchorClassId === 0 ? head : person;
+    const point = footPoint(anchor ?? visible);
+    // Keep the same crossing coordinate when only the other box is visible.
+    if (anchor && other) {
+      const otherPoint = footPoint(other);
+      pair.offset = { x: point.x - otherPoint.x, y: point.y - otherPoint.y };
+    }
+    if (!anchor) {
+      point.x += pair.offset.x;
+      point.y += pair.offset.y;
+    }
+    people.push({ ...(anchor ?? visible), trackId });
+    points.push({ trackId, point });
+  }
+
+  for (const [trackId, pair] of state.trackPairs) {
+    pairIds.set(pair.personId, trackId);
+    pairIds.set(pair.headId, trackId);
+    if (byId.has(pair.personId) && byId.has(pair.headId)) {
+      pairedIds.add(pair.personId);
+      pairedIds.add(pair.headId);
+    }
+  }
+
+  const persons = detections.filter(
+    (box) => box.classId === 0 && !pairedIds.has(box.trackId),
+  );
+  const heads = detections.filter(
+    (box) => box.classId === 1 && !pairedIds.has(box.trackId),
+  );
+  const candidates = heads.flatMap((head) => {
+    const x = (head.x1 + head.x2) / 2;
+    const y = (head.y1 + head.y2) / 2;
+    // shortcut: geometry can confuse overlapping people, upgrade if video shows frequent mismatches.
+    return persons.flatMap((person) => {
+      const width = person.x2 - person.x1;
+      const height = person.y2 - person.y1;
+      if (
+        width <= 0 ||
+        height <= 0 ||
+        x < person.x1 ||
+        x > person.x2 ||
+        y < person.y1 ||
+        y > person.y1 + height / 2
+      ) {
+        return [];
+      }
+      const distance = Math.hypot(
+        (x - (person.x1 + person.x2) / 2) / width,
+        (y - person.y1) / height,
+      );
+      return [{ personId: person.trackId, headId: head.trackId, distance }];
+    });
+  });
+
+  for (const { personId, headId } of candidates.sort(
+    (first, second) => first.distance - second.distance,
+  )) {
+    if (pairedIds.has(personId) || pairedIds.has(headId)) continue;
+    const personPairId = pairIds.get(personId);
+    const headPairId = pairIds.get(headId);
+    if (personPairId !== undefined && headPairId !== undefined) continue;
+    const headWasTrackedFirst =
+      state.previousTrackIds.has(headId) &&
+      !state.previousTrackIds.has(personId);
+    const trackId =
+      personPairId ?? headPairId ?? (headWasTrackedFirst ? headId : personId);
+    const pair = state.trackPairs.get(trackId) ?? {
+      personId,
+      headId,
+      anchorClassId: headWasTrackedFirst ? 1 : 0,
+      offset: { x: 0, y: 0 },
+      missingFrames: 0,
+    };
+    pair.personId = personId;
+    pair.headId = headId;
+    state.trackPairs.set(trackId, pair);
+    pairedIds.add(personId);
+    pairedIds.add(headId);
+  }
+
+  for (const [trackId, pair] of state.trackPairs) {
+    addPair(trackId, pair);
+  }
+
+  for (const box of detections) {
+    if (pairedIds.has(box.trackId)) continue;
+    people.push(box);
+    points.push({ trackId: box.trackId, point: footPoint(box) });
+  }
+  state.previousTrackIds = new Set(byId.keys());
+  return { people, points };
+}
+
 /**
  * 映像から 1 フレームを取得する。取得と推論を分け、複数カメラの
  * スケジューラが「5 枚取得してから推論する」順序を守れるようにする。
@@ -229,12 +361,9 @@ export async function detectCapturedCrowdFrame(
   state.tracker.matchThresh = options.trackingDistanceThreshold;
   const trackedDetections = state.tracker.update(sourceDetections);
   const countingLines = options.countingLines;
-  const trackedPoints = trackedDetections.map((detection) => ({
-    trackId: detection.trackId,
-    point: footPoint(detection),
-  }));
+  const { people, points } = pairTrackedDetections(trackedDetections, state);
 
-  state.lineCrossingCounter.update(trackedPoints, countingLines, {
+  state.lineCrossingCounter.update(points, countingLines, {
     assist: {
       enabled: true,
       rescueDistance: params.sourceWidth * (60 / INPUT_SIZE),
@@ -242,7 +371,7 @@ export async function detectCapturedCrowdFrame(
   });
 
   return {
-    detections: trackedDetections,
+    detections: people,
     detectedCount: sourceDetections.length,
     totalTrackedCount: state.tracker.totalCount,
     countingLines,
@@ -271,6 +400,8 @@ export function resetCrowdTracking(
   state: CrowdDetectionState = defaultState,
 ): void {
   state.tracker.reset();
+  state.trackPairs.clear();
+  state.previousTrackIds.clear();
   state.lineCrossingCounter.reset();
   state.backgroundSubtractor.reset();
 }

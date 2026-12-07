@@ -69,6 +69,7 @@ describe("initializeCrowdDetector", () => {
       expect.objectContaining({
         modelPath: expect.any(ArrayBuffer),
         executionProvider: "wasm",
+        postprocess: expect.objectContaining({ classFilter: [0, 1] }),
       }),
     );
   });

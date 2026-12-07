@@ -6,6 +6,7 @@ import {
   detectCapturedCrowdFrame,
   resetCrowdLineCount,
   resetCrowdTracking,
+  type TrackedDetection,
 } from "./detectCrowd";
 
 const detect = vi.hoisted(() => vi.fn(async (): Promise<never[]> => []));
@@ -112,6 +113,73 @@ describe("per-camera crowd detection state", () => {
 });
 
 describe("detectCapturedCrowdFrame", () => {
+  it("counts a person and their head once across separate crossings and track loss", async () => {
+    vi.stubEnv("NEXT_PUBLIC_CROWD_DETECTION_MOCKING", undefined);
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response("model")),
+    );
+    const state = createCrowdDetectionState();
+    const update = vi.spyOn(state.tracker, "update");
+    const line = {
+      id: "door",
+      p1: { x: 200, y: 0 },
+      p2: { x: 200, y: 720 },
+    };
+    const options = {
+      confidenceThreshold: 0.15,
+      trackingDistanceThreshold: 0.8,
+      countingLines: [line],
+    };
+
+    const person = (x: number, trackId = 1): TrackedDetection => ({
+      trackId,
+      classId: 0,
+      score: 0.9,
+      x1: x - 25,
+      x2: x + 25,
+      y1: 100,
+      y2: 240,
+    });
+    const head = (x: number, trackId = 2): TrackedDetection => ({
+      trackId,
+      classId: 1,
+      score: 0.9,
+      x1: x - 8,
+      x2: x + 8,
+      y1: 100,
+      y2: 120,
+    });
+    function frame(...boxes: TrackedDetection[]) {
+      update.mockReturnValueOnce(boxes);
+      return detectCapturedCrowdFrame(capturedFrame, options, state);
+    }
+
+    expect((await frame(person(180), head(168))).detections).toHaveLength(1);
+    const bodyCrossing = await frame(person(205), head(193));
+    expect(bodyCrossing.lineCounts.door).toEqual({ forward: 1, backward: 0 });
+
+    for (let i = 0; i < 11; i += 1) {
+      const headOnly = await frame(head(193));
+      expect(headOnly.detections.map(({ trackId }) => trackId)).toEqual([1]);
+    }
+    const headCrossing = await frame(person(227, 3), head(215));
+    expect(headCrossing.detections.map(({ trackId }) => trackId)).toEqual([1]);
+    expect(headCrossing.lineCounts.door).toEqual({ forward: 1, backward: 0 });
+
+    await frame(person(227, 3), head(215), head(180, 4));
+    const anotherPersonCrossing = await frame(
+      person(227, 3),
+      head(215),
+      head(210, 4),
+    );
+    expect(anotherPersonCrossing.detections).toHaveLength(2);
+    expect(anotherPersonCrossing.lineCounts.door).toEqual({
+      forward: 2,
+      backward: 0,
+    });
+  });
+
   it("直前の推論が終わるまで次の推論を開始せず、停止済みの追跡状態を更新しない", async () => {
     detect.mockClear();
     vi.stubEnv("NEXT_PUBLIC_CROWD_DETECTION_MOCKING", undefined);
