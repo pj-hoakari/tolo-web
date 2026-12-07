@@ -138,3 +138,55 @@ describe("重なりのチェック", () => {
     );
   });
 });
+
+describe("案内から外した場所", () => {
+  it("名前の無い目印でも、案内から外していれば知らせない（お客さんの目的地に出さないので）", async () => {
+    const sample = await sampleGuideMapDoc();
+    const pin = {
+      id: "pin-x",
+      kind: "place" as const,
+      floor: sample.floors[0].id,
+      color: "slate",
+      x: 300,
+      y: 300,
+      shape: "pin" as const,
+      w: 120,
+      h: 48,
+      title: "",
+    };
+    const unnamed = (closed: boolean) =>
+      checkGuideMapDoc(
+        { ...sample, objects: [...sample.objects, { ...pin, closed }] },
+        "（無題）",
+      )
+        .filter((is) => is.kind === "unnamed")
+        .map((is) => is.objectId);
+    expect(unnamed(false)).toContain("pin-x");
+    expect(unnamed(true)).not.toContain("pin-x");
+  });
+});
+
+describe("結び付け先がグラフに無い物", () => {
+  it("部屋・目印は知らせず、階段・エレベーターなどだけ知らせる", async () => {
+    const sample = await sampleGuideMapDoc();
+    const room = sample.objects.find(
+      (o) => o.kind === "place" && !isConnector(o),
+    );
+    const connector = sample.objects.find((o) => isConnector(o));
+    if (!room || !connector)
+      throw new Error("見本に部屋と階段・エレベーターがありません");
+    const doc = {
+      ...sample,
+      objects: sample.objects.map((o) =>
+        o.id === room.id || o.id === connector.id
+          ? { ...o, graphPointId: "n_gone" }
+          : o,
+      ),
+    };
+    const badPoints = checkGuideMapDoc(doc, "（無題）")
+      .filter((is) => is.kind === "bad-point")
+      .map((is) => is.objectId);
+    expect(badPoints).toContain(connector.id);
+    expect(badPoints).not.toContain(room.id);
+  });
+});

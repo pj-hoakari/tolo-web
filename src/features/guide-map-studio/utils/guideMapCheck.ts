@@ -32,9 +32,7 @@ export type CheckIssue = {
     | "no-graph"
     | "floor-no-group"
     | "bad-point"
-    | "bad-route"
-    | "unlinked-points"
-    | "unlinked-routes";
+    | "bad-route";
   level: CheckLevel;
   floorId?: string;
   objectId?: string;
@@ -62,10 +60,12 @@ export function checkGuideMapDoc(
         )
       : undefined) || "";
   // 目的地・現在地に選べる場所（tolo-web と同じ：名前のある場所。グラフのポイントに結び付いていれば、その名前）
+  // 案内から外した場所（closed）は、お客さんの画面で目的地に出さないので、道案内できるかも調べない
   const places = doc.objects.filter(
     (o) =>
       o.kind === "place" &&
       !isConnector(o) &&
+      !o.closed &&
       Boolean(o.title?.trim() || pointName(o.graphPointId)),
   );
 
@@ -112,6 +112,7 @@ export function checkGuideMapDoc(
       o.kind === "place" &&
       o.shape === "pin" &&
       !isConnector(o) &&
+      !o.closed &&
       !o.title?.trim() &&
       !pointName(o.graphPointId)
     )
@@ -145,7 +146,13 @@ export function checkGuideMapDoc(
           objectId: o.id,
           vars: { name: nameOf(o), floor: floorName(o.floor) },
         });
-      if (o.graphPointId && !g.points.some((p) => p.id === o.graphPointId))
+      // 結び付け先がグラフに無い（ルート図で消した・作り直したなど）。知らせるのは階段・エレベーターなどだけ。
+      // 部屋や目印は結び付けなくてよく、結び付け先が無くても混雑の情報が届かないだけで、道案内は困らない
+      if (
+        needsGraphPoint(o) &&
+        o.graphPointId &&
+        !g.points.some((p) => p.id === o.graphPointId)
+      )
         issues.push({
           kind: "bad-point",
           level: "error",
@@ -162,46 +169,6 @@ export function checkGuideMapDoc(
           vars: { name: nameOf(o), id: o.graphRouteId },
         });
     }
-    // 地図のどれとも結び付いていないポイント・ルート（そこが混んでも避けられない）。数が多いので1件にまとめる
-    // 例として出す名前（同じ名前はまとめて、4つまで）
-    const sample = (all: string[]) => {
-      const names = [...new Set(all)];
-      return names.slice(0, 4).join("・") + (names.length > 4 ? "…" : "");
-    };
-    const unlinkedPoints = g.points.filter(
-      (p) =>
-        p.nodeType !== "EXTERNAL" &&
-        !doc.objects.some((o) => o.graphPointId === p.id),
-    );
-    if (unlinkedPoints.length)
-      issues.push({
-        kind: "unlinked-points",
-        level: "info",
-        vars: {
-          n: unlinkedPoints.length,
-          names: sample(
-            unlinkedPoints.map(
-              (p) => Object.values(p.labels).find(Boolean) || p.id,
-            ),
-          ),
-        },
-      });
-    const unlinkedRoutes = g.routes.filter(
-      (r) => !doc.objects.some((o) => o.graphRouteId === r.id),
-    );
-    if (unlinkedRoutes.length)
-      issues.push({
-        kind: "unlinked-routes",
-        level: "info",
-        vars: {
-          n: unlinkedRoutes.length,
-          names: sample(
-            unlinkedRoutes.map(
-              (r) => Object.values(r.labels).find(Boolean) || r.id,
-            ),
-          ),
-        },
-      });
   }
 
   // 行けない場所（出発＝現在地から、それぞれの場所まで道案内できるか）

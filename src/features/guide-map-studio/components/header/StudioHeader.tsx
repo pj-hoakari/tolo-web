@@ -25,13 +25,14 @@ import {
   CHECK_LEVEL_COLOR,
   CHECK_LEVEL_ON_COLOR,
 } from "../../utils/guideMapCheck";
+import { Hint } from "../parts/Hint";
 import { HeaderMenu } from "./HeaderMenu";
 import { StudioHelpButton } from "./HelpButton";
 import { PageTabs } from "./PageTabs";
 import { SaveActions } from "./SaveActions";
 import { StudioNotice } from "./StudioNotice";
 
-// 上の帯（1段目）：（ページから渡された見出しなど）・マップのタブ・ファイルの操作・チェック・その他・使い方・保存と書き出し。
+// 上の帯（1段目）：（ページから渡された見出しなど）・マップのタブ・ファイルの操作・チェック・つなぎ・一覧・使い方・保存と書き出し。
 // 下に、tolo-web から読めなかったとき・ブラウザに保存できなかったときのお知らせを出す
 export function StudioHeader({
   s,
@@ -203,27 +204,29 @@ export function StudioHeader({
               </span>
             )}
           </Button>
-          {/* その他：一覧・つなぎ */}
-          <HeaderMenu
-            label={t("その他")}
-            icon={Table2}
-            items={[
-              {
-                id: "list",
-                icon: Table2,
-                label: t("一覧"),
-                sub: t("部屋・目印を表で見て、名前や色を直す"),
-                run: () => setListOpen(true),
-              },
-              {
-                id: "link",
-                icon: Link2,
-                label: t("つなぎ"),
-                sub: t("グラフと地図を結び付ける"),
-                run: () => setLinkOpen(true),
-              },
-            ]}
-          />
+          {/* つなぎ（グラフと地図の結び付け）・一覧：よく使うので、メニューにしまわずに並べる */}
+          <Hint text={t("グラフと地図を結び付ける")}>
+            <Button
+              variant="outline"
+              onPress={() => setLinkOpen(true)}
+              aria-label={t("つなぎ")}
+              className="h-8 shrink-0 gap-1.5 px-2.5 text-xs"
+            >
+              <Link2 className="size-4" />
+              <span className="hidden min-[1200px]:inline">{t("つなぎ")}</span>
+            </Button>
+          </Hint>
+          <Hint text={t("部屋・目印を表で見て、名前や色を直す")}>
+            <Button
+              variant="outline"
+              onPress={() => setListOpen(true)}
+              aria-label={t("一覧")}
+              className="h-8 shrink-0 gap-1.5 px-2.5 text-xs"
+            >
+              <Table2 className="size-4" />
+              <span className="hidden min-[1200px]:inline">{t("一覧")}</span>
+            </Button>
+          </Hint>
           <StudioHelpButton onClick={() => setHelpOpen(true)} compact />
           <SaveActions
             canUndo={historyCount.past > 0}

@@ -1,6 +1,6 @@
 "use client";
 
-import { Lock, X } from "lucide-react";
+import { EyeOff, Group, Lock, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { useCanvasPointer } from "../../hooks/useCanvasPointer";
@@ -9,7 +9,7 @@ import type { useFloorOps } from "../../hooks/useFloorOps";
 import type { RoutePreview } from "../../hooks/useRoutePreview";
 import type { StudioState } from "../../hooks/useStudioState";
 import { useI18n } from "../../i18n/i18n";
-import type { PlaceObject, TextObject } from "../../type";
+import type { ConnectorObject, PlaceObject, TextObject } from "../../type";
 import {
   anchorOf,
   areaPalette,
@@ -23,7 +23,7 @@ import {
   toPointsAttr,
 } from "../../utils/guideMapDoc";
 import { connectorRoomLayout, roomLabel } from "../../utils/roomLabel";
-import { GUIDE, SEL } from "../../utils/shared";
+import { BUNDLE, GUIDE, SEL } from "../../utils/shared";
 import { Hint } from "../parts/Hint";
 import { ConnectorIcon, KIND_ICON } from "../parts/StudioIcons";
 import {
@@ -68,8 +68,75 @@ export function MapObjectLayer({
     selected,
   } = s;
   const { t, connectorName } = useI18n();
+  // グループ（並んだエレベーターなど）の囲み：この階にある組が 2 つ以上のグループだけ。編集中だけ出す（プレビュー・書き出し・お客さんの画面には出さない）
+  const bundles = preview
+    ? []
+    : [
+        ...objects
+          .filter(
+            (o): o is ConnectorObject => isConnector(o) && Boolean(o.bundle),
+          )
+          .reduce((m, o) => {
+            const list = m.get(o.bundle as string) ?? [];
+            list.push(o);
+            return m.set(o.bundle as string, list);
+          }, new Map<string, ConnectorObject[]>()),
+      ]
+        .filter(([, list]) => new Set(list.map((o) => o.link)).size >= 2)
+        .map(([id, list]) => {
+          // ピンは印と下の名前、部屋の形は部屋の大きさで囲む
+          const boxes = list.map((o) => {
+            if (o.shape !== "pin")
+              return {
+                x0: o.x - o.w / 2,
+                y0: o.y - o.h / 2,
+                x1: o.x + o.w / 2,
+                y1: o.y + o.h / 2,
+              };
+            const mb = markBoxOf(o);
+            return {
+              x0: o.x - mb.w / 2,
+              y0: o.y - mb.h / 2,
+              x1: o.x + mb.w / 2,
+              y1: o.y + mb.h / 2 + 4 + 14 * (o.labelScale ?? 1),
+            };
+          });
+          const pad = 8;
+          return {
+            id,
+            selected: list.some((o) => selectedIds.includes(o.id)),
+            left: Math.min(...boxes.map((b) => b.x0)) - pad,
+            top: Math.min(...boxes.map((b) => b.y0)) - pad,
+            right: Math.max(...boxes.map((b) => b.x1)) + pad,
+            bottom: Math.max(...boxes.map((b) => b.y1)) + pad,
+          };
+        });
   return (
     <>
+      {bundles.map((b) => (
+        <div
+          key={b.id}
+          aria-hidden
+          className="pointer-events-none absolute z-[19] rounded-lg border-dashed"
+          style={{
+            left: b.left,
+            top: b.top,
+            width: b.right - b.left,
+            height: b.bottom - b.top,
+            borderColor: BUNDLE,
+            borderWidth: b.selected ? 2 : 1.5,
+            background: `color-mix(in srgb, ${BUNDLE} ${b.selected ? 10 : 6}%, transparent)`,
+          }}
+        >
+          <span
+            className="absolute -top-px left-2 flex -translate-y-full items-center gap-0.5 rounded-t px-1 py-px text-[9px] font-medium whitespace-nowrap text-white"
+            style={{ background: BUNDLE }}
+          >
+            <Group className="size-2.5" />
+            {t("グループ")}
+          </span>
+        </div>
+      ))}
       {/* 場所（ピン / 四角 / 丸）—「上質な図面」風：面の色＋選んだ色はごく薄く、細い線と左の色帯、等幅の番号 */}
       {objects
         .filter((o): o is PlaceObject => o.kind === "place")
@@ -218,13 +285,20 @@ export function MapObjectLayer({
               </div>
             );
           }
+          // 案内から外した場所（編集中だけ薄く見せる）
+          const dimmed = Boolean(o.closed) && !preview;
           if (o.shape === "pin") {
             // 単独のピン：小さな点＋細い輪（中心が x,y）。名前は上に小さく
             return (
               <div
                 key={o.id}
                 className="absolute z-20"
-                style={{ left: o.x, top: o.y }}
+                // 案内から外した目印は薄くする
+                style={{
+                  left: o.x,
+                  top: o.y,
+                  ...(dimmed ? { opacity: 0.55 } : {}),
+                }}
               >
                 {o.title && (
                   <span
@@ -263,6 +337,8 @@ export function MapObjectLayer({
               (o.pin ? 18 * markScale + 6 : 0) + (Mark ? markSize + 6 : 0),
             spacing: parts.name ? 0.04 : 0.12,
             mono: !parts.name,
+            // 名前の大きさを変えたら、その大きさで 1 行か 2 行かを決め直す
+            scale: o.labelScale ?? 1,
           });
           return (
             <div
@@ -277,22 +353,32 @@ export function MapObjectLayer({
                 width: o.w,
                 height: o.h,
                 background: objFill(pal.fill),
-                border: `1px solid ${line}`,
+                border: `1px ${dimmed ? "dashed" : "solid"} ${line}`,
                 // 左の辺に 3px の色帯（丸には付けない）
                 ...(o.shape === "circle"
                   ? {}
                   : {
-                      borderLeft: `3px solid ${pal.fill}`,
+                      borderLeft: `3px ${dimmed ? "dashed" : "solid"} ${pal.fill}`,
                     }),
                 color: "var(--studio-text-primary)",
+                // 案内から外した場所は、編集中だけ薄くして見分けられるようにする
+                // （お客さんの画面とプレビューでは、ほかの場所と同じ色で出す）
+                ...(dimmed ? { opacity: 0.55 } : {}),
                 ...selStyle,
               }}
             >
-              {!preview && o.locked && (
-                <Lock
-                  aria-label={t("固定中")}
-                  className="absolute top-1.5 right-1.5 size-3 text-muted-foreground"
-                />
+              {!preview && (o.locked || o.closed) && (
+                <span className="absolute top-1.5 right-1.5 flex gap-1 text-muted-foreground">
+                  {o.closed && (
+                    <EyeOff
+                      aria-label={t("案内から外しています")}
+                      className="size-3"
+                    />
+                  )}
+                  {o.locked && (
+                    <Lock aria-label={t("固定中")} className="size-3" />
+                  )}
+                </span>
               )}
               {/* 部屋番号：左上に等幅で小さく（名前が番号だけのときは中央に大きめ） */}
               {parts.num && parts.name && (
@@ -329,9 +415,7 @@ export function MapObjectLayer({
                       ? "tracking-[0.04em]"
                       : "font-mono tracking-[0.12em]",
                   )}
-                  style={{
-                    fontSize: label.size * (o.labelScale ?? 1),
-                  }}
+                  style={{ fontSize: label.size }}
                 >
                   <span className="block truncate">{label.lines[0]}</span>
                   {label.lines[1] && (

@@ -134,7 +134,11 @@ export function useRoutePreview(doc: GuideMapDoc, paused = false) {
   const pins = doc.objects
     .filter(
       (o): o is PlaceObject =>
-        o.kind === "place" && !isConnector(o) && Boolean(shownName(o)),
+        o.kind === "place" &&
+        !isConnector(o) &&
+        // 案内から外した場所は、お客さんの画面と同じく出発・目的地に出さない
+        !o.closed &&
+        Boolean(shownName(o)),
     )
     .map((o) => ({ id: o.id, label: shownName(o), floor: o.floor }));
   // 現在地を決めていないとき、tolo-web で現在地になる場所（tolo-web の GuideMap.tsx と同じ順：QR の場所 → 決めた出発 → 「現在地・入口・ゲート」などの名前 → いちばん下の階の場所）
