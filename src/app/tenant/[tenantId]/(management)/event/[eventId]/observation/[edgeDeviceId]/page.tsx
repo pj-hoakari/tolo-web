@@ -74,10 +74,10 @@ export default async function TenantObservation({
             <ManagementPageHeading title={t("title", { tenantId })} />
             <ManagementMain className="flex w-full flex-col items-center gap-4">
               {machineFailed && (
-                <Alert variant="destructive" className="w-auto">
+                <Alert variant="destructive" className="w-auto max-w-3xl">
                   <CircleAlert aria-hidden />
                   <AlertTitle>{t("machineSessionFailed")}</AlertTitle>
-                  <div className="col-start-2 mt-2">
+                  <div className="col-start-2 mt-2 flex justify-end">
                     <Link
                       variant="default"
                       href={machineSessionPath({

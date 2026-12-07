@@ -68,7 +68,7 @@ function SaveErrorAlert({
   return (
     <Alert
       variant="destructive"
-      className="rounded-none border-x-0 border-t-0 border-destructive/50"
+      className="absolute top-3 left-3 z-10 w-auto max-w-[calc(100%-1.5rem)] shadow-md"
     >
       <CircleAlert aria-hidden />
       {error instanceof GraphValidationError ? (
@@ -190,14 +190,19 @@ function GraphEditorInner({
         onSave={handleSave}
         saveStatus={saveState.status}
       />
-      {saveState.status === "failed" && (
-        <SaveErrorAlert
-          error={saveState.error}
-          pointCount={saveState.pointCount}
-        />
-      )}
       <div className="flex min-h-0 flex-1" onKeyDownCapture={handleEscape}>
-        <GraphCanvas {...canvas} editing={{ ...canvas.editing, easyConnect }} />
+        <div className="relative flex min-h-0 flex-1">
+          <GraphCanvas
+            {...canvas}
+            editing={{ ...canvas.editing, easyConnect }}
+          />
+          {saveState.status === "failed" && (
+            <SaveErrorAlert
+              error={saveState.error}
+              pointCount={saveState.pointCount}
+            />
+          )}
+        </div>
         <SidePanel ref={sidePanelRef} {...properties} graph={graph} />
       </div>
     </div>

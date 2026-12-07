@@ -497,15 +497,14 @@ export function CrowdDetection({
         pageEdgeDeviceId={edgeDeviceId}
       />
       {cameraListFailed && !connectionAuthorizationError && (
-        <Alert
-          variant="destructive"
-          className="flex w-auto items-center gap-2 *:[svg]:translate-y-0"
-        >
+        <Alert variant="destructive" className="w-auto max-w-3xl">
           <CircleAlert aria-hidden />
-          <AlertTitle className="flex-1">{t("videoSource")}</AlertTitle>
-          <Button size="sm" onPress={retryCameraList}>
-            {tControls("retry")}
-          </Button>
+          <AlertTitle>{t("videoSource")}</AlertTitle>
+          <div className="col-start-2 mt-2 flex justify-end">
+            <Button size="sm" onPress={retryCameraList}>
+              {tControls("retry")}
+            </Button>
+          </div>
         </Alert>
       )}
       {status === "detecting" && (
@@ -597,18 +596,22 @@ export function CrowdDetection({
           <Alert
             key={state.key}
             variant="destructive"
-            className="flex w-auto max-w-3xl flex-wrap items-center gap-2 *:[svg]:translate-y-0"
+            className="w-auto max-w-3xl"
           >
             <CircleAlert aria-hidden />
-            <AlertTitle className="min-w-48 flex-1">
+            <AlertTitle>
               {t("cameraSource", {
                 camera: camera?.name || state.key,
                 error: state.error ?? "",
               })}
             </AlertTitle>
-            <Button size="sm" onPress={() => retryCamera(state.key)}>
-              {tControls("retryCamera", { camera: camera?.name || state.key })}
-            </Button>
+            <div className="col-start-2 mt-2 flex justify-end">
+              <Button size="sm" onPress={() => retryCamera(state.key)}>
+                {tControls("retryCamera", {
+                  camera: camera?.name || state.key,
+                })}
+              </Button>
+            </div>
           </Alert>
         );
       })}
