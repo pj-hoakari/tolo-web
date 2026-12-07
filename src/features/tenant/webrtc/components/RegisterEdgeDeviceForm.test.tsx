@@ -43,13 +43,22 @@ const observationPageEdges: EdgeDeviceItem[] = [
     ],
   },
   {
+    edgeDeviceId: "6f708192a3b4c5d6",
+    name: "受付ページ",
+    kind: "observation_page",
+    cameraLinks: [],
+    online: false,
+    lastHeartbeatAt: null,
+    observationPoints: [],
+  },
+  {
     edgeDeviceId: "5e6f708192a3b4c5",
     name: "既存のカメラ",
     kind: "camera",
     cameraLinks: [
       {
         cameraEdgeDeviceId: "5e6f708192a3b4c5",
-        observationPointId: "c3d4e5f60718293a",
+        observationPageEdgeDeviceId: "8c1f0e2a5d4b3c6e",
       },
     ],
     online: null,
@@ -80,8 +89,8 @@ async function chooseKind(label: string) {
   fireEvent.click(await screen.findByRole("option", { name: label }));
 }
 
-async function chooseCameraPoint(label: string) {
-  fireEvent.click(screen.getByRole("button", { name: /紐づける観測点/ }));
+async function chooseCameraPage(label: string) {
+  fireEvent.click(screen.getByRole("button", { name: /紐づける観測ページ/ }));
   fireEvent.click(await screen.findByRole("option", { name: label }));
 }
 
@@ -144,7 +153,7 @@ describe("RegisterEdgeDeviceForm", () => {
     expect(onRegistered).not.toHaveBeenCalled();
   });
 
-  it("カメラは紐づける観測点が選ばれるまで登録できない", async () => {
+  it("カメラは紐づける観測ページが選ばれるまで登録できない", async () => {
     renderForm();
     fireEvent.change(nameField(), { target: { value: "監視カメラ" } });
 
@@ -154,24 +163,43 @@ describe("RegisterEdgeDeviceForm", () => {
 
     expect(submit().hasAttribute("disabled")).toBe(true);
 
-    await chooseCameraPoint("入口端末 / 入口");
+    await chooseCameraPage("入口端末");
 
     expect(submit().hasAttribute("disabled")).toBe(false);
   });
 
-  it("既にカメラが紐づいている観測点は選択肢に出さない", async () => {
+  it("カメラの紐づけ先には観測ページだけが選択肢に出る", async () => {
     renderForm();
     await chooseKind("カメラ");
 
-    fireEvent.click(screen.getByRole("button", { name: /紐づける観測点/ }));
+    fireEvent.click(screen.getByRole("button", { name: /紐づける観測ページ/ }));
 
     expect(
-      await screen.findByRole("option", { name: "入口端末 / 入口" }),
+      await screen.findByRole("option", { name: "入口端末" }),
     ).toBeTruthy();
     expect(
-      screen.queryByRole("option", { name: "既存のカメラ / ホール" }),
-    ).toBeNull();
-    expect(screen.queryByRole("option", { name: /ホール/ })).toBeNull();
+      await screen.findByRole("option", {
+        name: "3b9d77f41e2a5c08",
+      }),
+    ).toBeTruthy();
+    expect(screen.queryByRole("option", { name: "既存のカメラ" })).toBeNull();
+  });
+
+  it("観測点を持たない観測ページにもカメラを登録できる", async () => {
+    const onRegistered = vi.fn();
+    renderForm(onRegistered);
+    fireEvent.change(nameField(), { target: { value: "監視カメラ" } });
+    await chooseKind("カメラ");
+    await chooseCameraPage("受付ページ");
+
+    fireEvent.click(submit());
+
+    expect(
+      await screen.findByText("「監視カメラ」をカメラとして登録しました。", {
+        exact: false,
+      }),
+    ).toBeTruthy();
+    expect(onRegistered).toHaveBeenCalledOnce();
   });
 
   it("カメラを登録すると発行されたエッジデバイス ID と初期設定ボタンを表示する", async () => {
@@ -179,7 +207,7 @@ describe("RegisterEdgeDeviceForm", () => {
     renderForm(onRegistered);
     fireEvent.change(nameField(), { target: { value: "監視カメラ" } });
     await chooseKind("カメラ");
-    await chooseCameraPoint("入口端末 / 出口");
+    await chooseCameraPage("入口端末");
 
     fireEvent.click(submit());
 

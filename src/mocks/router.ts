@@ -288,7 +288,6 @@ export function createMockRouter(overrides: MockRouterOverrides = {}) {
               connectionAuthorized: boolean;
               edgeDeviceId: string;
               name: string;
-              observationPointId: string;
             }[];
           }> => {
             const page = devices.find(
@@ -300,25 +299,20 @@ export function createMockRouter(overrides: MockRouterOverrides = {}) {
             if (page.kind !== "observation_page") {
               throw new ORPCError("PRECONDITION_FAILED");
             }
-            const observationPointByCamera = new Map(
-              page.cameraLinks.map((link) => [
-                link.cameraEdgeDeviceId,
-                link.observationPointId,
-              ]),
+            const linkedCameraIds = new Set(
+              page.cameraLinks.map((link) => link.cameraEdgeDeviceId),
             );
             return {
               cameras: devices
                 .filter(
                   (device) =>
                     device.kind === "camera" &&
-                    observationPointByCamera.has(device.edgeDeviceId),
+                    linkedCameraIds.has(device.edgeDeviceId),
                 )
                 .map((device) => ({
                   connectionAuthorized: true,
                   edgeDeviceId: device.edgeDeviceId,
                   name: device.name,
-                  observationPointId:
-                    observationPointByCamera.get(device.edgeDeviceId) ?? "",
                 })),
             };
           },
@@ -381,7 +375,7 @@ export function createMockRouter(overrides: MockRouterOverrides = {}) {
             kind: z
               .enum(["observation_page", "camera"])
               .default("observation_page"),
-            linkedObservationPointId: z.string().optional(),
+            linkedObservationPageEdgeDeviceId: z.string().optional(),
           }),
         )
         .handler(async ({ input }): Promise<RegisteredEdgeDevice> => {

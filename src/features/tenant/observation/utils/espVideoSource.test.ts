@@ -176,3 +176,82 @@ describe("ESP camera reconnect", () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 });
+
+describe("ESP camera burst requests", () => {
+  it("requests a burst after jpeg opens and repeats after END", async () => {
+    class FakeChannel extends EventTarget {
+      readyState: RTCDataChannelState = "connecting";
+      binaryType: BinaryType = "blob";
+      readonly sent: string[] = [];
+      constructor(readonly label: string) {
+        super();
+      }
+      send = vi.fn((message: string) => {
+        this.sent.push(message);
+      });
+      close = vi.fn(() => {
+        this.readyState = "closed";
+      });
+      open() {
+        this.readyState = "open";
+        this.dispatchEvent(new Event("open"));
+      }
+    }
+    class Peer extends EventTarget {
+      connectionState = "new";
+      iceGatheringState = "complete";
+      localDescription = { type: "offer", sdp: "offer" };
+      control: FakeChannel | null = null;
+      createDataChannel = vi.fn((label: string) => {
+        this.control = new FakeChannel(label);
+        return this.control as unknown as RTCDataChannel;
+      });
+      close = vi.fn();
+      createOffer = vi.fn(async () => this.localDescription);
+      setLocalDescription = vi.fn(async () => {});
+    }
+    let peer: Peer | undefined;
+    vi.stubGlobal(
+      "RTCPeerConnection",
+      class extends Peer {
+        constructor() {
+          super();
+          peer = this;
+        }
+      },
+    );
+
+    const source = createEspCameraVideoSource({
+      ...options,
+      requestConnection: vi.fn().mockResolvedValue(connection),
+    });
+    await source.open();
+    await vi.advanceTimersByTimeAsync(0);
+    if (!peer?.control) throw new Error("control channel was not created");
+    const control = peer.control;
+
+    control.open();
+    expect(control.send).not.toHaveBeenCalled();
+
+    peer.connectionState = "connected";
+    peer.dispatchEvent(new Event("connectionstatechange"));
+
+    const jpeg = new FakeChannel("jpeg");
+    peer.dispatchEvent(
+      Object.assign(new Event("datachannel"), { channel: jpeg }),
+    );
+    jpeg.open();
+    expect(control.send).toHaveBeenCalledWith("BURST:1:20:200");
+
+    await vi.advanceTimersByTimeAsync(3_000);
+    expect(control.send).toHaveBeenCalledWith("PING");
+
+    control.dispatchEvent(
+      new MessageEvent("message", { data: "END:1:20:1:20" }),
+    );
+    expect(control.send).toHaveBeenCalledWith("BURST:2:20:200");
+
+    source.close();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+});

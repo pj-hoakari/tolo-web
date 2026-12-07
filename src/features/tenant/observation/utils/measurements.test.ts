@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   buildWindowMeasurements,
-  mapLinesToObservationPoint,
   mapLinesToObservationPoints,
 } from "./measurements";
 
@@ -122,21 +121,5 @@ describe("mapLinesToObservationPoints", () => {
         new Set(["0000000000000001"]),
       ),
     ).toEqual(new Map([["a", "0000000000000001"]]));
-  });
-});
-
-describe("mapLinesToObservationPoint", () => {
-  it("maps every line of a camera to the camera's linked observation point", () => {
-    expect(
-      mapLinesToObservationPoint(
-        [line("a", "entrance"), line("b", "")],
-        "0000000000000001",
-      ),
-    ).toEqual(
-      new Map([
-        ["a", "0000000000000001"],
-        ["b", "0000000000000001"],
-      ]),
-    );
   });
 });

@@ -21,6 +21,16 @@ import {
   createFirestoreSignalingChannel,
 } from "@/features/tenant/webrtc/utils/signalingChannel";
 import type { CameraConnection } from "@/server/router";
+import {
+  ESP_BURST_END_TIMEOUT_MS,
+  ESP_BURST_FRAME_COUNT,
+  ESP_BURST_INTERVAL_MS,
+  ESP_BURST_PING_INTERVAL_MS,
+  formatEspBurstPing,
+  formatEspBurstRequest,
+  formatEspFrameAck,
+  parseEspBurstEnd,
+} from "./espBurstProtocol";
 import type { CrowdVideoSource, VideoSourceDescriptor } from "./videoSource";
 
 export type EspCameraSourceOptions = {
@@ -191,10 +201,15 @@ class EspCameraLink {
     let pc: RTCPeerConnection | null = null;
     let unsubscribe: (() => void) | null = null;
     let jpegChannel: RTCDataChannel | null = null;
+    let controlChannel: RTCDataChannel | null = null;
     let answerTimer: ReturnType<typeof setTimeout> | null = null;
     let connectTimer: ReturnType<typeof setTimeout> | null = null;
     let frameTimer: ReturnType<typeof setInterval> | null = null;
     let disconnectedTimer: ReturnType<typeof setTimeout> | null = null;
+    let pingTimer: ReturnType<typeof setInterval> | null = null;
+    let burstTimer: ReturnType<typeof setTimeout> | null = null;
+    let burstId = 0;
+    let burstActive = false;
     let sessionActive = true;
     let lastFrameAt = performance.now();
     let decoding = false;
@@ -213,12 +228,19 @@ class EspCameraLink {
       if (connectTimer !== null) clearTimeout(connectTimer);
       if (frameTimer !== null) clearInterval(frameTimer);
       if (disconnectedTimer !== null) clearTimeout(disconnectedTimer);
+      if (pingTimer !== null) clearInterval(pingTimer);
+      if (burstTimer !== null) clearTimeout(burstTimer);
       answerTimer = null;
       connectTimer = null;
       frameTimer = null;
       disconnectedTimer = null;
+      pingTimer = null;
+      burstTimer = null;
+      burstActive = false;
       unsubscribe?.();
       unsubscribe = null;
+      controlChannel?.close();
+      controlChannel = null;
       jpegChannel?.close();
       jpegChannel = null;
       pc?.close();
@@ -241,6 +263,99 @@ class EspCameraLink {
     };
     cancel = () => finish(false);
     this.closeCurrent = cancel;
+
+    const sendControl = (message: string): boolean => {
+      if (!sessionActive || controlChannel?.readyState !== "open") {
+        return false;
+      }
+      try {
+        controlChannel.send(message);
+        return true;
+      } catch (error) {
+        console.warn(
+          "[esp-camera] control チャネルへ送信できませんでした",
+          error,
+        );
+        return false;
+      }
+    };
+
+    const requestBurst = (): void => {
+      if (!sessionActive || burstActive) {
+        return;
+      }
+      if (jpegChannel?.readyState !== "open") {
+        return;
+      }
+      const nextBurstId = burstId >= 0xffffffff ? 1 : burstId + 1;
+      if (
+        !sendControl(
+          formatEspBurstRequest(
+            nextBurstId,
+            ESP_BURST_FRAME_COUNT,
+            ESP_BURST_INTERVAL_MS,
+          ),
+        )
+      ) {
+        return;
+      }
+      burstId = nextBurstId;
+      burstActive = true;
+      if (burstTimer !== null) {
+        clearTimeout(burstTimer);
+      }
+      burstTimer = setTimeout(() => {
+        burstTimer = null;
+        if (!sessionActive) {
+          return;
+        }
+        // END を取りこぼしても止まらないように、次の依頼を出す。
+        burstActive = false;
+        requestBurst();
+      }, ESP_BURST_END_TIMEOUT_MS);
+    };
+
+    const onControlMessage = (message: string): void => {
+      const end = parseEspBurstEnd(message);
+      if (!end || end.id !== burstId) {
+        return;
+      }
+      if (burstTimer !== null) {
+        clearTimeout(burstTimer);
+        burstTimer = null;
+      }
+      burstActive = false;
+      requestBurst();
+    };
+
+    const startControlChannel = (channel: RTCDataChannel | null): void => {
+      if (!channel) {
+        return;
+      }
+      controlChannel = channel;
+      channel.addEventListener("message", (message) => {
+        if (typeof message.data === "string") {
+          onControlMessage(message.data);
+        }
+      });
+      const startPing = () => {
+        if (!sessionActive) {
+          return;
+        }
+        if (pingTimer !== null) {
+          clearInterval(pingTimer);
+        }
+        pingTimer = setInterval(() => {
+          sendControl(formatEspBurstPing());
+        }, ESP_BURST_PING_INTERVAL_MS);
+        requestBurst();
+      };
+      if (channel.readyState === "open") {
+        startPing();
+      } else {
+        channel.addEventListener("open", startPing);
+      }
+    };
 
     const draw = async (frame: AssembledJpeg): Promise<void> => {
       if (!sessionActive) {
@@ -267,7 +382,7 @@ class EspCameraLink {
           this.lastDecodedFrameAt = performance.now();
           lastFrameAt = this.lastDecodedFrameAt;
           if (jpegChannel?.readyState === "open") {
-            jpegChannel.send(`ACK:${frame.id}`);
+            jpegChannel.send(formatEspFrameAck(frame.id));
           }
         } finally {
           bitmap.close();
@@ -318,8 +433,8 @@ class EspCameraLink {
       pc = peer;
       const assembler = new JpegAssembler();
 
-      // SCTP を交渉するためのダミーチャネル。ESP は接続後に `jpeg` を作る。
-      peer.createDataChannel("control");
+      // SCTP を交渉し、バースト依頼を送る `control`。ESP は接続後に `jpeg` を作る。
+      startControlChannel(peer.createDataChannel("control"));
 
       peer.addEventListener("datachannel", (event) => {
         const incoming = event.channel;
@@ -328,6 +443,12 @@ class EspCameraLink {
         }
         incoming.binaryType = "arraybuffer";
         jpegChannel = incoming;
+        const startBurst = () => requestBurst();
+        if (incoming.readyState === "open") {
+          startBurst();
+        } else {
+          incoming.addEventListener("open", startBurst);
+        }
         incoming.addEventListener("message", (message) => {
           if (!sessionActive || !(message.data instanceof ArrayBuffer)) {
             return;

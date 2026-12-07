@@ -419,7 +419,7 @@
       "unregister": "Dar de baja",
       "unregisterLabel": "Dar de baja «{name}»",
       "cameraBadge": "Camera",
-      "linkedPoint": "Linked point: {name}",
+      "linkedPage": "Página vinculada: {name}",
       "provision": "Provision",
       "provisionLabel": "Provision “{name}”",
       "authorizeConnection": "Authorize observation page connection",
@@ -465,10 +465,10 @@
         "observation_page": "Observation page",
         "camera": "Camera"
       },
-      "cameraPointLabel": "Linked observation point",
-      "cameraPointDescription": "Choose the camera-method observation point for this camera",
-      "cameraPointPlaceholder": "Select an observation point",
-      "noCameraPoints": "No hay ningún punto de observación disponible. Primero añade un punto de observación en una página de observación.",
+      "cameraPageLabel": "Página de observación vinculada",
+      "cameraPageDescription": "Elige la página de observación que usa esta cámara",
+      "cameraPagePlaceholder": "Selecciona una página de observación",
+      "noObservationPages": "No hay ninguna página de observación disponible. Primero registra una página de observación.",
       "cameraRegistered": "Registered “{name}” as a camera. Open provisioning and write the settings to the device.",
       "edgeDeviceIdLabel": "Edge device ID",
       "openProvisioning": "Open provisioning",
@@ -603,6 +603,16 @@
     },
     "cameraSelector": {
       "label": "Cámara"
+    },
+    "cameraSource": {
+      "label": "Fuente de vídeo",
+      "esp": "Cámara ESP",
+      "local": "Cámara de este PC",
+      "espAvailable": "Usar la cámara ESP vinculada",
+      "localAvailable": "Usar la cámara de este dispositivo",
+      "espUnavailable": "No hay ninguna cámara ESP vinculada",
+      "localUnavailable": "La cámara de este PC no se puede usar porque hay una cámara ESP vinculada",
+      "loading": "Comprobando la fuente de vídeo…"
     },
     "status": {
       "detection": "Estado de detección: {status}",

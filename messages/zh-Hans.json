@@ -419,7 +419,7 @@
       "unregister": "取消注册",
       "unregisterLabel": "取消注册“{name}”",
       "cameraBadge": "Camera",
-      "linkedPoint": "Linked point: {name}",
+      "linkedPage": "关联页面: {name}",
       "provision": "Provision",
       "provisionLabel": "Provision “{name}”",
       "authorizeConnection": "Authorize observation page connection",
@@ -465,10 +465,10 @@
         "observation_page": "Observation page",
         "camera": "Camera"
       },
-      "cameraPointLabel": "Linked observation point",
-      "cameraPointDescription": "Choose the camera-method observation point for this camera",
-      "cameraPointPlaceholder": "Select an observation point",
-      "noCameraPoints": "没有可关联的观测点。请先在观测页面添加观测点。",
+      "cameraPageLabel": "关联的观测页面",
+      "cameraPageDescription": "选择使用此摄像头的观测页面",
+      "cameraPagePlaceholder": "选择观测页面",
+      "noObservationPages": "没有可关联的观测页面。请先注册观测页面。",
       "cameraRegistered": "Registered “{name}” as a camera. Open provisioning and write the settings to the device.",
       "edgeDeviceIdLabel": "Edge device ID",
       "openProvisioning": "Open provisioning",
@@ -603,6 +603,16 @@
     },
     "cameraSelector": {
       "label": "摄像头"
+    },
+    "cameraSource": {
+      "label": "视频来源",
+      "esp": "ESP 摄像头",
+      "local": "此 PC 的摄像头",
+      "espAvailable": "使用已关联的 ESP 摄像头",
+      "localAvailable": "使用此设备的摄像头",
+      "espUnavailable": "未关联 ESP 摄像头",
+      "localUnavailable": "已关联 ESP 摄像头，因此无法使用此 PC 的摄像头",
+      "loading": "正在检查视频来源…"
     },
     "status": {
       "detection": "检测状态：{status}",

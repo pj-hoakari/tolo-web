@@ -10,13 +10,13 @@ it("resolves the vendored observation schema with device kinds and camera links"
   const device = create(EdgeDeviceSchema, {
     kind: EdgeDeviceKind.OBSERVATION_PAGE,
     cameraLinks: [
-      { cameraEdgeDeviceId: "camera", observationPointId: "point" },
+      { cameraEdgeDeviceId: "camera", observationPageEdgeDeviceId: "page" },
     ],
   });
   expect(toJson(EdgeDeviceSchema, device)).toMatchObject({
     kind: "EDGE_DEVICE_KIND_OBSERVATION_PAGE",
     cameraLinks: [
-      { cameraEdgeDeviceId: "camera", observationPointId: "point" },
+      { cameraEdgeDeviceId: "camera", observationPageEdgeDeviceId: "page" },
     ],
   });
   expect(EdgeDeviceKind.CAMERA).toBe(2);

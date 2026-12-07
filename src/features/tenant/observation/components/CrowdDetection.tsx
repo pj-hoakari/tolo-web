@@ -6,6 +6,7 @@ import { useStore } from "zustand";
 import { useStaffStorageScope } from "@/components/pwa/staff-storage-provider";
 import { Button } from "@/components/ui/button";
 import { Tab, TabList, Tabs } from "@/components/ui/tabs";
+import { Toggle, ToggleButtonGroup } from "@/components/ui/toggle";
 import { DetectionLineCreationModeToggle } from "@/features/tenant/detection/components/DetectionLineActions";
 import {
   createDetectionStores,
@@ -69,7 +70,7 @@ export type CrowdDetectionProps = {
   requestedCameraId?: string;
 };
 
-type SourceMode = "auto" | "esp" | "dev";
+type SourceMode = "esp" | "local";
 
 export function CrowdDetection({
   canReport,
@@ -86,6 +87,7 @@ export function CrowdDetection({
 
   const {
     cameras,
+    hasLinkedCameras,
     initialCameraId,
     status: camerasStatus,
     cameraConnectionError: cameraListConnectionError,
@@ -96,29 +98,23 @@ export function CrowdDetection({
     requestedCameraId,
   });
 
-  const [sourceMode, setSourceMode] = useState<SourceMode>("auto");
   const [devSourceFactory, setDevSourceFactory] =
     useState<CrowdVideoSourceFactory>(() => createCameraVideoSource);
 
-  const effectiveMode: "esp" | "dev" =
-    sourceMode === "dev"
-      ? "dev"
-      : sourceMode === "esp" && cameras.length > 0
-        ? "esp"
-        : cameras.length > 0
-          ? "esp"
-          : "dev";
+  const effectiveMode: SourceMode | null =
+    camerasStatus === "ready" ? (hasLinkedCameras ? "esp" : "local") : null;
   const cameraListFailed =
-    sourceMode !== "dev" &&
-    (camerasStatus === "error" ||
-      (cameras.length === 0 && cameraListConnectionError !== null));
+    camerasStatus === "error" ||
+    (hasLinkedCameras &&
+      cameras.length === 0 &&
+      cameraListConnectionError !== null);
 
   const sourceErrorRef = useRef<(key: string, cause: unknown) => void>(
     () => {},
   );
   const sourceSpecs = useMemo<CameraSourceSpec[]>(() => {
-    if (cameraListFailed) return [];
-    if (effectiveMode === "dev") {
+    if (cameraListFailed || effectiveMode === null) return [];
+    if (effectiveMode === "local") {
       return [
         { cameraEdgeId: LOCAL_SOURCE_KEY, createSource: devSourceFactory },
       ];
@@ -318,9 +314,6 @@ export function CrowdDetection({
       return undefined;
     }
     return cameras.flatMap((camera) => {
-      if (!camera.observationPointId) {
-        return [];
-      }
       const cameraResultStore = cameraResultStores.get(camera.edgeDeviceId);
       const cameraSettingsStore = cameraSettingsStores.get(camera.edgeDeviceId);
       if (!cameraResultStore || !cameraSettingsStore) {
@@ -329,7 +322,6 @@ export function CrowdDetection({
       return [
         {
           key: camera.edgeDeviceId,
-          observationPointId: camera.observationPointId,
           settingsStore: cameraSettingsStore,
           resultStore: cameraResultStore,
         },
@@ -365,27 +357,25 @@ export function CrowdDetection({
   const { points: loadedPoints, add: addObservationPoint } = observationPoints;
   const lineObservationPoints = useMemo(
     () =>
-      effectiveMode !== "esp" && loadedPoints
+      loadedPoints
         ? { points: loadedPoints, add: addObservationPoint }
         : undefined,
-    [effectiveMode, loadedPoints, addObservationPoint],
+    [loadedPoints, addObservationPoint],
   );
 
-  const localCountingLines = useStore(settingsStore, selectCountingLines);
-  const unlinkedTargets =
-    effectiveMode === "esp"
-      ? cameras
-          .filter((camera) => !camera.observationPointId)
-          .map((camera) => camera.name || camera.edgeDeviceId)
-      : knownPointIds
-        ? localCountingLines
-            .filter(
-              (line) =>
-                line.observationPointId === null ||
-                !knownPointIds.has(line.observationPointId),
-            )
-            .map((line) => line.name || line.id)
-        : [];
+  const selectedCountingLines = useStore(
+    selectedSettingsStore,
+    selectCountingLines,
+  );
+  const unlinkedTargets = knownPointIds
+    ? selectedCountingLines
+        .filter(
+          (line) =>
+            line.observationPointId === null ||
+            !knownPointIds.has(line.observationPointId),
+        )
+        .map((line) => line.name || line.id)
+    : [];
 
   const handleCameraPhase = useCallback(
     (key: string, phase: CameraCyclePhase, cause?: unknown) => {
@@ -437,7 +427,7 @@ export function CrowdDetection({
     videoRef,
     overlayCanvasRef,
     lineCanvasRef,
-    status: effectiveMode === "dev" ? status : "idle",
+    status: effectiveMode === "local" ? status : "idle",
     settingsStore: selectedSettingsStore,
     viewStateStore: selectedViewStateStore,
     resultStore,
@@ -448,10 +438,13 @@ export function CrowdDetection({
       handleCameraPhase(selectedKey ?? LOCAL_SOURCE_KEY, "error", cause),
   });
 
-  const handleSourceChange = useCallback((factory: CrowdVideoSourceFactory) => {
-    setDevSourceFactory(() => factory);
-    setSourceMode("dev");
-  }, []);
+  const handleSourceChange = useCallback(
+    (factory: CrowdVideoSourceFactory) => {
+      if (hasLinkedCameras) return;
+      setDevSourceFactory(() => factory);
+    },
+    [hasLinkedCameras],
+  );
 
   const cameraErrors =
     effectiveMode === "esp"
@@ -516,13 +509,16 @@ export function CrowdDetection({
           status={status}
           onSourceChange={handleSourceChange}
           espEdgeId={cameras[0]?.edgeDeviceId}
-          onEspSelect={
-            cameras.length > 0 ? () => setSourceMode("esp") : undefined
-          }
+          localSourcesDisabled={hasLinkedCameras}
         />
       )}
+      <CameraSourceSelector
+        mode={effectiveMode}
+        loading={camerasStatus === "loading"}
+        failed={cameraListFailed}
+      />
       {!cameraListFailed &&
-        (effectiveMode === "dev" ? (
+        (effectiveMode === "local" ? (
           <CrowdDetectionControls
             status={status}
             onStart={start}
@@ -618,6 +614,72 @@ export function CrowdDetection({
         observationPoints={lineObservationPoints}
       />
       <BroadcastIndicator active={active} edgeId={edgeId} />
+    </div>
+  );
+}
+
+function CameraSourceSelector({
+  mode,
+  loading,
+  failed,
+}: {
+  mode: SourceMode | null;
+  loading: boolean;
+  failed: boolean;
+}) {
+  const t = useTranslations("Observation.cameraSource");
+  const description = loading
+    ? t("loading")
+    : mode === "esp"
+      ? t("espAvailable")
+      : mode === "local"
+        ? t("localAvailable")
+        : null;
+
+  return (
+    <div className="flex w-full max-w-3xl flex-col gap-2 px-4 sm:px-0">
+      <span className="text-sm font-medium">{t("label")}</span>
+      <ToggleButtonGroup
+        aria-label={t("label")}
+        selectionMode="single"
+        selectedKeys={mode ? [mode] : []}
+        onSelectionChange={() => {}}
+        className="w-full justify-start"
+      >
+        <Toggle
+          id="esp"
+          aria-label={t("esp")}
+          isDisabled={mode !== "esp"}
+          className="flex-1 justify-start"
+        >
+          <span className="flex flex-col items-start gap-0.5">
+            <span>{t("esp")}</span>
+            {!loading && !failed && mode !== "esp" && (
+              <span className="text-xs font-normal text-muted-foreground">
+                {t("espUnavailable")}
+              </span>
+            )}
+          </span>
+        </Toggle>
+        <Toggle
+          id="local"
+          aria-label={t("local")}
+          isDisabled={mode !== "local"}
+          className="flex-1 justify-start"
+        >
+          <span className="flex flex-col items-start gap-0.5">
+            <span>{t("local")}</span>
+            {!loading && !failed && mode === "esp" && (
+              <span className="text-xs font-normal text-muted-foreground">
+                {t("localUnavailable")}
+              </span>
+            )}
+          </span>
+        </Toggle>
+      </ToggleButtonGroup>
+      {!failed && description && (
+        <p className="text-sm text-muted-foreground">{description}</p>
+      )}
     </div>
   );
 }
