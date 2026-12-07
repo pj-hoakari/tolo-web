@@ -207,8 +207,8 @@ importers:
         specifier: ^1.14.6
         version: 1.17.3(@opentelemetry/api@1.10.0)(ws@8.23.1)
       '@pj-hoakari/tolo-edge-bridge-client-es':
-        specifier: 0.6.1
-        version: 0.6.1(@connectrpc/connect@2.3.0(@bufbuild/protobuf@2.17.0))
+        specifier: 0.6.2
+        version: 0.6.2(@connectrpc/connect@2.3.0(@bufbuild/protobuf@2.17.0))
       '@pj-hoakari/tolo-graph-authoring-client-es':
         specifier: 0.6.2
         version: 0.6.2(@connectrpc/connect@2.3.0(@bufbuild/protobuf@2.17.0))
@@ -2124,8 +2124,8 @@ packages:
     resolution: {integrity: sha512-7FNeNl8NCE7aINx7WXiKQrPYZWC/hvrTsmk6zmxbI7LTXE7hVek/n8AfVgpe2y82zl3w0HvCHN0bVKMBoJcC0w==}
     engines: {node: '>= 10.0.0'}
 
-  '@pj-hoakari/tolo-edge-bridge-client-es@0.6.1':
-    resolution: {integrity: sha512-VAuHKq4jP+5x4/fzxVwJrHEcvxubioFRdzPWgFO6egTJzY/RP0X01558XTZTOUTqLkOFLS31NjRbIOds1PFjMA==, tarball: https://npm.pkg.github.com/download/@pj-hoakari/tolo-edge-bridge-client-es/0.6.1/e8be061282c6edbcbaaf874dc4ef90afd9a2d5b8}
+  '@pj-hoakari/tolo-edge-bridge-client-es@0.6.2':
+    resolution: {integrity: sha512-IP6Cywj7eaKHOwOzzWQB1pdDcQQmrHPPMKvztqwQqAAq5aK/yQBa13HG2Sx9gbbdvArP2LUVfQF4wzFBZZA+og==, tarball: https://npm.pkg.github.com/download/@pj-hoakari/tolo-edge-bridge-client-es/0.6.2/b81d87c463323f67cc1e5c744f34d3ccf7a7a2c4}
     peerDependencies:
       '@connectrpc/connect': ^2.1.1
 
@@ -7504,7 +7504,7 @@ snapshots:
       '@parcel/watcher-win32-arm64': 2.6.0
       '@parcel/watcher-win32-x64': 2.6.0
 
-  '@pj-hoakari/tolo-edge-bridge-client-es@0.6.1(@connectrpc/connect@2.3.0(@bufbuild/protobuf@2.17.0))':
+  '@pj-hoakari/tolo-edge-bridge-client-es@0.6.2(@connectrpc/connect@2.3.0(@bufbuild/protobuf@2.17.0))':
     dependencies:
       '@bufbuild/protobuf': 2.17.0
       '@connectrpc/connect': 2.3.0(@bufbuild/protobuf@2.17.0)
