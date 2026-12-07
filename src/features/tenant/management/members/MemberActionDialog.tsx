@@ -2,16 +2,15 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
 import {
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogOverlay,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+  AlertDialog,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
+import { DialogTrigger } from "@/components/ui/dialog";
 import { errorMessageKey } from "@/lib/errorMessageKey";
 import { orpc } from "@/lib/orpc";
 import { MEMBER_ERROR_MESSAGES } from "./errorMessages";
@@ -71,46 +70,42 @@ export function MemberActionDialog({
       <Button variant="outline" size="sm">
         {t(`actions.${action}.button`)}
       </Button>
-      <DialogOverlay isDismissable={!submitting}>
-        <DialogContent role="alertdialog" closeButton={false}>
-          {({ close }) => (
-            <>
-              <DialogHeader>
-                <DialogTitle>{t(`actions.${action}.title`)}</DialogTitle>
-                <DialogDescription>
-                  {t(`actions.${action}.description`, {
-                    name: member.displayName,
-                    joinedAt: member.joinedAt
-                      ? formatDateTime(member.joinedAt, locale)
-                      : t("members.joinedAtUnknown"),
-                  })}
-                </DialogDescription>
-              </DialogHeader>
-              {error && (
-                <p role="alert" className="text-sm text-destructive">
-                  {error}
-                </p>
-              )}
-              <DialogFooter>
-                <Button
-                  variant="outline"
-                  onPress={close}
-                  isDisabled={submitting}
-                >
-                  {t("actions.cancel")}
-                </Button>
-                <Button
-                  variant={action === "remove" ? "destructive" : "default"}
-                  onPress={() => run(close)}
-                  isDisabled={submitting}
-                >
-                  {t(`actions.${action}.confirm`)}
-                </Button>
-              </DialogFooter>
-            </>
-          )}
-        </DialogContent>
-      </DialogOverlay>
+      <AlertDialog isDismissable={!submitting}>
+        {({ close }) => (
+          <>
+            <AlertDialogHeader>
+              <AlertDialogTitle>
+                {t(`actions.${action}.title`)}
+              </AlertDialogTitle>
+              <AlertDialogDescription>
+                {t(`actions.${action}.description`, {
+                  name: member.displayName,
+                  joinedAt: member.joinedAt
+                    ? formatDateTime(member.joinedAt, locale)
+                    : t("members.joinedAtUnknown"),
+                })}
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            {error && (
+              <p role="alert" className="text-sm text-destructive">
+                {error}
+              </p>
+            )}
+            <AlertDialogFooter>
+              <Button variant="outline" onPress={close} isDisabled={submitting}>
+                {t("actions.cancel")}
+              </Button>
+              <Button
+                variant={action === "remove" ? "destructive" : "default"}
+                onPress={() => run(close)}
+                isDisabled={submitting}
+              >
+                {t(`actions.${action}.confirm`)}
+              </Button>
+            </AlertDialogFooter>
+          </>
+        )}
+      </AlertDialog>
     </DialogTrigger>
   );
 }

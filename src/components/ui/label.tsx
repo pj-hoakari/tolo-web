@@ -1,29 +1,31 @@
 "use client";
 
-import { cva } from "class-variance-authority";
+import { cn } from "cn";
 import {
-  Label as AriaLabel,
-  type LabelProps as AriaLabelProps,
+  LabelContext,
+  Label as LabelPrimitive,
+  type LabelProps,
 } from "react-aria-components";
 
-import { cn } from "@/lib/utils";
-
-const labelVariants = cva([
-  "text-sm leading-none font-medium",
-  /* Disabled */
-  "disabled:cursor-not-allowed disabled:opacity-70",
-  /* Invalid */
-  "group-invalid:text-destructive",
-]);
-
-function Label({ className, ...props }: AriaLabelProps) {
-  return (
-    <AriaLabel
+function Label({ className, htmlFor, slot, ...props }: LabelProps) {
+  const label = (
+    <LabelPrimitive
       data-slot="label"
-      className={cn(labelVariants(), className)}
+      className={cn(
+        "flex items-center gap-2 text-sm leading-none font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 peer-data-disabled:opacity-50",
+        className,
+      )}
       {...props}
+      htmlFor={htmlFor}
+      slot={slot}
     />
   );
+
+  if (htmlFor && slot === undefined) {
+    return <LabelContext.Provider value={null}>{label}</LabelContext.Provider>;
+  }
+
+  return label;
 }
 
-export { Label, labelVariants };
+export { Label };

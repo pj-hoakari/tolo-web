@@ -12,11 +12,7 @@ import {
   useState,
 } from "react";
 import { Button } from "@/components/ui/button";
-import {
-  DialogContent,
-  DialogOverlay,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogTitle } from "@/components/ui/dialog";
 import { FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -214,77 +210,72 @@ export function ObservationSoftLock({
       </div>
 
       {blocksOperation && (
-        <DialogOverlay
+        <Dialog
           isOpen
           isDismissable={false}
           isKeyboardDismissDisabled
-          className="z-[60] bg-background/90 backdrop-blur-sm"
+          overlayClassName="z-[60] bg-background/90 backdrop-blur-sm"
+          showCloseButton={false}
+          className="w-[calc(100%-2rem)] max-w-sm rounded-md border-border p-5 md:w-[calc(100%-2rem)]"
         >
-          <DialogContent
-            closeButton={false}
-            className="w-[calc(100%-2rem)] max-w-sm rounded-md border-border p-5 md:w-[calc(100%-2rem)]"
-          >
-            {notice}
-            <form onSubmit={handleSubmit}>
-              <div className="mb-4 flex items-start gap-3">
-                <div className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-md bg-muted">
-                  <ShieldCheck className="size-5" aria-hidden="true" />
-                </div>
-                <div>
-                  <DialogTitle className="text-lg leading-normal font-bold tracking-normal">
-                    {needsSetup ? t("setupTitle") : t("lockedTitle")}
-                  </DialogTitle>
-                  <p className="text-sm text-muted-foreground">
-                    {needsSetup
-                      ? t("setupDescription")
-                      : t("lockedDescription")}
-                  </p>
-                </div>
+          {notice}
+          <form onSubmit={handleSubmit}>
+            <div className="mb-4 flex items-start gap-3">
+              <div className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-md bg-muted">
+                <ShieldCheck className="size-5" aria-hidden="true" />
               </div>
+              <div>
+                <DialogTitle className="text-lg leading-normal font-bold tracking-normal">
+                  {needsSetup ? t("setupTitle") : t("lockedTitle")}
+                </DialogTitle>
+                <p className="text-sm text-muted-foreground">
+                  {needsSetup ? t("setupDescription") : t("lockedDescription")}
+                </p>
+              </div>
+            </div>
 
-              <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-3">
+              <TextField
+                className="flex flex-col gap-2"
+                value={unlockCode}
+                onChange={setUnlockCode}
+                isInvalid={error !== null}
+              >
+                <Label>{t("codeLabel")}</Label>
+                <Input
+                  type="password"
+                  autoComplete={
+                    needsSetup ? "new-password" : "current-password" // gitleaks:allow
+                  }
+                  autoFocus
+                />
+                {/* FieldError は TextField のコンテキスト内でしか描画されないため、
+                    解除コード入力に関するエラーはこのフィールドにまとめて出す */}
+                <FieldError>{error}</FieldError>
+              </TextField>
+
+              {needsSetup && (
                 <TextField
                   className="flex flex-col gap-2"
-                  value={unlockCode}
-                  onChange={setUnlockCode}
+                  value={unlockCodeConfirmation}
+                  onChange={setUnlockCodeConfirmation}
                   isInvalid={error !== null}
                 >
-                  <Label>{t("codeLabel")}</Label>
-                  <Input
-                    type="password"
-                    autoComplete={
-                      needsSetup ? "new-password" : "current-password"
-                    }
-                    autoFocus
-                  />
-                  {/* FieldError は TextField のコンテキスト内でしか描画されないため、
-                    解除コード入力に関するエラーはこのフィールドにまとめて出す */}
-                  <FieldError>{error}</FieldError>
+                  <Label>{t("codeConfirmationLabel")}</Label>
+                  <Input type="password" autoComplete="new-password" />
                 </TextField>
+              )}
 
-                {needsSetup && (
-                  <TextField
-                    className="flex flex-col gap-2"
-                    value={unlockCodeConfirmation}
-                    onChange={setUnlockCodeConfirmation}
-                    isInvalid={error !== null}
-                  >
-                    <Label>{t("codeConfirmationLabel")}</Label>
-                    <Input type="password" autoComplete="new-password" />
-                  </TextField>
-                )}
-
-                <Button
-                  type="button"
-                  onPress={() => void unlock()}
-                  isDisabled={busy || !loaded}
-                >
-                  {needsSetup ? t("submitSetup") : t("submitUnlock")}
-                </Button>
-              </div>
-            </form>
-          </DialogContent>
-        </DialogOverlay>
+              <Button
+                type="button"
+                onPress={() => void unlock()}
+                isDisabled={busy || !loaded}
+              >
+                {needsSetup ? t("submitSetup") : t("submitUnlock")}
+              </Button>
+            </div>
+          </form>
+        </Dialog>
       )}
     </LockContext.Provider>
   );

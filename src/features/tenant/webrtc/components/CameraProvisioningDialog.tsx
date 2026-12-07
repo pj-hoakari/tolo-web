@@ -2,13 +2,12 @@
 
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Button, type ButtonProps } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import {
-  DialogContent,
+  Dialog,
   DialogDescription,
   DialogFooter,
   DialogHeader,
-  DialogOverlay,
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
@@ -97,8 +96,8 @@ type Props = {
   timeoutMs?: number;
   triggerLabel?: string;
   triggerAriaLabel?: string;
-  triggerVariant?: ButtonProps["variant"];
-  triggerSize?: ButtonProps["size"];
+  triggerVariant?: React.ComponentProps<typeof Button>["variant"];
+  triggerSize?: React.ComponentProps<typeof Button>["size"];
   reapproval?: boolean;
 };
 
@@ -523,181 +522,171 @@ export function CameraProvisioningDialog({
       >
         {triggerLabel ?? t("trigger")}
       </Button>
-      <DialogOverlay>
-        <DialogContent>
-          {({ close }) => (
-            <>
-              <DialogHeader>
-                <DialogTitle>{t("title")}</DialogTitle>
-                <DialogDescription>
-                  {reapproval
-                    ? t("reapprovalDescription", {
-                        name: edgeName,
-                        id: edgeDeviceId,
-                      })
-                    : t("description", { name: edgeName, id: edgeDeviceId })}
-                </DialogDescription>
-              </DialogHeader>
+      <Dialog>
+        {({ close }) => (
+          <>
+            <DialogHeader>
+              <DialogTitle>{t("title")}</DialogTitle>
+              <DialogDescription>
+                {reapproval
+                  ? t("reapprovalDescription", {
+                      name: edgeName,
+                      id: edgeDeviceId,
+                    })
+                  : t("description", { name: edgeName, id: edgeDeviceId })}
+              </DialogDescription>
+            </DialogHeader>
 
-              {reapproval && (
-                <p
-                  role="status"
-                  className="rounded-md border p-3 text-sm text-muted-foreground"
-                >
-                  {t("reapprovalNotice")}
-                </p>
-              )}
+            {reapproval && (
+              <p
+                role="status"
+                className="rounded-md border p-3 text-sm text-muted-foreground"
+              >
+                {t("reapprovalNotice")}
+              </p>
+            )}
 
-              {availability === "unsupported" && (
-                <p role="alert" className="text-sm text-destructive">
-                  {t("unsupported")}
-                </p>
-              )}
-              {availability === "insecure" && (
-                <p role="alert" className="text-sm text-destructive">
-                  {t("insecure")}
-                </p>
-              )}
+            {availability === "unsupported" && (
+              <p role="alert" className="text-sm text-destructive">
+                {t("unsupported")}
+              </p>
+            )}
+            {availability === "insecure" && (
+              <p role="alert" className="text-sm text-destructive">
+                {t("insecure")}
+              </p>
+            )}
 
-              {availability !== "unsupported" &&
-                availability !== "insecure" && (
+            {availability !== "unsupported" && availability !== "insecure" && (
+              <>
+                {!reapproval && (
                   <>
-                    {!reapproval && (
-                      <>
-                        <FormTextField
-                          label={t("wifiSsidLabel")}
-                          value={wifiSsid}
-                          onChange={setWifiSsid}
-                          isDisabled={state.kind !== "idle"}
-                          autoComplete="off"
-                        />
-                        <FormTextField
-                          label={t("wifiPasswordLabel")}
-                          description={t("wifiPasswordDescription")}
-                          value={wifiPassword}
-                          onChange={setWifiPassword}
-                          type="password"
-                          isDisabled={state.kind !== "idle"}
-                          autoComplete="new-password"
-                        />
-                      </>
-                    )}
-
-                    {running && (
-                      <p
-                        role="status"
-                        className="text-sm text-muted-foreground"
-                      >
-                        {t(`steps.${state.step}`)}
-                      </p>
-                    )}
-
-                    {userCode && (
-                      <div className="flex flex-col gap-1 rounded-md border p-3">
-                        {state.kind === "confirm" && (
-                          <p className="text-sm">
-                            {t("confirmAuthorization", { name: edgeName })}
-                          </p>
-                        )}
-                        <span className="text-xs text-muted-foreground">
-                          {t("userCodeLabel")}
-                        </span>
-                        <span className="font-mono text-lg">{userCode}</span>
-                        {verificationUri && (
-                          <span className="text-xs break-all text-muted-foreground">
-                            {t("verificationUri", { uri: verificationUri })}
-                          </span>
-                        )}
-                      </div>
-                    )}
-
-                    {state.kind === "manual" && (
-                      <div className="flex flex-col gap-2 rounded-md border p-3">
-                        <p className="text-sm font-medium">
-                          {t("manualTitle")}
-                        </p>
-                        <p className="text-sm text-muted-foreground">
-                          {t("manualDescription")}
-                        </p>
-                        <FormTextField
-                          label={t("manualLabel")}
-                          value={manualCode}
-                          onChange={setManualCode}
-                          autoComplete="off"
-                        />
-                      </div>
-                    )}
-
-                    {state.kind === "reconnect" && (
-                      <div
-                        role="alert"
-                        className="flex flex-col gap-2 rounded-md border p-3"
-                      >
-                        <p className="text-sm font-medium">
-                          {t("reconnectTitle")}
-                        </p>
-                        <p className="text-sm text-muted-foreground">
-                          {state.message ?? t("reconnectDescription")}
-                        </p>
-                      </div>
-                    )}
-
-                    {state.kind === "complete" && (
-                      <p role="status" className="text-sm">
-                        {t("complete", {
-                          name: edgeName,
-                          userCode: state.userCode,
-                        })}
-                      </p>
-                    )}
-                    {state.kind === "failed" && (
-                      <p role="alert" className="text-sm text-destructive">
-                        {state.message}
-                      </p>
-                    )}
+                    <FormTextField
+                      label={t("wifiSsidLabel")}
+                      value={wifiSsid}
+                      onChange={setWifiSsid}
+                      isDisabled={state.kind !== "idle"}
+                      autoComplete="off"
+                    />
+                    <FormTextField
+                      label={t("wifiPasswordLabel")}
+                      description={t("wifiPasswordDescription")}
+                      value={wifiPassword}
+                      onChange={setWifiPassword}
+                      type="password"
+                      isDisabled={state.kind !== "idle"}
+                      autoComplete="new-password"
+                    />
                   </>
                 )}
 
-              <DialogFooter>
-                <Button variant="outline" onPress={close}>
-                  {t("close")}
-                </Button>
-                {state.kind === "idle" &&
-                  availability !== "unsupported" &&
-                  availability !== "insecure" && (
-                    <Button
-                      onPress={handleStart}
-                      isDisabled={!canStart || cleaningUp}
-                    >
-                      {reapproval ? t("reapprovalStart") : t("start")}
-                    </Button>
-                  )}
+                {running && (
+                  <p role="status" className="text-sm text-muted-foreground">
+                    {t(`steps.${state.step}`)}
+                  </p>
+                )}
+
+                {userCode && (
+                  <div className="flex flex-col gap-1 rounded-md border p-3">
+                    {state.kind === "confirm" && (
+                      <p className="text-sm">
+                        {t("confirmAuthorization", { name: edgeName })}
+                      </p>
+                    )}
+                    <span className="text-xs text-muted-foreground">
+                      {t("userCodeLabel")}
+                    </span>
+                    <span className="font-mono text-lg">{userCode}</span>
+                    {verificationUri && (
+                      <span className="text-xs break-all text-muted-foreground">
+                        {t("verificationUri", { uri: verificationUri })}
+                      </span>
+                    )}
+                  </div>
+                )}
+
                 {state.kind === "manual" && (
-                  <Button
-                    onPress={handleManualApprove}
-                    isDisabled={!manualCode.trim()}
-                  >
-                    {t("manualSubmit")}
-                  </Button>
+                  <div className="flex flex-col gap-2 rounded-md border p-3">
+                    <p className="text-sm font-medium">{t("manualTitle")}</p>
+                    <p className="text-sm text-muted-foreground">
+                      {t("manualDescription")}
+                    </p>
+                    <FormTextField
+                      label={t("manualLabel")}
+                      value={manualCode}
+                      onChange={setManualCode}
+                      autoComplete="off"
+                    />
+                  </div>
                 )}
-                {state.kind === "confirm" && (
-                  <Button onPress={handleManualApprove}>
-                    {t("manualSubmit")}
-                  </Button>
-                )}
+
                 {state.kind === "reconnect" && (
-                  <Button onPress={handleReconnectPort}>
-                    {t("reconnectPort")}
-                  </Button>
+                  <div
+                    role="alert"
+                    className="flex flex-col gap-2 rounded-md border p-3"
+                  >
+                    <p className="text-sm font-medium">{t("reconnectTitle")}</p>
+                    <p className="text-sm text-muted-foreground">
+                      {state.message ?? t("reconnectDescription")}
+                    </p>
+                  </div>
+                )}
+
+                {state.kind === "complete" && (
+                  <p role="status" className="text-sm">
+                    {t("complete", {
+                      name: edgeName,
+                      userCode: state.userCode,
+                    })}
+                  </p>
                 )}
                 {state.kind === "failed" && (
-                  <Button onPress={handleRetry}>{t("retry")}</Button>
+                  <p role="alert" className="text-sm text-destructive">
+                    {state.message}
+                  </p>
                 )}
-              </DialogFooter>
-            </>
-          )}
-        </DialogContent>
-      </DialogOverlay>
+              </>
+            )}
+
+            <DialogFooter>
+              <Button variant="outline" onPress={close}>
+                {t("close")}
+              </Button>
+              {state.kind === "idle" &&
+                availability !== "unsupported" &&
+                availability !== "insecure" && (
+                  <Button
+                    onPress={handleStart}
+                    isDisabled={!canStart || cleaningUp}
+                  >
+                    {reapproval ? t("reapprovalStart") : t("start")}
+                  </Button>
+                )}
+              {state.kind === "manual" && (
+                <Button
+                  onPress={handleManualApprove}
+                  isDisabled={!manualCode.trim()}
+                >
+                  {t("manualSubmit")}
+                </Button>
+              )}
+              {state.kind === "confirm" && (
+                <Button onPress={handleManualApprove}>
+                  {t("manualSubmit")}
+                </Button>
+              )}
+              {state.kind === "reconnect" && (
+                <Button onPress={handleReconnectPort}>
+                  {t("reconnectPort")}
+                </Button>
+              )}
+              {state.kind === "failed" && (
+                <Button onPress={handleRetry}>{t("retry")}</Button>
+              )}
+            </DialogFooter>
+          </>
+        )}
+      </Dialog>
     </DialogTrigger>
   );
 }

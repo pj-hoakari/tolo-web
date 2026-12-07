@@ -3,8 +3,9 @@
 import { useTranslations } from "next-intl";
 import { type FormEvent, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { FormSelect } from "@/components/ui/form-select";
 import { Link } from "@/components/ui/link";
-import { FormSelect, SelectItem } from "@/components/ui/select";
+import { SelectItem } from "@/components/ui/select";
 import { FormTextField } from "@/components/ui/textfield";
 import { observationPath } from "@/features/tenant/observation/routes";
 import { type ErrorMessageKeys, errorMessageKey } from "@/lib/errorMessageKey";

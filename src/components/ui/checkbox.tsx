@@ -1,68 +1,39 @@
 "use client";
 
-import { Check, Minus } from "lucide-react";
+import { cn } from "cn";
+import { CheckIcon } from "lucide-react";
 import {
-  Checkbox as AriaCheckbox,
-  CheckboxGroup as AriaCheckboxGroup,
-  type CheckboxGroupProps as AriaCheckboxGroupProps,
-  type CheckboxProps as AriaCheckboxProps,
+  Checkbox as CheckboxPrimitive,
+  type CheckboxProps,
   composeRenderProps,
 } from "react-aria-components";
 
-import { cn } from "@/lib/utils";
-
-import { labelVariants } from "./label";
-
-function CheckboxGroup(
-  props: AriaCheckboxGroupProps & React.RefAttributes<HTMLDivElement>,
-) {
-  return <AriaCheckboxGroup data-slot="checkbox-group" {...props} />;
-}
-
-function Checkbox({ className, children, ...props }: AriaCheckboxProps) {
+function Checkbox({ className, children, ...props }: CheckboxProps) {
   return (
-    <AriaCheckbox
+    <CheckboxPrimitive
       data-slot="checkbox"
-      className={composeRenderProps(className, (className) =>
-        cn(
-          "group/checkbox flex items-center gap-x-2",
-          /* Disabled */
-          "disabled:cursor-not-allowed disabled:opacity-70",
-          labelVariants,
-          className,
-        ),
+      className={cn(
+        "peer relative flex size-4 shrink-0 items-center justify-center rounded-[4px] border border-input shadow-xs transition-shadow outline-none group-has-disabled/field:opacity-50 group-has-[:focus-visible]/field-label:ring-0 group-has-[:focus-visible]/field-label:not-data-checked:border-input after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 aria-invalid:aria-checked:border-primary data-focus-visible:border-ring data-focus-visible:ring-3 data-focus-visible:ring-ring/50 data-invalid:border-destructive data-invalid:ring-3 data-invalid:ring-destructive/20 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50 dark:bg-input/30 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 dark:data-invalid:border-destructive/50 dark:data-invalid:ring-destructive/40 data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground group-has-[:focus-visible]/field-label:data-checked:border-primary dark:data-checked:bg-primary data-selected:border-primary data-selected:bg-primary data-selected:text-primary-foreground data-invalid:data-selected:border-primary dark:data-selected:bg-primary",
+        className,
       )}
       {...props}
     >
-      {composeRenderProps(children, (children, renderProps) => (
-        <>
-          <div
-            data-slot="checkbox-indicator"
-            className={cn(
-              "flex size-4 shrink-0 items-center justify-center rounded-sm border border-primary text-current ring-offset-background",
-              /* Focus Visible */
-              "group-focus-visible/checkbox:ring-2 group-focus-visible/checkbox:ring-ring group-focus-visible/checkbox:ring-offset-2 group-focus-visible/checkbox:outline-none",
-              /* Selected */
-              "group-selected/checkbox:bg-primary group-selected/checkbox:text-primary-foreground group-indeterminate/checkbox:bg-primary group-indeterminate/checkbox:text-primary-foreground",
-              /* Disabled */
-              "group-disabled/checkbox:cursor-not-allowed group-disabled/checkbox:opacity-50",
-              /* Invalid */
-              "group-invalid/checkbox:group-selected/checkbox:bg-destructive group-invalid/checkbox:group-selected/checkbox:text-destructive-foreground group-invalid/checkbox:border-destructive",
-              /* Resets */
-              "focus:outline-none focus-visible:outline-none",
-            )}
-          >
-            {renderProps.isIndeterminate ? (
-              <Minus className="size-4" />
-            ) : renderProps.isSelected ? (
-              <Check className="size-4" />
-            ) : null}
-          </div>
-          {children}
-        </>
-      ))}
-    </AriaCheckbox>
+      {composeRenderProps(
+        children,
+        (children, { isSelected, isIndeterminate }) => (
+          <>
+            <span
+              data-slot="checkbox-indicator"
+              className="grid place-content-center text-current transition-none [&>svg]:size-3.5"
+            >
+              {(isSelected || isIndeterminate) && <CheckIcon />}
+            </span>
+            {children}
+          </>
+        ),
+      )}
+    </CheckboxPrimitive>
   );
 }
 
-export { Checkbox, CheckboxGroup };
+export { Checkbox };

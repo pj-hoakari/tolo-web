@@ -4,14 +4,13 @@ import { ChevronDown } from "lucide-react";
 import type * as React from "react";
 import { Button } from "@/components/ui/button";
 import {
-  Menu,
-  MenuHeader,
-  MenuItem,
-  MenuPopover,
-  MenuSection,
-  MenuSeparator,
-  MenuTrigger,
-} from "@/components/ui/menu";
+  DropdownMenu,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 export type HeaderMenuItem = {
   id: string;
@@ -42,7 +41,7 @@ export function HeaderMenu({
     sections[sections.length - 1].items.push(item);
   }
   return (
-    <MenuTrigger>
+    <DropdownMenuTrigger>
       <Button
         variant="outline"
         aria-label={label}
@@ -52,46 +51,43 @@ export function HeaderMenu({
         <span className="hidden min-[1200px]:inline">{label}</span>
         <ChevronDown className="size-3.5 opacity-60" />
       </Button>
-      <MenuPopover placement="bottom end" data-studio-popup>
-        <Menu
-          aria-label={label}
-          className="w-72"
-          disabledKeys={items.filter((m) => m.disabled).map((m) => m.id)}
-          onAction={(key) => items.find((m) => m.id === key)?.run()}
-        >
-          {sections.map((section, i) => [
-            i > 0 && <MenuSeparator key={`separator-${section.items[0].id}`} />,
-            <MenuSection key={`section-${section.items[0].id}`}>
-              {section.title && (
-                <MenuHeader
-                  separator={false}
-                  className="px-2 pt-1 pb-0.5 font-mono text-[10px] font-normal tracking-[0.12em] text-muted-foreground"
-                >
-                  {section.title}
-                </MenuHeader>
-              )}
-              {section.items.map((m) => (
-                <MenuItem
-                  key={m.id}
-                  id={m.id}
-                  textValue={m.label}
-                  className="items-start gap-2.5 py-2 text-xs"
-                >
-                  <m.icon className="mt-0.5 size-4 shrink-0" />
-                  <span className="min-w-0">
-                    <span className="block font-medium">{m.label}</span>
-                    {m.sub && (
-                      <span className="block text-muted-foreground">
-                        {m.sub}
-                      </span>
-                    )}
-                  </span>
-                </MenuItem>
-              ))}
-            </MenuSection>,
-          ])}
-        </Menu>
-      </MenuPopover>
-    </MenuTrigger>
+      <DropdownMenu
+        placement="bottom end"
+        data-studio-popup
+        aria-label={label}
+        disabledKeys={items.filter((m) => m.disabled).map((m) => m.id)}
+        onAction={(key) => items.find((m) => m.id === key)?.run()}
+        className="w-72"
+      >
+        {sections.map((section, i) => [
+          i > 0 && (
+            <DropdownMenuSeparator key={`separator-${section.items[0].id}`} />
+          ),
+          <DropdownMenuGroup key={`section-${section.items[0].id}`}>
+            {section.title && (
+              <DropdownMenuLabel className="px-2 pt-1 pb-0.5 font-mono text-[10px] font-normal tracking-[0.12em] text-muted-foreground">
+                {section.title}
+              </DropdownMenuLabel>
+            )}
+            {section.items.map((m) => (
+              <DropdownMenuItem
+                key={m.id}
+                id={m.id}
+                textValue={m.label}
+                className="items-start gap-2.5 py-2 text-xs"
+              >
+                <m.icon className="mt-0.5 size-4 shrink-0" />
+                <span className="min-w-0">
+                  <span className="block font-medium">{m.label}</span>
+                  {m.sub && (
+                    <span className="block text-muted-foreground">{m.sub}</span>
+                  )}
+                </span>
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuGroup>,
+        ])}
+      </DropdownMenu>
+    </DropdownMenuTrigger>
   );
 }

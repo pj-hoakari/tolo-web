@@ -108,7 +108,7 @@ describe("GraphEdgeContextMenu", () => {
     const deleteItem = screen.getByRole("menuitem", {
       name: "このルートを削除",
     });
-    expect(deleteItem.classList.contains("text-destructive")).toBe(true);
+    expect(deleteItem.getAttribute("data-variant")).toBe("destructive");
     fireEvent.click(deleteItem);
 
     expect(onDelete).toHaveBeenCalledWith("e1");

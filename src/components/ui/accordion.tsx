@@ -1,129 +1,91 @@
 "use client";
 
-import { ChevronDownIcon } from "lucide-react";
-import type React from "react";
-import { useContext } from "react";
+import { cn } from "cn";
+import { ChevronDownIcon, ChevronUpIcon } from "lucide-react";
+import type * as React from "react";
 import {
-  Disclosure as AriaDisclosure,
-  DisclosureGroup as AriaDisclosureGroup,
-  type DisclosureGroupProps as AriaDisclosureGroupProps,
-  DisclosurePanel as AriaDisclosurePanel,
-  type DisclosurePanelProps as AriaDisclosurePanelProps,
-  type DisclosureProps as AriaDisclosureProps,
-  Button,
+  DisclosurePanel as AccordionContentPrimitive,
+  Heading as AccordionHeaderPrimitive,
+  Disclosure as AccordionItemPrimitive,
+  DisclosureGroup as AccordionPrimitive,
+  Button as AccordionTriggerPrimitive,
   type ButtonProps,
-  composeRenderProps,
-  DisclosureGroupStateContext,
-  Heading,
+  type DisclosureGroupProps,
+  type DisclosurePanelProps,
+  type DisclosureProps,
 } from "react-aria-components";
 
-import { cn } from "@/lib/utils";
-
-interface AccordionItemProps extends AriaDisclosureProps {
-  children: React.ReactNode;
-}
-
-function AccordionItem({ children, className, ...props }: AccordionItemProps) {
-  const isInGroup = useContext(DisclosureGroupStateContext) !== null;
+function Accordion({ className, ...props }: DisclosureGroupProps) {
   return (
-    <AriaDisclosure
-      data-slot="accordion-item"
+    <AccordionPrimitive
+      data-slot="accordion"
+      className={cn("flex w-full flex-col", className)}
       {...props}
-      className={composeRenderProps(className, (className, _renderProps) =>
-        cn(
-          "group min-w-64",
-          isInGroup && "border-0 border-b last:border-b-0",
-          className,
-        ),
-      )}
-    >
-      {children}
-    </AriaDisclosure>
+    />
   );
 }
 
-interface AccordionTriggerProps {
-  children: React.ReactNode;
-  className?: ButtonProps["className"];
+function AccordionItem({ className, ...props }: DisclosureProps) {
+  return (
+    <AccordionItemPrimitive
+      data-slot="accordion-item"
+      className={cn("not-last:border-b", className)}
+      {...props}
+    />
+  );
 }
 
-function AccordionTrigger({ children, className }: AccordionTriggerProps) {
+function AccordionTrigger({
+  className,
+  children,
+  ...props
+}: Omit<ButtonProps, "children"> & { children: React.ReactNode }) {
   return (
-    <Heading className="flex">
-      <Button
-        data-slot="accordion-trigger"
+    <AccordionHeaderPrimitive className="flex">
+      <AccordionTriggerPrimitive
         slot="trigger"
-        className={composeRenderProps(className, (className) =>
-          cn(
-            "group flex flex-1 items-center justify-between rounded-md py-4 font-medium ring-offset-background transition-all hover:underline",
-            /* Disabled */
-            "disabled:pointer-events-none disabled:opacity-50",
-            /* Focus Visible */
-            "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none",
-            "outline-none",
-            className,
-          ),
+        data-slot="accordion-trigger"
+        className={cn(
+          "group/accordion-trigger relative flex flex-1 items-start justify-between rounded-md border border-transparent py-4 text-left text-sm font-medium transition-all outline-none hover:underline focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:after:border-ring disabled:pointer-events-none disabled:opacity-50 **:data-[slot=accordion-trigger-icon]:ml-auto **:data-[slot=accordion-trigger-icon]:size-4 **:data-[slot=accordion-trigger-icon]:text-muted-foreground",
+          className,
         )}
+        {...props}
       >
         {children}
         <ChevronDownIcon
           data-slot="accordion-trigger-icon"
-          aria-hidden
-          className={cn(
-            "size-4 shrink-0 transition-transform duration-200",
-            "group-expanded:rotate-180",
-            "group-disabled:opacity-50",
-          )}
+          className="pointer-events-none shrink-0 group-aria-expanded/accordion-trigger:hidden"
         />
-      </Button>
-    </Heading>
+        <ChevronUpIcon
+          data-slot="accordion-trigger-icon"
+          className="pointer-events-none hidden shrink-0 group-aria-expanded/accordion-trigger:inline"
+        />
+      </AccordionTriggerPrimitive>
+    </AccordionHeaderPrimitive>
   );
-}
-
-interface AccordionContentProps extends AriaDisclosurePanelProps {
-  children: React.ReactNode;
 }
 
 function AccordionContent({
-  children,
   className,
+  children,
   ...props
-}: AccordionContentProps) {
+}: DisclosurePanelProps) {
   return (
-    <AriaDisclosurePanel
+    <AccordionContentPrimitive
       data-slot="accordion-content"
+      className="h-(--disclosure-panel-height) overflow-clip text-sm transition-[height] data-open:animate-accordion-down data-closed:animate-accordion-up"
       {...props}
-      className={composeRenderProps(className, (className) =>
-        cn("overflow-hidden text-sm transition-all", className),
-      )}
     >
-      <div className="pt-0 pb-4">{children}</div>
-    </AriaDisclosurePanel>
+      <div
+        className={cn(
+          "pt-0 pb-4 [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground [&_p:not(:last-child)]:mb-4",
+          className,
+        )}
+      >
+        {children}
+      </div>
+    </AccordionContentPrimitive>
   );
 }
 
-interface AccordionProps extends AriaDisclosureGroupProps {
-  children: React.ReactNode;
-}
-
-function Accordion({ children, className, ...props }: AccordionProps) {
-  return (
-    <AriaDisclosureGroup
-      data-slot="accordion"
-      {...props}
-      className={composeRenderProps(className, (className, _renderProps) =>
-        cn("", className),
-      )}
-    >
-      {children}
-    </AriaDisclosureGroup>
-  );
-}
-
-export type {
-  AccordionContentProps,
-  AccordionItemProps,
-  AccordionProps,
-  AccordionTriggerProps,
-};
 export { Accordion, AccordionContent, AccordionItem, AccordionTrigger };

@@ -5,12 +5,13 @@
 import { ChevronRight, Copy, Lock, LockOpen, Trash2 } from "lucide-react";
 import * as React from "react";
 import { Button } from "@/components/ui/button";
+import { CheckboxField } from "@/components/ui/checkbox-field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { TextField } from "@/components/ui/textfield";
 import { Toggle } from "@/components/ui/toggle";
-import { ToggleGroup } from "@/components/ui/toggle-group";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { cn } from "@/lib/utils";
 import { useI18n } from "../../i18n/i18n";
 import type {
@@ -40,7 +41,6 @@ import { ColorSwatch } from "../parts/ColorSwatch";
 import { ExcludeToggle } from "../parts/ExcludeToggle";
 import { ScaleSlider } from "../parts/ScaleSlider";
 import { SizeSlider } from "../parts/SizeSlider";
-import { StudioCheckbox } from "../parts/StudioCheckbox";
 import { ConnectorIcon, hasMarkScale } from "../parts/StudioIcons";
 
 // 階移動ポイントの設定（種類・つながる階・エスカレーターの向き）。同じ link の全フロア分にまとめて効く。
@@ -78,7 +78,7 @@ export function ConnectorPanel({
           className="mt-1 flex-wrap justify-start gap-1"
         >
           {CONNECTOR_TYPES.map((ct) => (
-            <Toggle
+            <ToggleGroupItem
               key={ct}
               id={ct}
               variant="outline"
@@ -86,7 +86,7 @@ export function ConnectorPanel({
             >
               <ConnectorIcon type={ct} className="size-3.5" />
               {connectorName(ct)}
-            </Toggle>
+            </ToggleGroupItem>
           ))}
         </ToggleGroup>
       </div>
@@ -99,15 +99,16 @@ export function ConnectorPanel({
         ) : (
           <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
             {floors.map((f) => (
-              <StudioCheckbox
+              <CheckboxField
                 key={f.id}
                 isSelected={linkedFloorIds.includes(f.id)}
                 isDisabled={f.id === connector.floor}
                 onChange={(on) => onToggleFloor(f.id, on)}
-                className="gap-x-1 text-xs font-normal"
+                className="gap-x-1"
+                labelClassName="text-xs font-normal"
               >
                 {f.name}
-              </StudioCheckbox>
+              </CheckboxField>
             ))}
           </div>
         )}
@@ -137,7 +138,7 @@ export function ConnectorPanel({
             className="mt-1 justify-start gap-1"
           >
             {(["both", "up", "down"] as const).map((d) => (
-              <Toggle
+              <ToggleGroupItem
                 key={d}
                 id={d}
                 variant="outline"
@@ -148,7 +149,7 @@ export function ConnectorPanel({
                   : d === "up"
                     ? t("上りのみ")
                     : t("下りのみ")}
-              </Toggle>
+              </ToggleGroupItem>
             ))}
           </ToggleGroup>
           <p className="mt-1 text-muted-foreground">
@@ -264,7 +265,7 @@ export function PropertyPanel({
               className="mt-1 justify-start gap-1"
             >
               {(["pin", "rect", "circle"] as const).map((s) => (
-                <Toggle
+                <ToggleGroupItem
                   key={s}
                   id={s}
                   variant="outline"
@@ -275,17 +276,18 @@ export function PropertyPanel({
                     : s === "rect"
                       ? t("四角い区画")
                       : t("丸い区画")}
-                </Toggle>
+                </ToggleGroupItem>
               ))}
             </ToggleGroup>
             {(object as PlaceObject).shape !== "pin" && (
-              <StudioCheckbox
+              <CheckboxField
                 isSelected={Boolean((object as PlaceObject).pin)}
                 onChange={(pin) => onChange({ pin } as Partial<MapObject>)}
-                className="mt-2 gap-x-1 text-xs font-normal text-muted-foreground"
+                className="mt-2 gap-x-1"
+                labelClassName="text-xs font-normal text-muted-foreground"
               >
                 {t("真ん中に目印（ピン）を表示")}
-              </StudioCheckbox>
+              </CheckboxField>
             )}
           </div>
         )}
@@ -313,18 +315,18 @@ export function PropertyPanel({
             }}
             className="mt-1 w-full gap-1 rounded-md bg-muted p-1"
           >
-            <Toggle
+            <ToggleGroupItem
               id="building"
               className="selected:bg-background selected:text-foreground selected:shadow-sm h-auto flex-1 rounded-sm px-2 py-1 text-xs font-medium"
             >
               {t("建物（外枠）")}
-            </Toggle>
-            <Toggle
+            </ToggleGroupItem>
+            <ToggleGroupItem
               id="zone"
               className="selected:bg-background selected:text-foreground selected:shadow-sm h-auto flex-1 rounded-sm px-2 py-1 text-xs font-medium"
             >
               {t("区域")}
-            </Toggle>
+            </ToggleGroupItem>
           </ToggleGroup>
           <p className="mt-1 leading-relaxed text-muted-foreground">
             {isBuildingArea
@@ -496,13 +498,14 @@ export function PropertyPanel({
         </>
       )}
       {object.kind === "area" && (
-        <StudioCheckbox
+        <CheckboxField
           isSelected={Boolean(object.closed)}
           onChange={(closed) => onChange({ closed } as Partial<MapObject>)}
-          className="gap-x-1.5 text-xs font-normal"
+          className="gap-x-1.5"
+          labelClassName="text-xs font-normal"
         >
           {t("通行止め（ここは避けて案内）")}
-        </StudioCheckbox>
+        </CheckboxField>
       )}
       {object.kind !== "text" && (
         <>

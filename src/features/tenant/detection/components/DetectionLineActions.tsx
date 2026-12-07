@@ -3,12 +3,12 @@ import { useTranslations } from "next-intl";
 import { type FormEvent, memo, useCallback, useState } from "react";
 import { useStore } from "zustand";
 import { Button } from "@/components/ui/button";
+import { FormSelect } from "@/components/ui/form-select";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { FormSelect, SelectItem } from "@/components/ui/select";
+import { SelectItem } from "@/components/ui/select";
 import { FormTextField, TextField } from "@/components/ui/textfield";
-import { Toggle } from "@/components/ui/toggle";
-import { ToggleGroup } from "@/components/ui/toggle-group";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { type ErrorMessageKeys, errorMessageKey } from "@/lib/errorMessageKey";
 import type { ObservationPoint } from "@/server/router";
 import {
@@ -281,22 +281,22 @@ function DetectionLineCreationModeToggleComponent({
       }}
       className="w-full rounded-lg border border-input bg-muted p-1 sm:w-auto"
     >
-      <Toggle
+      <ToggleGroupItem
         id="create"
         size="sm"
         className="selected:bg-primary selected:text-primary-foreground selected:shadow-sm flex-1 gap-2 px-3 whitespace-nowrap"
       >
         <Plus aria-hidden="true" className="size-4" />
         {t("create")}
-      </Toggle>
-      <Toggle
+      </ToggleGroupItem>
+      <ToggleGroupItem
         id="edit"
         size="sm"
         className="selected:bg-primary selected:text-primary-foreground selected:shadow-sm flex-1 gap-2 px-3 whitespace-nowrap"
       >
         <Pencil aria-hidden="true" className="size-4" />
         {t("edit")}
-      </Toggle>
+      </ToggleGroupItem>
     </ToggleGroup>
   );
 }

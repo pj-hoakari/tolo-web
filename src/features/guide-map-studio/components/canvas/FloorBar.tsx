@@ -3,8 +3,7 @@
 import { Eye, PanelRightOpen, Pencil, Plus } from "lucide-react";
 import type * as React from "react";
 import { Button } from "@/components/ui/button";
-import { Toggle } from "@/components/ui/toggle";
-import { ToggleGroup } from "@/components/ui/toggle-group";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import type { useCheck } from "../../hooks/useCheck";
 import type { useFloorOps } from "../../hooks/useFloorOps";
 import type { RoutePreview } from "../../hooks/useRoutePreview";
@@ -131,7 +130,7 @@ export function FloorBar({
           >
             {CONNECTOR_TYPES.map((ct) => (
               <Hint key={ct} text={connectorName(ct)}>
-                <Toggle
+                <ToggleGroupItem
                   id={ct}
                   aria-label={connectorName(ct)}
                   className="selected:bg-accent selected:text-primary h-auto gap-1 rounded px-2 py-1 text-xs font-medium text-muted-foreground hover:bg-accent/60"
@@ -140,7 +139,7 @@ export function FloorBar({
                   <span className="hidden min-[1280px]:inline">
                     {connectorName(ct)}
                   </span>
-                </Toggle>
+                </ToggleGroupItem>
               </Hint>
             ))}
           </ToggleGroup>
@@ -169,17 +168,17 @@ export function FloorBar({
         className="shrink-0 gap-0.5 rounded-md border p-0.5"
       >
         <Hint text={t("編集")}>
-          <Toggle
+          <ToggleGroupItem
             id="edit"
             aria-label={t("編集")}
             className="selected:bg-primary selected:text-primary-foreground selected:hover:bg-primary h-auto gap-1 rounded-md px-3 py-1 text-xs font-medium text-muted-foreground hover:bg-accent"
           >
             <Pencil className="size-3.5" />
             <span className="hidden min-[1400px]:inline">{t("編集")}</span>
-          </Toggle>
+          </ToggleGroupItem>
         </Hint>
         <Hint text={t("お客さんから見た表示（プレビュー）")}>
-          <Toggle
+          <ToggleGroupItem
             id="preview"
             aria-label={t("プレビュー")}
             className="selected:bg-primary selected:text-primary-foreground selected:hover:bg-primary h-auto gap-1 rounded-md px-3 py-1 text-xs font-medium text-muted-foreground hover:bg-accent"
@@ -188,7 +187,7 @@ export function FloorBar({
             <span className="hidden min-[1400px]:inline">
               {t("プレビュー")}
             </span>
-          </Toggle>
+          </ToggleGroupItem>
         </Hint>
       </ToggleGroup>
       {!sideOpen && (

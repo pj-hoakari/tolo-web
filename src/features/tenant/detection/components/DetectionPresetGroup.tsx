@@ -1,7 +1,6 @@
 import { memo, useCallback, useId } from "react";
 import { useStore } from "zustand";
-import { Toggle } from "@/components/ui/toggle";
-import { ToggleGroup } from "@/components/ui/toggle-group";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import {
   applyNumberSetting,
   type DetectionSettings,
@@ -65,7 +64,7 @@ function DetectionPresetGroupComponent({
         className="flex-wrap justify-start gap-2"
       >
         {presets.map((preset, index) => (
-          <Toggle
+          <ToggleGroupItem
             key={`${settingKey}-${preset.value}`}
             id={String(index)}
             variant="outline"
@@ -73,7 +72,7 @@ function DetectionPresetGroupComponent({
             className="selected:border-primary selected:bg-primary selected:text-primary-foreground px-3"
           >
             {preset.label}
-          </Toggle>
+          </ToggleGroupItem>
         ))}
       </ToggleGroup>
     </div>

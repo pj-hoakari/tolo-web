@@ -4,7 +4,11 @@ import { Languages } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { Selection } from "react-aria-components";
 import { Button } from "@/components/ui/button";
-import { Menu, MenuItem, MenuPopover, MenuTrigger } from "@/components/ui/menu";
+import {
+  DropdownMenu,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { isLocale, type Locale, localeLabels, locales } from "@/i18n/locale";
 
 /** ラベル言語メニューに渡す props（エディタ・ビューアのツールバー共通） */
@@ -41,7 +45,7 @@ export function LabelLocaleMenu({
   };
 
   return (
-    <MenuTrigger>
+    <DropdownMenuTrigger>
       <Button variant="outline" size="sm" className="gap-1.5">
         <Languages aria-hidden className="size-4 shrink-0" />
         <span>
@@ -51,28 +55,27 @@ export function LabelLocaleMenu({
           })}
         </span>
       </Button>
-      <MenuPopover placement="bottom end">
-        <Menu
-          selectionMode="single"
-          disallowEmptySelection
-          selectedKeys={[labelLocale]}
-          onSelectionChange={handleSelectionChange}
-        >
-          {locales.map((item) => (
-            <MenuItem key={item} id={item} textValue={localeLabels[item]}>
-              <span className="flex w-full items-center justify-between gap-4">
-                <span lang={item}>{localeLabels[item]}</span>
-                <span className="text-xs text-muted-foreground">
-                  {t("labeledPointCount", {
-                    count: labelCounts[item] ?? 0,
-                    total: labelTargetCount,
-                  })}
-                </span>
+      <DropdownMenu
+        placement="bottom end"
+        selectionMode="single"
+        disallowEmptySelection
+        selectedKeys={[labelLocale]}
+        onSelectionChange={handleSelectionChange}
+      >
+        {locales.map((item) => (
+          <DropdownMenuItem key={item} id={item} textValue={localeLabels[item]}>
+            <span className="flex w-full items-center justify-between gap-4">
+              <span lang={item}>{localeLabels[item]}</span>
+              <span className="text-xs text-muted-foreground">
+                {t("labeledPointCount", {
+                  count: labelCounts[item] ?? 0,
+                  total: labelTargetCount,
+                })}
               </span>
-            </MenuItem>
-          ))}
-        </Menu>
-      </MenuPopover>
-    </MenuTrigger>
+            </span>
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenu>
+    </DropdownMenuTrigger>
   );
 }

@@ -5,15 +5,15 @@ import { useState } from "react";
 import type { Key } from "react-aria-components";
 import { Button } from "@/components/ui/button";
 import {
-  DialogContent,
+  Dialog,
   DialogDescription,
   DialogFooter,
   DialogHeader,
-  DialogOverlay,
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { FormSelect, SelectItem } from "@/components/ui/select";
+import { FormSelect } from "@/components/ui/form-select";
+import { SelectItem } from "@/components/ui/select";
 import { errorMessageKey } from "@/lib/errorMessageKey";
 import { orpc } from "@/lib/orpc";
 import type { TenantEvent } from "../events/type";
@@ -87,91 +87,85 @@ export function EventRolesDialog({ member, events, onChanged }: Props) {
       <Button variant="outline" size="sm">
         {t("eventRoles.button")}
       </Button>
-      <DialogOverlay isDismissable={!submitting}>
-        <DialogContent closeButton={false}>
-          {({ close }) => (
-            <>
-              <DialogHeader>
-                <DialogTitle>
-                  {t("eventRoles.title", { name: member.displayName })}
-                </DialogTitle>
-                <DialogDescription>
-                  {t("eventRoles.description", {
-                    role: t(`roles.${member.role}`),
-                  })}
-                </DialogDescription>
-              </DialogHeader>
-              {member.eventRoles.length === 0 ? (
-                <p className="text-sm text-muted-foreground">
-                  {t("eventRoles.empty")}
-                </p>
-              ) : (
-                <ul
-                  aria-label={t("eventRoles.assigned")}
-                  className="divide-y rounded-md border"
-                >
-                  {member.eventRoles.map((r) => (
-                    <li
-                      key={r.eventId}
-                      className="flex items-center justify-between gap-4 px-3 py-2"
+      <Dialog isDismissable={!submitting} showCloseButton={false}>
+        {({ close }) => (
+          <>
+            <DialogHeader>
+              <DialogTitle>
+                {t("eventRoles.title", { name: member.displayName })}
+              </DialogTitle>
+              <DialogDescription>
+                {t("eventRoles.description", {
+                  role: t(`roles.${member.role}`),
+                })}
+              </DialogDescription>
+            </DialogHeader>
+            {member.eventRoles.length === 0 ? (
+              <p className="text-sm text-muted-foreground">
+                {t("eventRoles.empty")}
+              </p>
+            ) : (
+              <ul
+                aria-label={t("eventRoles.assigned")}
+                className="divide-y rounded-md border"
+              >
+                {member.eventRoles.map((r) => (
+                  <li
+                    key={r.eventId}
+                    className="flex items-center justify-between gap-4 px-3 py-2"
+                  >
+                    <div className="flex items-center gap-3">
+                      <span>{eventName(r.eventId)}</span>
+                      <span className="rounded-full border px-2 py-0.5 text-xs text-muted-foreground">
+                        {t(`roles.${r.role}`)}
+                      </span>
+                    </div>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onPress={() => revoke(r.eventId)}
+                      isDisabled={submitting}
                     >
-                      <div className="flex items-center gap-3">
-                        <span>{eventName(r.eventId)}</span>
-                        <span className="rounded-full border px-2 py-0.5 text-xs text-muted-foreground">
-                          {t(`roles.${r.role}`)}
-                        </span>
-                      </div>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onPress={() => revoke(r.eventId)}
-                        isDisabled={submitting}
-                      >
-                        {t("eventRoles.revoke")}
-                      </Button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              <div className="flex items-end gap-2">
-                <FormSelect
-                  label={t("eventRoles.event")}
-                  placeholder={t("eventRoles.choose")}
-                  items={assignable}
-                  selectedKey={selected}
-                  onSelectionChange={setSelected}
-                  isDisabled={submitting || assignable.length === 0}
-                  className="flex-1"
-                >
-                  {(event) => (
-                    <SelectItem id={event.eventId}>{event.name}</SelectItem>
-                  )}
-                </FormSelect>
-                <Button
-                  onPress={() => selected && grant(String(selected))}
-                  isDisabled={submitting || !selected}
-                >
-                  {t("eventRoles.grant")}
-                </Button>
-              </div>
-              {error && (
-                <p role="alert" className="text-sm text-destructive">
-                  {error}
-                </p>
-              )}
-              <DialogFooter>
-                <Button
-                  variant="outline"
-                  onPress={close}
-                  isDisabled={submitting}
-                >
-                  {t("eventRoles.close")}
-                </Button>
-              </DialogFooter>
-            </>
-          )}
-        </DialogContent>
-      </DialogOverlay>
+                      {t("eventRoles.revoke")}
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <div className="flex items-end gap-2">
+              <FormSelect
+                label={t("eventRoles.event")}
+                placeholder={t("eventRoles.choose")}
+                items={assignable}
+                selectedKey={selected}
+                onSelectionChange={setSelected}
+                isDisabled={submitting || assignable.length === 0}
+                className="flex-1"
+              >
+                {(event) => (
+                  <SelectItem id={event.eventId}>{event.name}</SelectItem>
+                )}
+              </FormSelect>
+              <Button
+                onPress={() => selected && grant(String(selected))}
+                isDisabled={submitting || !selected}
+              >
+                {t("eventRoles.grant")}
+              </Button>
+            </div>
+            {error && (
+              <p role="alert" className="text-sm text-destructive">
+                {error}
+              </p>
+            )}
+            <DialogFooter>
+              <Button variant="outline" onPress={close} isDisabled={submitting}>
+                {t("eventRoles.close")}
+              </Button>
+            </DialogFooter>
+          </>
+        )}
+      </Dialog>
     </DialogTrigger>
   );
 }

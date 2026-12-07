@@ -5,7 +5,7 @@
 import { Check, RotateCcw, Route, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Toggle } from "@/components/ui/toggle";
-import { ToggleGroup } from "@/components/ui/toggle-group";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { cn } from "@/lib/utils";
 import type { RoutePreview } from "../../hooks/useRoutePreview";
 import { useI18n } from "../../i18n/i18n";
@@ -161,7 +161,7 @@ export function GuidePanel({ route, doc, goFloor, onStart }: GuidePanelProps) {
                   {PREVIEW_CROWD_CHOICES.flatMap((c) =>
                     c.state ? [{ ...c, color: crowdColor(c.state) }] : [],
                   ).map((c) => (
-                    <Toggle
+                    <ToggleGroupItem
                       key={c.value}
                       id={c.value}
                       className="selected:bg-card selected:font-semibold selected:text-foreground selected:shadow-sm h-auto gap-1 rounded border border-transparent px-1.5 py-0.5 text-xs font-normal text-muted-foreground hover:bg-accent"
@@ -183,7 +183,7 @@ export function GuidePanel({ route, doc, goFloor, onStart }: GuidePanelProps) {
                         />
                       )}
                       {t(c.label).replace(/^混雑：/, "")}
-                    </Toggle>
+                    </ToggleGroupItem>
                   ))}
                 </ToggleGroup>
               </div>

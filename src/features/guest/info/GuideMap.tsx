@@ -21,8 +21,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Toggle } from "@/components/ui/toggle";
-import { ToggleGroup } from "@/components/ui/toggle-group";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { resolveLabel } from "@/features/tenant/management/graph/utils/labels";
 import { orpc } from "@/lib/orpc";
 import { cn } from "@/lib/utils";
@@ -360,14 +359,14 @@ function GuideMapContent({
         className="flex [scrollbar-width:none] justify-start gap-1.5 overflow-x-auto"
       >
         {doc.groups.map((g) => (
-          <Toggle
+          <ToggleGroupItem
             key={g.groupId}
             id={g.groupId}
             size="sm"
             className="selected:border-accent selected:bg-accent selected:text-secondary h-11 min-w-11 shrink-0 rounded-full border border-primary/12 bg-secondary px-3.5 text-base font-bold whitespace-nowrap text-primary/70 tabular-nums hover:bg-secondary hover:text-accent"
           >
             {floorNameOf(g.groupId)}
-          </Toggle>
+          </ToggleGroupItem>
         ))}
       </ToggleGroup>
     ) : null;

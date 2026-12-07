@@ -6,8 +6,7 @@ import { useStore } from "zustand";
 import { useStaffStorageScope } from "@/components/pwa/staff-storage-provider";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Toggle } from "@/components/ui/toggle";
-import { ToggleGroup } from "@/components/ui/toggle-group";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { DetectionLineCreationModeToggle } from "@/features/tenant/detection/components/DetectionLineActions";
 import {
   createDetectionStores,
@@ -647,7 +646,7 @@ function CameraSourceSelector({
         onSelectionChange={() => {}}
         className="w-full justify-start"
       >
-        <Toggle
+        <ToggleGroupItem
           id="esp"
           aria-label={t("esp")}
           isDisabled={mode !== "esp"}
@@ -661,8 +660,8 @@ function CameraSourceSelector({
               </span>
             )}
           </span>
-        </Toggle>
-        <Toggle
+        </ToggleGroupItem>
+        <ToggleGroupItem
           id="local"
           aria-label={t("local")}
           isDisabled={mode !== "local"}
@@ -676,7 +675,7 @@ function CameraSourceSelector({
               </span>
             )}
           </span>
-        </Toggle>
+        </ToggleGroupItem>
       </ToggleGroup>
       {!failed && description && (
         <p className="text-sm text-muted-foreground">{description}</p>

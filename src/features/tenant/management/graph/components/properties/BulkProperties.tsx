@@ -1,6 +1,6 @@
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
-import { Checkbox } from "@/components/ui/checkbox";
+import { CheckboxField } from "@/components/ui/checkbox-field";
 import { cn } from "@/lib/utils";
 import {
   hasNodeTypeFlag,
@@ -71,7 +71,7 @@ function BulkFlagField({
   });
   return (
     <div className={cn("space-y-1", flag === "destination" && "ml-6")}>
-      <Checkbox
+      <CheckboxField
         isSelected={value === true}
         isIndeterminate={value === null}
         isDisabled={!availability.available}
@@ -90,7 +90,7 @@ function BulkFlagField({
             {tDescription(flag)}
           </span>
         </span>
-      </Checkbox>
+      </CheckboxField>
       {value === null ? (
         <p className="text-xs text-muted-foreground">{t("mixed")}</p>
       ) : null}

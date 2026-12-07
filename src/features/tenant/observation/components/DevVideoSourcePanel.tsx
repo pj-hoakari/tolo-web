@@ -7,7 +7,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
+import { CheckboxField } from "@/components/ui/checkbox-field";
 import type { DetectCrowdStatus } from "../hooks/useDetectCrowd";
 import {
   type CrowdVideoSourceFactory,
@@ -101,13 +101,13 @@ function DevVideoSourcePanelComponent({
             </Button>
           </FileTrigger>
 
-          <Checkbox
+          <CheckboxField
             isSelected={loop}
             isDisabled={isActive || localSourcesDisabled}
             onChange={handleLoopChange}
           >
             {t("loop")}
-          </Checkbox>
+          </CheckboxField>
 
           {espEdgeId && onEspSelect && (
             <Button

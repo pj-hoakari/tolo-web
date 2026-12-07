@@ -1,106 +1,60 @@
 "use client";
 
-import * as React from "react";
+import { cn } from "cn";
 import {
-  Slider as AriaSlider,
-  type SliderProps as AriaSliderProps,
-  SliderStateContext as AriaSliderStateContext,
-  SliderThumb as AriaSliderThumb,
-  type SliderThumbProps as AriaSliderThumbProps,
-  SliderTrack as AriaSliderTrack,
-  type SliderTrackProps as AriaSliderTrackProps,
-  composeRenderProps,
+  SliderFill,
+  Slider as SliderPrimitive,
+  type SliderProps as SliderPrimitiveProps,
+  SliderThumb,
+  SliderTrack,
 } from "react-aria-components";
 
-import { cn } from "@/lib/utils";
+type SliderValue = number | number[];
+type SliderProps<T extends SliderValue = SliderValue> = Omit<
+  SliderPrimitiveProps<T>,
+  "className"
+> & {
+  className?: string;
+};
 
-function Slider({
-  className,
-  orientation = "horizontal",
-  ...props
-}: AriaSliderProps) {
-  return (
-    <AriaSlider
-      data-slot="slider"
-      className={composeRenderProps(className, (className) =>
-        cn(
-          "relative flex touch-none items-center select-none",
-          {
-            "h-full": orientation === "vertical",
-            "w-full": orientation === "horizontal",
-          },
-          className,
-        ),
-      )}
-      orientation={orientation}
-      {...props}
-    />
-  );
-}
-
-function SliderTrack({ className, ...props }: AriaSliderTrackProps) {
-  return (
-    <AriaSliderTrack
-      data-slot="slider-track"
-      className={composeRenderProps(className, (className, renderProps) =>
-        cn(
-          {
-            "h-2 w-full": renderProps.orientation === "horizontal",
-            "h-full w-2": renderProps.orientation === "vertical",
-          },
-          "relative grow rounded-full bg-secondary",
-          /* Disabled */
-          "disabled:opacity-50",
-          className,
-        ),
-      )}
-      {...props}
-    />
-  );
-}
-
-function SliderRange({
+function Slider<T extends SliderValue = SliderValue>({
   className,
   ...props
-}: React.HTMLAttributes<HTMLDivElement>) {
-  const state = React.useContext(AriaSliderStateContext);
-  // Slider の外で使われたときは何も描かない
-  if (!state) return null;
-  const orientation = state.orientation === "vertical" ? "height" : "width";
+}: SliderProps<T>) {
   return (
-    <div
-      data-slot="slider-range"
-      style={{ [orientation]: `${state.getThumbPercent(0) * 100}%` }}
+    <SliderPrimitive
       className={cn(
-        "absolute rounded-full bg-primary",
-        {
-          "h-full": state.orientation === "horizontal",
-          "bottom-0 w-full": state.orientation === "vertical",
-        },
+        "group relative flex w-full touch-none items-center select-none data-disabled:opacity-50 data-vertical:h-full data-vertical:min-h-40 data-vertical:w-auto data-vertical:flex-col",
         className,
       )}
+      data-slot="slider"
       {...props}
-    />
+    >
+      {({ state }) => {
+        return (
+          <>
+            <SliderTrack
+              data-slot="slider-track"
+              className="relative grow overflow-hidden rounded-full bg-muted select-none data-horizontal:h-1.5 data-horizontal:w-full data-vertical:h-full data-vertical:w-1.5"
+            >
+              <SliderFill
+                data-slot="slider-range"
+                className="absolute bg-primary select-none data-horizontal:h-full data-vertical:w-full"
+              />
+            </SliderTrack>
+            {state.values.map((_, index) => (
+              <SliderThumb
+                data-slot="slider-thumb"
+                key={index}
+                index={index}
+                className="block size-4 shrink-0 rounded-full border border-primary bg-white shadow-sm ring-ring/50 transition-[color,box-shadow] select-none group-data-horizontal:top-[50%] group-data-vertical:left-[50%] hover:ring-4 focus-visible:ring-4 focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50"
+              />
+            ))}
+          </>
+        );
+      }}
+    </SliderPrimitive>
   );
 }
 
-function SliderThumb({ className, ...props }: AriaSliderThumbProps) {
-  return (
-    <AriaSliderThumb
-      data-slot="slider-thumb"
-      className={composeRenderProps(className, (className) =>
-        cn(
-          "top-1/2 left-1/2 block size-5 rounded-full border-2 border-primary bg-background ring-offset-background transition-colors",
-          /* Disabled */
-          "disabled:pointer-events-none",
-          /* Focus Visible */
-          "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-hidden",
-          className,
-        ),
-      )}
-      {...props}
-    />
-  );
-}
-
-export { Slider, SliderRange, SliderThumb, SliderTrack };
+export { Slider };

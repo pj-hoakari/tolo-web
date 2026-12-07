@@ -6,14 +6,13 @@
 import { Link2, Upload, X } from "lucide-react";
 import { FileTrigger } from "react-aria-components";
 import { Button } from "@/components/ui/button";
-import { Toggle } from "@/components/ui/toggle";
-import { ToggleGroup } from "@/components/ui/toggle-group";
+import { CheckboxField } from "@/components/ui/checkbox-field";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { useI18n } from "../../i18n/i18n";
 import type { GuideMapDoc, MapObject } from "../../type";
 import { bundleMembersOf, isConnector } from "../../utils/guideMapDoc";
 import { labelOf } from "../../utils/guideMapIO";
 import { Hint } from "../parts/Hint";
-import { StudioCheckbox } from "../parts/StudioCheckbox";
 import { StudioSelect } from "../parts/StudioSelect";
 import { Modal, ModalTitle } from "./Modal";
 
@@ -181,7 +180,7 @@ export function GraphLinkDialog({
               className="gap-2"
             >
               {(["floors", "points", "routes"] as const).map((k) => (
-                <Toggle
+                <ToggleGroupItem
                   key={k}
                   id={k}
                   variant="outline"
@@ -193,17 +192,18 @@ export function GraphLinkDialog({
                     : k === "points"
                       ? t("ポイント（場所）")
                       : t("ルート（通路）")}
-                </Toggle>
+                </ToggleGroupItem>
               ))}
             </ToggleGroup>
             {tab !== "floors" && (
-              <StudioCheckbox
+              <CheckboxField
                 isSelected={unlinkedOnly}
                 onChange={onUnlinkedOnly}
-                className="ml-2 gap-x-1 text-xs font-normal"
+                className="ml-2 gap-x-1"
+                labelClassName="text-xs font-normal"
               >
                 {t("結び付いていないものだけ")}
-              </StudioCheckbox>
+              </CheckboxField>
             )}
             <span className="ml-auto text-muted-foreground">
               {sel

@@ -2,11 +2,7 @@
 
 import type * as React from "react";
 import type { HeadingProps } from "react-aria-components";
-import {
-  DialogContent,
-  DialogOverlay,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 
 // 画面の真ん中に出す小さな画面（tolo-web の Dialog。暗い背景つき）。
@@ -39,38 +35,35 @@ export function Modal({
   children,
 }: ModalProps) {
   return (
-    <DialogOverlay
+    <Dialog
       isOpen
       onOpenChange={(open) => !open && onClose()}
       // 地図の選択を外す処理（キャンバスの外を触ったとき）から外す
       data-keep-selection
-      className="z-[70] bg-black/30"
+      overlayClassName="z-[70] bg-black/30"
+      showCloseButton={false}
+      className={cn(
+        "w-[calc(100vw-2rem)] gap-0 rounded-lg bg-card p-5 sm:rounded-lg md:w-[calc(100vw-2rem)]",
+        WIDTH[width],
+      )}
     >
-      <DialogContent
-        closeButton={false}
-        className={cn(
-          "w-[calc(100vw-2rem)] gap-0 rounded-lg bg-card p-5 sm:rounded-lg md:w-[calc(100vw-2rem)]",
-          WIDTH[width],
-        )}
+      {/* 中身を 1 つにまとめる（Dialog が子どもの間に入れるすき間を出さない） */}
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: Esc を先に受け取り、ダイアログを閉じる代わりに onEscape を呼ぶ（キーボードの操作そのものはダイアログが受け持つ） */}
+      <div
+        className={cn("min-h-0", className)}
+        onKeyDown={
+          onEscape
+            ? (e) => {
+                if (e.key !== "Escape") return;
+                e.stopPropagation();
+                onEscape();
+              }
+            : undefined
+        }
       >
-        {/* 中身を 1 つにまとめる（Dialog が子どもの間に入れるすき間を出さない） */}
-        {/* biome-ignore lint/a11y/noStaticElementInteractions: Esc を先に受け取り、ダイアログを閉じる代わりに onEscape を呼ぶ（キーボードの操作そのものはダイアログが受け持つ） */}
-        <div
-          className={cn("min-h-0", className)}
-          onKeyDown={
-            onEscape
-              ? (e) => {
-                  if (e.key !== "Escape") return;
-                  e.stopPropagation();
-                  onEscape();
-                }
-              : undefined
-          }
-        >
-          {children}
-        </div>
-      </DialogContent>
-    </DialogOverlay>
+        {children}
+      </div>
+    </Dialog>
   );
 }
 

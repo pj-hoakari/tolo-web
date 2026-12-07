@@ -64,7 +64,7 @@ export function StudioSelect({
       selectedKey={choices.some((c) => c.id === value) ? enc(value) : null}
       onSelectionChange={(key) => key !== null && onChange(dec(String(key)))}
       isDisabled={isDisabled}
-      // 中の見えない <select> が、スクロールする箱の外へはみ出さないようにする（StudioCheckbox と同じ理由）
+      // 中の見えない <select> が、スクロールする箱の外へはみ出さないようにする
       className={cn("relative", className)}
     >
       <SelectTrigger

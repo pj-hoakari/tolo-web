@@ -101,7 +101,7 @@ describe("GraphNodeContextMenu", () => {
     const deleteItem = screen.getByRole("menuitem", {
       name: "このポイントを削除",
     });
-    expect(deleteItem.classList.contains("text-destructive")).toBe(true);
+    expect(deleteItem.getAttribute("data-variant")).toBe("destructive");
     fireEvent.click(deleteItem);
 
     expect(onDelete).toHaveBeenCalledWith("n1");

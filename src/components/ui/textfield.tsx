@@ -1,15 +1,14 @@
 "use client";
 
+import { cn } from "cn";
 import {
   TextField as AriaTextField,
   type TextFieldProps as AriaTextFieldProps,
-  type ValidationResult as AriaValidationResult,
-  composeRenderProps,
+  FieldError,
+  Text,
+  type ValidationResult,
 } from "react-aria-components";
 
-import { cn } from "@/lib/utils";
-
-import { FieldDescription, FieldError } from "./field";
 import { Input } from "./input";
 import { Label } from "./label";
 import { Textarea } from "./textarea";
@@ -20,10 +19,11 @@ function TextField(
   return <AriaTextField data-slot="text-field" {...props} />;
 }
 
-interface FormTextFieldProps extends AriaTextFieldProps {
+interface FormTextFieldProps extends Omit<AriaTextFieldProps, "className"> {
+  className?: string;
   label?: string;
   description?: string;
-  errorMessage?: string | ((validation: AriaValidationResult) => string);
+  errorMessage?: string | ((validation: ValidationResult) => string);
   textArea?: boolean;
 }
 
@@ -37,15 +37,22 @@ function FormTextField({
 }: FormTextFieldProps) {
   return (
     <TextField
-      className={composeRenderProps(className, (className) =>
-        cn("group flex flex-col gap-2", className),
-      )}
+      className={cn("group/field flex w-full flex-col gap-3", className)}
       {...props}
     >
       <Label>{label}</Label>
       {textArea ? <Textarea /> : <Input />}
-      {description && <FieldDescription>{description}</FieldDescription>}
-      <FieldError>{errorMessage}</FieldError>
+      {description && (
+        <Text
+          slot="description"
+          className="text-left text-sm leading-normal font-normal text-muted-foreground"
+        >
+          {description}
+        </Text>
+      )}
+      <FieldError className="text-sm font-normal text-destructive">
+        {errorMessage}
+      </FieldError>
     </TextField>
   );
 }

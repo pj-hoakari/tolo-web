@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl";
-import { Menu } from "@/components/ui/menu";
+import { Menu } from "@/components/ui/menu-popover";
 import {
   ContextMenuPopover,
   type ContextMenuPosition,
