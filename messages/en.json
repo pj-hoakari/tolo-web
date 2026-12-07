@@ -418,7 +418,7 @@
       "unregister": "Unregister",
       "unregisterLabel": "Unregister “{name}”",
       "cameraBadge": "Camera",
-      "linkedPoint": "Linked point: {name}",
+      "linkedPage": "Linked page: {name}",
       "provision": "Provision",
       "provisionLabel": "Provision “{name}”",
       "authorizeConnection": "Authorize observation page connection",
@@ -464,10 +464,10 @@
         "observation_page": "Observation page",
         "camera": "Camera"
       },
-      "cameraPointLabel": "Linked observation point",
-      "cameraPointDescription": "Choose the camera-method observation point for this camera",
-      "cameraPointPlaceholder": "Select an observation point",
-      "noCameraPoints": "No observation point is available. Add an observation point on an observation page first.",
+      "cameraPageLabel": "Linked observation page",
+      "cameraPageDescription": "Choose the observation page that uses this camera",
+      "cameraPagePlaceholder": "Select an observation page",
+      "noObservationPages": "No observation page is available. Register an observation page first.",
       "cameraRegistered": "Registered “{name}” as a camera. Open provisioning and write the settings to the device.",
       "edgeDeviceIdLabel": "Edge device ID",
       "openProvisioning": "Open provisioning",
@@ -602,6 +602,16 @@
     },
     "cameraSelector": {
       "label": "Camera"
+    },
+    "cameraSource": {
+      "label": "Video source",
+      "esp": "ESP camera",
+      "local": "This PC's camera",
+      "espAvailable": "Use the linked ESP camera",
+      "localAvailable": "Use this device camera",
+      "espUnavailable": "No ESP camera is linked",
+      "localUnavailable": "This PC's camera cannot be used because an ESP camera is linked",
+      "loading": "Checking the video source…"
     },
     "status": {
       "detection": "Detection status: {status}",

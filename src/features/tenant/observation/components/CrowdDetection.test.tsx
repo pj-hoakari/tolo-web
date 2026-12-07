@@ -45,6 +45,8 @@ const mocks = vi.hoisted(() => {
     retryList: vi.fn(),
     listFailed: false,
     refreshedList: false,
+    noCameras: false,
+    points: null as { observationPointId: string; name: string }[] | null,
   };
 });
 vi.mock("firebase/firestore", () => ({ onSnapshot: vi.fn() }));
@@ -75,11 +77,13 @@ vi.mock("@/features/tenant/webrtc/utils/webrtcSender", () => ({
 }));
 vi.mock("../hooks/useObservationPageCameras", () => ({
   useObservationPageCameras: () => ({
-    cameras: mocks.listFailed
-      ? []
-      : mocks.refreshedList
-        ? [...cameras]
-        : cameras,
+    cameras:
+      mocks.listFailed || mocks.noCameras
+        ? []
+        : mocks.refreshedList
+          ? [...cameras]
+          : cameras,
+    hasLinkedCameras: !mocks.listFailed && !mocks.noCameras,
     initialCameraId: "one",
     status: mocks.listFailed ? "error" : "ready",
     cameraConnectionError: null,
@@ -123,7 +127,7 @@ vi.mock("../hooks/useMultiCameraDetectionLoop", async () => {
 });
 vi.mock("../hooks/useEdgeDeviceObservationPoints", () => ({
   useEdgeDeviceObservationPoints: () => ({
-    points: null,
+    points: mocks.points,
     unregistered: false,
     add: vi.fn(),
   }),
@@ -154,6 +158,8 @@ afterEach(() => {
   mocks.sourceStates = [];
   mocks.listFailed = false;
   mocks.refreshedList = false;
+  mocks.noCameras = false;
+  mocks.points = null;
 });
 
 it("does not offer the local camera when the camera list fails", () => {
@@ -173,6 +179,49 @@ it("does not offer the local camera when the camera list fails", () => {
   fireEvent.click(screen.getByRole("button", { name: "再接続" }));
   expect(mocks.retryList).toHaveBeenCalledOnce();
   expect(screen.queryByRole("button", { name: "カメラを起動" })).toBeNull();
+});
+
+it("ESP カメラが紐づくページでは ESP を選び、PC カメラを無効にする", () => {
+  render(
+    <CrowdDetection
+      canReport={false}
+      tenantId="tenant"
+      eventId="event"
+      edgeDeviceId="page"
+    />,
+    { wrapper: CrowdDetectionTestProvider },
+  );
+  expect(
+    screen
+      .getByRole("radio", { name: /ESP カメラ/ })
+      .getAttribute("aria-checked"),
+  ).toBe("true");
+  expect(
+    screen
+      .getByRole("radio", { name: /この PC のカメラ/ })
+      .hasAttribute("disabled"),
+  ).toBe(true);
+});
+
+it("ESP カメラが紐づかないページでは PC カメラを選び、ESP を無効にする", () => {
+  mocks.noCameras = true;
+  render(
+    <CrowdDetection
+      canReport={false}
+      tenantId="tenant"
+      eventId="event"
+      edgeDeviceId="page"
+    />,
+    { wrapper: CrowdDetectionTestProvider },
+  );
+  expect(
+    screen.getByRole("radio", { name: "ESP カメラ" }).hasAttribute("disabled"),
+  ).toBe(true);
+  expect(
+    screen
+      .getByRole("radio", { name: /この PC のカメラ/ })
+      .getAttribute("aria-checked"),
+  ).toBe("true");
 });
 
 it("sends and receives settings for the selected ESP camera across tab switches", async () => {
@@ -286,7 +335,8 @@ it("offers a per-camera reconnect button while the other camera is detecting", (
   ).toBe("true");
 });
 
-it("warns about cameras that are not linked to an observation point", () => {
+it("warns about counting lines that are not linked to an observation point", () => {
+  mocks.points = [{ observationPointId: "point-1", name: "入口" }];
   render(
     <CrowdDetection
       canReport
@@ -299,10 +349,6 @@ it("warns about cameras that are not linked to an observation point", () => {
   expect(
     screen
       .getAllByRole("status")
-      .some((alert) =>
-        alert.textContent?.includes(
-          "観測点に紐づかないため、計測値を送りません: Camera one, Camera two",
-        ),
-      ),
+      .some((status) => status.textContent?.includes("観測点に紐づかないため")),
   ).toBe(true);
 });

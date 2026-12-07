@@ -11,7 +11,7 @@ export interface DelegationDevice {
   kind: DelegationCameraKind;
   cameraLinks: {
     cameraEdgeDeviceId: string;
-    observationPointId: string;
+    observationPageEdgeDeviceId: string;
   }[];
 }
 
@@ -34,7 +34,7 @@ async function delegationDevices(eventId: string): Promise<DelegationDevice[]> {
     kind: toKind(device.kind),
     cameraLinks: device.cameraLinks.map((link) => ({
       cameraEdgeDeviceId: link.cameraEdgeDeviceId,
-      observationPointId: link.observationPointId,
+      observationPageEdgeDeviceId: link.observationPageEdgeDeviceId,
     })),
   }));
 }
@@ -57,23 +57,4 @@ export async function delegatedPageCameras(
       page.cameraLinks.map((link) => link.cameraEdgeDeviceId).filter(Boolean),
     ),
   ];
-}
-
-/**
- * カメラを cameraLinks に持つ観測ページ端末を返す。カメラが登録されていない
- * 場合は null を返す。
- */
-export async function cameraPageEdgeDeviceId(
-  eventId: string,
-  cameraEdgeDeviceId: string,
-): Promise<string | null> {
-  const devices = await delegationDevices(eventId);
-  const page = devices.find(
-    (device) =>
-      device.kind === "observation_page" &&
-      device.cameraLinks.some(
-        (link) => link.cameraEdgeDeviceId === cameraEdgeDeviceId,
-      ),
-  );
-  return page?.edgeDeviceId ?? null;
 }

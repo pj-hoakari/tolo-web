@@ -34,19 +34,6 @@ export function pageForCamera(
   );
 }
 
-export function pageForObservationPoint(
-  edges: EdgeDeviceItem[],
-  observationPointId: string,
-): EdgeDeviceItem | undefined {
-  return edges.find(
-    (edge) =>
-      edge.kind === "observation_page" &&
-      edge.observationPoints.some(
-        (point) => point.observationPointId === observationPointId,
-      ),
-  );
-}
-
 export function cameraConnectionPath({
   eventId,
   pageEdgeDeviceId,

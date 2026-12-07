@@ -14,7 +14,6 @@ import {
 } from "../utils/measurementRecords";
 import {
   buildWindowMeasurements,
-  mapLinesToObservationPoint,
   mapLinesToObservationPoints,
   type WindowMeasurement,
 } from "../utils/measurements";
@@ -34,8 +33,6 @@ const isRefused = (cause: unknown) =>
 
 export type ObservationReportingCamera = {
   key: string;
-  /** カメラの cameraLinks で紐づいた観測点。未紐づけなら空文字。 */
-  observationPointId: string;
   settingsStore: DetectionSettingsStore;
   resultStore: DetectionResultStore;
 };
@@ -43,8 +40,8 @@ export type ObservationReportingCamera = {
 /**
  * 計測報告と Heartbeat。
  *
- * `cameras` を渡すと、カメラごとの結果から cameraLinks の観測点へ
- * 計測値を作る。省略した場合は従来どおり、選択中の resultStore と
+ * `cameras` を渡すと、カメラごとの結果をそのカメラの検知ラインに
+ * 割り当てた観測点へ送る。省略した場合は選択中の resultStore と
  * ラインに割り当てた観測点を使う（ローカルカメラ・開発用）。
  */
 export function useObservationReporting({
@@ -107,17 +104,20 @@ export function useObservationReporting({
 
     const heartbeat = () => {
       let activeObservationPointIds: string[] = [];
-      if (detecting) {
+      if (detecting && pointsLoaded) {
         if (cameras) {
-          activeObservationPointIds = [
-            ...new Set(
-              cameras
-                .filter((camera) => isFresh(camera.key))
-                .map((camera) => camera.observationPointId)
-                .filter((pointId) => pointId !== ""),
-            ),
-          ];
-        } else if (pointsLoaded) {
+          const active = new Set<string>();
+          for (const camera of cameras) {
+            if (!isFresh(camera.key)) continue;
+            for (const pointId of mapLinesToObservationPoints(
+              camera.settingsStore.getState().countingLines,
+              knownPointIdsRef.current,
+            ).values()) {
+              active.add(pointId);
+            }
+          }
+          activeObservationPointIds = [...active];
+        } else {
           activeObservationPointIds = [
             ...new Set(
               mapLinesToObservationPoints(
@@ -154,16 +154,8 @@ export function useObservationReporting({
     isFresh,
   ]);
 
-  const localPointsLoaded = !cameras && pointsLoaded;
   useEffect(() => {
-    if (!enabled || status !== "detecting" || unregistered) {
-      return;
-    }
-    if (cameras) {
-      if (cameras.every((camera) => camera.observationPointId === "")) {
-        return;
-      }
-    } else if (!localPointsLoaded) {
+    if (!enabled || status !== "detecting" || unregistered || !pointsLoaded) {
       return;
     }
 
@@ -186,13 +178,15 @@ export function useObservationReporting({
       end: Date,
     ) => {
       const window = cameraWindows.get(camera.key);
-      if (!window?.fresh || !camera.observationPointId) return;
+      if (!window?.fresh) return;
+      const pointIdByLineId = mapLinesToObservationPoints(
+        window.lines,
+        knownPointIdsRef.current,
+      );
+      if (pointIdByLineId.size === 0) return;
       pending.push(
         ...buildWindowMeasurements({
-          pointIdByLineId: mapLinesToObservationPoint(
-            window.lines,
-            camera.observationPointId,
-          ),
+          pointIdByLineId,
           previous: window.previous,
           current: window.latest,
           windowStart: window.start,
@@ -328,7 +322,7 @@ export function useObservationReporting({
     enabled,
     eventId,
     edgeDeviceId,
-    localPointsLoaded,
+    pointsLoaded,
     storageScope,
     status,
     settingsStore,

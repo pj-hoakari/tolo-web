@@ -418,7 +418,7 @@
       "unregister": "登録解除",
       "unregisterLabel": "「{name}」の登録を解除",
       "cameraBadge": "カメラ",
-      "linkedPoint": "紐づけ先: {name}",
+      "linkedPage": "紐づけ先: {name}",
       "provision": "設定",
       "provisionLabel": "「{name}」を設定",
       "authorizeConnection": "観測ページの接続を許可",
@@ -464,10 +464,10 @@
         "observation_page": "観測ページ",
         "camera": "カメラ"
       },
-      "cameraPointLabel": "紐づける観測点",
-      "cameraPointDescription": "カメラ方式の観測点を 1 つ選んでください",
-      "cameraPointPlaceholder": "観測点を選択",
-      "noCameraPoints": "紐づけられる観測点がありません。先に観測ページで観測点を追加してください。",
+      "cameraPageLabel": "紐づける観測ページ",
+      "cameraPageDescription": "このカメラを使う観測ページを選んでください",
+      "cameraPagePlaceholder": "観測ページを選択",
+      "noObservationPages": "紐づけ先にできる観測ページがありません。先に観測ページを登録してください。",
       "cameraRegistered": "「{name}」をカメラとして登録しました。初期設定を開き、端末に設定を書き込んでください。",
       "edgeDeviceIdLabel": "エッジデバイス ID",
       "openProvisioning": "初期設定を開く",
@@ -602,6 +602,16 @@
     },
     "cameraSelector": {
       "label": "カメラ"
+    },
+    "cameraSource": {
+      "label": "映像ソース",
+      "esp": "ESP カメラ",
+      "local": "この PC のカメラ",
+      "espAvailable": "ESP カメラの映像を使います",
+      "localAvailable": "この端末のカメラを使います",
+      "espUnavailable": "ESP カメラが紐づいていません",
+      "localUnavailable": "ESP カメラが紐づいているため、この PC のカメラは使えません",
+      "loading": "映像ソースを確認中…"
     },
     "status": {
       "detection": "検出状態: {status}",

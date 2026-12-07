@@ -30,19 +30,41 @@ it("retries a failed camera list request", async () => {
   expect(orpc.camera.listDelegatedCameras).toHaveBeenCalledTimes(2);
 });
 
+it("keeps a linked camera visible to the page even when its connection is not authorized", async () => {
+  vi.mocked(orpc.camera.listDelegatedCameras).mockResolvedValue({
+    cameras: [
+      {
+        edgeDeviceId: "paused",
+        name: "Paused",
+        connectionAuthorized: false,
+      },
+    ] as DelegatedCamera[],
+  });
+  const { result } = renderHook(
+    () =>
+      useObservationPageCameras({ eventId: "event", pageEdgeDeviceId: "page" }),
+    { wrapper: IntlTestProvider },
+  );
+  await waitFor(() => expect(result.current.status).toBe("ready"));
+  expect(result.current.cameras).toEqual([]);
+  expect(result.current.hasLinkedCameras).toBe(true);
+  expect(result.current.cameraConnectionError).toMatchObject({
+    code: "CONNECTION_AUTHORIZATION_REQUIRED",
+    cameraEdgeDeviceId: "paused",
+  });
+});
+
 it("connects the authorized camera when another linked camera is paused", async () => {
   vi.mocked(orpc.camera.listDelegatedCameras).mockResolvedValue({
     cameras: [
       {
         edgeDeviceId: "paused",
         name: "Paused",
-        observationPointId: "point-1",
         connectionAuthorized: false,
       },
       {
         edgeDeviceId: "active",
         name: "Active",
-        observationPointId: "point-2",
         connectionAuthorized: true,
       },
     ] as DelegatedCamera[],
@@ -80,6 +102,7 @@ it("connects the authorized camera when another linked camera is paused", async 
     result.current.list.cameras.map((camera) => camera.edgeDeviceId),
   ).toEqual(["active"]);
   expect(result.current.list.initialCameraId).toBe("active");
+  expect(result.current.list.hasLinkedCameras).toBe(true);
   expect(result.current.list.cameraConnectionError).toMatchObject({
     code: "CONNECTION_AUTHORIZATION_REQUIRED",
     cameraEdgeDeviceId: "paused",

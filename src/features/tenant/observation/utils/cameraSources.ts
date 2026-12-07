@@ -8,7 +8,6 @@ import type {
 export type ObservationCamera = {
   edgeDeviceId: string;
   name: string;
-  observationPointId: string;
 };
 
 export type ObservationCameraSelection = {
@@ -33,21 +32,17 @@ export function selectObservationCameras(
     return { page: null, cameras: [], initialCameraId: null };
   }
 
-  const linkByCamera = new Map(
-    page.cameraLinks.map((link) => [
-      link.cameraEdgeDeviceId,
-      link.observationPointId,
-    ]),
+  const linkedCameraIds = new Set(
+    page.cameraLinks.map((link) => link.cameraEdgeDeviceId),
   );
   const cameras = devices
     .filter(
       (device) =>
-        device.kind === "camera" && linkByCamera.has(device.edgeDeviceId),
+        device.kind === "camera" && linkedCameraIds.has(device.edgeDeviceId),
     )
     .map((device) => ({
       edgeDeviceId: device.edgeDeviceId,
       name: device.name,
-      observationPointId: linkByCamera.get(device.edgeDeviceId) ?? "",
     }));
 
   if (requestedCameraId) {
@@ -72,7 +67,6 @@ export function selectObservationCameras(
           {
             edgeDeviceId: requested.edgeDeviceId,
             name: requested.name,
-            observationPointId: "",
           },
         ],
         initialCameraId: requested.edgeDeviceId,

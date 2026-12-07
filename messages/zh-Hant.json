@@ -418,7 +418,7 @@
       "unregister": "取消註冊",
       "unregisterLabel": "取消註冊「{name}」",
       "cameraBadge": "Camera",
-      "linkedPoint": "Linked point: {name}",
+      "linkedPage": "關聯頁面: {name}",
       "provision": "Provision",
       "provisionLabel": "Provision “{name}”",
       "authorizeConnection": "Authorize observation page connection",
@@ -464,10 +464,10 @@
         "observation_page": "Observation page",
         "camera": "Camera"
       },
-      "cameraPointLabel": "Linked observation point",
-      "cameraPointDescription": "Choose the camera-method observation point for this camera",
-      "cameraPointPlaceholder": "Select an observation point",
-      "noCameraPoints": "沒有可關聯的觀測點。請先在觀測頁面新增觀測點。",
+      "cameraPageLabel": "關聯的觀測頁面",
+      "cameraPageDescription": "選擇使用此攝影機的觀測頁面",
+      "cameraPagePlaceholder": "選擇觀測頁面",
+      "noObservationPages": "沒有可關聯的觀測頁面。請先註冊觀測頁面。",
       "cameraRegistered": "Registered “{name}” as a camera. Open provisioning and write the settings to the device.",
       "edgeDeviceIdLabel": "Edge device ID",
       "openProvisioning": "Open provisioning",
@@ -602,6 +602,16 @@
     },
     "cameraSelector": {
       "label": "攝影機"
+    },
+    "cameraSource": {
+      "label": "影片來源",
+      "esp": "ESP 攝影機",
+      "local": "此 PC 的攝影機",
+      "espAvailable": "使用已關聯的 ESP 攝影機",
+      "localAvailable": "使用此裝置的攝影機",
+      "espUnavailable": "未關聯 ESP 攝影機",
+      "localUnavailable": "已關聯 ESP 攝影機，因此無法使用此 PC 的攝影機",
+      "loading": "正在檢查影片來源…"
     },
     "status": {
       "detection": "偵測狀態：{status}",

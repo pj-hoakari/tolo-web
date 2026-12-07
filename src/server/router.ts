@@ -121,7 +121,7 @@ import {
   provisioningDefaults,
   revokeDeviceAuthorization,
 } from "./camera";
-import { cameraPageEdgeDeviceId, observationMocking } from "./cameraDelegation";
+import { observationMocking } from "./cameraDelegation";
 import { requireApprovableEvent, requireArchivableEvent } from "./eventStatus";
 import { graphAuthoringClient } from "./graphAuthoring";
 import { fromGraphDocument, toGraphDocument } from "./graphDocument";
@@ -297,27 +297,27 @@ const registerEdgeDeviceInput = z
     eventId: z.string().min(1),
     name: z.string().trim().min(1),
     kind: z.enum(["observation_page", "camera"]).default("observation_page"),
-    linkedObservationPointId: z.preprocess(
+    linkedObservationPageEdgeDeviceId: z.preprocess(
       (value) => (value === "" ? undefined : value),
       publicId.optional(),
     ),
   })
   .superRefine((input, ctx) => {
     if (input.kind === "camera") {
-      if (!input.linkedObservationPointId) {
+      if (!input.linkedObservationPageEdgeDeviceId) {
         ctx.addIssue({
           code: "custom",
-          path: ["linkedObservationPointId"],
-          message: "a camera edge device needs one linked observation point",
+          path: ["linkedObservationPageEdgeDeviceId"],
+          message: "a camera edge device needs one linked observation page",
         });
       }
       return;
     }
-    if (input.linkedObservationPointId) {
+    if (input.linkedObservationPageEdgeDeviceId) {
       ctx.addIssue({
         code: "custom",
-        path: ["linkedObservationPointId"],
-        message: "an observation page cannot link a camera observation point",
+        path: ["linkedObservationPageEdgeDeviceId"],
+        message: "an observation page cannot have a linked observation page",
       });
     }
   });
@@ -335,7 +335,7 @@ export type EdgeDeviceKind = "observation_page" | "camera";
 
 export interface CameraLink {
   cameraEdgeDeviceId: string;
-  observationPointId: string;
+  observationPageEdgeDeviceId: string;
 }
 
 export interface EdgeDevice {
@@ -355,7 +355,6 @@ export interface RegisteredEdgeDevice {
 
 export interface DelegatedCamera extends EdgeDevice {
   connectionAuthorized: boolean;
-  observationPointId: string;
 }
 
 export type { CameraProvisioningDefaults };
@@ -382,7 +381,7 @@ function toObservationPoint(p: ProtoObservationPoint): ObservationPoint {
 function toCameraLink(link: ProtoCameraLink): CameraLink {
   return {
     cameraEdgeDeviceId: link.cameraEdgeDeviceId,
-    observationPointId: link.observationPointId,
+    observationPageEdgeDeviceId: link.observationPageEdgeDeviceId,
   };
 }
 
@@ -1444,10 +1443,7 @@ export const router = {
               errorContext,
             );
           }
-          const { page, cameras } = pageCameras(
-            devices,
-            input.pageEdgeDeviceId,
-          );
+          const { cameras } = pageCameras(devices, input.pageEdgeDeviceId);
           let delegatedCameraIds: string[] | null | undefined = [];
           if (cameras.length > 0) {
             delegatedCameraIds = await connectionDelegationCameraIds(
@@ -1459,19 +1455,11 @@ export const router = {
               throw connectionAuthorizationRequiredError(viewer, errorContext);
             }
           }
-          const observationPointByCamera = new Map(
-            page.cameraLinks.map((link) => [
-              link.cameraEdgeDeviceId,
-              link.observationPointId,
-            ]),
-          );
           return {
             cameras: cameras.map((camera) => ({
               ...camera,
               connectionAuthorized:
                 delegatedCameraIds?.includes(camera.edgeDeviceId) ?? true,
-              observationPointId:
-                observationPointByCamera.get(camera.edgeDeviceId) ?? "",
             })),
           };
         } catch (err) {
@@ -1557,17 +1545,16 @@ export const router = {
               eventId: input.eventId,
               name: input.name,
               kind: PROTO_EDGE_DEVICE_KINDS[input.kind],
-              linkedObservationPointId: input.linkedObservationPointId ?? "",
+              linkedObservationPageEdgeDeviceId:
+                input.linkedObservationPageEdgeDeviceId ?? "",
             });
             if (!res.device) {
               throw new Error("RegisterEdgeDevice returned no device");
             }
             if (input.kind === "camera") {
               try {
-                const pageEdgeDeviceId = await cameraPageEdgeDeviceId(
-                  input.eventId,
-                  res.device.edgeDeviceId,
-                );
+                const pageEdgeDeviceId =
+                  input.linkedObservationPageEdgeDeviceId;
                 if (pageEdgeDeviceId) {
                   await addCameraToConnectionDelegation(
                     input.eventId,

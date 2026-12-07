@@ -11,10 +11,7 @@ import { type ErrorMessageKeys, errorMessageKey } from "@/lib/errorMessageKey";
 import { orpc } from "@/lib/orpc";
 import type { EdgeDevice, EdgeDeviceKind } from "@/server/router";
 import type { EdgeDeviceItem } from "../type";
-import {
-  cameraConnectionPath,
-  pageForObservationPoint,
-} from "../utils/cameraConnection";
+import { cameraConnectionPath } from "../utils/cameraConnection";
 import { CameraProvisioningDialog } from "./CameraProvisioningDialog";
 
 type Registration =
@@ -39,26 +36,15 @@ const REGISTER_ERRORS: ErrorMessageKeys<
 
 const REGISTER_KINDS: EdgeDeviceKind[] = ["observation_page", "camera"];
 
-type CameraPointOption = {
+type CameraPageOption = {
   id: string;
   label: string;
 };
 
-function cameraPointOptions(edges: EdgeDeviceItem[]): CameraPointOption[] {
-  const linkedPointIds = new Set(
-    edges.flatMap((edge) =>
-      edge.cameraLinks.map((link) => link.observationPointId),
-    ),
-  );
+function cameraPageOptions(edges: EdgeDeviceItem[]): CameraPageOption[] {
   return edges.flatMap((edge) => {
     if (edge.kind !== "observation_page") return [];
-    const deviceName = edge.name || edge.edgeDeviceId;
-    return edge.observationPoints
-      .filter((point) => !linkedPointIds.has(point.observationPointId))
-      .map((point) => ({
-        id: point.observationPointId,
-        label: `${deviceName} / ${point.name}`,
-      }));
+    return [{ id: edge.edgeDeviceId, label: edge.name || edge.edgeDeviceId }];
   });
 }
 
@@ -80,18 +66,18 @@ export function RegisterEdgeDeviceForm({
   const t = useTranslations("Webrtc.registerEdge");
   const [kind, setKind] = useState<EdgeDeviceKind>("observation_page");
   const [name, setName] = useState("");
-  const [linkedPointId, setLinkedPointId] = useState<string | null>(null);
+  const [linkedPageId, setLinkedPageId] = useState<string | null>(null);
   const [registration, setRegistration] = useState<Registration>({
     kind: "idle",
   });
   const submitting = registration.kind === "submitting";
-  const options = useMemo(() => cameraPointOptions(edges), [edges]);
-  const selectedPoint = options.find((option) => option.id === linkedPointId);
-  const valid = kind !== "camera" || selectedPoint !== undefined;
+  const options = useMemo(() => cameraPageOptions(edges), [edges]);
+  const selectedPage = options.find((option) => option.id === linkedPageId);
+  const valid = kind !== "camera" || selectedPage !== undefined;
 
   function changeKind(next: EdgeDeviceKind) {
     setKind(next);
-    if (next !== "camera") setLinkedPointId(null);
+    if (next !== "camera") setLinkedPageId(null);
   }
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
@@ -104,13 +90,13 @@ export function RegisterEdgeDeviceForm({
           eventId,
           name,
           kind,
-          linkedObservationPointId:
-            kind === "camera" ? (linkedPointId ?? undefined) : undefined,
+          linkedObservationPageEdgeDeviceId:
+            kind === "camera" ? (linkedPageId ?? undefined) : undefined,
         });
       const isCamera = device.kind === "camera";
       const owningPage =
-        isCamera && linkedPointId
-          ? pageForObservationPoint(edges, linkedPointId)
+        isCamera && linkedPageId
+          ? edges.find((edge) => edge.edgeDeviceId === linkedPageId)
           : undefined;
       setRegistration({
         kind: "registered",
@@ -130,7 +116,7 @@ export function RegisterEdgeDeviceForm({
         copied: false,
       });
       setName("");
-      setLinkedPointId(null);
+      setLinkedPageId(null);
       onRegistered();
     } catch (err) {
       setRegistration({
@@ -182,14 +168,14 @@ export function RegisterEdgeDeviceForm({
       </JollySelect>
       {kind === "camera" && (
         <>
-          <JollySelect<CameraPointOption>
-            label={t("cameraPointLabel")}
-            description={t("cameraPointDescription")}
-            placeholder={t("cameraPointPlaceholder")}
+          <JollySelect<CameraPageOption>
+            label={t("cameraPageLabel")}
+            description={t("cameraPageDescription")}
+            placeholder={t("cameraPagePlaceholder")}
             items={options}
-            selectedKey={linkedPointId}
+            selectedKey={linkedPageId}
             onSelectionChange={(key) =>
-              setLinkedPointId(key ? String(key) : null)
+              setLinkedPageId(key ? String(key) : null)
             }
             isDisabled={submitting || options.length === 0}
           >
@@ -201,7 +187,7 @@ export function RegisterEdgeDeviceForm({
           </JollySelect>
           {options.length === 0 && (
             <p className="text-sm text-muted-foreground">
-              {t("noCameraPoints")}
+              {t("noObservationPages")}
             </p>
           )}
         </>

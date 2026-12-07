@@ -27,6 +27,8 @@ const reportMeasurements = vi.hoisted(() =>
   vi.fn((_input: unknown) => Promise.resolve()),
 );
 const ENTRANCE = { observationPointId: "a1b2c3d4e5f60718", name: "入口" };
+const EXIT = { observationPointId: "b1b2c3d4e5f60718", name: "出口" };
+const POINTS = [ENTRANCE, EXIT];
 
 vi.mock("@/lib/orpc", () => ({
   orpc: {
@@ -81,11 +83,18 @@ afterEach(() => {
 
 describe("useObservationReporting", () => {
   it("disables Heartbeat and measurements for staff, including after reporting was active", async () => {
-    const stores = createDetectionStores();
+    const stores = createDetectionStores({
+      ...INITIAL_SETTINGS,
+      countingLines: INITIAL_SETTINGS.countingLines.map((line, index) =>
+        index === 0
+          ? { ...line, observationPointId: ENTRANCE.observationPointId }
+          : line,
+      ),
+    });
     const camera: ObservationReportingCamera = {
       key: "camera",
-      observationPointId: "point",
-      ...stores,
+      settingsStore: stores.settingsStore,
+      resultStore: stores.resultStore,
     };
     const { rerender } = renderHook(
       ({ enabled }) =>
@@ -97,7 +106,7 @@ describe("useObservationReporting", () => {
           status: "detecting",
           ...stores,
           cameras: [camera],
-          observationPoints: null,
+          observationPoints: POINTS,
           isFresh: () => true,
         }),
       { initialProps: { enabled: false }, wrapper: ReportingTestProvider },
@@ -379,6 +388,7 @@ describe("複数カメラの計測報告", () => {
         ...INITIAL_SETTINGS.countingLines[0],
         id: options.lineId ?? INITIAL_SETTINGS.countingLines[0].id,
         name: options.lineName ?? "",
+        observationPointId: observationPointId || null,
       },
     ];
     const cameraStores = createDetectionStores({
@@ -387,7 +397,6 @@ describe("複数カメラの計測報告", () => {
     });
     return {
       key,
-      observationPointId,
       settingsStore: cameraStores.settingsStore,
       resultStore: createDetectionResultStore(countingLines),
     };
@@ -413,6 +422,9 @@ describe("複数カメラの計測報告", () => {
     options: {
       listening?: boolean;
       isFresh?: (key: string) => boolean;
+      observationPoints?:
+        | readonly { observationPointId: string; name: string }[]
+        | null;
     } = {},
   ) {
     return renderHook(
@@ -425,14 +437,14 @@ describe("複数カメラの計測報告", () => {
           settingsStore,
           resultStore: resultStore,
           cameras,
-          observationPoints: null,
+          observationPoints: options.observationPoints ?? POINTS,
           isFresh: options.isFresh ?? (() => true),
         }),
       { wrapper: ReportingTestProvider },
     );
   }
 
-  it("カメラで記録した人数を紐づく観測点の平均人数として送る", async () => {
+  it("カメラで記録した人数をラインの観測点の平均人数として送る", async () => {
     const camera = createCamera("first", "a1b2c3d4e5f60718");
     renderCameraReporting([camera]);
     await act(() => vi.advanceTimersByTimeAsync(0));
@@ -445,7 +457,7 @@ describe("複数カメラの計測報告", () => {
       expect.objectContaining({
         measurements: [
           expect.objectContaining({
-            observationPointId: camera.observationPointId,
+            observationPointId: ENTRANCE.observationPointId,
             meanDetectedPeople: 2,
           }),
         ],
@@ -497,7 +509,7 @@ describe("複数カメラの計測報告", () => {
     expect(measurements.map((m) => m.countIn)).toEqual([3, 2]);
   });
 
-  it("camera ごとの通過数を cameraLinks の観測点へ対応づけて送る", async () => {
+  it("camera ごとの通過数をラインの観測点へ対応づけて送る", async () => {
     const first = createCamera("first", "a1b2c3d4e5f60718");
     const second = createCamera("second", "b1b2c3d4e5f60718");
     const unlinked = createCamera("unlinked", "");
@@ -538,7 +550,7 @@ describe("複数カメラの計測報告", () => {
     ).not.toContain("");
   });
 
-  it("カメラごとの設定ストアのラインで、そのカメラの観測点へ計測値を送る", async () => {
+  it("カメラごとの設定ストアのラインで、そのラインの観測点へ計測値を送る", async () => {
     const first = createCamera("first", "a1b2c3d4e5f60718", {
       lineId: "first-line",
       lineName: "入口",
@@ -584,7 +596,7 @@ describe("複数カメラの計測報告", () => {
     );
   });
 
-  it("紐づけのないカメラだけなら計測値を送らない", async () => {
+  it("観測点を割り当てていないラインだけなら計測値を送らない", async () => {
     const unlinked = createCamera("unlinked", "");
     renderCameraReporting([unlinked]);
     await act(() => vi.advanceTimersByTimeAsync(0));
@@ -666,7 +678,7 @@ describe("複数カメラの計測報告", () => {
     });
   });
 
-  it("検出中は全カメラの紐づけ先を Heartbeat の対象にする", async () => {
+  it("検出中は全カメラのラインの観測点を Heartbeat の対象にする", async () => {
     const first = createCamera("first", "a1b2c3d4e5f60718");
     const second = createCamera("second", "b1b2c3d4e5f60718");
     const unlinked = createCamera("unlinked", "");
