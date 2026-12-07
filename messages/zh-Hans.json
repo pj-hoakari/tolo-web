@@ -255,7 +255,7 @@
         "EDGE_BETWEEN_EXTERNAL_NODES": "有路径连接了两个外部节点。",
         "SELF_LOOP_EDGE": "有起点和终点相同的路径。",
         "EXTERNAL_NODE_WITHOUT_EDGE": "有未连接路径的外部节点。",
-        "NODE_WITHOUT_ROUTE": "有未连接路径的节点。",
+        "NODE_WITHOUT_ROUTE": "有未通过路径连接到其他节点的节点。仅连接外部节点是不够的，请用路径将节点彼此连接。",
         "GROUP_WITHOUT_MEMBERS": "有空的分组。"
       }
     },

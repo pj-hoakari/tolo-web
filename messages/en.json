@@ -255,7 +255,7 @@
         "EDGE_BETWEEN_EXTERNAL_NODES": "A route connects two outside points.",
         "SELF_LOOP_EDGE": "A route starts and ends at the same point.",
         "EXTERNAL_NODE_WITHOUT_EDGE": "An outside point has no route.",
-        "NODE_WITHOUT_ROUTE": "A point has no route.",
+        "NODE_WITHOUT_ROUTE": "A point has no route to another point. Connecting it only to an outside point is not enough; connect it to another point with a route.",
         "GROUP_WITHOUT_MEMBERS": "A group is empty."
       }
     },

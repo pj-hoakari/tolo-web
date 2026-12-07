@@ -99,7 +99,7 @@ test("保存が構造検証で弾かれると違反の種類ごとの理由を�
 
   await expect(saveError(page).locator("p")).toHaveText([
     "ルート図に保存できない箇所があります",
-    "ルートがつながっていないポイントがあります。",
+    "ほかのポイントとルートでつながっていないポイントがあります。外部ポイントとつなぐだけでなく、ポイント同士をルートでつないでください。",
   ]);
   await expect(page.getByText(MOCK_SERVER_MESSAGE)).toHaveCount(0);
   await expect(panel(page).getByRole("code")).toHaveText("ph_booth");
@@ -145,7 +145,7 @@ test("同じ種類の違反は理由を 1 行にまとめ、知らない種類�
 
   await expect(saveError(page).locator("p")).toHaveText([
     "ルート図に保存できない箇所があります",
-    "ルートがつながっていないポイントがあります。",
+    "ほかのポイントとルートでつながっていないポイントがあります。外部ポイントとつなぐだけでなく、ポイント同士をルートでつないでください。",
     "始点と終点が同じルートがあります。",
     "ルート図の構造に問題があります。",
   ]);

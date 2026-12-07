@@ -255,7 +255,7 @@
         "EDGE_BETWEEN_EXTERNAL_NODES": "Hay una ruta que conecta dos puntos exteriores.",
         "SELF_LOOP_EDGE": "Hay una ruta que empieza y termina en el mismo punto.",
         "EXTERNAL_NODE_WITHOUT_EDGE": "Hay un punto exterior sin ninguna ruta.",
-        "NODE_WITHOUT_ROUTE": "Hay un punto sin ninguna ruta.",
+        "NODE_WITHOUT_ROUTE": "Hay un punto sin ninguna ruta hacia otro punto. No basta con conectarlo a un punto exterior; conéctalo con otro punto mediante una ruta.",
         "GROUP_WITHOUT_MEMBERS": "Hay un grupo vacío."
       }
     },

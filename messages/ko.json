@@ -255,7 +255,7 @@
         "EDGE_BETWEEN_EXTERNAL_NODES": "외부 지점끼리 연결하는 경로가 있습니다.",
         "SELF_LOOP_EDGE": "시작점과 끝점이 같은 경로가 있습니다.",
         "EXTERNAL_NODE_WITHOUT_EDGE": "경로가 연결되지 않은 외부 지점이 있습니다.",
-        "NODE_WITHOUT_ROUTE": "경로가 연결되지 않은 지점이 있습니다.",
+        "NODE_WITHOUT_ROUTE": "다른 지점과 경로로 연결되지 않은 지점이 있습니다. 외부 지점과만 연결하지 말고 지점끼리 경로로 연결해 주세요.",
         "GROUP_WITHOUT_MEMBERS": "비어 있는 그룹이 있습니다."
       }
     },

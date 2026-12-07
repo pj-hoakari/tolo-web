@@ -255,7 +255,7 @@
         "EDGE_BETWEEN_EXTERNAL_NODES": "外部ポイント同士をつなぐルートがあります。",
         "SELF_LOOP_EDGE": "始点と終点が同じルートがあります。",
         "EXTERNAL_NODE_WITHOUT_EDGE": "ルートがつながっていない外部ポイントがあります。",
-        "NODE_WITHOUT_ROUTE": "ルートがつながっていないポイントがあります。",
+        "NODE_WITHOUT_ROUTE": "ほかのポイントとルートでつながっていないポイントがあります。外部ポイントとつなぐだけでなく、ポイント同士をルートでつないでください。",
         "GROUP_WITHOUT_MEMBERS": "中身が空のグループがあります。"
       }
     },

@@ -255,7 +255,7 @@
         "EDGE_BETWEEN_EXTERNAL_NODES": "有路徑連接了兩個外部節點。",
         "SELF_LOOP_EDGE": "有起點和終點相同的路徑。",
         "EXTERNAL_NODE_WITHOUT_EDGE": "有未連接路徑的外部節點。",
-        "NODE_WITHOUT_ROUTE": "有未連接路徑的節點。",
+        "NODE_WITHOUT_ROUTE": "有未透過路徑連接到其他節點的節點。僅連接外部節點是不夠的，請用路徑將節點彼此連接。",
         "GROUP_WITHOUT_MEMBERS": "有空的群組。"
       }
     },

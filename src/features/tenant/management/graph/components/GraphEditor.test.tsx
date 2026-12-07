@@ -68,7 +68,9 @@ describe("GraphEditor の保存", () => {
       within(alert).getByText("ルート図に保存できない箇所があります"),
     ).toBeTruthy();
     expect(
-      within(alert).getByText("ルートがつながっていないポイントがあります。"),
+      within(alert).getByText(
+        "ほかのポイントとルートでつながっていないポイントがあります。外部ポイントとつなぐだけでなく、ポイント同士をルートでつないでください。",
+      ),
     ).toBeTruthy();
     expect(within(alert).queryByText(MOCK_SERVER_MESSAGE)).toBeNull();
     expect(
