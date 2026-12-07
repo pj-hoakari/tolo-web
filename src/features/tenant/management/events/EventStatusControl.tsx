@@ -12,10 +12,10 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import {
-  DropdownMenu,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Menu, MenuPopover } from "@/components/ui/menu-popover";
 import { errorMessageKey } from "@/lib/errorMessageKey";
 import { orpc } from "@/lib/orpc";
 import { EventStatusBadge } from "./EventStatusBadge";
@@ -76,29 +76,35 @@ export function EventStatusControl({
             <ChevronDown aria-hidden className="size-3 shrink-0" />
           </EventStatusBadge>
         </Button>
-        <DropdownMenu
+        <MenuPopover
           placement="bottom start"
-          aria-label={label}
-          aria-describedby={reasonId}
           className="max-w-[calc(100vw-2rem)]"
         >
-          <DropdownMenuItem id="draft" isDisabled>
-            {t("status.draft")}
-          </DropdownMenuItem>
-          {EVENT_STATUS_TRANSITIONS[event.status].map((status) => (
-            <DropdownMenuItem
-              key={status}
-              id={status}
-              className="min-h-11"
-              onAction={() => {
-                setError(null);
-                setTarget(status);
-              }}
-            >
-              {t(`transition.actions.${status}`)}
+          <p
+            id={reasonId}
+            className="max-w-72 border-b border-border px-3 py-3 text-xs text-muted-foreground"
+          >
+            {t("transition.draftReason")}
+          </p>
+          <Menu aria-label={label} aria-describedby={reasonId}>
+            <DropdownMenuItem id="draft" isDisabled>
+              {t("status.draft")}
             </DropdownMenuItem>
-          ))}
-        </DropdownMenu>
+            {EVENT_STATUS_TRANSITIONS[event.status].map((status) => (
+              <DropdownMenuItem
+                key={status}
+                id={status}
+                className="min-h-11"
+                onAction={() => {
+                  setError(null);
+                  setTarget(status);
+                }}
+              >
+                {t(`transition.actions.${status}`)}
+              </DropdownMenuItem>
+            ))}
+          </Menu>
+        </MenuPopover>
       </DropdownMenuTrigger>
       <Dialog
         isOpen={target !== null}

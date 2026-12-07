@@ -650,7 +650,7 @@ function CameraSourceSelector({
           id="esp"
           aria-label={t("esp")}
           isDisabled={mode !== "esp"}
-          className="flex-1 justify-start"
+          className="h-auto min-h-9 min-w-0 flex-1 shrink justify-start py-1.5 whitespace-normal"
         >
           <span className="flex flex-col items-start gap-0.5">
             <span>{t("esp")}</span>
@@ -665,7 +665,7 @@ function CameraSourceSelector({
           id="local"
           aria-label={t("local")}
           isDisabled={mode !== "local"}
-          className="flex-1 justify-start"
+          className="h-auto min-h-9 min-w-0 flex-1 shrink justify-start py-1.5 whitespace-normal"
         >
           <span className="flex flex-col items-start gap-0.5">
             <span>{t("local")}</span>
