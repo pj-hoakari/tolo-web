@@ -1,7 +1,11 @@
 "use client";
 
 import { Copy, Lock, LockOpen, Trash2 } from "lucide-react";
-import { MenuHeader, MenuItem, MenuSection } from "@/components/ui/menu";
+import {
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+} from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 import { useI18n } from "../../i18n/i18n";
 import type { Floor, PaletteKey } from "../../type";
@@ -60,40 +64,44 @@ export function ObjectMenu({
       }}
       className="w-48"
     >
-      <MenuSection>
-        <MenuItem id="duplicate" textValue={t("複製")} className={ITEM}>
+      <DropdownMenuGroup>
+        <DropdownMenuItem id="duplicate" textValue={t("複製")} className={ITEM}>
           <Copy className="size-3.5" />
           {t("複製")}
           {countLabel}
-        </MenuItem>
-        <MenuItem id="delete" textValue={t("削除")} className={ITEM}>
+        </DropdownMenuItem>
+        <DropdownMenuItem id="delete" textValue={t("削除")} className={ITEM}>
           <Trash2 className="size-3.5" />
           {t("削除")}
           {countLabel}
-        </MenuItem>
+        </DropdownMenuItem>
         {allLocked ? (
-          <MenuItem id="lock" textValue={t("固定を外す")} className={ITEM}>
+          <DropdownMenuItem
+            id="lock"
+            textValue={t("固定を外す")}
+            className={ITEM}
+          >
             <LockOpen className="size-3.5" />
             {t("固定を外す")}
-          </MenuItem>
+          </DropdownMenuItem>
         ) : (
-          <MenuItem
+          <DropdownMenuItem
             id="lock"
             textValue={t("固定する（動かないようにする）")}
             className={ITEM}
           >
             <Lock className="size-3.5" />
             {t("固定する（動かないようにする）")}
-          </MenuItem>
+          </DropdownMenuItem>
         )}
-      </MenuSection>
+      </DropdownMenuGroup>
       {otherFloors.length > 0 && (
-        <MenuSection className="mt-1 border-t pt-1">
-          <MenuHeader separator={false} className={HEADER}>
+        <DropdownMenuGroup className="mt-1 border-t pt-1">
+          <DropdownMenuLabel className={HEADER}>
             {t("別の階へコピー")}
-          </MenuHeader>
+          </DropdownMenuLabel>
           {otherFloors.map((f) => (
-            <MenuItem
+            <DropdownMenuItem
               key={f.id}
               id={`floor:${f.id}`}
               textValue={t("{floor}へコピー", { floor: f.name })}
@@ -101,17 +109,17 @@ export function ObjectMenu({
             >
               <Copy className="size-3.5" />
               {t("{floor}へコピー", { floor: f.name })}
-            </MenuItem>
+            </DropdownMenuItem>
           ))}
-        </MenuSection>
+        </DropdownMenuGroup>
       )}
       {/* 色は小さな四角を並べる（矢印キーで順に移れる） */}
-      <MenuSection className="mt-1 flex flex-wrap gap-1 border-t px-2 pt-1 pb-1">
-        <MenuHeader separator={false} className={cn(HEADER, "w-full px-0")}>
+      <DropdownMenuGroup className="mt-1 flex flex-wrap gap-1 border-t px-2 pt-1 pb-1">
+        <DropdownMenuLabel className={cn(HEADER, "w-full px-0")}>
           {t("色を変える")}
-        </MenuHeader>
+        </DropdownMenuLabel>
         {PALETTE_KEYS.map((k) => (
-          <MenuItem
+          <DropdownMenuItem
             key={k}
             id={`color:${k}`}
             textValue={t(PALETTE[k].label)}
@@ -123,9 +131,9 @@ export function ObjectMenu({
             style={{ background: PALETTE[k].fill }}
           >
             <KindIcon kind={k} />
-          </MenuItem>
+          </DropdownMenuItem>
         ))}
-      </MenuSection>
+      </DropdownMenuGroup>
     </PopupMenu>
   );
 }

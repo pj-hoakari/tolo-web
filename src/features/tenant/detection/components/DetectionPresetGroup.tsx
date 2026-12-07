@@ -1,6 +1,6 @@
 import { memo, useCallback, useId } from "react";
 import { useStore } from "zustand";
-import { Toggle, ToggleButtonGroup } from "@/components/ui/toggle";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import {
   applyNumberSetting,
   type DetectionSettings,
@@ -50,7 +50,7 @@ function DetectionPresetGroupComponent({
         </span>
         <span className="text-muted-foreground">{formatValue(value)}</span>
       </div>
-      <ToggleButtonGroup
+      <ToggleGroup
         aria-labelledby={titleId}
         selectionMode="single"
         disallowEmptySelection
@@ -64,7 +64,7 @@ function DetectionPresetGroupComponent({
         className="flex-wrap justify-start gap-2"
       >
         {presets.map((preset, index) => (
-          <Toggle
+          <ToggleGroupItem
             key={`${settingKey}-${preset.value}`}
             id={String(index)}
             variant="outline"
@@ -72,9 +72,9 @@ function DetectionPresetGroupComponent({
             className="selected:border-primary selected:bg-primary selected:text-primary-foreground px-3"
           >
             {preset.label}
-          </Toggle>
+          </ToggleGroupItem>
         ))}
-      </ToggleButtonGroup>
+      </ToggleGroup>
     </div>
   );
 }

@@ -4,7 +4,8 @@
 
 import { Check, RotateCcw, Route, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Toggle, ToggleButtonGroup } from "@/components/ui/toggle";
+import { Toggle } from "@/components/ui/toggle";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { cn } from "@/lib/utils";
 import type { RoutePreview } from "../../hooks/useRoutePreview";
 import { useI18n } from "../../i18n/i18n";
@@ -146,7 +147,7 @@ export function GuidePanel({ route, doc, goFloor, onStart }: GuidePanelProps) {
                 </span>
                 <span className="flex-1" />
                 {/* 混ませる度合い（色の見本つき） */}
-                <ToggleButtonGroup
+                <ToggleGroup
                   aria-label={t("混雑の度合い")}
                   selectionMode="single"
                   disallowEmptySelection
@@ -160,7 +161,7 @@ export function GuidePanel({ route, doc, goFloor, onStart }: GuidePanelProps) {
                   {PREVIEW_CROWD_CHOICES.flatMap((c) =>
                     c.state ? [{ ...c, color: crowdColor(c.state) }] : [],
                   ).map((c) => (
-                    <Toggle
+                    <ToggleGroupItem
                       key={c.value}
                       id={c.value}
                       className="selected:bg-card selected:font-semibold selected:text-foreground selected:shadow-sm h-auto gap-1 rounded border border-transparent px-1.5 py-0.5 text-xs font-normal text-muted-foreground hover:bg-accent"
@@ -182,9 +183,9 @@ export function GuidePanel({ route, doc, goFloor, onStart }: GuidePanelProps) {
                         />
                       )}
                       {t(c.label).replace(/^混雑：/, "")}
-                    </Toggle>
+                    </ToggleGroupItem>
                   ))}
-                </ToggleButtonGroup>
+                </ToggleGroup>
               </div>
 
               <p className="flex items-center gap-1.5 leading-relaxed">

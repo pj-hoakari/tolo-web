@@ -1,5 +1,5 @@
 import { createContext, useContext, useRef } from "react";
-import { MenuPopover } from "@/components/ui/menu";
+import { MenuPopover } from "@/components/ui/menu-popover";
 
 export type ContextMenuPosition = { x: number; y: number };
 

@@ -5,8 +5,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useStore } from "zustand";
 import { useStaffStorageScope } from "@/components/pwa/staff-storage-provider";
 import { Button } from "@/components/ui/button";
-import { Tab, TabList, Tabs } from "@/components/ui/tabs";
-import { Toggle, ToggleButtonGroup } from "@/components/ui/toggle";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { DetectionLineCreationModeToggle } from "@/features/tenant/detection/components/DetectionLineActions";
 import {
   createDetectionStores,
@@ -536,7 +536,7 @@ export function CrowdDetection({
           onSelectionChange={(key) => selectSource(String(key))}
           className="w-full max-w-3xl px-4 sm:px-0"
         >
-          <TabList className="w-full justify-start overflow-x-auto">
+          <TabsList className="w-full justify-start overflow-x-auto">
             {cameras.map((camera) => {
               const loop = cameraPhases[camera.edgeDeviceId];
               const name = camera.name || camera.edgeDeviceId;
@@ -552,7 +552,7 @@ export function CrowdDetection({
               });
               const statusText = tCameraStatus(statusKey);
               return (
-                <Tab
+                <TabsTrigger
                   key={camera.edgeDeviceId}
                   id={camera.edgeDeviceId}
                   aria-label={tCameraStatus("label", {
@@ -572,10 +572,10 @@ export function CrowdDetection({
                     />
                     {statusText}
                   </span>
-                </Tab>
+                </TabsTrigger>
               );
             })}
-          </TabList>
+          </TabsList>
         </Tabs>
       )}
       {cameraErrors.map((state) => {
@@ -639,18 +639,18 @@ function CameraSourceSelector({
   return (
     <div className="flex w-full max-w-3xl flex-col gap-2 px-4 sm:px-0">
       <span className="text-sm font-medium">{t("label")}</span>
-      <ToggleButtonGroup
+      <ToggleGroup
         aria-label={t("label")}
         selectionMode="single"
         selectedKeys={mode ? [mode] : []}
         onSelectionChange={() => {}}
         className="w-full justify-start"
       >
-        <Toggle
+        <ToggleGroupItem
           id="esp"
           aria-label={t("esp")}
           isDisabled={mode !== "esp"}
-          className="flex-1 justify-start"
+          className="h-auto min-h-9 min-w-0 flex-1 shrink justify-start py-1.5 whitespace-normal"
         >
           <span className="flex flex-col items-start gap-0.5">
             <span>{t("esp")}</span>
@@ -660,12 +660,12 @@ function CameraSourceSelector({
               </span>
             )}
           </span>
-        </Toggle>
-        <Toggle
+        </ToggleGroupItem>
+        <ToggleGroupItem
           id="local"
           aria-label={t("local")}
           isDisabled={mode !== "local"}
-          className="flex-1 justify-start"
+          className="h-auto min-h-9 min-w-0 flex-1 shrink justify-start py-1.5 whitespace-normal"
         >
           <span className="flex flex-col items-start gap-0.5">
             <span>{t("local")}</span>
@@ -675,8 +675,8 @@ function CameraSourceSelector({
               </span>
             )}
           </span>
-        </Toggle>
-      </ToggleButtonGroup>
+        </ToggleGroupItem>
+      </ToggleGroup>
       {!failed && description && (
         <p className="text-sm text-muted-foreground">{description}</p>
       )}

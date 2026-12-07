@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowLeft, ArrowRight, Copy, Pencil, Trash2 } from "lucide-react";
-import { MenuItem } from "@/components/ui/menu";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { useI18n } from "../../i18n/i18n";
 import { PopupMenu } from "../parts/PopupMenu";
 
@@ -59,23 +59,27 @@ export function TabMenu({
       }}
       className="w-44"
     >
-      <MenuItem id="rename" textValue={t("名前を変更")} className={ITEM}>
+      <DropdownMenuItem
+        id="rename"
+        textValue={t("名前を変更")}
+        className={ITEM}
+      >
         <Pencil className="size-3.5" />
         {t("名前を変更")}
-      </MenuItem>
-      <MenuItem id="left" textValue={t("左へ移動")} className={ITEM}>
+      </DropdownMenuItem>
+      <DropdownMenuItem id="left" textValue={t("左へ移動")} className={ITEM}>
         <ArrowLeft className="size-3.5" />
         {t("左へ移動")}
-      </MenuItem>
-      <MenuItem id="right" textValue={t("右へ移動")} className={ITEM}>
+      </DropdownMenuItem>
+      <DropdownMenuItem id="right" textValue={t("右へ移動")} className={ITEM}>
         <ArrowRight className="size-3.5" />
         {t("右へ移動")}
-      </MenuItem>
-      <MenuItem id="duplicate" textValue={t("複製")} className={ITEM}>
+      </DropdownMenuItem>
+      <DropdownMenuItem id="duplicate" textValue={t("複製")} className={ITEM}>
         <Copy className="size-3.5" />
         {t("複製")}
-      </MenuItem>
-      <MenuItem id="delete" textValue={t("削除")} className={ITEM}>
+      </DropdownMenuItem>
+      <DropdownMenuItem id="delete" textValue={t("削除")} className={ITEM}>
         <Trash2 className="size-3.5" />
         <span className="min-w-0">
           {t("削除")}
@@ -86,7 +90,7 @@ export function TabMenu({
             </span>
           )}
         </span>
-      </MenuItem>
+      </DropdownMenuItem>
     </PopupMenu>
   );
 }

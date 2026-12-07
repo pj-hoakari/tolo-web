@@ -2,16 +2,15 @@
 
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
 import {
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogOverlay,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+  AlertDialog,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
+import { DialogTrigger } from "@/components/ui/dialog";
 import { type ErrorMessageKeys, errorMessageKey } from "@/lib/errorMessageKey";
 import { orpc } from "@/lib/orpc";
 
@@ -73,41 +72,35 @@ export function StopCameraDialog({
       >
         {tList("stop")}
       </Button>
-      <DialogOverlay isDismissable={!submitting}>
-        <DialogContent role="alertdialog" closeButton={false}>
-          {({ close }) => (
-            <>
-              <DialogHeader>
-                <DialogTitle>{t("title")}</DialogTitle>
-                <DialogDescription>
-                  {t("description", { name })}
-                </DialogDescription>
-              </DialogHeader>
-              {stopping.kind === "failed" && (
-                <p role="alert" className="text-sm text-destructive">
-                  {stopping.message}
-                </p>
-              )}
-              <DialogFooter>
-                <Button
-                  variant="outline"
-                  onPress={close}
-                  isDisabled={submitting}
-                >
-                  {t("cancel")}
-                </Button>
-                <Button
-                  variant="destructive"
-                  onPress={() => stop(close)}
-                  isDisabled={submitting}
-                >
-                  {t("confirm")}
-                </Button>
-              </DialogFooter>
-            </>
-          )}
-        </DialogContent>
-      </DialogOverlay>
+      <AlertDialog isDismissable={!submitting}>
+        {({ close }) => (
+          <>
+            <AlertDialogHeader>
+              <AlertDialogTitle>{t("title")}</AlertDialogTitle>
+              <AlertDialogDescription>
+                {t("description", { name })}
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            {stopping.kind === "failed" && (
+              <p role="alert" className="text-sm text-destructive">
+                {stopping.message}
+              </p>
+            )}
+            <AlertDialogFooter>
+              <Button variant="outline" onPress={close} isDisabled={submitting}>
+                {t("cancel")}
+              </Button>
+              <Button
+                variant="destructive"
+                onPress={() => stop(close)}
+                isDisabled={submitting}
+              >
+                {t("confirm")}
+              </Button>
+            </AlertDialogFooter>
+          </>
+        )}
+      </AlertDialog>
     </DialogTrigger>
   );
 }

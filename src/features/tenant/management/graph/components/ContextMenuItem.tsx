@@ -1,8 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import { isValidElement, type ReactElement } from "react";
 import { Text } from "react-aria-components";
-import { MenuItem } from "@/components/ui/menu";
-import { cn } from "@/lib/utils";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { useContextMenuClose } from "./ContextMenuPopover";
 
 export type ContextMenuItemProps = {
@@ -35,14 +34,11 @@ export function ContextMenuItem({
   const close = useContextMenuClose();
 
   return (
-    <MenuItem
+    <DropdownMenuItem
       id={id}
       textValue={label}
       isDisabled={isDisabled}
-      className={cn(
-        variant === "destructive" &&
-          "text-destructive focus:bg-destructive/10 focus:text-destructive",
-      )}
+      variant={variant}
       onAction={() => {
         onAction();
         close();
@@ -57,7 +53,7 @@ export function ContextMenuItem({
           </Text>
         ) : null}
       </div>
-    </MenuItem>
+    </DropdownMenuItem>
   );
 }
 

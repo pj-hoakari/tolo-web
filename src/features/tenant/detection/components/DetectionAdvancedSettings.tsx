@@ -2,8 +2,9 @@ import { useTranslations } from "next-intl";
 import { memo, useCallback, useState } from "react";
 import { useStore } from "zustand";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/field";
-import { Input, TextField } from "@/components/ui/textfield";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { TextField } from "@/components/ui/textfield";
 import {
   applyNumberSetting,
   type DetectionSettings,

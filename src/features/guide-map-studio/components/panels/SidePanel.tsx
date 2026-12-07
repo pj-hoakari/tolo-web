@@ -2,7 +2,7 @@
 
 import { Eye, PanelRightClose, Pencil, Route, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Tab, TabList, TabPanel, Tabs } from "@/components/ui/tabs";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { useEditOps } from "../../hooks/useEditOps";
 import type { useFloorOps } from "../../hooks/useFloorOps";
 import type { useGraphLink } from "../../hooks/useGraphLink";
@@ -104,7 +104,7 @@ export function SidePanel({
         className="min-h-0 flex-1 gap-0"
       >
         <div className="flex h-12 shrink-0 items-center gap-1 border-b px-2">
-          <TabList
+          <TabsList
             aria-label={t("右の設定")}
             className="h-auto gap-0.5 bg-transparent p-0.5 text-inherit"
           >
@@ -114,7 +114,7 @@ export function SidePanel({
                 { key: "guide", label: t("誘導"), Icon: Route },
               ] as const
             ).map(({ key, label, Icon }) => (
-              <Tab
+              <TabsTrigger
                 key={key}
                 id={key}
                 className="selected:bg-accent selected:text-primary selected:shadow-none gap-1.5 rounded-md px-3 py-1.5 text-xs text-muted-foreground hover:bg-accent/60"
@@ -128,9 +128,9 @@ export function SidePanel({
                     style={{ background: GUIDE }}
                   />
                 )}
-              </Tab>
+              </TabsTrigger>
             ))}
-          </TabList>
+          </TabsList>
           <span className="flex-1" />
           <Hint text={t("右の設定をしまう（\\）")}>
             <Button
@@ -145,7 +145,7 @@ export function SidePanel({
           </Hint>
         </div>
         <div className="studio-thin-scroll relative min-h-0 flex-1 overflow-y-auto px-4">
-          <TabPanel
+          <TabsContent
             id="settings"
             className="mt-0 focus-visible:ring-0 focus-visible:ring-offset-0 [&>div:first-child]:border-t-0"
           >
@@ -262,8 +262,8 @@ export function SidePanel({
                 setFloorGroup={setFloorGroup}
               />
             )}
-          </TabPanel>
-          <TabPanel
+          </TabsContent>
+          <TabsContent
             id="guide"
             className="mt-0 focus-visible:ring-0 focus-visible:ring-offset-0 [&>div:first-child]:border-t-0"
           >
@@ -273,7 +273,7 @@ export function SidePanel({
               goFloor={goFloor}
               onStart={setRouteStart}
             />
-          </TabPanel>
+          </TabsContent>
         </div>
       </Tabs>
     </aside>

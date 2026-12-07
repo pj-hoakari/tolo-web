@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { type FormEvent, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/components/ui/link";
-import { JollyTextField } from "@/components/ui/textfield";
+import { FormTextField } from "@/components/ui/textfield";
 import { errorMessageKey } from "@/lib/errorMessageKey";
 import { orpc } from "@/lib/orpc";
 import {
@@ -83,19 +83,19 @@ export function CreateTenantForm({
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-      <JollyTextField
+      <FormTextField
         label={t("name")}
         value={name}
         onChange={setName}
         isDisabled={submitting || !!pending}
       />
-      <JollyTextField
+      <FormTextField
         label={t("subdomain")}
         value={subdomain}
         onChange={setSubdomain}
         isDisabled={submitting}
       />
-      <JollyTextField
+      <FormTextField
         label={t("ownerDisplayName")}
         description={t("ownerDisplayNameDescription")}
         value={ownerDisplayName}

@@ -1,6 +1,7 @@
 import { useTranslations } from "next-intl";
+import { CheckboxGroup } from "react-aria-components";
 import { Button } from "@/components/ui/button";
-import { Checkbox, CheckboxGroup } from "@/components/ui/checkbox";
+import { CheckboxField } from "@/components/ui/checkbox-field";
 import { FlowStateNotes } from "@/features/flowState/FlowStateNotes";
 import type { FlowElementState } from "@/features/flowState/type";
 import type { EdgeDevicesStatus } from "@/features/tenant/webrtc/hooks/useEdgeDevices";
@@ -90,11 +91,12 @@ export function ObservationPointPicker({
             // 自分で選択済みは解除可。他で使用中の未選択のみ選択不可
             const disabled = !checked && usedIds.has(row.id);
             return (
-              <Checkbox
+              <CheckboxField
                 key={row.id}
                 value={row.id}
                 isDisabled={disabled}
-                className="selected:border-primary selected:bg-accent w-full items-start rounded-md border border-border px-2 py-1.5 font-normal hover:bg-accent"
+                className="w-full items-start rounded-md border border-border px-2 py-1.5 hover:bg-accent has-data-selected:border-primary has-data-selected:bg-accent"
+                labelClassName="min-w-0 flex-1 font-normal"
               >
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-1">
@@ -123,7 +125,7 @@ export function ObservationPointPicker({
                   ) : null}
                   <FlowStateNotes state={flowStates?.get(row.id)} />
                 </span>
-              </Checkbox>
+              </CheckboxField>
             );
           })}
         </CheckboxGroup>

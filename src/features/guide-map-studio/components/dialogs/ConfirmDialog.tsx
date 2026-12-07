@@ -3,10 +3,9 @@
 import * as React from "react";
 import { Button } from "@/components/ui/button";
 import {
-  DialogContent,
+  Dialog,
   DialogDescription,
   DialogFooter,
-  DialogOverlay,
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useI18n } from "../../i18n/i18n";
@@ -47,44 +46,41 @@ export function useConfirm() {
     setRequest(null);
   };
   const dialog = (
-    <DialogOverlay
+    <Dialog
       isOpen={request !== null}
       onOpenChange={(open) => !open && finish(false)}
+      role={request?.confirmLabel ? "alertdialog" : "dialog"}
+      showCloseButton={false}
+      className="sm:max-w-md"
     >
-      <DialogContent
-        role={request?.confirmLabel ? "alertdialog" : "dialog"}
-        closeButton={false}
-        className="sm:max-w-md"
-      >
-        {/* 見出しは出さないが、読み上げ用に題を付ける（題の無いダイアログは支援技術で何の画面か分からない） */}
-        <DialogTitle className="sr-only">
-          {request?.confirmLabel ? t("確認") : t("お知らせ")}
-        </DialogTitle>
-        <DialogDescription className="text-sm leading-relaxed text-foreground">
-          {request?.message}
-        </DialogDescription>
-        <DialogFooter>
-          {request?.confirmLabel ? (
-            <>
-              <Button variant="outline" onPress={() => finish(false)}>
-                {t("キャンセル")}
-              </Button>
-              <Button
-                variant={request.destructive ? "destructive" : "default"}
-                onPress={() => finish(true)}
-                autoFocus
-              >
-                {request.confirmLabel}
-              </Button>
-            </>
-          ) : (
-            <Button onPress={() => finish(true)} autoFocus>
-              {t("閉じる")}
+      {/* 見出しは出さないが、読み上げ用に題を付ける（題の無いダイアログは支援技術で何の画面か分からない） */}
+      <DialogTitle className="sr-only">
+        {request?.confirmLabel ? t("確認") : t("お知らせ")}
+      </DialogTitle>
+      <DialogDescription className="text-sm leading-relaxed text-foreground">
+        {request?.message}
+      </DialogDescription>
+      <DialogFooter>
+        {request?.confirmLabel ? (
+          <>
+            <Button variant="outline" onPress={() => finish(false)}>
+              {t("キャンセル")}
             </Button>
-          )}
-        </DialogFooter>
-      </DialogContent>
-    </DialogOverlay>
+            <Button
+              variant={request.destructive ? "destructive" : "default"}
+              onPress={() => finish(true)}
+              autoFocus
+            >
+              {request.confirmLabel}
+            </Button>
+          </>
+        ) : (
+          <Button onPress={() => finish(true)} autoFocus>
+            {t("閉じる")}
+          </Button>
+        )}
+      </DialogFooter>
+    </Dialog>
   );
   return { confirm, notify, dialog, open: request !== null };
 }

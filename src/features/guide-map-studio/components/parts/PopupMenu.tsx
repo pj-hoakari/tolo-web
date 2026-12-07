@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import type { Key } from "react-aria-components";
-import { Menu, MenuPopover } from "@/components/ui/menu";
+import { Menu, MenuPopover } from "@/components/ui/menu-popover";
 import { cn } from "@/lib/utils";
 
 // 右クリックメニュー（tolo-web の Menu）。x・y の位置に出し、画面からはみ出すときは内側へずらす。

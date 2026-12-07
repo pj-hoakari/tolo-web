@@ -1,177 +1,192 @@
 "use client";
 
-import { cva, type VariantProps } from "class-variance-authority";
-import { X } from "lucide-react";
+import { cn } from "cn";
+import { XIcon } from "lucide-react";
 import type * as React from "react";
 import {
-  Button as AriaButton,
-  Dialog as AriaDialog,
-  type DialogProps as AriaDialogProps,
-  DialogTrigger as AriaDialogTrigger,
-  Heading as AriaHeading,
-  type HeadingProps as AriaHeadingProps,
-  Modal as AriaModal,
-  ModalOverlay as AriaModalOverlay,
-  type ModalOverlayProps as AriaModalOverlayProps,
-  composeRenderProps,
+  Dialog as DialogPrimitive,
+  type DialogProps as DialogPrimitiveProps,
+  DialogTrigger as DialogTriggerPrimitive,
+  type DialogTriggerProps as DialogTriggerPrimitiveProps,
+  Heading,
+  ModalOverlay as ModalOverlayPrimitive,
+  type ModalOverlayProps as ModalOverlayPrimitiveProps,
+  Modal as ModalPrimitive,
 } from "react-aria-components";
+import { Button } from "@/components/ui/button";
 
-import { cn } from "@/lib/utils";
-
-const Dialog = AriaDialog;
-
-const sheetVariants = cva(
-  [
-    "fixed z-50 gap-4 bg-background shadow-lg transition ease-in-out",
-    /* Entering */
-    "entering:duration-500 entering:animate-in",
-    /* Exiting */
-    "exiting:duration-300 exiting:animate-out",
-  ],
-  {
-    variants: {
-      side: {
-        top: "entering:slide-in-from-top exiting:slide-out-to-top inset-x-0 top-0 border-b",
-        bottom:
-          "entering:slide-in-from-bottom exiting:slide-out-to-bottom inset-x-0 bottom-0 border-t",
-        left: "entering:slide-in-from-left exiting:slide-out-to-left inset-y-0 left-0 h-full w-3/4 border-r sm:max-w-sm",
-        right:
-          "entering:slide-in-from-right exiting:slide-out-to-right inset-y-0 right-0 h-full w-3/4 border-l sm:max-w-sm",
-      },
-    },
-  },
-);
-
-const DialogTrigger = AriaDialogTrigger;
-
-const DialogOverlay = ({
-  className,
-  isDismissable = true,
-  ...props
-}: AriaModalOverlayProps) => (
-  <AriaModalOverlay
-    isDismissable={isDismissable}
-    className={composeRenderProps(className, (className) =>
-      cn(
-        "fixed inset-0 z-50 bg-black/80",
-        /* Exiting */
-        "exiting:fade-out-0 exiting:animate-out exiting:duration-300",
-        /* Entering */
-        "entering:fade-in-0 entering:animate-in",
-        className,
-      ),
-    )}
-    {...props}
-  />
-);
-
-interface DialogContentProps
-  extends Omit<React.ComponentProps<typeof AriaModal>, "children">,
-    VariantProps<typeof sheetVariants> {
-  children?: AriaDialogProps["children"];
-  role?: AriaDialogProps["role"];
-  closeButton?: boolean;
+function DialogTrigger({ ...props }: DialogTriggerPrimitiveProps) {
+  return <DialogTriggerPrimitive data-slot="dialog-trigger" {...props} />;
 }
 
-const DialogContent = ({
+function DialogClose({
+  className,
+  variant = "outline",
+  size = "default",
+  ...props
+}: React.ComponentProps<typeof Button>) {
+  return (
+    <Button
+      slot="close"
+      data-slot="dialog-close"
+      variant={variant}
+      size={size}
+      className={cn(className)}
+      {...props}
+    />
+  );
+}
+
+function DialogOverlay({
   className,
   children,
-  side,
-  role,
-  closeButton = true,
   ...props
-}: DialogContentProps) => (
-  <AriaModal
-    className={composeRenderProps(className, (className) =>
-      cn(
-        side
-          ? sheetVariants({ side, className: "h-full p-6" })
-          : "entering:fade-in-0 exiting:fade-out-0 entering:zoom-in-95 exiting:zoom-out-95 entering:slide-in-from-left-1/2 entering:slide-in-from-top-[48%] exiting:slide-out-to-left-1/2 exiting:slide-out-to-top-[48%] entering:animate-in exiting:animate-out exiting:duration-300 fixed top-1/2 left-[50vw] z-50 w-full max-w-lg -translate-x-1/2 -translate-y-1/2 border bg-background p-6 shadow-lg duration-200 sm:rounded-lg md:w-full",
+}: Omit<ModalOverlayPrimitiveProps, "className" | "children"> & {
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <ModalOverlayPrimitive
+      data-slot="dialog-overlay"
+      className={cn(
+        "fixed inset-0 isolate z-50 bg-black/10 duration-100 data-entering:animate-in data-entering:fade-in-0 data-exiting:animate-out data-exiting:fade-out-0 supports-backdrop-filter:backdrop-blur-xs",
         className,
-      ),
-    )}
-    {...props}
-  >
-    <AriaDialog
-      role={role}
-      className={cn(!side && "grid h-full gap-4", "h-full outline-none")}
+      )}
+      {...props}
     >
-      {composeRenderProps(children, (children, renderProps) => (
-        <>
-          {children}
-          {closeButton && (
-            <AriaButton
-              onPress={renderProps.close}
-              className="entering:bg-accent entering:text-muted-foreground absolute top-4 right-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none disabled:pointer-events-none"
-            >
-              <X className="size-4" />
-              <span className="sr-only">Close</span>
-            </AriaButton>
+      {children}
+    </ModalOverlayPrimitive>
+  );
+}
+
+function Dialog({
+  className,
+  children,
+  showCloseButton = true,
+  isDismissable = true,
+  role,
+  overlayClassName,
+  ...props
+}: Omit<ModalOverlayPrimitiveProps, "className" | "children"> &
+  Pick<React.ComponentProps<typeof ModalPrimitive>, "isDismissable"> &
+  Pick<DialogPrimitiveProps, "children" | "role"> & {
+    className?: string;
+    overlayClassName?: string;
+    showCloseButton?: boolean;
+  }) {
+  return (
+    <DialogOverlay
+      isDismissable={isDismissable}
+      className={overlayClassName}
+      {...props}
+    >
+      <ModalPrimitive
+        data-slot="dialog-content"
+        className={cn(
+          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-6 rounded-xl bg-popover p-6 text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none data-entering:animate-in data-entering:fade-in-0 data-entering:zoom-in-95 data-exiting:animate-out data-exiting:fade-out-0 data-exiting:zoom-out-95 sm:max-w-md",
+          className,
+        )}
+      >
+        <DialogPrimitive
+          data-slot="dialog"
+          role={role}
+          className="[display:inherit] [gap:inherit] outline-none"
+        >
+          {(renderProps) => (
+            <>
+              {typeof children === "function"
+                ? children(renderProps)
+                : children}
+              {showCloseButton && (
+                <DialogClose
+                  variant="ghost"
+                  className="absolute top-4 right-4"
+                  size="icon-sm"
+                >
+                  <XIcon />
+                  <span className="sr-only">Close</span>
+                </DialogClose>
+              )}
+            </>
           )}
-        </>
-      ))}
-    </AriaDialog>
-  </AriaModal>
-);
+        </DialogPrimitive>
+      </ModalPrimitive>
+    </DialogOverlay>
+  );
+}
 
-const DialogHeader = ({
+function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="dialog-header"
+      className={cn("flex flex-col gap-2", className)}
+      {...props}
+    />
+  );
+}
+
+function DialogFooter({
+  className,
+  showCloseButton = false,
+  children,
+  ...props
+}: React.ComponentProps<"div"> & {
+  showCloseButton?: boolean;
+}) {
+  return (
+    <div
+      data-slot="dialog-footer"
+      className={cn(
+        "flex flex-col-reverse gap-2 sm:flex-row sm:justify-end",
+        className,
+      )}
+      {...props}
+    >
+      {children}
+      {showCloseButton && <DialogClose variant="outline">Close</DialogClose>}
+    </div>
+  );
+}
+
+function DialogTitle({
   className,
   ...props
-}: React.HTMLAttributes<HTMLDivElement>) => (
-  <div
-    className={cn(
-      "flex flex-col space-y-1.5 text-center sm:text-left",
-      className,
-    )}
-    {...props}
-  />
-);
+}: Omit<React.ComponentProps<typeof Heading>, "slot">) {
+  return (
+    <Heading
+      slot="title"
+      data-slot="dialog-title"
+      className={cn("font-heading leading-none font-medium", className)}
+      {...props}
+    />
+  );
+}
 
-const DialogFooter = ({
+function DialogDescription({
   className,
   ...props
-}: React.HTMLAttributes<HTMLDivElement>) => (
-  <div
-    className={cn(
-      "flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2",
-      className,
-    )}
-    {...props}
-  />
-);
+}: Omit<React.ComponentProps<"div">, "slot">) {
+  return (
+    <div
+      data-slot="dialog-description"
+      className={cn(
+        "text-sm text-muted-foreground *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
 
-const DialogTitle = ({ className, ...props }: AriaHeadingProps) => (
-  <AriaHeading
-    slot="title"
-    className={cn(
-      "text-lg leading-none font-semibold tracking-tight",
-      className,
-    )}
-    {...props}
-  />
-);
-
-const DialogDescription = ({
-  className,
-  ...props
-}: React.HTMLAttributes<HTMLParagraphElement>) => (
-  <p
-    className={cn(
-      "flex flex-col space-y-1.5 text-center sm:text-left",
-      className,
-    )}
-    {...props}
-  />
-);
-
-export type { DialogContentProps };
 export {
   Dialog,
-  DialogContent,
+  DialogClose,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogOverlay,
+  type DialogPrimitiveProps,
   DialogTitle,
   DialogTrigger,
+  type DialogTriggerPrimitiveProps,
 };

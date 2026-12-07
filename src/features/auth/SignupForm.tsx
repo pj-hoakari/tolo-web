@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { type FormEvent, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { JollyTextField } from "@/components/ui/textfield";
+import { FormTextField } from "@/components/ui/textfield";
 import {
   type ChallengeLogin,
   type SignupInputError,
@@ -43,7 +43,7 @@ export function SignupForm({ login }: { login: ChallengeLogin }) {
 
   return (
     <form onSubmit={handleSubmit} className="flex w-full flex-col gap-4">
-      <JollyTextField
+      <FormTextField
         label={t("usernameLabel")}
         description={t("usernameDescription")}
         name="username"
@@ -52,7 +52,7 @@ export function SignupForm({ login }: { login: ChallengeLogin }) {
         onChange={setUsername}
         isDisabled={submitting}
       />
-      <JollyTextField
+      <FormTextField
         label={t("passwordLabel")}
         description={t("passwordDescription")}
         name="password"

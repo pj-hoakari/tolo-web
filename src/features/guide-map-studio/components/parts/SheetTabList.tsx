@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Tab, TabList } from "@/components/ui/tabs";
+import { TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import { FloorNameInput } from "./Fields";
 
@@ -64,7 +64,7 @@ export function SheetTabList({
     to: number | null;
   } | null>(null);
   return (
-    <TabList
+    <TabsList
       aria-label={label}
       className={cn(
         "studio-thin-scroll h-auto items-center justify-start gap-1 overflow-x-auto rounded-none bg-transparent p-0 text-inherit",
@@ -72,7 +72,7 @@ export function SheetTabList({
       )}
     >
       {tabs.map((tab, i) => (
-        <Tab
+        <TabsTrigger
           key={tab.id}
           id={tab.id}
           className={cn(
@@ -135,8 +135,8 @@ export function SheetTabList({
               {tab.extra}
             </span>
           )}
-        </Tab>
+        </TabsTrigger>
       ))}
-    </TabList>
+    </TabsList>
   );
 }

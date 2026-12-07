@@ -1,13 +1,13 @@
 import { useTranslations } from "next-intl";
 import { memo, useState } from "react";
 import { FileTrigger } from "react-aria-components";
-import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
-  Disclosure,
-  DisclosureHeader,
-  DisclosurePanel,
-} from "@/components/ui/disclosure";
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import { Button } from "@/components/ui/button";
+import { CheckboxField } from "@/components/ui/checkbox-field";
 import type { DetectCrowdStatus } from "../hooks/useDetectCrowd";
 import {
   type CrowdVideoSourceFactory,
@@ -80,12 +80,12 @@ function DevVideoSourcePanelComponent({
 
   return (
     <section className="fixed right-4 bottom-4 z-50 flex w-72 flex-col gap-2 rounded border border-dashed border-border bg-background p-3 text-sm">
-      <Disclosure defaultExpanded className="min-w-0">
-        <DisclosureHeader className="py-0 text-xs font-bold">
+      <AccordionItem defaultExpanded className="min-w-0">
+        <AccordionTrigger className="py-0 text-xs font-bold">
           {t("title")}
-        </DisclosureHeader>
+        </AccordionTrigger>
 
-        <DisclosurePanel className="flex flex-col gap-2 pt-2 pb-0">
+        <AccordionContent className="flex flex-col gap-2 pt-2 pb-0">
           <FileTrigger
             acceptedFileTypes={["video/*"]}
             onSelect={handleFileSelect}
@@ -101,13 +101,13 @@ function DevVideoSourcePanelComponent({
             </Button>
           </FileTrigger>
 
-          <Checkbox
+          <CheckboxField
             isSelected={loop}
             isDisabled={isActive || localSourcesDisabled}
             onChange={handleLoopChange}
           >
             {t("loop")}
-          </Checkbox>
+          </CheckboxField>
 
           {espEdgeId && onEspSelect && (
             <Button
@@ -156,8 +156,8 @@ function DevVideoSourcePanelComponent({
           >
             {t("hide")}
           </Button>
-        </DisclosurePanel>
-      </Disclosure>
+        </AccordionContent>
+      </AccordionItem>
     </section>
   );
 }

@@ -4,9 +4,11 @@ import { useTranslations } from "next-intl";
 import { type FormEvent, useEffect, useState } from "react";
 import { Text } from "react-aria-components";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/field";
-import { JollySelect, SelectItem } from "@/components/ui/select";
-import { Input, TextField } from "@/components/ui/textfield";
+import { FormSelect } from "@/components/ui/form-select";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { SelectItem } from "@/components/ui/select";
+import { TextField } from "@/components/ui/textfield";
 import { type ErrorMessageKeys, errorMessageKey } from "@/lib/errorMessageKey";
 import { orpc } from "@/lib/orpc";
 import { EVENT_TYPES, type EventType, type ObservationSettings } from "./type";
@@ -134,7 +136,7 @@ function ObservationSettingsForm({
         <p className="text-sm text-destructive">{t("unsetNotice")}</p>
       )}
       <div className="flex flex-wrap items-end gap-4">
-        <JollySelect<{ id: EventType }>
+        <FormSelect<{ id: EventType }>
           label={t("eventType.label")}
           placeholder={t("eventType.unset")}
           items={EVENT_TYPES.map((id) => ({ id }))}
@@ -155,7 +157,7 @@ function ObservationSettingsForm({
               </Text>
             </SelectItem>
           )}
-        </JollySelect>
+        </FormSelect>
         <TextField className="flex w-40 flex-col gap-2" isDisabled={saving}>
           <Label>{t("historyWindowDays")}</Label>
           <Input

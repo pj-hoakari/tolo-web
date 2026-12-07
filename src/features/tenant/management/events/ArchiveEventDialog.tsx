@@ -3,16 +3,19 @@
 import { Archive, Ellipsis } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import {
+  AlertDialog,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import {
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogOverlay,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { Menu, MenuItem, MenuPopover, MenuTrigger } from "@/components/ui/menu";
+  DropdownMenu,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { errorMessageKey } from "@/lib/errorMessageKey";
 import { orpc } from "@/lib/orpc";
 import { EVENT_ERROR_MESSAGES } from "./errorMessages";
@@ -47,7 +50,7 @@ export function ArchiveEventDialog({ event, onArchived, actionsLabel }: Props) {
 
   return (
     <>
-      <MenuTrigger>
+      <DropdownMenuTrigger>
         <Button
           variant="ghost"
           size="icon"
@@ -56,61 +59,53 @@ export function ArchiveEventDialog({ event, onArchived, actionsLabel }: Props) {
         >
           <Ellipsis aria-hidden className="size-4" />
         </Button>
-        <MenuPopover placement="bottom end">
-          <Menu aria-label={actionsLabel}>
-            <MenuItem
-              textValue={t("button")}
-              onAction={() => {
-                setError(null);
-                setIsOpen(true);
-              }}
-            >
-              <Archive aria-hidden className="size-4" />
-              {t("button")}
-            </MenuItem>
-          </Menu>
-        </MenuPopover>
-      </MenuTrigger>
-      <DialogOverlay
+        <DropdownMenu placement="bottom end" aria-label={actionsLabel}>
+          <DropdownMenuItem
+            textValue={t("button")}
+            onAction={() => {
+              setError(null);
+              setIsOpen(true);
+            }}
+          >
+            <Archive aria-hidden className="size-4" />
+            {t("button")}
+          </DropdownMenuItem>
+        </DropdownMenu>
+      </DropdownMenuTrigger>
+      <AlertDialog
         isOpen={isOpen}
         onOpenChange={setIsOpen}
         isDismissable={!submitting}
         isKeyboardDismissDisabled={submitting}
       >
-        <DialogContent role="alertdialog" closeButton={false}>
-          {({ close }) => (
-            <>
-              <DialogHeader>
-                <DialogTitle>{t("title")}</DialogTitle>
-                <DialogDescription>
-                  {t("description", { name: event.name })}
-                </DialogDescription>
-              </DialogHeader>
-              {error && (
-                <p role="alert" className="text-sm text-destructive">
-                  {error}
-                </p>
-              )}
-              <DialogFooter>
-                <Button
-                  variant="outline"
-                  onPress={close}
-                  isDisabled={submitting}
-                >
-                  {t("cancel")}
-                </Button>
-                <Button
-                  variant="destructive"
-                  onPress={() => archive(close)}
-                  isDisabled={submitting}
-                >
-                  {t("confirm")}
-                </Button>
-              </DialogFooter>
-            </>
-          )}
-        </DialogContent>
-      </DialogOverlay>
+        {({ close }) => (
+          <>
+            <AlertDialogHeader>
+              <AlertDialogTitle>{t("title")}</AlertDialogTitle>
+              <AlertDialogDescription>
+                {t("description", { name: event.name })}
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            {error && (
+              <p role="alert" className="text-sm text-destructive">
+                {error}
+              </p>
+            )}
+            <AlertDialogFooter>
+              <Button variant="outline" onPress={close} isDisabled={submitting}>
+                {t("cancel")}
+              </Button>
+              <Button
+                variant="destructive"
+                onPress={() => archive(close)}
+                isDisabled={submitting}
+              >
+                {t("confirm")}
+              </Button>
+            </AlertDialogFooter>
+          </>
+        )}
+      </AlertDialog>
     </>
   );
 }

@@ -4,7 +4,9 @@
 
 import { Table2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input, TextField } from "@/components/ui/textfield";
+import { CheckboxField } from "@/components/ui/checkbox-field";
+import { Input } from "@/components/ui/input";
+import { TextField } from "@/components/ui/textfield";
 import { useI18n } from "../../i18n/i18n";
 import type { GuideMapDoc, MapObject } from "../../type";
 import {
@@ -13,7 +15,6 @@ import {
   shownColorOf,
 } from "../../utils/guideMapDoc";
 import { ColorSwatch } from "../parts/ColorSwatch";
-import { StudioCheckbox } from "../parts/StudioCheckbox";
 import { StudioSelect } from "../parts/StudioSelect";
 import { Modal, ModalTitle } from "./Modal";
 
@@ -101,13 +102,14 @@ export function PlacesListDialog({
             className="h-8 bg-transparent px-2 text-xs"
           />
         </TextField>
-        <StudioCheckbox
+        <CheckboxField
           isSelected={filter.unnamed}
           onChange={(unnamed) => onFilter({ ...filter, unnamed })}
-          className="gap-x-1 text-xs font-normal"
+          className="gap-x-1"
+          labelClassName="text-xs font-normal"
         >
           {t("名前がないものだけ")}
-        </StudioCheckbox>
+        </CheckboxField>
         <span className="ml-auto font-mono text-muted-foreground">
           {t("{n}件", { n: rows.length })}
         </span>

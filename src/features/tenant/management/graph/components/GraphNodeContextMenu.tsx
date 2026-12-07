@@ -1,11 +1,11 @@
 import { Flag, Hourglass, Route, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import {
-  Menu,
-  MenuHeader,
-  MenuSection,
-  MenuSeparator,
-} from "@/components/ui/menu";
+  DropdownMenuGroup,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+} from "@/components/ui/dropdown-menu";
+import { Menu } from "@/components/ui/menu-popover";
 import type {
   GraphCanvasNode,
   GraphEdgeType,
@@ -70,14 +70,14 @@ export function GraphNodeContextMenu({
         />
         {isExternalNode(node) ? null : (
           <>
-            <MenuSeparator />
-            <MenuSection
+            <DropdownMenuSeparator />
+            <DropdownMenuGroup
               selectionMode="multiple"
               selectedKeys={options.filter((o) => o.checked).map((o) => o.flag)}
             >
-              <MenuHeader className="px-2 text-xs">
+              <DropdownMenuLabel className="px-2 text-xs">
                 {t("changeType")}
-              </MenuHeader>
+              </DropdownMenuLabel>
               {options.map((option) => (
                 <ContextMenuItem
                   id={option.flag}
@@ -89,12 +89,12 @@ export function GraphNodeContextMenu({
                   onAction={() => onSetType(node.id, option.next)}
                 />
               ))}
-            </MenuSection>
+            </DropdownMenuGroup>
           </>
         )}
         {isLastExternal(node.id, nodes) ? null : (
           <>
-            <MenuSeparator />
+            <DropdownMenuSeparator />
             <ContextMenuItem
               id="delete"
               icon={Trash2}
