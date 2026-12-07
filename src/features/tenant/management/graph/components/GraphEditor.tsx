@@ -19,7 +19,7 @@ import {
 import { errorMessageKey } from "@/lib/errorMessageKey";
 import { useEasyConnect } from "../hooks/useEasyConnect";
 import { useGraphEditor } from "../hooks/useGraphEditor";
-import type { GraphData } from "../type";
+import { type GraphData, isExternalNode, isPointNode } from "../type";
 import { FIT_VIEW_OPTIONS, GraphCanvas } from "./GraphCanvas";
 import { GraphEditorToolbar } from "./GraphEditorToolbar";
 import { GraphLoadState } from "./GraphLoadState";
@@ -35,7 +35,7 @@ type SaveState =
   | { status: "idle" }
   | { status: "saving" }
   | { status: "saved" }
-  | { status: "failed"; error: unknown };
+  | { status: "failed"; error: unknown; pointCount: number };
 
 const SAVED_STATUS_MS = 3000;
 
@@ -50,7 +50,13 @@ const SAVE_ERROR_MESSAGES = {
   fallback: "saveFailed",
 } as const;
 
-function SaveErrorAlert({ error }: { error: unknown }) {
+function SaveErrorAlert({
+  error,
+  pointCount,
+}: {
+  error: unknown;
+  pointCount: number;
+}) {
   const t = useTranslations("Graph.editor");
   const violationMessages = useMessages().Graph.editor.violations;
   const violationKey = (kind: string) =>
@@ -65,6 +71,10 @@ function SaveErrorAlert({ error }: { error: unknown }) {
       {error instanceof GraphValidationError ? (
         <>
           <p className="font-semibold">{t("saveInvalid")}</p>
+          {pointCount < 2 &&
+            error.violations.some((v) => v.kind === "NODE_WITHOUT_ROUTE") && (
+              <p>{t("tooFewPoints")}</p>
+            )}
           {[...new Set(error.violations.map((v) => violationKey(v.kind)))].map(
             (key) => (
               <p key={key}>{t(`violations.${key}`)}</p>
@@ -116,11 +126,15 @@ function GraphEditorInner({
 
   const handleSave = async () => {
     setSaveState({ status: "saving" });
+    const data = getGraphData();
     try {
-      await saveGraph({ tenantId, eventId }, getGraphData());
+      await saveGraph({ tenantId, eventId }, data);
       setSaveState({ status: "saved" });
     } catch (error) {
-      setSaveState({ status: "failed", error });
+      const pointCount = data.nodes.filter(
+        (node) => isPointNode(node) && !isExternalNode(node),
+      ).length;
+      setSaveState({ status: "failed", error, pointCount });
       if (error instanceof GraphValidationError) {
         const targets = error.violations.filter(
           (v) => v.elementKind && v.elementId,
@@ -172,7 +186,10 @@ function GraphEditorInner({
         saveStatus={saveState.status}
       />
       {saveState.status === "failed" && (
-        <SaveErrorAlert error={saveState.error} />
+        <SaveErrorAlert
+          error={saveState.error}
+          pointCount={saveState.pointCount}
+        />
       )}
       <div className="flex min-h-0 flex-1" onKeyDownCapture={handleEscape}>
         <GraphCanvas {...canvas} editing={{ ...canvas.editing, easyConnect }} />
