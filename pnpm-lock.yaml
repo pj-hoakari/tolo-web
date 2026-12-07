@@ -213,14 +213,14 @@ importers:
         specifier: 0.6.3
         version: 0.6.3(@connectrpc/connect@2.3.0(@bufbuild/protobuf@2.17.0))
       '@pj-hoakari/tolo-guest-client-es':
-        specifier: 0.2.3
-        version: 0.2.3(@connectrpc/connect@2.3.0(@bufbuild/protobuf@2.17.0))
+        specifier: 0.2.4
+        version: 0.2.4(@connectrpc/connect@2.3.0(@bufbuild/protobuf@2.17.0))
       '@pj-hoakari/tolo-observation-client-es':
-        specifier: 0.11.0
-        version: 0.11.0(@connectrpc/connect@2.3.0(@bufbuild/protobuf@2.17.0))
+        specifier: 0.11.1
+        version: 0.11.1(@connectrpc/connect@2.3.0(@bufbuild/protobuf@2.17.0))
       '@pj-hoakari/tolo-tenant-management-connect-es':
-        specifier: 0.9.0
-        version: 0.9.0(@connectrpc/connect@2.3.0(@bufbuild/protobuf@2.17.0))
+        specifier: 0.9.1
+        version: 0.9.1(@connectrpc/connect@2.3.0(@bufbuild/protobuf@2.17.0))
       '@pj-hoakari/web-crowd-detection-utils':
         specifier: ^0.7.0
         version: 0.7.0
@@ -2238,18 +2238,18 @@ packages:
     peerDependencies:
       '@connectrpc/connect': ^2.1.1
 
-  '@pj-hoakari/tolo-guest-client-es@0.2.3':
-    resolution: {integrity: sha512-7XDbUqD1A+tz7pDKLwtzdDS09yDJW5VfOHxk2bBs941fcp2W/ZxcnH8dPzxx+IItSd9Fdo9iIZg4ZbT4UAgYRg==, tarball: https://npm.pkg.github.com/download/@pj-hoakari/tolo-guest-client-es/0.2.3/2e85ce930716b2e71f3d41a6fbb2e57102401a8e}
+  '@pj-hoakari/tolo-guest-client-es@0.2.4':
+    resolution: {integrity: sha512-NjLOOBcKsSAFNqhGJcJyc8ou497bfHqJNpphYzpBBGghtto5UvCEAsII21AZBZTTP9Y94EhjVbBAQ+tPeRroYw==, tarball: https://npm.pkg.github.com/download/@pj-hoakari/tolo-guest-client-es/0.2.4/58624bd04da3b462c25b84a4cd9e3c78d60bc721}
     peerDependencies:
       '@connectrpc/connect': ^2.1.1
 
-  '@pj-hoakari/tolo-observation-client-es@0.11.0':
-    resolution: {integrity: sha512-tgIQ+2F+yO2nP9LL1s1mD5yEE3k84gpXTi7RPepEeNaxSxQWjz/PKZT1K/8iuzbKWCvn8ov7VDOOHaR235jTOA==, tarball: https://npm.pkg.github.com/download/@pj-hoakari/tolo-observation-client-es/0.11.0/4a0a7714c65e4b8eb0c0f51677678e7a1404614d}
+  '@pj-hoakari/tolo-observation-client-es@0.11.1':
+    resolution: {integrity: sha512-DoD3rOdZaMX67kBqfoVW2u0ddSCQrNUOw12no8pXDmZrtWh715XXT+gtVqmPIeUizIf9mVGdqWc39SmkkxKjlA==, tarball: https://npm.pkg.github.com/download/@pj-hoakari/tolo-observation-client-es/0.11.1/694b531efc28b81d1fbdcbc19767763fce756628}
     peerDependencies:
       '@connectrpc/connect': ^2.1.1
 
-  '@pj-hoakari/tolo-tenant-management-connect-es@0.9.0':
-    resolution: {integrity: sha512-Ze8KvFcGB2t8HzZRDQ6keYqwBR1MAlWXOulhrAXwc4kALH0zLJ7vFwJlrj/mvWTBD+3wwdUjQhb9UVxKpzjiiw==, tarball: https://npm.pkg.github.com/download/@pj-hoakari/tolo-tenant-management-connect-es/0.9.0/0aaee05ac214557fafd1a0da9592a33f6f67852f}
+  '@pj-hoakari/tolo-tenant-management-connect-es@0.9.1':
+    resolution: {integrity: sha512-Mu2XW3RhfVfoFK88reWGeAHuNwJk42VcRN2vLwrsIppSoe15iVkd7XtESf8Dc3/sZTYDH++Pt8XQMbG3v1poHQ==, tarball: https://npm.pkg.github.com/download/@pj-hoakari/tolo-tenant-management-connect-es/0.9.1/04e65841b71ffea0b9d216111dab4e3edb346e9e}
     peerDependencies:
       '@connectrpc/connect': ^2.1.1
 
@@ -7708,17 +7708,17 @@ snapshots:
       '@bufbuild/protobuf': 2.17.0
       '@connectrpc/connect': 2.3.0(@bufbuild/protobuf@2.17.0)
 
-  '@pj-hoakari/tolo-guest-client-es@0.2.3(@connectrpc/connect@2.3.0(@bufbuild/protobuf@2.17.0))':
+  '@pj-hoakari/tolo-guest-client-es@0.2.4(@connectrpc/connect@2.3.0(@bufbuild/protobuf@2.17.0))':
     dependencies:
       '@bufbuild/protobuf': 2.17.0
       '@connectrpc/connect': 2.3.0(@bufbuild/protobuf@2.17.0)
 
-  '@pj-hoakari/tolo-observation-client-es@0.11.0(@connectrpc/connect@2.3.0(@bufbuild/protobuf@2.17.0))':
+  '@pj-hoakari/tolo-observation-client-es@0.11.1(@connectrpc/connect@2.3.0(@bufbuild/protobuf@2.17.0))':
     dependencies:
       '@bufbuild/protobuf': 2.17.0
       '@connectrpc/connect': 2.3.0(@bufbuild/protobuf@2.17.0)
 
-  '@pj-hoakari/tolo-tenant-management-connect-es@0.9.0(@connectrpc/connect@2.3.0(@bufbuild/protobuf@2.17.0))':
+  '@pj-hoakari/tolo-tenant-management-connect-es@0.9.1(@connectrpc/connect@2.3.0(@bufbuild/protobuf@2.17.0))':
     dependencies:
       '@bufbuild/protobuf': 2.17.0
       '@connectrpc/connect': 2.3.0(@bufbuild/protobuf@2.17.0)
