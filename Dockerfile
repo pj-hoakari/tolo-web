@@ -8,8 +8,9 @@ WORKDIR /app
 FROM base AS deps
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 RUN --mount=type=secret,id=npm_token \
-    env "npm_config_//npm.pkg.github.com/:_authToken=$(cat /run/secrets/npm_token)" \
-        pnpm install --frozen-lockfile
+    printf '//npm.pkg.github.com/:_authToken=%s\n' "$(cat /run/secrets/npm_token)" > /tmp/npmrc && \
+    NPM_CONFIG_USERCONFIG=/tmp/npmrc pnpm install --frozen-lockfile && \
+    rm /tmp/npmrc
 
 FROM base AS dev
 ENV NODE_ENV=development
