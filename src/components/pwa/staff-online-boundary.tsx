@@ -1,5 +1,6 @@
 "use client";
 
+import { WifiOff } from "lucide-react";
 import { useTranslations } from "next-intl";
 import {
   type ReactNode,
@@ -7,6 +8,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { Alert, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 
 function subscribeOnline(onChange: () => void) {
@@ -72,11 +74,9 @@ export function ObservationConnectionNotice() {
   const online = useOnline();
   if (online) return null;
   return (
-    <p
-      role="alert"
-      className="border-b border-border bg-muted px-4 py-3 text-sm"
-    >
-      {t("cameraOffline")}
-    </p>
+    <Alert className="rounded-none border-x-0 border-t-0 bg-muted">
+      <WifiOff aria-hidden />
+      <AlertTitle>{t("cameraOffline")}</AlertTitle>
+    </Alert>
   );
 }

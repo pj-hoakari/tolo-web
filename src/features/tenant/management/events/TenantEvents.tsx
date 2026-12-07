@@ -4,6 +4,7 @@ import {
   Archive,
   CalendarDays,
   CheckCircle2,
+  CircleAlert,
   FileText,
   Layers,
   List,
@@ -13,6 +14,7 @@ import {
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useState } from "react";
+import { Alert, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { CheckboxField } from "@/components/ui/checkbox-field";
 import { Link } from "@/components/ui/link";
@@ -321,15 +323,16 @@ export function TenantEvents({ tenantId }: Props) {
             </p>
           )}
           {list.status === "error" && (
-            <div
-              role="alert"
-              className="flex flex-wrap items-center gap-3 px-6 py-10"
+            <Alert
+              variant="destructive"
+              className="mx-6 my-10 flex w-auto flex-wrap items-center gap-3"
             >
-              <p className="text-sm text-destructive">{t("list.error")}</p>
-              <Button variant="outline" size="sm" onPress={list.refresh}>
+              <CircleAlert aria-hidden />
+              <AlertTitle>{t("list.error")}</AlertTitle>
+              <Button size="sm" onPress={list.refresh}>
                 {t("list.retry")}
               </Button>
-            </div>
+            </Alert>
           )}
           {list.status === "ready" &&
             list.events.length === 0 &&
