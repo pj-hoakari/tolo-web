@@ -5,9 +5,15 @@ test.use({ viewport: { width: 1600, height: 1000 } });
 
 type MockOverrides = Pick<
   MockRouterOverrides,
-  "getGraphError" | "saveGraphError"
+  "graph" | "getGraphError" | "saveGraphError"
 >;
 type SavedNode = { id: string; data: { labels: Record<string, string> } };
+
+const SAVE_INVALID = "ルート図に保存できない箇所があります";
+const NODE_WITHOUT_ROUTE =
+  "ほかのポイントとルートでつながっていないポイントがあります。ポイント同士をルートでつないでください。";
+const TOO_FEW_POINTS =
+  "ポイントが2個以上必要です。外部ポイントは数に含みません。";
 
 const editPath = "/event/test/management/graph/edit";
 const panel = (page: Page) => page.getByRole("complementary");
@@ -75,38 +81,7 @@ test("保存を押すと編集後のグラフを送り保存しましたと表�
   await expect(saveError(page)).toHaveCount(0);
 });
 
-test("保存が構造検証で弾かれると違反の種類ごとの理由を表示し該当するポイントを選択する", async ({
-  page,
-}) => {
-  await open(page, {
-    saveGraphError: {
-      code: "BAD_REQUEST",
-      violations: [
-        {
-          kind: "NODE_WITHOUT_ROUTE",
-          elementKind: "node",
-          elementId: "ph_booth",
-          relatedIds: [],
-        },
-      ],
-    },
-  });
-  await expect(
-    panel(page).getByRole("treegrid", { name: "要素" }),
-  ).toBeVisible();
-
-  await saveButton(page).click();
-
-  await expect(saveError(page).locator("p")).toHaveText([
-    "ルート図に保存できない箇所があります",
-    "ほかのポイントとルートでつながっていないポイントがあります。ポイント同士をルートでつないでください。",
-  ]);
-  await expect(page.getByText(MOCK_SERVER_MESSAGE)).toHaveCount(0);
-  await expect(panel(page).getByRole("code")).toHaveText("ph_booth");
-  await expect(page.getByRole("status")).not.toHaveText("保存しました");
-});
-
-test("同じ種類の違反は理由を 1 行にまとめ、知らない種類の違反は汎用の理由で表示する", async ({
+test("保存が構造検証で弾かれると違反の種類ごとの理由を 1 行ずつ表示し、該当する要素を選択する", async ({
   page,
 }) => {
   await open(page, {
@@ -144,12 +119,67 @@ test("同じ種類の違反は理由を 1 行にまとめ、知らない種類�
   await saveButton(page).click();
 
   await expect(saveError(page).locator("p")).toHaveText([
-    "ルート図に保存できない箇所があります",
-    "ほかのポイントとルートでつながっていないポイントがあります。ポイント同士をルートでつないでください。",
+    SAVE_INVALID,
+    NODE_WITHOUT_ROUTE,
     "始点と終点が同じルートがあります。",
     "ルート図の構造に問題があります。",
   ]);
+  await expect(panel(page).getByText("ノード: 2件")).toBeVisible();
+  await expect(panel(page).getByText("矢印: 1件")).toBeVisible();
   await expect(page.getByText(MOCK_SERVER_MESSAGE)).toHaveCount(0);
+  await expect(page.getByText("保存しました")).toHaveCount(0);
+});
+
+test("外部ポイントとだけつながったポイントが 1 個しかないと、ポイントの数とルートの不足を別々の行で表示する", async ({
+  page,
+}) => {
+  await open(page, {
+    graph: {
+      nodes: [
+        {
+          id: "ph_exit",
+          type: "graph",
+          position: { x: 400, y: 300 },
+          data: { labels: { ja: "出口" }, nodeType: "TRANSIT_ONLY" },
+        },
+        {
+          id: "external-ph_exit",
+          type: "graph",
+          position: { x: 700, y: 300 },
+          data: { labels: {}, nodeType: "EXTERNAL" },
+        },
+      ],
+      edges: [
+        {
+          id: "ph_e_external_out",
+          source: "ph_exit",
+          target: "external-ph_exit",
+          type: "graph",
+          data: { direction: "oneway" },
+        },
+      ],
+    },
+    saveGraphError: {
+      code: "BAD_REQUEST",
+      violations: [
+        {
+          kind: "NODE_WITHOUT_ROUTE",
+          elementKind: "node",
+          elementId: "ph_exit",
+          relatedIds: [],
+        },
+      ],
+    },
+  });
+
+  await saveButton(page).click();
+
+  await expect(saveError(page).locator("p")).toHaveText([
+    SAVE_INVALID,
+    TOO_FEW_POINTS,
+    NODE_WITHOUT_ROUTE,
+  ]);
+  await expect(panel(page).getByRole("code")).toHaveText("ph_exit");
 });
 
 for (const { name, code, message } of [
