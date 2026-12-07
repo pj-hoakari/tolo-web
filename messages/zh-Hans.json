@@ -234,6 +234,7 @@
       "saved": "已保存",
       "saveFailed": "保存失败。请稍后重试。",
       "saveInvalid": "有无法保存的部分",
+      "tooFewPoints": "至少需要 2 个节点。外部节点不计入。",
       "saveUnavailable": "找不到该活动或活动已归档，无法保存。如已归档，请先恢复再编辑。",
       "violations": {
         "UNSPECIFIED": "路径图的结构有问题。",
@@ -255,7 +256,7 @@
         "EDGE_BETWEEN_EXTERNAL_NODES": "有路径连接了两个外部节点。",
         "SELF_LOOP_EDGE": "有起点和终点相同的路径。",
         "EXTERNAL_NODE_WITHOUT_EDGE": "有未连接路径的外部节点。",
-        "NODE_WITHOUT_ROUTE": "有未通过路径连接到其他节点的节点。仅连接外部节点是不够的，请用路径将节点彼此连接。",
+        "NODE_WITHOUT_ROUTE": "有未通过路径连接到其他节点的节点。请用路径将节点彼此连接。",
         "GROUP_WITHOUT_MEMBERS": "有空的分组。"
       }
     },

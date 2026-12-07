@@ -234,6 +234,7 @@
       "saved": "저장했습니다",
       "saveFailed": "저장하지 못했습니다. 잠시 후 다시 시도해 주세요.",
       "saveInvalid": "저장할 수 없는 부분이 있습니다",
+      "tooFewPoints": "지점이 2개 이상 필요합니다. 외부 지점은 개수에 포함되지 않습니다.",
       "saveUnavailable": "이벤트를 찾을 수 없거나 보관된 상태여서 저장하지 못했습니다. 보관된 경우 복원한 후 편집해 주세요.",
       "violations": {
         "UNSPECIFIED": "경로도의 구조에 문제가 있습니다.",
@@ -255,7 +256,7 @@
         "EDGE_BETWEEN_EXTERNAL_NODES": "외부 지점끼리 연결하는 경로가 있습니다.",
         "SELF_LOOP_EDGE": "시작점과 끝점이 같은 경로가 있습니다.",
         "EXTERNAL_NODE_WITHOUT_EDGE": "경로가 연결되지 않은 외부 지점이 있습니다.",
-        "NODE_WITHOUT_ROUTE": "다른 지점과 경로로 연결되지 않은 지점이 있습니다. 외부 지점과만 연결하지 말고 지점끼리 경로로 연결해 주세요.",
+        "NODE_WITHOUT_ROUTE": "다른 지점과 경로로 연결되지 않은 지점이 있습니다. 지점끼리 경로로 연결해 주세요.",
         "GROUP_WITHOUT_MEMBERS": "비어 있는 그룹이 있습니다."
       }
     },

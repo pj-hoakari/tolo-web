@@ -234,6 +234,7 @@
       "saved": "Saved",
       "saveFailed": "Failed to save. Please try again later.",
       "saveInvalid": "Some parts of the route diagram can't be saved",
+      "tooFewPoints": "At least two points are required. Outside points do not count.",
       "saveUnavailable": "Could not save because the event was not found or has been archived. If it is archived, restore it before editing.",
       "violations": {
         "UNSPECIFIED": "The route diagram has a structural problem.",
@@ -255,7 +256,7 @@
         "EDGE_BETWEEN_EXTERNAL_NODES": "A route connects two outside points.",
         "SELF_LOOP_EDGE": "A route starts and ends at the same point.",
         "EXTERNAL_NODE_WITHOUT_EDGE": "An outside point has no route.",
-        "NODE_WITHOUT_ROUTE": "A point has no route to another point. Connecting it only to an outside point is not enough; connect it to another point with a route.",
+        "NODE_WITHOUT_ROUTE": "A point has no route to another point. Connect points to each other with routes.",
         "GROUP_WITHOUT_MEMBERS": "A group is empty."
       }
     },
