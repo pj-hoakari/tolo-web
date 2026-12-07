@@ -109,23 +109,5 @@ export function checkMessageOf(is: CheckIssue, t: Translate): CheckMessage {
         ),
         go: t("その場所を表示"),
       };
-    case "unlinked-points":
-      return {
-        title: t("混雑の情報を受け取れない場所が{n}か所あります", v),
-        hint: t(
-          "グラフの「{names}」などが、地図のどれとも結び付いていないため、そこが混んでも避けて案内できません。",
-          v,
-        ),
-        go: t("結び付いていない場所の一覧を開く"),
-      };
-    case "unlinked-routes":
-      return {
-        title: t("混雑の情報を受け取れない通路が{n}本あります", v),
-        hint: t(
-          "グラフの「{names}」などの通路が、地図と結び付いていません。廊下に沿って範囲を描き、「つなぎ」でルートに結び付けると、混んだときに避けられます。",
-          v,
-        ),
-        go: t("結び付いていない通路の一覧を開く"),
-      };
   }
 }

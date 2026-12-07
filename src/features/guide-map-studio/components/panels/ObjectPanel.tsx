@@ -12,20 +12,25 @@ import type { useEditOps } from "../../hooks/useEditOps";
 import type { RoutePreview } from "../../hooks/useRoutePreview";
 import type { StudioState } from "../../hooks/useStudioState";
 import { useI18n } from "../../i18n/i18n";
-import type { ConnectorObject, MapObject, PlaceObject } from "../../type";
+import type { ConnectorObject, MapObject } from "../../type";
 import { guessConnector } from "../../utils/editing";
 import {
-  bboxOf,
+  bundleLinksOf,
   CONNECTOR_TYPES,
   isConnector,
   markBoxOf,
 } from "../../utils/guideMapDoc";
+import { BundleCard } from "../parts/BundleCard";
 import { CopyToFloorFold } from "../parts/CopyToFloorFold";
-import { NumField } from "../parts/Fields";
 import { FoldSection } from "../parts/FoldSection";
+import { PositionFields } from "../parts/PositionFields";
 import { ConnectorIcon } from "../parts/StudioIcons";
 import { TOOLS } from "../toolbar/tools";
-import { ConnectorPanel, PropertyPanel } from "./PropertyPanel";
+import {
+  ConnectorMarkSize,
+  ConnectorPanel,
+  PropertyPanel,
+} from "./PropertyPanel";
 
 // 右の設定：1 つ選んでいる物の設定（見出し・階段など・名前や色など・階段・EVとして使う・別の階へコピー・くわしい設定）
 export function ObjectPanel({
@@ -42,6 +47,8 @@ export function ObjectPanel({
   unmakeConnector,
   copyToFloor,
   toggleConnectorFloor,
+  patchSelected,
+  unbundleConnectors,
   shownName,
 }: {
   s: StudioState;
@@ -58,6 +65,8 @@ export function ObjectPanel({
   unmakeConnector: ReturnType<typeof useEditOps>["unmakeConnector"];
   copyToFloor: ReturnType<typeof useEditOps>["copyToFloor"];
   toggleConnectorFloor: ReturnType<typeof useEditOps>["toggleConnectorFloor"];
+  patchSelected: ReturnType<typeof useEditOps>["patchSelected"];
+  unbundleConnectors: ReturnType<typeof useEditOps>["unbundleConnectors"];
   shownName: RoutePreview["shownName"];
 }) {
   const {
@@ -67,8 +76,27 @@ export function ObjectPanel({
     doc,
     selectedIds,
     setShowInfo,
+    setSelectedIds,
   } = s;
   const { t, connectorName } = useI18n();
+  // グループ（並んだエレベーターなど）：入っていれば、設定はグループの全部にまとめて反映する（位置・複製・削除は 1 つずつ）
+  const links = isConnector(selected)
+    ? bundleLinksOf(doc.objects, selected)
+    : [];
+  const grouped = links.length >= 2;
+  // グループのうち、いまの階にあるもの（名前・色などは階ごとに持つので、この階の分をまとめて変える）
+  const members = grouped
+    ? doc.objects.filter(
+        (o) =>
+          isConnector(o) &&
+          links.includes(o.link) &&
+          o.floor === selected.floor,
+      )
+    : [selected];
+  const memberIds = members.map((o) => o.id);
+  const types = new Set(
+    members.flatMap((o) => (isConnector(o) ? [o.connector] : [])),
+  );
   return (
     <>
       {/* 見出し：種類のアイコンと名前 */}
@@ -118,47 +146,82 @@ export function ObjectPanel({
           </div>
         );
       })()}
-      {/* 基本：まず決めること */}
-      {isConnector(selected) && (
-        <div className="mb-3">
-          <ConnectorPanel
-            connector={selected}
-            floors={doc.floors}
-            linkedFloorIds={doc.objects
-              .filter((o) => isConnector(o) && o.link === selected.link)
-              .map((o) => o.floor)}
-            onType={(t) => changeConnectorType(selected.link, t)}
-            onDirection={(dir) =>
-              setConnectorGroup(selected.link, () => ({
-                direction: dir,
-              }))
-            }
-            onMarkSize={(size) =>
-              setConnectorGroup(
-                selected.link,
-                (o) =>
-                  ({
-                    ...markBoxOf(o),
-                    ...size,
-                  }) as Partial<ConnectorObject>,
-              )
-            }
-            onToggleFloor={(floorId, on) =>
-              toggleConnectorFloor(selected, floorId, on)
-            }
-          />
-        </div>
+      {/* グループに入っていれば、その印（地図の囲みと同じ色）と、まとめて選ぶ・解く */}
+      {grouped && isConnector(selected) && selected.bundle && (
+        <BundleCard
+          count={links.length}
+          typeName={
+            types.size === 1 ? connectorName(selected.connector) : undefined
+          }
+          allSelected={false}
+          onSelectAll={() => setSelectedIds(memberIds)}
+          onUngroup={() => {
+            if (selected.bundle) unbundleConnectors(selected.bundle);
+          }}
+        />
       )}
+      {/* 基本：まず決めること。並びは部屋などと同じ（名前 → 位置 → 階段・EV の設定 → 名前の大きさ → 大きさ → 色 …） */}
       <PropertyPanel
         part="basic"
         key={`b-${selected.id}`}
         object={selected}
-        onLock={(on) => lockSelected([selected.id], on)}
-        onChange={(patch) => updateObject(selected.id, patch)}
-        onResize={(size) => setGeometry(selected, size)}
+        onLock={(on) => lockSelected(memberIds, on)}
+        onChange={(patch) =>
+          grouped
+            ? patchSelected(memberIds, patch)
+            : updateObject(selected.id, patch)
+        }
+        onResize={(size) => {
+          for (const m of members) setGeometry(m, size);
+        }}
+        connector={
+          isConnector(selected) && (
+            <ConnectorPanel
+              connector={selected}
+              floors={doc.floors}
+              linkedFloorIds={doc.objects
+                .filter((o) => isConnector(o) && o.link === selected.link)
+                .map((o) => o.floor)}
+              onType={(t) => changeConnectorType(links, t)}
+              onDirection={(dir) =>
+                setConnectorGroup(links, () => ({
+                  direction: dir,
+                }))
+              }
+              onToggleFloor={(floorId, on) =>
+                toggleConnectorFloor(members.filter(isConnector), floorId, on)
+              }
+            />
+          )
+        }
+        markSize={
+          isConnector(selected) &&
+          selected.shape === "pin" && (
+            <ConnectorMarkSize
+              connector={selected}
+              onMarkSize={(size) =>
+                setConnectorGroup(
+                  links,
+                  (o) =>
+                    ({
+                      ...markBoxOf(o),
+                      ...size,
+                    }) as Partial<ConnectorObject>,
+                )
+              }
+            />
+          )
+        }
         onDelete={() => deleteObject(selected.id)}
         onDuplicate={() => duplicateSelected([selected.id])}
         onPreview={() => setShowInfo(true)}
+        // 位置を座標で決める（くわしい設定を開かなくても、すぐ打ち込めるように）
+        position={
+          <PositionFields
+            object={selected}
+            onMove={(next) => setGeometry(selected, next)}
+          />
+        }
       />
 
       {/* 階段・EVとして使う／別の階へコピー：いつも使う操作ではないので、たたんでおく */}
@@ -242,7 +305,7 @@ export function ObjectPanel({
         <DisclosureHeader className="gap-1.5 rounded-md px-2.5 py-2 text-left text-xs font-normal hover:bg-accent hover:no-underline">
           <span className="font-medium">{t("くわしい設定")}</span>
           <span className="min-w-0 flex-1 truncate text-muted-foreground">
-            {t("位置、形、固定 など")}
+            {t("形、固定 など")}
           </span>
         </DisclosureHeader>
         {/* 中で設定されているものは、閉じていても印で分かるように */}
@@ -255,58 +318,16 @@ export function ObjectPanel({
         )}
         <DisclosurePanel className="text-xs">
           <div className="space-y-3 border-t px-2.5 pt-3">
-            {/* 位置・大きさ（定規と同じ座標） */}
-            {(() => {
-              const o = selected;
-              const pointLike =
-                o.kind === "text" || (o.kind === "place" && o.shape === "pin");
-              const bb =
-                o.kind === "area" || o.kind === "route"
-                  ? bboxOf(o.points)
-                  : null;
-              const left = pointLike
-                ? (o as PlaceObject).x
-                : bb
-                  ? bb.x
-                  : (o as PlaceObject).x - (o as PlaceObject).w / 2;
-              const top = pointLike
-                ? (o as PlaceObject).y
-                : bb
-                  ? bb.y
-                  : (o as PlaceObject).y - (o as PlaceObject).h / 2;
-              return (
-                <div>
-                  <span className="text-muted-foreground">
-                    {pointLike ? t("位置") : t("位置（左上）")}
-                  </span>
-                  <div className="mt-1 grid grid-cols-2 gap-x-3 gap-y-1.5">
-                    <NumField
-                      label="X"
-                      value={left}
-                      disabled={o.locked}
-                      onCommit={(v) => setGeometry(o, { left: v })}
-                    />
-                    <NumField
-                      label="Y"
-                      value={top}
-                      disabled={o.locked}
-                      onCommit={(v) => setGeometry(o, { top: v })}
-                    />
-                    {bb && (
-                      <span className="col-span-2 font-mono text-[11px] text-muted-foreground">
-                        W {Math.round(bb.w)} H {Math.round(bb.h)}
-                      </span>
-                    )}
-                  </div>
-                </div>
-              );
-            })()}
             <PropertyPanel
               part="advanced"
               key={`a-${selected.id}`}
               object={selected}
-              onLock={(on) => lockSelected([selected.id], on)}
-              onChange={(patch) => updateObject(selected.id, patch)}
+              onLock={(on) => lockSelected(memberIds, on)}
+              onChange={(patch) =>
+                grouped
+                  ? patchSelected(memberIds, patch)
+                  : updateObject(selected.id, patch)
+              }
               onDelete={() => deleteObject(selected.id)}
               onDuplicate={() => duplicateSelected([selected.id])}
               onPreview={() => setShowInfo(true)}

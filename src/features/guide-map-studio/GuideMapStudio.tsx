@@ -205,6 +205,7 @@ export function GuideMapStudio({ eventId, leading }: GuideMapStudioProps) {
     setGeometry,
     lockSelected,
     closedSelected,
+    patchSelected,
     nudgeSelected,
     sizeSelected,
     duplicateSelected,
@@ -216,6 +217,8 @@ export function GuideMapStudio({ eventId, leading }: GuideMapStudioProps) {
     copyToFloor,
     pasteClipboard,
     toggleConnectorFloor,
+    bundleConnectors,
+    unbundleConnectors,
   } = useEditOps(s);
   const {
     goFloor,
@@ -356,12 +359,6 @@ export function GuideMapStudio({ eventId, leading }: GuideMapStudioProps) {
         case "floor-no-group":
           if (is.floorId) goFloor(is.floorId, target);
           setLinkTab("floors");
-          setLinkOpen(true);
-          return;
-        case "unlinked-points":
-        case "unlinked-routes":
-          setLinkTab(is.kind === "unlinked-points" ? "points" : "routes");
-          setLinkUnlinkedOnly(true);
           setLinkOpen(true);
           return;
       }
@@ -686,6 +683,7 @@ export function GuideMapStudio({ eventId, leading }: GuideMapStudioProps) {
               setGeometry={setGeometry}
               lockSelected={lockSelected}
               closedSelected={closedSelected}
+              patchSelected={patchSelected}
               sizeSelected={sizeSelected}
               duplicateSelected={duplicateSelected}
               setConnectorGroup={setConnectorGroup}
@@ -694,6 +692,8 @@ export function GuideMapStudio({ eventId, leading }: GuideMapStudioProps) {
               unmakeConnector={unmakeConnector}
               copyToFloor={copyToFloor}
               toggleConnectorFloor={toggleConnectorFloor}
+              bundleConnectors={bundleConnectors}
+              unbundleConnectors={unbundleConnectors}
               goFloor={goFloor}
               renameFloor={renameFloor}
               duplicateFloor={duplicateFloor}

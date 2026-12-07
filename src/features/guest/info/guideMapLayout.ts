@@ -167,8 +167,16 @@ export const markBoxOf = (o: PlaceObject, fallback: number) => ({
 });
 
 /** 目的地として選べる場所（名前のある部屋・ピン。階移動手段は除く） */
+/**
+ * 目的地に選べる場所（名前のある場所。階段・エレベーターは除く）。
+ * 案内マップ・スタジオで「案内から外す」にした場所（closed：使っていない教室・テナント募集中など）は、
+ * 地図には出すが、目的地には選べない
+ */
 export const isDestination = (o: MapObject): o is PlaceObject =>
-  o.kind === "place" && !isConnector(o) && Boolean(o.title?.trim());
+  o.kind === "place" &&
+  !isConnector(o) &&
+  !o.closed &&
+  Boolean(o.title?.trim());
 
 /** 案内マップエディタの色キー（パレット）。データ側はこのいずれかを color に持つ */
 export const PALETTE_KEYS = [

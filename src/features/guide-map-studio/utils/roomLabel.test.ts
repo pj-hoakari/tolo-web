@@ -37,3 +37,35 @@ describe("部屋・区画の名前の出し方", () => {
     expect(withMark.size).toBeLessThan(free.size);
   });
 });
+
+describe("名前の大きさ（倍率）を変えたときの行の分け方", () => {
+  // 部屋の幅に 1 行で入る名前
+  const name = "情報処理演習室";
+  const w = 200;
+  const h = 120;
+  const inner = (w - 16) * 0.94; // 名前に使える幅
+
+  it("大きくして 1 行に入らなくなったら、2 行に分ける（部屋からはみ出さない）", () => {
+    expect(roomLabel(name, w, h).lines).toHaveLength(1);
+    const big = roomLabel(name, w, h, { scale: 2 });
+    expect(big.lines).toHaveLength(2);
+    for (const line of big.lines)
+      expect(textEm(line, 0.04) * big.size).toBeLessThanOrEqual(inner + 0.01);
+    expect(big.size).toBeGreaterThan(roomLabel(name, w, h).size);
+  });
+
+  it("小さくして 1 行に入るなら、2 行に分けていた名前も 1 行にする", () => {
+    // 1 倍では 2 行に分ける長い名前
+    const long = "情報処理演習室・プログラミング教室";
+    expect(roomLabel(long, w, h).lines).toHaveLength(2);
+    const small = roomLabel(long, w, h, { scale: 0.5 });
+    expect(small.lines).toEqual([long]);
+  });
+
+  it("返す大きさは、倍率をかけたあとの大きさ", () => {
+    const one = roomLabel("教室", 400, 300);
+    expect(roomLabel("教室", 400, 300, { scale: 0.5 }).size).toBeCloseTo(
+      one.size * 0.5,
+    );
+  });
+});

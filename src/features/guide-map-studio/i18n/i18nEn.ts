@@ -500,16 +500,6 @@ export const EN: Record<string, string> = {
   "「つなぎ」の階を開く": "Open floors in “Links”",
   "「{name}」の結び付け先が、グラフに見つかりません":
     "The link of “{name}” isn’t in the graph",
-  "混雑の情報を受け取れない場所が{n}か所あります":
-    "{n} places can’t receive crowd info",
-  "グラフの「{names}」などが、地図のどれとも結び付いていないため、そこが混んでも避けて案内できません。":
-    "Graph points such as “{names}” aren’t linked to anything on the map, so guidance can’t avoid them when crowded.",
-  結び付いていない場所の一覧を開く: "Open the list of unlinked places",
-  "混雑の情報を受け取れない通路が{n}本あります":
-    "{n} passages can’t receive crowd info",
-  "グラフの「{names}」などの通路が、地図と結び付いていません。廊下に沿って範囲を描き、「つなぎ」でルートに結び付けると、混んだときに避けられます。":
-    "Passages such as “{names}” aren’t linked to the map. Draw a zone along each corridor and link it to the route in “Links” so it can be avoided when crowded.",
-  結び付いていない通路の一覧を開く: "Open the list of unlinked passages",
   グラフと地図を結び付ける: "Link the map to the graph",
   "グラフの階（グループ）": "Floor in the graph (group)",
   "決めないと、お客さんの画面でこの階が正しく出ません":
@@ -523,7 +513,6 @@ export const EN: Record<string, string> = {
   チェックに戻る: "Back to Check",
   "OK（このままでよい）": "OK (leave it as is)",
   "階段・EVとして使う": "Use as stairs / elevator",
-  "位置、形、固定 など": "Position, shape, lock, etc.",
   グリッド線: "Grid lines",
   "拡大率を100%に戻す（いまは {n}%）": "Reset zoom to 100% (now {n}%)",
   確認してください: "Please check",
@@ -563,4 +552,36 @@ export const EN: Record<string, string> = {
   "{floor}の結び付け先": "Link target for {floor}",
   選んでいる物のメニュー: "Menu for the selected items",
   知りたいことを入力: "What do you want to know?",
+  // --- 位置・案内から外す ---
+  "形、固定 など": "Shape, lock, etc.",
+  "（定規と同じ座標）": "(same coordinates as the rulers)",
+  案内から外す: "Exclude from guidance",
+  "案内から外しています（押すと案内に戻す）":
+    "Excluded from guidance (press to include again)",
+  案内から外しています: "Excluded from guidance",
+  "地図には出しますが、お客さんの目的地には出しません。誘導のプレビューとチェックでも使いません。":
+    "Shown on the map, but not offered to guests as a destination. Also left out of the route preview and the check.",
+  "使っていない教室・テナント募集中など、案内したくない場所に使います。":
+    "Use this for places you do not want to guide guests to, such as unused classrooms or vacant tenant spaces.",
+  // --- まとめて変える ---
+  "名前（{n}件まとめて）": "Name ({n} items at once)",
+  "{items}は、選んだ物で同じときだけまとめて変えられます（いまは違います）。":
+    "{items} can be changed at once only when the selected items share the same value (they differ now).",
+  // --- グループ（並んだエレベーターなど） ---
+  グループ: "Group",
+  "グループにしました（{n}つ）": "Grouped ({n})",
+  グループを解きました: "Ungrouped",
+  "グループ：{type} {n}つ": "Group: {n} × {type}",
+  "グループ：{n}つ": "Group: {n}",
+  "まとめて動かせます。名前・種類・大きさなどの設定は、1 つを選んで変えると全部に反映されます。":
+    "You can move them together. To change the name, type, size and so on, select one; the change applies to all of them.",
+  "名前・種類・つながる階・大きさ・色などは、グループの全部にまとめて反映します。位置は 1 つずつ変えられます。":
+    "The name, type, connected floors, size, color and so on apply to the whole group. Positions can be changed one at a time.",
+  "グループは編集のためだけの印で、保存してもお客さんの画面には出ません。":
+    "Groups are only for editing. They are not shown on the guest screen, even after saving.",
+  まとめて選ぶ: "Select all in group",
+  グループを解く: "Ungroup",
+  "グループにする（設定をまとめる）": "Group (edit settings together)",
+  "並んだエレベーターなどをまとめて、名前・種類・大きさなどを一緒に変えられるようにします。保存してもお客さんの画面には出ません。":
+    "Group side-by-side elevators and the like so you can change their name, type, size and so on together. Not shown on the guest screen, even after saving.",
 };

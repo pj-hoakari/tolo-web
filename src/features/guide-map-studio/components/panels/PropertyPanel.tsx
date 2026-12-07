@@ -34,19 +34,20 @@ import {
   shownColorOf,
 } from "../../utils/guideMapDoc";
 import { ColorSwatch } from "../parts/ColorSwatch";
+import { ExcludeToggle } from "../parts/ExcludeToggle";
 import { ScaleSlider } from "../parts/ScaleSlider";
 import { SizeSlider } from "../parts/SizeSlider";
 import { StudioCheckbox } from "../parts/StudioCheckbox";
 import { ConnectorIcon, hasMarkScale } from "../parts/StudioIcons";
 
-// 階移動ポイントの設定（種類・つながる階・エスカレーターの向き）。同じ link の全フロア分にまとめて効く
+// 階移動ポイントの設定（種類・つながる階・エスカレーターの向き）。同じ link の全フロア分にまとめて効く。
+// 部屋などと同じ並びになるよう、右の設定では「位置」のすぐ下（部屋の「案内から外す」の所）に出す
 export function ConnectorPanel({
   connector,
   floors,
   linkedFloorIds,
   onType,
   onDirection,
-  onMarkSize,
   onToggleFloor,
 }: {
   connector: ConnectorObject;
@@ -54,15 +55,14 @@ export function ConnectorPanel({
   linkedFloorIds: string[];
   onType: (t: ConnectorType) => void;
   onDirection: (d: ConnectorDirection) => void;
-  onMarkSize: (size: { markW?: number; markH?: number }) => void;
   onToggleFloor: (floorId: string, on: boolean) => void;
 }) {
   const { t, connectorName } = useI18n();
   const dir = connector.direction ?? "both";
   return (
-    <div className="mb-3 space-y-2.5 rounded-lg border p-2.5 text-xs">
+    <div className="space-y-3 text-xs">
       <div>
-        <span className="text-muted-foreground">{t("種類")}</span>
+        <span className="font-medium">{t("種類")}</span>
         <ToggleButtonGroup
           aria-label={t("種類")}
           selectionMode="single"
@@ -87,27 +87,8 @@ export function ConnectorPanel({
           ))}
         </ToggleButtonGroup>
       </div>
-      {connector.shape === "pin" && (
-        <div>
-          <span className="text-muted-foreground">
-            {t("マークの大きさ（全部の階に反映・角のハンドルでも変更可）")}
-          </span>
-          <div className="mt-1.5 space-y-2.5">
-            {(["markW", "markH"] as const).map((k) => (
-              <SizeSlider
-                key={k}
-                label={k === "markW" ? t("幅") : t("高さ")}
-                value={markBoxOf(connector)[k === "markW" ? "w" : "h"]}
-                min={MARKER_SIZE_MIN}
-                max={MARKER_SIZE_MAX}
-                onChange={(v) => onMarkSize({ [k]: v })}
-              />
-            ))}
-          </div>
-        </div>
-      )}
       <div>
-        <span className="text-muted-foreground">{t("つながる階")}</span>
+        <span className="font-medium">{t("つながる階")}</span>
         {floors.length < 2 ? (
           <p className="mt-1 text-muted-foreground">
             {t("フロアタブの「＋」で階を増やすと選べます。")}
@@ -140,7 +121,7 @@ export function ConnectorPanel({
       </div>
       {connector.connector === "escalator" && (
         <div>
-          <span className="text-muted-foreground">{t("向き")}</span>
+          <span className="font-medium">{t("向き")}</span>
           <ToggleButtonGroup
             aria-label={t("向き")}
             selectionMode="single"
@@ -176,6 +157,34 @@ export function ConnectorPanel({
   );
 }
 
+// ピン型の階段・エレベーターのマークの大きさ（幅・高さ）。部屋の「大きさ」と同じ所に出す
+export function ConnectorMarkSize({
+  connector,
+  onMarkSize,
+}: {
+  connector: ConnectorObject;
+  onMarkSize: (size: { markW?: number; markH?: number }) => void;
+}) {
+  const { t } = useI18n();
+  return (
+    <div className="space-y-2.5 text-xs">
+      <span className="font-medium">
+        {t("マークの大きさ（全部の階に反映・角のハンドルでも変更可）")}
+      </span>
+      {(["markW", "markH"] as const).map((k) => (
+        <SizeSlider
+          key={k}
+          label={k === "markW" ? t("幅") : t("高さ")}
+          value={markBoxOf(connector)[k === "markW" ? "w" : "h"]}
+          min={MARKER_SIZE_MIN}
+          max={MARKER_SIZE_MAX}
+          onChange={(v) => onMarkSize({ [k]: v })}
+        />
+      ))}
+    </div>
+  );
+}
+
 // part＝"basic"（名前・色・説明など、まず決めること）／"advanced"（固定・形。くわしい設定の中）
 // グラフ（混雑の情報）との結び付けは、上の「その他」→「つなぎ」でまとめて行う
 type PropertyPanelProps = {
@@ -188,6 +197,12 @@ type PropertyPanelProps = {
   onDelete: () => void;
   onDuplicate: () => void;
   onPreview: () => void;
+  /** 位置（座標）の欄。名前のすぐ下（範囲は用途の下）に出す */
+  position?: React.ReactNode;
+  /** 階段・エレベーターの設定（種類・つながる階・向き）。位置のすぐ下に出す */
+  connector?: React.ReactNode;
+  /** ピン型の階段・エレベーターのマークの大きさ。部屋の「大きさ」と同じ所に出す */
+  markSize?: React.ReactNode;
 };
 
 export function PropertyPanel({
@@ -199,6 +214,9 @@ export function PropertyPanel({
   onDelete,
   onDuplicate,
   onPreview,
+  position,
+  connector,
+  markSize,
 }: PropertyPanelProps) {
   const { t } = useI18n();
   const info = object.kind !== "text" && hasInfo(object);
@@ -316,6 +334,8 @@ export function PropertyPanel({
           </p>
         </div>
       )}
+      {/* 範囲は名前を持たないので、位置は用途のすぐ下に出す */}
+      {object.kind === "area" && position}
       {/* 名前と、名前の大きさ。範囲には名前を付けない（地図にも出さない） */}
       {object.kind !== "area" && (
         <>
@@ -351,6 +371,18 @@ export function PropertyPanel({
                 </span>
               )}
           </TextField>
+          {/* 位置（座標）→ 案内から外す（階段・エレベーターは種類・つながる階・向き）→ 名前の大きさ の順に並べる */}
+          {position}
+          {connector}
+          {/* 案内から外す：使っていない教室・テナント募集中など。地図には出すが、お客さんの目的地には出さない（階段・エレベーターは目的地ではないので出さない） */}
+          {object.kind === "place" && !isConnector(object) && (
+            <ExcludeToggle
+              excluded={Boolean(object.closed)}
+              onChange={(closed) =>
+                onChange({ closed: closed || undefined } as Partial<MapObject>)
+              }
+            />
+          )}
           {/* 名前（文字）の大きさ。部屋などは、部屋の大きさに合わせた大きさ（100%）からの倍率。文字は文字サイズそのもの */}
           {object.kind === "text" ? (
             <SizeSlider
@@ -384,6 +416,7 @@ export function PropertyPanel({
           onChange={(markScale) => onChange({ markScale })}
         />
       )}
+      {markSize}
       {/* 大きさ：部屋・区画（四角・丸）と範囲。角のハンドルでも変えられる */}
       {(() => {
         const size =
