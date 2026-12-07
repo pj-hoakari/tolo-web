@@ -60,15 +60,13 @@ export function AliveEdgeList({
       ? lastHeartbeatAt.toLocaleTimeString(locale)
       : t("unknownTime");
 
-  const observationPointNames = new Map<string, string>();
+  const observationPageNames = new Map<string, string>();
   const hasCameraWithPage = edges.some(
     (edge) => edge.kind === "camera" && pageForCamera(edges, edge.edgeDeviceId),
   );
   for (const edge of edges) {
     if (edge.kind !== "observation_page") continue;
-    for (const point of edge.observationPoints) {
-      observationPointNames.set(point.observationPointId, point.name);
-    }
+    observationPageNames.set(edge.edgeDeviceId, edge.name || edge.edgeDeviceId);
   }
 
   return (
@@ -124,10 +122,10 @@ export function AliveEdgeList({
             const showStatus =
               !isCamera && isConnected && receiveStatus !== "idle";
             const name = edge.name || edge.edgeDeviceId;
-            const linkedPointNames = isCamera
+            const linkedPageNames = isCamera
               ? edge.cameraLinks
                   .map((link) =>
-                    observationPointNames.get(link.observationPointId),
+                    observationPageNames.get(link.observationPageEdgeDeviceId),
                   )
                   .filter((label): label is string => Boolean(label))
               : [];
@@ -149,10 +147,10 @@ export function AliveEdgeList({
                     <span className="font-medium break-all">{name}</span>
                   </span>
                   {isCamera ? (
-                    linkedPointNames.length > 0 ? (
+                    linkedPageNames.length > 0 ? (
                       <span className="text-xs text-muted-foreground">
-                        {t("linkedPoint", {
-                          name: linkedPointNames.join(", "),
+                        {t("linkedPage", {
+                          name: linkedPageNames.join(", "),
                         })}
                       </span>
                     ) : null

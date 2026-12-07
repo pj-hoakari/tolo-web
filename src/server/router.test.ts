@@ -893,7 +893,7 @@ const protoCamera = create(EdgeDeviceSchema, {
   cameraLinks: [
     {
       cameraEdgeDeviceId: "0123456789abcdee",
-      observationPointId: "1111111111111111",
+      observationPageEdgeDeviceId: "0123456789abcdef",
     },
   ],
 });
@@ -904,7 +904,7 @@ const wireCamera = {
   cameraLinks: [
     {
       cameraEdgeDeviceId: "0123456789abcdee",
-      observationPointId: "1111111111111111",
+      observationPageEdgeDeviceId: "0123456789abcdef",
     },
   ],
   online: null,
@@ -917,7 +917,7 @@ const protoPageWithCamera = create(EdgeDeviceSchema, {
   cameraLinks: [
     create(CameraLinkSchema, {
       cameraEdgeDeviceId: protoCamera.edgeDeviceId,
-      observationPointId: "1111111111111111",
+      observationPageEdgeDeviceId: protoDevice.edgeDeviceId,
     }),
   ],
 });
@@ -1110,7 +1110,7 @@ describe("observation.registerEdgeDevice", () => {
   const register = (input: {
     name: string;
     kind?: "observation_page" | "camera";
-    linkedObservationPointId?: string;
+    linkedObservationPageEdgeDeviceId?: string;
   }) => call(router.observation.registerEdgeDevice, { eventId, ...input });
 
   it("registers an observation page by its trimmed name alone with the console credentials and returns the device and its observation page path", async () => {
@@ -1127,8 +1127,7 @@ describe("observation.registerEdgeDevice", () => {
     await expect(
       register({
         name: " 受付カメラ ",
-        observationPointNames: [" 受付 "],
-        linkedObservationPointId: "",
+        linkedObservationPageEdgeDeviceId: "",
       } as never),
     ).resolves.toEqual({
       device: wireDevice,
@@ -1138,12 +1137,12 @@ describe("observation.registerEdgeDevice", () => {
       eventId,
       name: "受付カメラ",
       kind: EdgeDeviceKind.OBSERVATION_PAGE,
-      linkedObservationPointId: "",
+      linkedObservationPageEdgeDeviceId: "",
     });
     expect(edgeRegister).not.toHaveBeenCalled();
   });
 
-  it("registers a camera with one linked observation point", async () => {
+  it("registers a camera linked to an observation page and adds it to the delegation", async () => {
     vi.mocked(addCameraToConnectionDelegation).mockClear();
     const consoleRegister = vi
       .spyOn(consoleEdgeDeviceClient, "registerEdgeDevice")
@@ -1153,52 +1152,25 @@ describe("observation.registerEdgeDevice", () => {
           observationPagePath: "",
         }),
       );
-    vi.spyOn(consoleEdgeDeviceClient, "listEdgeDevices").mockResolvedValue(
-      create(ListEdgeDevicesResponseSchema, {
-        devices: [protoPageWithCamera, protoCamera],
-      }),
-    );
 
     await expect(
       register({
         name: " ESP32 カメラ ",
         kind: "camera",
-        linkedObservationPointId: "1111111111111111",
+        linkedObservationPageEdgeDeviceId: protoDevice.edgeDeviceId,
       }),
     ).resolves.toEqual({ device: wireCamera, observationPagePath: "" });
     expect(consoleRegister).toHaveBeenCalledWith({
       eventId,
       name: "ESP32 カメラ",
       kind: EdgeDeviceKind.CAMERA,
-      linkedObservationPointId: "1111111111111111",
+      linkedObservationPageEdgeDeviceId: protoDevice.edgeDeviceId,
     });
     expect(addCameraToConnectionDelegation).toHaveBeenCalledWith(
       eventId,
       protoDevice.edgeDeviceId,
       protoCamera.edgeDeviceId,
     );
-  });
-
-  it("registers a camera without adding a delegation when no observation page owns it", async () => {
-    vi.mocked(addCameraToConnectionDelegation).mockClear();
-    vi.spyOn(consoleEdgeDeviceClient, "registerEdgeDevice").mockResolvedValue(
-      create(RegisterEdgeDeviceResponseSchema, {
-        device: protoCamera,
-        observationPagePath: "",
-      }),
-    );
-    vi.spyOn(consoleEdgeDeviceClient, "listEdgeDevices").mockResolvedValue(
-      create(ListEdgeDevicesResponseSchema, { devices: [protoCamera] }),
-    );
-
-    await expect(
-      register({
-        name: "ESP32 カメラ",
-        kind: "camera",
-        linkedObservationPointId: "1111111111111111",
-      }),
-    ).resolves.toEqual({ device: wireCamera, observationPagePath: "" });
-    expect(addCameraToConnectionDelegation).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -1210,7 +1182,7 @@ describe("observation.registerEdgeDevice", () => {
     {
       name: "受付カメラ",
       kind: "observation_page",
-      linkedObservationPointId: "1111111111111111",
+      linkedObservationPageEdgeDeviceId: "1111111111111111",
     },
   ])(
     "rejects %j as a bad request without reaching the gateway",
@@ -2299,7 +2271,7 @@ describe("signaling.requestCameraConnection", () => {
       cameraLinks: [
         create(CameraLinkSchema, {
           cameraEdgeDeviceId: otherCamera.edgeDeviceId,
-          observationPointId: "1111111111111111",
+          observationPageEdgeDeviceId: protoDevice.edgeDeviceId,
         }),
       ],
     });
@@ -2399,7 +2371,6 @@ describe("camera.listDelegatedCameras", () => {
         {
           ...wireCamera,
           connectionAuthorized: true,
-          observationPointId: "1111111111111111",
         },
       ],
     });
@@ -2444,7 +2415,6 @@ describe("camera.listDelegatedCameras", () => {
         {
           ...wireCamera,
           connectionAuthorized: true,
-          observationPointId: "1111111111111111",
         },
       ],
     });
@@ -2513,7 +2483,6 @@ describe("camera.listDelegatedCameras", () => {
         {
           ...protoPageWithCamera.cameraLinks[0],
           cameraEdgeDeviceId: unlinkedCamera.edgeDeviceId,
-          observationPointId: "2222222222222222",
         },
       ],
     });

@@ -16,7 +16,7 @@ export const sampleCameraDeviceWire: EdgeDevice = {
   cameraLinks: [
     {
       cameraEdgeDeviceId: "d4e5f60718293a4b",
-      observationPointId: "a1b2c3d4e5f60718",
+      observationPageEdgeDeviceId: "8c1f0e2a5d4b3c6e",
     },
   ],
   online: null,
@@ -31,7 +31,7 @@ export const sampleSecondCameraDeviceWire: EdgeDevice = {
   cameraLinks: [
     {
       cameraEdgeDeviceId: "7a8b9c0d1e2f3041",
-      observationPointId: "f1e2d3c4b5a69788",
+      observationPageEdgeDeviceId: "8c1f0e2a5d4b3c6e",
     },
   ],
   online: null,
@@ -87,12 +87,12 @@ export function registeredEdgeDeviceWire({
   eventId,
   name,
   kind = "observation_page",
-  linkedObservationPointId,
+  linkedObservationPageEdgeDeviceId,
 }: {
   eventId: string;
   name: string;
   kind?: EdgeDeviceKind;
-  linkedObservationPointId?: string;
+  linkedObservationPageEdgeDeviceId?: string;
 }): RegisteredEdgeDevice {
   const edgeDeviceId = randomPublicId();
   if (kind === "camera") {
@@ -101,11 +101,11 @@ export function registeredEdgeDeviceWire({
         edgeDeviceId,
         name,
         kind,
-        cameraLinks: linkedObservationPointId
+        cameraLinks: linkedObservationPageEdgeDeviceId
           ? [
               {
                 cameraEdgeDeviceId: edgeDeviceId,
-                observationPointId: linkedObservationPointId,
+                observationPageEdgeDeviceId: linkedObservationPageEdgeDeviceId,
               },
             ]
           : [],
@@ -145,7 +145,8 @@ export const sampleObservationDevicesWire: EdgeDevice[] = [
     ...sampleEdgeDevicesWire[0],
     cameraLinks: sampleObservationCameras.map((camera) => ({
       cameraEdgeDeviceId: camera.edgeDeviceId,
-      observationPointId: camera.cameraLinks[0].observationPointId,
+      observationPageEdgeDeviceId:
+        camera.cameraLinks[0].observationPageEdgeDeviceId,
     })),
   },
   ...sampleEdgeDevicesWire.slice(1),

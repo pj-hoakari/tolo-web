@@ -12,6 +12,8 @@ export type ObservationPageCamerasStatus = "loading" | "ready" | "error";
 
 export type UseObservationPageCamerasResult = {
   cameras: ObservationCamera[];
+  /** 認可状態にかかわらず、このページに ESP カメラが紐づいているか。 */
+  hasLinkedCameras: boolean;
   initialCameraId: string | null;
   status: ObservationPageCamerasStatus;
   error: string | null;
@@ -33,6 +35,7 @@ export function useObservationPageCameras({
   requestedCameraId?: string;
 }): UseObservationPageCamerasResult {
   const [cameras, setCameras] = useState<ObservationCamera[]>([]);
+  const [hasLinkedCameras, setHasLinkedCameras] = useState(false);
   const [initialCameraId, setInitialCameraId] = useState<string | null>(null);
   const [status, setStatus] = useState<ObservationPageCamerasStatus>("loading");
   const [error, setError] = useState<string | null>(null);
@@ -69,12 +72,12 @@ export function useObservationPageCameras({
               }
             : null,
         );
+        setHasLinkedCameras(delegated.length > 0);
         const next = delegated
           .filter((camera) => camera.connectionAuthorized)
           .map((camera) => ({
             edgeDeviceId: camera.edgeDeviceId,
             name: camera.name,
-            observationPointId: camera.observationPointId,
           }));
         setCameras(next);
         setInitialCameraId(
@@ -90,6 +93,7 @@ export function useObservationPageCameras({
         }
         console.error("failed to load observation page cameras", cause);
         setCameras([]);
+        setHasLinkedCameras(false);
         setInitialCameraId(null);
         setError(
           cause instanceof Error ? cause.message : "failed to load cameras",
@@ -105,6 +109,7 @@ export function useObservationPageCameras({
 
   return {
     cameras,
+    hasLinkedCameras,
     initialCameraId,
     status,
     error,

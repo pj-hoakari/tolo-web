@@ -419,7 +419,7 @@
       "unregister": "दर्ता हटाउनुहोस्",
       "unregisterLabel": "“{name}” को दर्ता हटाउनुहोस्",
       "cameraBadge": "Camera",
-      "linkedPoint": "Linked point: {name}",
+      "linkedPage": "जोडिएको पृष्ठ: {name}",
       "provision": "Provision",
       "provisionLabel": "Provision “{name}”",
       "authorizeConnection": "Authorize observation page connection",
@@ -465,10 +465,10 @@
         "observation_page": "Observation page",
         "camera": "Camera"
       },
-      "cameraPointLabel": "Linked observation point",
-      "cameraPointDescription": "Choose the camera-method observation point for this camera",
-      "cameraPointPlaceholder": "Select an observation point",
-      "noCameraPoints": "जोड्न मिल्ने अवलोकन बिन्दु छैन। पहिले अवलोकन पृष्ठमा अवलोकन बिन्दु थप्नुहोस्।",
+      "cameraPageLabel": "जोड्ने अवलोकन पृष्ठ",
+      "cameraPageDescription": "यो क्यामेरा प्रयोग गर्ने अवलोकन पृष्ठ छान्नुहोस्",
+      "cameraPagePlaceholder": "अवलोकन पृष्ठ छान्नुहोस्",
+      "noObservationPages": "जोड्न मिल्ने अवलोकन पृष्ठ छैन। पहिले अवलोकन पृष्ठ दर्ता गर्नुहोस्।",
       "cameraRegistered": "Registered “{name}” as a camera. Open provisioning and write the settings to the device.",
       "edgeDeviceIdLabel": "Edge device ID",
       "openProvisioning": "Open provisioning",
@@ -603,6 +603,16 @@
     },
     "cameraSelector": {
       "label": "क्यामेरा"
+    },
+    "cameraSource": {
+      "label": "भिडियो स्रोत",
+      "esp": "ESP क्यामेरा",
+      "local": "यो PC को क्यामेरा",
+      "espAvailable": "जोडिएको ESP क्यामेराको भिडियो प्रयोग गर्नुहोस्",
+      "localAvailable": "यो यन्त्रको क्यामेरा प्रयोग गर्नुहोस्",
+      "espUnavailable": "ESP क्यामेरा जोडिएको छैन",
+      "localUnavailable": "ESP क्यामेरा जोडिएको हुनाले यो PC को क्यामेरा प्रयोग गर्न सकिँदैन",
+      "loading": "भिडियो स्रोत जाँच्दै…"
     },
     "status": {
       "detection": "पहिचान स्थिति: {status}",

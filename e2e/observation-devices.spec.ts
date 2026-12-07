@@ -19,7 +19,7 @@ const edgeA = "入口カメラ";
 const edgeB = "3b9d77f41e2a5c08";
 const offlineEdge = "ホールカメラ";
 const cameraEdge = "ESP32 カメラ";
-const cameraObservationPoint = "入口";
+const cameraObservationPage = "入口カメラ";
 const secondCameraEdge = "ESP32 カメラ 2";
 
 const main = (page: Page) => page.getByRole("main");
@@ -142,7 +142,7 @@ test("カメラの行には設定・カメラの認可をやり直す・一時�
 }) => {
   const row = cameraRow(page);
   await expect(row).toContainText("カメラ");
-  await expect(row).toContainText(`紐づけ先: ${cameraObservationPoint}`);
+  await expect(row).toContainText(`紐づけ先: ${cameraObservationPage}`);
   await expect(row.getByRole("button")).toHaveCount(4);
   await expect(
     row.getByRole("button", { name: `「${cameraEdge}」を設定` }),
@@ -291,6 +291,38 @@ test("観測デバイスを登録すると一覧に加わり発行 URL とこの
       name: "0123456789abcdef 観測ページ",
     }),
   ).toBeVisible();
+});
+
+test("観測点を持たない観測ページにも ESP カメラを紐づけられる", async ({
+  page,
+}) => {
+  await registerEdge(page, "受付ページ");
+  await expect(main(page)).toContainText(
+    "観測点はその観測ページで追加します。",
+  );
+
+  await main(page)
+    .getByRole("textbox", { name: "デバイス名" })
+    .fill("監視カメラ");
+  await main(page).getByRole("button", { name: /種類/ }).click();
+  await page.getByRole("option", { name: "カメラ", exact: true }).click();
+  await main(page)
+    .getByRole("button", { name: /紐づける観測ページ/ })
+    .click();
+  await page.getByRole("option", { name: "受付ページ", exact: true }).click();
+  await main(page).getByRole("button", { name: "登録", exact: true }).click();
+
+  await expect(
+    main(page).getByText("「監視カメラ」をカメラとして登録しました。", {
+      exact: false,
+    }),
+  ).toBeVisible();
+  const row = main(page)
+    .getByRole("listitem")
+    .filter({ has: page.getByText("監視カメラ", { exact: true }) })
+    .filter({ has: cameraBadge(page) });
+  await expect(row).toContainText("紐づけ先: 受付ページ");
+  await expect(main(page)).toContainText("観測デバイス（7）");
 });
 
 test("観測デバイスの登録に失敗すると理由が表示され入力は残る", async ({

@@ -9,7 +9,7 @@ const page = (cameraIds: string[]): EdgeDevice => ({
   kind: "observation_page",
   cameraLinks: cameraIds.map((cameraEdgeDeviceId) => ({
     cameraEdgeDeviceId,
-    observationPointId: "aaaaaaaaaaaaaaaa",
+    observationPageEdgeDeviceId: "1111111111111111",
   })),
   online: true,
   lastHeartbeatAt: null,
@@ -25,7 +25,7 @@ const camera = (edgeDeviceId: string, name = edgeDeviceId): EdgeDevice => ({
   cameraLinks: [
     {
       cameraEdgeDeviceId: edgeDeviceId,
-      observationPointId: "aaaaaaaaaaaaaaaa",
+      observationPageEdgeDeviceId: "1111111111111111",
     },
   ],
   online: null,
@@ -51,12 +51,10 @@ describe("selectObservationCameras", () => {
         {
           edgeDeviceId: first.edgeDeviceId,
           name: "First",
-          observationPointId: "aaaaaaaaaaaaaaaa",
         },
         {
           edgeDeviceId: second.edgeDeviceId,
           name: "Second",
-          observationPointId: "aaaaaaaaaaaaaaaa",
         },
       ],
       initialCameraId: first.edgeDeviceId,

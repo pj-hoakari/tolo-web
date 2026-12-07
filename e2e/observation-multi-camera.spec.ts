@@ -47,6 +47,17 @@ test.beforeEach(async ({ page, context }) => {
   await setUpUnlockCode(page, "1234");
 });
 
+test("ESP カメラが紐づく観測ページでは PC カメラを選べない", async ({
+  page,
+}) => {
+  await expect(
+    page.getByRole("radio", { name: "ESP カメラ", exact: true }),
+  ).toBeChecked();
+  await expect(
+    page.getByRole("radio", { name: "この PC のカメラ", exact: true }),
+  ).toBeDisabled();
+});
+
 test("モックモードの2台のカメラを自動接続しタブで切り替えて合成映像を表示する", async ({
   page,
 }, testInfo) => {

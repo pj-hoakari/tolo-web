@@ -164,6 +164,19 @@ test("AUTH_MOCKING では、この端末で観測する導線を出さない", a
   ).toHaveCount(0);
 });
 
+test("ESP カメラが紐づいていない観測ページは PC カメラを使い、ESP カメラは選べない", async ({
+  page,
+}) => {
+  await setUpUnlockCode(page, "1234");
+
+  await expect(
+    page.getByRole("radio", { name: "ESP カメラ", exact: true }),
+  ).toBeDisabled();
+  await expect(
+    page.getByRole("radio", { name: "この PC のカメラ", exact: true }),
+  ).toBeChecked();
+});
+
 test.describe("画面ロック", () => {
   test("初めて観測ページを開くと解除コードの設定を求められページは操作できない", async ({
     page,
@@ -769,6 +782,11 @@ test.describe("計測値の送信", () => {
         { timeout: 20_000 },
       )
       .toBe(true);
+
+    await assignPoint(page, "入口");
+    await page.getByRole("tab").nth(1).click();
+    await assignPoint(page, "出口");
+    await page.getByRole("tab").nth(0).click();
   };
 
   test.beforeEach(async ({ page }) => {

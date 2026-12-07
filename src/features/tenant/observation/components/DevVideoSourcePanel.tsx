@@ -23,6 +23,8 @@ export type DevVideoSourcePanelProps = {
   /** 指定すると ESP カメラへ切り替えるボタンを出す */
   espEdgeId?: string;
   onEspSelect?: () => void;
+  /** ESP カメラが紐づくページでは、この端末のカメラやファイルへ切り替えさせない。 */
+  localSourcesDisabled?: boolean;
 };
 
 function DevVideoSourcePanelComponent({
@@ -30,6 +32,7 @@ function DevVideoSourcePanelComponent({
   onSourceChange,
   espEdgeId,
   onEspSelect,
+  localSourcesDisabled = false,
 }: DevVideoSourcePanelProps) {
   const [mode, setMode] = useState<SourceMode>(espEdgeId ? "esp" : "camera");
   const [file, setFile] = useState<File | null>(null);
@@ -91,7 +94,7 @@ function DevVideoSourcePanelComponent({
               type="button"
               variant="outline"
               size="sm"
-              isDisabled={isActive}
+              isDisabled={isActive || localSourcesDisabled}
               className="self-start"
             >
               {t("selectFile")}
@@ -100,7 +103,7 @@ function DevVideoSourcePanelComponent({
 
           <Checkbox
             isSelected={loop}
-            isDisabled={isActive}
+            isDisabled={isActive || localSourcesDisabled}
             onChange={handleLoopChange}
           >
             {t("loop")}
@@ -125,7 +128,7 @@ function DevVideoSourcePanelComponent({
               variant="link"
               size="sm"
               onPress={handleCameraSelect}
-              isDisabled={isActive || mode === "camera"}
+              isDisabled={isActive || localSourcesDisabled || mode === "camera"}
               className="h-auto p-0"
             >
               {t("backToCamera")}

@@ -59,7 +59,7 @@ const renderList = (
       cameraLinks: [
         {
           cameraEdgeDeviceId: "camera-a",
-          observationPointId: "point-c",
+          observationPageEdgeDeviceId: "edge-c",
         },
       ],
       online: null,
@@ -232,7 +232,7 @@ describe("AliveEdgeList", () => {
 
     const camera = within(row("ESP32 カメラ") as HTMLElement);
     expect(camera.getByText("カメラ")).toBeTruthy();
-    expect(camera.getByText("紐づけ先: 倉庫")).toBeTruthy();
+    expect(camera.getByText("紐づけ先: 倉庫カメラ")).toBeTruthy();
     expect(camera.queryByText("オフライン")).toBeNull();
     expect(camera.queryByText(/最終応答/)).toBeNull();
     expect(camera.queryByRole("button", { name: /に接続$/ })).toBeNull();
