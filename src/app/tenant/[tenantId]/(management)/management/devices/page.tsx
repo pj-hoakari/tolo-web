@@ -18,19 +18,25 @@ export default async function TenantDevices({
   const title = t("overview.devicesLink");
 
   return (
-    <ManagementMain className="mx-auto w-full max-w-3xl px-4 py-5 sm:px-6">
-      <ManagementBreadcrumb
-        label={t("overview.breadcrumb")}
-        tenantTitle={t("overview.title")}
-        current={title}
-      />
-      <h1 className="mt-3 text-2xl font-bold">{title}</h1>
-      <section aria-labelledby="device-events-heading" className="mt-6">
-        <h2 id="device-events-heading" className="mb-3 text-lg font-semibold">
-          {t("overview.chooseDeviceEvent")}
-        </h2>
-        <DeviceEventList tenantId={tenantId} />
-      </section>
-    </ManagementMain>
+    <div className="flex min-h-0 flex-col">
+      <div className="px-4 sm:px-6">
+        <ManagementBreadcrumb
+          label={t("overview.breadcrumb")}
+          tenantTitle={t("overview.title")}
+          current={title}
+        />
+      </div>
+      <h1 className="px-4 py-3 text-2xl font-bold wrap-anywhere sm:px-6">
+        {title}
+      </h1>
+      <ManagementMain className="mx-auto w-full max-w-3xl px-4 py-5 sm:px-6">
+        <section aria-labelledby="device-events-heading">
+          <h2 id="device-events-heading" className="mb-3 text-lg font-semibold">
+            {t("overview.chooseDeviceEvent")}
+          </h2>
+          <DeviceEventList tenantId={tenantId} />
+        </section>
+      </ManagementMain>
+    </div>
   );
 }

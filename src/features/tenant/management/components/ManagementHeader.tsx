@@ -28,7 +28,10 @@ export async function ManagementHeader({
             tenantId={tenantId}
             staff={staff}
           />
-          <ManagementHomeTitle title={t("overview.title")} />
+          <ManagementHomeTitle
+            title={t("overview.title")}
+            tenantId={tenantId}
+          />
         </div>
         <p className="text-xs wrap-anywhere text-muted-foreground lg:hidden">
           {tManagement("tenantId", { id: tenantId })}

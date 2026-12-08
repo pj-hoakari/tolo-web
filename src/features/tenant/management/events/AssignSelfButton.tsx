@@ -51,7 +51,7 @@ export function AssignSelfButton({
         onPress={assign}
         isDisabled={submitting}
         aria-label={t("assignSelf.label", { name: event.name })}
-        className="col-start-1 row-start-1 min-h-11 w-full px-2 lg:min-h-8 lg:text-xs"
+        className="col-start-1 row-start-1 h-auto min-h-11 w-full px-2 py-1 [word-break:auto-phrase] whitespace-normal lg:min-h-8 lg:text-xs lg:whitespace-nowrap"
       >
         {t("assignSelf.button")}
       </Button>
