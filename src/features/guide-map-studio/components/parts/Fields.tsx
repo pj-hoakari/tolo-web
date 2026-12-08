@@ -3,7 +3,8 @@
 // 右の設定などで使う入力欄（数字・階の名前・誘導の出発/目的地）。tolo-web の TextField・Select で作る
 
 import * as React from "react";
-import { Input, TextField } from "@/components/ui/textfield";
+import { Input } from "@/components/ui/input";
+import { TextField } from "@/components/ui/textfield";
 import { cn } from "@/lib/utils";
 import { useI18n } from "../../i18n/i18n";
 import type { Floor } from "../../type";

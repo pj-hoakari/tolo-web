@@ -1,6 +1,7 @@
 "use client";
 
 import { ReactFlowProvider, useReactFlow } from "@xyflow/react";
+import { CircleAlert } from "lucide-react";
 import { useMessages, useTranslations } from "next-intl";
 import {
   type KeyboardEvent,
@@ -10,6 +11,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
   type GraphKey,
   GraphValidationError,
@@ -64,29 +66,32 @@ function SaveErrorAlert({
       ? (kind as keyof typeof violationMessages)
       : "UNSPECIFIED";
   return (
-    <div
-      role="alert"
-      className="border-b border-destructive/50 bg-destructive/10 px-4 py-2 text-sm text-destructive"
+    <Alert
+      variant="destructive"
+      className="max-md:rounded-none max-md:border-x-0 max-md:border-t-0 max-md:border-destructive/50 md:absolute md:top-3 md:left-3 md:z-10 md:w-auto md:max-w-[calc(100%-19.5rem)] md:shadow-md"
     >
+      <CircleAlert aria-hidden />
       {error instanceof GraphValidationError ? (
         <>
-          <p className="font-semibold">{t("saveInvalid")}</p>
-          {pointCount < 2 &&
-            error.violations.some((v) => v.kind === "NODE_WITHOUT_ROUTE") && (
-              <p>{t("tooFewPoints")}</p>
-            )}
-          {[...new Set(error.violations.map((v) => violationKey(v.kind)))].map(
-            (key) => (
+          <AlertTitle>{t("saveInvalid")}</AlertTitle>
+          <AlertDescription className="text-pretty [&_p:not(:last-child)]:mb-0">
+            {pointCount < 2 &&
+              error.violations.some((v) => v.kind === "NODE_WITHOUT_ROUTE") && (
+                <p>{t("tooFewPoints")}</p>
+              )}
+            {[
+              ...new Set(error.violations.map((v) => violationKey(v.kind))),
+            ].map((key) => (
               <p key={key}>{t(`violations.${key}`)}</p>
-            ),
-          )}
+            ))}
+          </AlertDescription>
         </>
       ) : (
-        <p className="font-semibold">
+        <AlertTitle>
           {t(errorMessageKey(error, SAVE_ERROR_MESSAGES))}
-        </p>
+        </AlertTitle>
       )}
-    </div>
+    </Alert>
   );
 }
 
@@ -185,15 +190,20 @@ function GraphEditorInner({
         onSave={handleSave}
         saveStatus={saveState.status}
       />
-      {saveState.status === "failed" && (
-        <SaveErrorAlert
-          error={saveState.error}
-          pointCount={saveState.pointCount}
-        />
-      )}
-      <div className="flex min-h-0 flex-1" onKeyDownCapture={handleEscape}>
-        <GraphCanvas {...canvas} editing={{ ...canvas.editing, easyConnect }} />
-        <SidePanel ref={sidePanelRef} {...properties} graph={graph} />
+      <div className="relative flex min-h-0 flex-1 flex-col">
+        {saveState.status === "failed" && (
+          <SaveErrorAlert
+            error={saveState.error}
+            pointCount={saveState.pointCount}
+          />
+        )}
+        <div className="flex min-h-0 flex-1" onKeyDownCapture={handleEscape}>
+          <GraphCanvas
+            {...canvas}
+            editing={{ ...canvas.editing, easyConnect }}
+          />
+          <SidePanel ref={sidePanelRef} {...properties} graph={graph} />
+        </div>
       </div>
     </div>
   );

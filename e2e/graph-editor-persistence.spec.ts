@@ -118,8 +118,12 @@ test("保存が構造検証で弾かれると違反の種類ごとの理由を 1
 
   await saveButton(page).click();
 
+  await expect(saveError(page)).toContainText(SAVE_INVALID);
+  const alertBox = await saveError(page).boundingBox();
+  const panelBox = await panel(page).boundingBox();
+  if (!alertBox || !panelBox) throw new Error("save error is not visible");
+  expect(alertBox.x + alertBox.width).toBeLessThanOrEqual(panelBox.x);
   await expect(saveError(page).locator("p")).toHaveText([
-    SAVE_INVALID,
     NODE_WITHOUT_ROUTE,
     "始点と終点が同じルートがあります。",
     "ルート図の構造に問題があります。",
@@ -174,8 +178,8 @@ test("外部ポイントとだけつながったポイントが 1 個しかな�
 
   await saveButton(page).click();
 
+  await expect(saveError(page)).toContainText(SAVE_INVALID);
   await expect(saveError(page).locator("p")).toHaveText([
-    SAVE_INVALID,
     TOO_FEW_POINTS,
     NODE_WITHOUT_ROUTE,
   ]);

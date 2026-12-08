@@ -4,6 +4,7 @@ import {
   Archive,
   CalendarDays,
   CheckCircle2,
+  CircleAlert,
   FileText,
   Layers,
   List,
@@ -13,10 +14,11 @@ import {
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useState } from "react";
+import { Alert, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
+import { CheckboxField } from "@/components/ui/checkbox-field";
 import { Link } from "@/components/ui/link";
-import { Toggle, ToggleButtonGroup } from "@/components/ui/toggle";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { matchesSearch } from "@/lib/matchesSearch";
 import { ListFilters } from "../components/ListFilters";
 import { ManagementMain } from "../components/ManagementShell";
@@ -125,7 +127,7 @@ export function TenantEvents({ tenantId }: Props) {
           <p className="mb-3 px-3 text-xs font-medium text-muted-foreground">
             {t("list.heading")}
           </p>
-          <ToggleButtonGroup
+          <ToggleGroup
             orientation="vertical"
             selectionMode="single"
             disallowEmptySelection
@@ -138,7 +140,7 @@ export function TenantEvents({ tenantId }: Props) {
             className="items-stretch gap-1"
           >
             {views.map(({ id, label, icon: Icon }) => (
-              <Toggle
+              <ToggleGroupItem
                 key={id}
                 id={id}
                 className="selected:bg-primary/10 selected:font-semibold selected:text-foreground selected:hover:bg-primary/15 dark:selected:bg-sidebar-accent dark:selected:font-medium dark:selected:text-sidebar-accent-foreground dark:selected:hover:bg-sidebar-accent relative h-10 justify-start gap-3 px-3 text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
@@ -151,9 +153,9 @@ export function TenantEvents({ tenantId }: Props) {
                 )}
                 <Icon aria-hidden className="size-4 shrink-0" />
                 <span>{label}</span>
-              </Toggle>
+              </ToggleGroupItem>
             ))}
-          </ToggleButtonGroup>
+          </ToggleGroup>
         </nav>
         <div className="mt-auto border-t border-sidebar-border px-5 py-5 text-xs text-muted-foreground">
           <p className="leading-5 break-all">
@@ -207,8 +209,9 @@ export function TenantEvents({ tenantId }: Props) {
               }
               onReset={resetFilters}
               additionalFilters={
-                <Checkbox
-                  className="min-h-11 text-sm lg:min-h-10"
+                <CheckboxField
+                  className="min-h-11 lg:min-h-10"
+                  labelClassName="font-normal"
                   isSelected={includeArchived}
                   onChange={(value) => {
                     updateFilters({
@@ -221,7 +224,7 @@ export function TenantEvents({ tenantId }: Props) {
                   }}
                 >
                   {t("list.showArchived")}
-                </Checkbox>
+                </CheckboxField>
               }
             />
           </div>
@@ -320,15 +323,16 @@ export function TenantEvents({ tenantId }: Props) {
             </p>
           )}
           {list.status === "error" && (
-            <div
-              role="alert"
-              className="flex flex-wrap items-center gap-3 px-6 py-10"
+            <Alert
+              variant="destructive"
+              className="mx-6 my-10 flex w-auto flex-wrap items-center gap-3"
             >
-              <p className="text-sm text-destructive">{t("list.error")}</p>
-              <Button variant="outline" size="sm" onPress={list.refresh}>
+              <CircleAlert aria-hidden />
+              <AlertTitle>{t("list.error")}</AlertTitle>
+              <Button size="sm" onPress={list.refresh}>
                 {t("list.retry")}
               </Button>
-            </div>
+            </Alert>
           )}
           {list.status === "ready" &&
             list.events.length === 0 &&

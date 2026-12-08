@@ -5,14 +5,17 @@ import { useTranslations } from "next-intl";
 import { useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
-  DialogContent,
+  Dialog,
   DialogDescription,
   DialogFooter,
   DialogHeader,
-  DialogOverlay,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Menu, MenuItem, MenuPopover, MenuTrigger } from "@/components/ui/menu";
+import {
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Menu, MenuPopover } from "@/components/ui/menu-popover";
 import { errorMessageKey } from "@/lib/errorMessageKey";
 import { orpc } from "@/lib/orpc";
 import { EventStatusBadge } from "./EventStatusBadge";
@@ -63,7 +66,7 @@ export function EventStatusControl({
 
   return (
     <>
-      <MenuTrigger>
+      <DropdownMenuTrigger>
         <Button
           variant="ghost"
           className="h-auto min-h-11 max-w-full rounded-md p-0 lg:min-h-10"
@@ -84,11 +87,11 @@ export function EventStatusControl({
             {t("transition.draftReason")}
           </p>
           <Menu aria-label={label} aria-describedby={reasonId}>
-            <MenuItem id="draft" isDisabled>
+            <DropdownMenuItem id="draft" isDisabled>
               {t("status.draft")}
-            </MenuItem>
+            </DropdownMenuItem>
             {EVENT_STATUS_TRANSITIONS[event.status].map((status) => (
-              <MenuItem
+              <DropdownMenuItem
                 key={status}
                 id={status}
                 className="min-h-11"
@@ -98,73 +101,68 @@ export function EventStatusControl({
                 }}
               >
                 {t(`transition.actions.${status}`)}
-              </MenuItem>
+              </DropdownMenuItem>
             ))}
           </Menu>
         </MenuPopover>
-      </MenuTrigger>
-      <DialogOverlay
+      </DropdownMenuTrigger>
+      <Dialog
         isOpen={target !== null}
         onOpenChange={(open) => {
           if (!open) setTarget(null);
         }}
         isDismissable={!submitting}
         isKeyboardDismissDisabled={submitting}
+        showCloseButton={false}
       >
-        <DialogContent closeButton={false}>
-          {({ close }) => (
-            <>
-              <DialogHeader>
-                <DialogTitle>{t("transition.title")}</DialogTitle>
-                <DialogDescription>
-                  {target &&
-                    t("transition.description", {
-                      name: event.name,
-                      from: t(`status.${event.status}`),
-                      to: t(`status.${target}`),
-                    })}
-                </DialogDescription>
-              </DialogHeader>
-              {target && (
-                <div className="flex flex-wrap items-center gap-3 rounded-md border border-border bg-muted/40 p-4">
-                  <EventStatusBadge status={event.status} />
-                  <ArrowRight
-                    aria-hidden
-                    className="size-4 text-muted-foreground"
-                  />
-                  <EventStatusBadge status={target} />
-                </div>
-              )}
-              {target === "archived" && (
-                <p className="text-sm text-muted-foreground">
-                  {t("archive.description", { name: event.name })}
-                </p>
-              )}
-              {error && (
-                <p role="alert" className="text-sm text-destructive">
-                  {error}
-                </p>
-              )}
-              <DialogFooter>
-                <Button
-                  variant="outline"
-                  onPress={close}
-                  isDisabled={submitting}
-                >
-                  {t("transition.cancel")}
-                </Button>
-                <Button
-                  variant={target === "archived" ? "destructive" : "default"}
-                  onPress={() => change(close)}
-                  isDisabled={submitting}
-                >
-                  {target && t(`transition.actions.${target}`)}
-                </Button>
-              </DialogFooter>
-            </>
-          )}
-        </DialogContent>
-      </DialogOverlay>
+        {({ close }) => (
+          <>
+            <DialogHeader>
+              <DialogTitle>{t("transition.title")}</DialogTitle>
+              <DialogDescription>
+                {target &&
+                  t("transition.description", {
+                    name: event.name,
+                    from: t(`status.${event.status}`),
+                    to: t(`status.${target}`),
+                  })}
+              </DialogDescription>
+            </DialogHeader>
+            {target && (
+              <div className="flex flex-wrap items-center gap-3 rounded-md border border-border bg-muted/40 p-4">
+                <EventStatusBadge status={event.status} />
+                <ArrowRight
+                  aria-hidden
+                  className="size-4 text-muted-foreground"
+                />
+                <EventStatusBadge status={target} />
+              </div>
+            )}
+            {target === "archived" && (
+              <p className="text-sm text-muted-foreground">
+                {t("archive.description", { name: event.name })}
+              </p>
+            )}
+            {error && (
+              <p role="alert" className="text-sm text-destructive">
+                {error}
+              </p>
+            )}
+            <DialogFooter>
+              <Button variant="outline" onPress={close} isDisabled={submitting}>
+                {t("transition.cancel")}
+              </Button>
+              <Button
+                variant={target === "archived" ? "destructive" : "default"}
+                onPress={() => change(close)}
+                isDisabled={submitting}
+              >
+                {target && t(`transition.actions.${target}`)}
+              </Button>
+            </DialogFooter>
+          </>
+        )}
+      </Dialog>
     </>
   );
 }

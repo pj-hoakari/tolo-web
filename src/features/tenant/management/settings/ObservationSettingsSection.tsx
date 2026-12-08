@@ -1,12 +1,16 @@
 "use client";
 
+import { CircleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { type FormEvent, useEffect, useState } from "react";
 import { Text } from "react-aria-components";
+import { Alert, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/field";
-import { JollySelect, SelectItem } from "@/components/ui/select";
-import { Input, TextField } from "@/components/ui/textfield";
+import { FormSelect } from "@/components/ui/form-select";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { SelectItem } from "@/components/ui/select";
+import { TextField } from "@/components/ui/textfield";
 import { type ErrorMessageKeys, errorMessageKey } from "@/lib/errorMessageKey";
 import { orpc } from "@/lib/orpc";
 import { EVENT_TYPES, type EventType, type ObservationSettings } from "./type";
@@ -63,10 +67,13 @@ export function ObservationSettingsSection({ eventId }: Props) {
         <p className="text-sm text-muted-foreground">{t("loading")}</p>
       )}
       {load.status === "error" && (
-        <div role="alert" className="flex items-center gap-2">
-          <p className="text-sm text-destructive">{t("loadFailed")}</p>
+        <Alert
+          variant="destructive"
+          className="flex items-center gap-2 *:[svg]:translate-y-0"
+        >
+          <CircleAlert aria-hidden />
+          <AlertTitle className="flex-1">{t("loadFailed")}</AlertTitle>
           <Button
-            variant="outline"
             size="sm"
             onPress={() => {
               setLoad({ status: "loading" });
@@ -75,7 +82,7 @@ export function ObservationSettingsSection({ eventId }: Props) {
           >
             {t("retry")}
           </Button>
-        </div>
+        </Alert>
       )}
       {load.status === "ready" && (
         <ObservationSettingsForm
@@ -131,10 +138,13 @@ function ObservationSettingsForm({
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-3">
       {saved.eventType === null && (
-        <p className="text-sm text-destructive">{t("unsetNotice")}</p>
+        <Alert variant="destructive" role="status">
+          <CircleAlert aria-hidden />
+          <AlertTitle>{t("unsetNotice")}</AlertTitle>
+        </Alert>
       )}
       <div className="flex flex-wrap items-end gap-4">
-        <JollySelect<{ id: EventType }>
+        <FormSelect<{ id: EventType }>
           label={t("eventType.label")}
           placeholder={t("eventType.unset")}
           items={EVENT_TYPES.map((id) => ({ id }))}
@@ -155,7 +165,7 @@ function ObservationSettingsForm({
               </Text>
             </SelectItem>
           )}
-        </JollySelect>
+        </FormSelect>
         <TextField className="flex w-40 flex-col gap-2" isDisabled={saving}>
           <Label>{t("historyWindowDays")}</Label>
           <Input

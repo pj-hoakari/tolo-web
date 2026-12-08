@@ -5,7 +5,11 @@ import { useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
 import type { Selection } from "react-aria-components";
 import { Button } from "@/components/ui/button";
-import { Menu, MenuItem, MenuPopover, MenuTrigger } from "@/components/ui/menu";
+import {
+  DropdownMenu,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 const THEME_IDS = ["light", "dark", "system"] as const;
 
@@ -28,7 +32,7 @@ export function ThemeToggle({ className }: ThemeToggleProps) {
   };
 
   return (
-    <MenuTrigger>
+    <DropdownMenuTrigger>
       <Button
         variant="outline"
         size="icon"
@@ -38,20 +42,19 @@ export function ThemeToggle({ className }: ThemeToggleProps) {
         <Sun className="size-5 dark:hidden" aria-hidden />
         <Moon className="hidden size-5 dark:block" aria-hidden />
       </Button>
-      <MenuPopover placement="bottom end">
-        <Menu
-          selectionMode="single"
-          disallowEmptySelection
-          selectedKeys={theme ? [theme] : []}
-          onSelectionChange={handleSelectionChange}
-        >
-          {THEME_IDS.map((id) => (
-            <MenuItem key={id} id={id}>
-              {t(id)}
-            </MenuItem>
-          ))}
-        </Menu>
-      </MenuPopover>
-    </MenuTrigger>
+      <DropdownMenu
+        placement="bottom end"
+        selectionMode="single"
+        disallowEmptySelection
+        selectedKeys={theme ? [theme] : []}
+        onSelectionChange={handleSelectionChange}
+      >
+        {THEME_IDS.map((id) => (
+          <DropdownMenuItem key={id} id={id}>
+            {t(id)}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenu>
+    </DropdownMenuTrigger>
   );
 }

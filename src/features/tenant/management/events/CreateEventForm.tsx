@@ -5,13 +5,12 @@ import { useTranslations } from "next-intl";
 import { type FormEvent, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
-  DialogContent,
+  Dialog,
   DialogHeader,
-  DialogOverlay,
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { JollyTextField } from "@/components/ui/textfield";
+import { FormTextField } from "@/components/ui/textfield";
 import { errorMessageKey } from "@/lib/errorMessageKey";
 import { orpc } from "@/lib/orpc";
 import { cn } from "@/lib/utils";
@@ -69,41 +68,40 @@ export function CreateEventForm({
         <Plus aria-hidden className="size-4" />
         {t("open")}
       </Button>
-      <DialogOverlay
+      <Dialog
         isDismissable={!submitting}
         isKeyboardDismissDisabled={submitting}
+        showCloseButton={false}
       >
-        <DialogContent closeButton={false}>
-          <DialogHeader>
-            <DialogTitle>{t("open")}</DialogTitle>
-          </DialogHeader>
-          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-            <JollyTextField
-              label={t("label")}
-              value={name}
-              onChange={setName}
+        <DialogHeader>
+          <DialogTitle>{t("open")}</DialogTitle>
+        </DialogHeader>
+        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+          <FormTextField
+            label={t("label")}
+            value={name}
+            onChange={setName}
+            isDisabled={submitting}
+          />
+          {error && (
+            <p role="alert" className="text-sm text-destructive">
+              {error}
+            </p>
+          )}
+          <div className="flex flex-wrap justify-end gap-2">
+            <Button
+              variant="outline"
+              onPress={() => setOpen(false)}
               isDisabled={submitting}
-            />
-            {error && (
-              <p role="alert" className="text-sm text-destructive">
-                {error}
-              </p>
-            )}
-            <div className="flex flex-wrap justify-end gap-2">
-              <Button
-                variant="outline"
-                onPress={() => setOpen(false)}
-                isDisabled={submitting}
-              >
-                {t("cancel")}
-              </Button>
-              <Button type="submit" isDisabled={submitting || !name.trim()}>
-                {t("submit")}
-              </Button>
-            </div>
-          </form>
-        </DialogContent>
-      </DialogOverlay>
+            >
+              {t("cancel")}
+            </Button>
+            <Button type="submit" isDisabled={submitting || !name.trim()}>
+              {t("submit")}
+            </Button>
+          </div>
+        </form>
+      </Dialog>
     </DialogTrigger>
   );
 }

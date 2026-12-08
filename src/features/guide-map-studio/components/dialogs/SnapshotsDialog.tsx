@@ -5,7 +5,8 @@
 import { BookmarkPlus, Pencil, Plus, Trash2 } from "lucide-react";
 import * as React from "react";
 import { Button } from "@/components/ui/button";
-import { Input, TextField } from "@/components/ui/textfield";
+import { Input } from "@/components/ui/input";
+import { TextField } from "@/components/ui/textfield";
 import { cn } from "@/lib/utils";
 import { useI18n } from "../../i18n/i18n";
 import { floorSvg, type SvgTheme } from "../../utils/guideMapSvg";

@@ -1,7 +1,8 @@
 import type { XYPosition } from "@xyflow/react";
 import { Ungroup } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { Menu, MenuSeparator } from "@/components/ui/menu";
+import { DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
+import { Menu } from "@/components/ui/menu-popover";
 import type { GroupNodeType, NodeType } from "../type";
 import { ContextMenuItem } from "./ContextMenuItem";
 import {
@@ -65,7 +66,7 @@ export function GraphGroupContextMenu({
           }
           onAddGroup={(nodePosition) => onAddGroup(nodePosition, group.id)}
         />
-        <MenuSeparator />
+        <DropdownMenuSeparator />
         <ContextMenuItem
           id="dissolve"
           icon={Ungroup}

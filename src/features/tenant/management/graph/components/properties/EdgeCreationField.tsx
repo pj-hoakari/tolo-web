@@ -2,11 +2,11 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import type { Key } from "react-aria-components";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/field";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectItem,
-  SelectListBox,
+  SelectList,
   SelectPopover,
   SelectTrigger,
   SelectValue,
@@ -39,7 +39,7 @@ export function EdgeCreationField({ targets, onAdd }: EdgeCreationFieldProps) {
           <SelectValue />
         </SelectTrigger>
         <SelectPopover>
-          <SelectListBox items={targets}>
+          <SelectList items={targets}>
             {(item) => (
               <SelectItem id={item.id} textValue={`${item.label} (${item.id})`}>
                 {item.label}
@@ -48,7 +48,7 @@ export function EdgeCreationField({ targets, onAdd }: EdgeCreationFieldProps) {
                 </span>
               </SelectItem>
             )}
-          </SelectListBox>
+          </SelectList>
         </SelectPopover>
       </Select>
       <Button

@@ -3,7 +3,8 @@
 import { Search } from "lucide-react";
 import * as React from "react";
 import { Button } from "@/components/ui/button";
-import { Input, TextField } from "@/components/ui/textfield";
+import { Input } from "@/components/ui/input";
+import { TextField } from "@/components/ui/textfield";
 import { useI18n } from "../../i18n/i18n";
 import type { GuideMapDoc } from "../../type";
 import { paletteOf, shownColorOf } from "../../utils/guideMapDoc";

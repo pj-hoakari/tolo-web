@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl";
-import { Toggle, ToggleButtonGroup } from "@/components/ui/toggle";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import type { EdgeDirection } from "../../type";
 import { PropertyNotice } from "./PropertyNotice";
 
@@ -27,7 +27,7 @@ export function EdgeDirectionField({
       <p className="mb-1 text-[11px] font-medium text-muted-foreground">
         {t("direction")}
       </p>
-      <ToggleButtonGroup
+      <ToggleGroup
         selectionMode="single"
         disallowEmptySelection
         selectedKeys={value ? [value] : []}
@@ -37,21 +37,21 @@ export function EdgeDirectionField({
         }}
         className="w-full gap-1 rounded-md bg-muted p-1"
       >
-        <Toggle
+        <ToggleGroupItem
           id="both"
           isDisabled={bothDisabled}
           className="selected:bg-background selected:text-foreground selected:shadow-sm h-auto flex-1 rounded-sm px-2 py-1 text-xs font-medium"
         >
           {t("both")}
-        </Toggle>
-        <Toggle
+        </ToggleGroupItem>
+        <ToggleGroupItem
           id="oneway"
           isDisabled={onewayDisabled}
           className="selected:bg-background selected:text-foreground selected:shadow-sm h-auto flex-1 rounded-sm px-2 py-1 text-xs font-medium"
         >
           {t("oneway")}
-        </Toggle>
-      </ToggleButtonGroup>
+        </ToggleGroupItem>
+      </ToggleGroup>
       {reason ? (
         <div className="mt-1">
           <PropertyNotice message={reason} />

@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  CircleAlert,
   ExternalLink,
   Map as MapIcon,
   Radio,
@@ -8,6 +9,7 @@ import {
   Users,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { Alert, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/components/ui/link";
 import { guideMapEditPath } from "@/features/guide-map-studio/routes";
@@ -41,12 +43,14 @@ export function EventWorkspace({
     );
   if (list.status === "error")
     return (
-      <div className="mt-4 flex flex-wrap items-center gap-3">
-        <p role="alert">{t("list.error")}</p>
-        <Button variant="outline" onPress={list.refresh}>
-          {t("list.retry")}
-        </Button>
-      </div>
+      <Alert
+        variant="destructive"
+        className="mt-4 flex flex-wrap items-center gap-3"
+      >
+        <CircleAlert aria-hidden />
+        <AlertTitle className="flex-1">{t("list.error")}</AlertTitle>
+        <Button onPress={list.refresh}>{t("list.retry")}</Button>
+      </Alert>
     );
   const event = list.events.find((item) => item.eventId === eventId);
   if (!event)

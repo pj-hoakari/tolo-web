@@ -1,6 +1,7 @@
 import { ArrowLeftRight, ArrowRight, Repeat2, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { Menu, MenuSeparator } from "@/components/ui/menu";
+import { DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
+import { Menu } from "@/components/ui/menu-popover";
 import type { EdgeDirection, GraphCanvasNode, GraphEdgeType } from "../type";
 import { ContextMenuItem } from "./ContextMenuItem";
 import {
@@ -91,7 +92,7 @@ export function GraphEdgeContextMenu({
             />
           </>
         )}
-        <MenuSeparator />
+        <DropdownMenuSeparator />
         <ContextMenuItem
           id="delete"
           icon={Trash2}

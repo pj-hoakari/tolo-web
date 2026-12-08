@@ -1,7 +1,8 @@
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
-import { Label } from "@/components/ui/field";
-import { Input, TextField } from "@/components/ui/textfield";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { TextField } from "@/components/ui/textfield";
 import { type Locale, localeLabels } from "@/i18n/locale";
 import type { GroupNodeType } from "../../type";
 import { resolveLabel } from "../../utils/labels";

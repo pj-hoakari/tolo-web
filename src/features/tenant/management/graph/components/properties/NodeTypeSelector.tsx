@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl";
-import { Checkbox } from "@/components/ui/checkbox";
+import { CheckboxField } from "@/components/ui/checkbox-field";
 import { cn } from "@/lib/utils";
 import type { GraphNotice, NodeType } from "../../type";
 import type { NodeTypeOption } from "./nodeTypeOptions";
@@ -38,7 +38,7 @@ export function NodeTypeSelector({
               option.flag === "destination" && "ml-6",
             )}
           >
-            <Checkbox
+            <CheckboxField
               isSelected={option.checked}
               isDisabled={!option.assignable}
               onChange={() => onChange(option.next)}
@@ -52,7 +52,7 @@ export function NodeTypeSelector({
                   {tDescription(option.flag)}
                 </span>
               </span>
-            </Checkbox>
+            </CheckboxField>
             {option.disabledReason ? (
               <PropertyNotice message={option.disabledReason} />
             ) : null}

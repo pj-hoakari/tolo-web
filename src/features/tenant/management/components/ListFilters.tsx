@@ -3,16 +3,17 @@
 import { RotateCcw, Search } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectItem,
-  SelectListBox,
+  SelectList,
   SelectPopover,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Input, TextField } from "@/components/ui/textfield";
+import { TextField } from "@/components/ui/textfield";
 import { cn } from "@/lib/utils";
 
 export function ListFilters<T extends string>({
@@ -91,11 +92,11 @@ export function ListFilters<T extends string>({
             <SelectValue />
           </SelectTrigger>
           <SelectPopover>
-            <SelectListBox items={options}>
+            <SelectList items={options}>
               {(option) => (
                 <SelectItem id={option.id}>{option.label}</SelectItem>
               )}
-            </SelectListBox>
+            </SelectList>
           </SelectPopover>
         </Select>
         {additionalFilters && (

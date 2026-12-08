@@ -1,96 +1,61 @@
 "use client";
 
+import { cn } from "cn";
 import {
-  Input as AriaInput,
-  type InputProps as AriaInputProps,
-  TextArea as AriaTextArea,
-  type TextAreaProps as AriaTextAreaProps,
   TextField as AriaTextField,
   type TextFieldProps as AriaTextFieldProps,
-  type ValidationResult as AriaValidationResult,
-  composeRenderProps,
+  FieldError,
   Text,
+  type ValidationResult,
 } from "react-aria-components";
 
-import { cn } from "@/lib/utils";
+import { Input } from "./input";
+import { Label } from "./label";
+import { Textarea } from "./textarea";
 
-import { FieldError, Label } from "./field";
+function TextField(
+  props: AriaTextFieldProps & React.RefAttributes<HTMLDivElement>,
+) {
+  return <AriaTextField data-slot="text-field" {...props} />;
+}
 
-const TextField = AriaTextField;
-
-const Input = ({ className, ...props }: AriaInputProps) => {
-  return (
-    <AriaInput
-      className={composeRenderProps(className, (className) =>
-        cn(
-          "flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground",
-          /* Disabled */
-          "disabled:cursor-not-allowed disabled:opacity-50",
-          /* Focused */
-          "focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none",
-          /* Resets */
-          "focus-visible:outline-none",
-          className,
-        ),
-      )}
-      {...props}
-    />
-  );
-};
-
-const TextArea = ({ className, ...props }: AriaTextAreaProps) => {
-  return (
-    <AriaTextArea
-      className={composeRenderProps(className, (className) =>
-        cn(
-          "flex min-h-20 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground",
-          /* Focused */
-          "focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none",
-          /* Disabled */
-          "disabled:cursor-not-allowed disabled:opacity-50",
-          /* Resets */
-          "focus-visible:outline-none",
-          className,
-        ),
-      )}
-      {...props}
-    />
-  );
-};
-
-interface JollyTextFieldProps extends AriaTextFieldProps {
+interface FormTextFieldProps extends Omit<AriaTextFieldProps, "className"> {
+  className?: string;
   label?: string;
   description?: string;
-  errorMessage?: string | ((validation: AriaValidationResult) => string);
+  errorMessage?: string | ((validation: ValidationResult) => string);
   textArea?: boolean;
 }
 
-function JollyTextField({
+function FormTextField({
   label,
   description,
   errorMessage,
   textArea,
   className,
   ...props
-}: JollyTextFieldProps) {
+}: FormTextFieldProps) {
   return (
     <TextField
-      className={composeRenderProps(className, (className) =>
-        cn("group flex flex-col gap-2", className),
-      )}
+      className={cn("group/field flex w-full flex-col gap-3", className)}
       {...props}
     >
       <Label>{label}</Label>
-      {textArea ? <TextArea /> : <Input />}
+      {textArea ? <Textarea /> : <Input />}
       {description && (
-        <Text className="text-sm text-muted-foreground" slot="description">
+        <Text
+          slot="description"
+          className="text-left text-sm leading-normal font-normal text-muted-foreground"
+        >
           {description}
         </Text>
       )}
-      <FieldError>{errorMessage}</FieldError>
+      <FieldError className="text-sm font-normal text-destructive">
+        {errorMessage}
+      </FieldError>
     </TextField>
   );
 }
 
-export type { JollyTextFieldProps };
-export { Input, JollyTextField, TextArea, TextField };
+export type { FormTextFieldProps };
+export { FormTextField, TextField };

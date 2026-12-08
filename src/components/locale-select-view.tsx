@@ -3,7 +3,11 @@
 import { Languages } from "lucide-react";
 import type { Selection } from "react-aria-components";
 import { Button } from "@/components/ui/button";
-import { Menu, MenuItem, MenuPopover, MenuTrigger } from "@/components/ui/menu";
+import {
+  DropdownMenu,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { isLocale, type Locale, localeLabels, locales } from "@/i18n/locale";
 
 export type LocaleSelectViewProps = {
@@ -37,7 +41,7 @@ export function LocaleSelectView({
   };
 
   return (
-    <MenuTrigger>
+    <DropdownMenuTrigger>
       <Button
         variant="outline"
         size="icon"
@@ -47,20 +51,19 @@ export function LocaleSelectView({
       >
         <Languages className="size-5" aria-hidden />
       </Button>
-      <MenuPopover placement="bottom end">
-        <Menu
-          selectionMode="single"
-          disallowEmptySelection
-          selectedKeys={[locale]}
-          onSelectionChange={handleSelectionChange}
-        >
-          {locales.map((item) => (
-            <MenuItem key={item} id={item}>
-              {localeLabels[item]}
-            </MenuItem>
-          ))}
-        </Menu>
-      </MenuPopover>
-    </MenuTrigger>
+      <DropdownMenu
+        placement="bottom end"
+        selectionMode="single"
+        disallowEmptySelection
+        selectedKeys={[locale]}
+        onSelectionChange={handleSelectionChange}
+      >
+        {locales.map((item) => (
+          <DropdownMenuItem key={item} id={item}>
+            {localeLabels[item]}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenu>
+    </DropdownMenuTrigger>
   );
 }

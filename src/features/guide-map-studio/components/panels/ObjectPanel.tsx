@@ -1,12 +1,12 @@
 "use client";
 
 import { Square } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import {
-  Disclosure,
-  DisclosureHeader,
-  DisclosurePanel,
-} from "@/components/ui/disclosure";
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { useEditOps } from "../../hooks/useEditOps";
 import type { RoutePreview } from "../../hooks/useRoutePreview";
@@ -288,7 +288,7 @@ export function ObjectPanel({
       </div>
 
       {/* くわしい設定（開け閉めできる。開いたかどうかは覚えておく） */}
-      <Disclosure
+      <AccordionItem
         isExpanded={advancedOpen}
         onExpandedChange={(open) => {
           setAdvancedOpen(open);
@@ -296,12 +296,12 @@ export function ObjectPanel({
         }}
         className="mt-4 min-w-0 rounded-md border text-xs"
       >
-        <DisclosureHeader className="gap-1.5 rounded-md px-2.5 py-2 text-left text-xs font-normal hover:bg-accent hover:no-underline">
+        <AccordionTrigger className="gap-1.5 rounded-md px-2.5 py-2 text-left text-xs font-normal hover:bg-accent hover:no-underline">
           <span className="font-medium">{t("くわしい設定")}</span>
           <span className="min-w-0 flex-1 truncate text-muted-foreground">
             {t("形、固定 など")}
           </span>
-        </DisclosureHeader>
+        </AccordionTrigger>
         {/* 中で設定されているものは、閉じていても印で分かるように */}
         {!advancedOpen && selected.locked && (
           <div className="flex flex-wrap gap-1 px-2.5 pb-2">
@@ -310,7 +310,7 @@ export function ObjectPanel({
             </span>
           </div>
         )}
-        <DisclosurePanel className="text-xs">
+        <AccordionContent className="text-xs">
           <div className="space-y-3 border-t px-2.5 pt-3">
             <PropertyPanel
               part="advanced"
@@ -327,8 +327,8 @@ export function ObjectPanel({
               onPreview={() => setShowInfo(true)}
             />
           </div>
-        </DisclosurePanel>
-      </Disclosure>
+        </AccordionContent>
+      </AccordionItem>
     </>
   );
 }

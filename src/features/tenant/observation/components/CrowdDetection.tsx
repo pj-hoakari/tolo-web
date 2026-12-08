@@ -1,12 +1,14 @@
 "use client";
 
+import { CircleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useStore } from "zustand";
 import { useStaffStorageScope } from "@/components/pwa/staff-storage-provider";
+import { Alert, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Tab, TabList, Tabs } from "@/components/ui/tabs";
-import { Toggle, ToggleButtonGroup } from "@/components/ui/toggle";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { DetectionLineCreationModeToggle } from "@/features/tenant/detection/components/DetectionLineActions";
 import {
   createDetectionStores,
@@ -456,25 +458,32 @@ export function CrowdDetection({
     <div className="flex w-full flex-col items-center gap-4">
       <ObservationLockButton />
       {unregistered && (
-        <p role="alert" className="text-destructive">
-          {t("unregistered")}
-        </p>
+        <Alert variant="destructive" className="w-auto">
+          <CircleAlert aria-hidden />
+          <AlertTitle>{t("unregistered")}</AlertTitle>
+        </Alert>
       )}
       {canReport && unlinkedTargets.length > 0 && (
-        <p role="status" className="text-destructive">
-          {t("unlinkedTargets", { targets: unlinkedTargets.join(", ") })}
-        </p>
+        <Alert variant="destructive" role="status" className="w-auto">
+          <CircleAlert aria-hidden />
+          <AlertTitle>
+            {t("unlinkedTargets", { targets: unlinkedTargets.join(", ") })}
+          </AlertTitle>
+        </Alert>
       )}
       {canReport && (
         <MeasurementRecordPanel eventId={eventId} edgeDeviceId={edgeDeviceId} />
       )}
       {cameraListConnectionError?.cameraEdgeDeviceId && (
-        <p role="alert" className="text-destructive">
-          {t("cameraSource", {
-            camera: cameraListConnectionError.cameraEdgeDeviceId,
-            error: t("connectionAuthorizationMachine"),
-          })}
-        </p>
+        <Alert variant="destructive" className="w-auto">
+          <CircleAlert aria-hidden />
+          <AlertTitle>
+            {t("cameraSource", {
+              camera: cameraListConnectionError.cameraEdgeDeviceId,
+              error: t("connectionAuthorizationMachine"),
+            })}
+          </AlertTitle>
+        </Alert>
       )}
       <CameraConnectionAuthorizationNotice
         error={
@@ -488,17 +497,18 @@ export function CrowdDetection({
         pageEdgeDeviceId={edgeDeviceId}
       />
       {cameraListFailed && !connectionAuthorizationError && (
-        <div className="flex items-center gap-2">
-          <p role="alert" className="text-destructive">
-            {t("videoSource")}
-          </p>
-          <Button variant="secondary" size="sm" onPress={retryCameraList}>
-            {tControls("retry")}
-          </Button>
-        </div>
+        <Alert variant="destructive" className="w-auto max-w-3xl">
+          <CircleAlert aria-hidden />
+          <AlertTitle>{t("videoSource")}</AlertTitle>
+          <div className="col-start-2 mt-2 flex justify-end">
+            <Button size="sm" onPress={retryCameraList}>
+              {tControls("retry")}
+            </Button>
+          </div>
+        </Alert>
       )}
       {status === "detecting" && (
-        <div className="flex w-full max-w-3xl justify-end px-4 sm:px-0">
+        <div className="flex w-full max-w-3xl justify-end">
           <DetectionLineCreationModeToggle
             viewStateStore={selectedViewStateStore}
           />
@@ -534,9 +544,9 @@ export function CrowdDetection({
         <Tabs
           selectedKey={selectedKey ?? undefined}
           onSelectionChange={(key) => selectSource(String(key))}
-          className="w-full max-w-3xl px-4 sm:px-0"
+          className="w-full max-w-3xl"
         >
-          <TabList className="w-full justify-start overflow-x-auto">
+          <TabsList className="w-full justify-start overflow-x-auto">
             {cameras.map((camera) => {
               const loop = cameraPhases[camera.edgeDeviceId];
               const name = camera.name || camera.edgeDeviceId;
@@ -552,7 +562,7 @@ export function CrowdDetection({
               });
               const statusText = tCameraStatus(statusKey);
               return (
-                <Tab
+                <TabsTrigger
                   key={camera.edgeDeviceId}
                   id={camera.edgeDeviceId}
                   aria-label={tCameraStatus("label", {
@@ -572,10 +582,10 @@ export function CrowdDetection({
                     />
                     {statusText}
                   </span>
-                </Tab>
+                </TabsTrigger>
               );
             })}
-          </TabList>
+          </TabsList>
         </Tabs>
       )}
       {cameraErrors.map((state) => {
@@ -583,21 +593,26 @@ export function CrowdDetection({
           (entry) => entry.edgeDeviceId === state.key,
         );
         return (
-          <div key={state.key} className="flex items-center gap-2">
-            <p role="alert" className="text-destructive">
+          <Alert
+            key={state.key}
+            variant="destructive"
+            className="w-auto max-w-3xl"
+          >
+            <CircleAlert aria-hidden />
+            <AlertTitle>
               {t("cameraSource", {
                 camera: camera?.name || state.key,
                 error: state.error ?? "",
               })}
-            </p>
-            <Button
-              variant="secondary"
-              size="sm"
-              onPress={() => retryCamera(state.key)}
-            >
-              {tControls("retryCamera", { camera: camera?.name || state.key })}
-            </Button>
-          </div>
+            </AlertTitle>
+            <div className="col-start-2 mt-2 flex justify-end">
+              <Button size="sm" onPress={() => retryCamera(state.key)}>
+                {tControls("retryCamera", {
+                  camera: camera?.name || state.key,
+                })}
+              </Button>
+            </div>
+          </Alert>
         );
       })}
       <CrowdDetectionView
@@ -637,20 +652,20 @@ function CameraSourceSelector({
         : null;
 
   return (
-    <div className="flex w-full max-w-3xl flex-col gap-2 px-4 sm:px-0">
+    <div className="flex w-full max-w-3xl flex-col gap-2">
       <span className="text-sm font-medium">{t("label")}</span>
-      <ToggleButtonGroup
+      <ToggleGroup
         aria-label={t("label")}
         selectionMode="single"
         selectedKeys={mode ? [mode] : []}
         onSelectionChange={() => {}}
         className="w-full justify-start"
       >
-        <Toggle
+        <ToggleGroupItem
           id="esp"
           aria-label={t("esp")}
           isDisabled={mode !== "esp"}
-          className="flex-1 justify-start"
+          className="h-auto min-h-9 min-w-0 flex-1 shrink justify-start py-1.5 whitespace-normal"
         >
           <span className="flex flex-col items-start gap-0.5">
             <span>{t("esp")}</span>
@@ -660,12 +675,12 @@ function CameraSourceSelector({
               </span>
             )}
           </span>
-        </Toggle>
-        <Toggle
+        </ToggleGroupItem>
+        <ToggleGroupItem
           id="local"
           aria-label={t("local")}
           isDisabled={mode !== "local"}
-          className="flex-1 justify-start"
+          className="h-auto min-h-9 min-w-0 flex-1 shrink justify-start py-1.5 whitespace-normal"
         >
           <span className="flex flex-col items-start gap-0.5">
             <span>{t("local")}</span>
@@ -675,8 +690,8 @@ function CameraSourceSelector({
               </span>
             )}
           </span>
-        </Toggle>
-      </ToggleButtonGroup>
+        </ToggleGroupItem>
+      </ToggleGroup>
       {!failed && description && (
         <p className="text-sm text-muted-foreground">{description}</p>
       )}

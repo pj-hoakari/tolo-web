@@ -13,15 +13,15 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Select,
-  SelectHeader,
+  SelectGroup,
   SelectItem,
-  SelectListBox,
+  SelectLabel,
+  SelectList,
   SelectPopover,
-  SelectSection,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Toggle, ToggleButtonGroup } from "@/components/ui/toggle";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { resolveLabel } from "@/features/tenant/management/graph/utils/labels";
 import { orpc } from "@/lib/orpc";
 import { cn } from "@/lib/utils";
@@ -346,7 +346,7 @@ function GuideMapContent({
   // 表示中の階の切り替え（地図の上に出す）
   const floorTabs =
     doc.groups.length > 1 ? (
-      <ToggleButtonGroup
+      <ToggleGroup
         selectionMode="single"
         disallowEmptySelection
         selectedKeys={[activeFloorId]}
@@ -356,19 +356,19 @@ function GuideMapContent({
         }}
         aria-label={tFloor("selectLabel")}
         // 横にはみ出す分はスクロールで見る。中央寄せだと左端の階に戻れなくなるので左から並べる
-        className="flex [scrollbar-width:none] justify-start gap-1.5 overflow-x-auto"
+        className="flex w-full min-w-0 [scrollbar-width:none] justify-start gap-1.5 overflow-x-auto"
       >
         {doc.groups.map((g) => (
-          <Toggle
+          <ToggleGroupItem
             key={g.groupId}
             id={g.groupId}
             size="sm"
             className="selected:border-accent selected:bg-accent selected:text-secondary h-11 min-w-11 shrink-0 rounded-full border border-primary/12 bg-secondary px-3.5 text-base font-bold whitespace-nowrap text-primary/70 tabular-nums hover:bg-secondary hover:text-accent"
           >
             {floorNameOf(g.groupId)}
-          </Toggle>
+          </ToggleGroupItem>
         ))}
-      </ToggleButtonGroup>
+      </ToggleGroup>
     ) : null;
 
   const toolbar = (
@@ -413,13 +413,13 @@ function GuideMapContent({
           </SelectTrigger>
           {/* 一覧は body 直下に出るので、ゲスト画面の配色を引き継がせる */}
           <SelectPopover className="guest-theme max-h-80 overflow-hidden rounded-xl border-primary/12 bg-secondary text-primary shadow-lg">
-            <SelectListBox className="max-h-80 p-1.5">
+            <SelectList className="max-h-80 p-1.5">
               {destinationsByFloor.map(({ floor: floorId, items }) => (
-                <SelectSection key={floorId} className="not-first:mt-1">
+                <SelectGroup key={floorId} className="not-first:mt-1">
                   {doc.groups.length > 1 && (
-                    <SelectHeader className="sticky top-0 z-10 rounded-md bg-secondary/95 px-2.5 pt-2 pb-1 text-xs font-semibold tracking-wide text-primary/70 backdrop-blur">
+                    <SelectLabel className="sticky top-0 z-10 rounded-md bg-secondary/95 px-2.5 pt-2 pb-1 text-xs font-semibold tracking-wide text-primary/70 backdrop-blur">
                       {floorNameOf(floorId)}
-                    </SelectHeader>
+                    </SelectLabel>
                   )}
                   {items.map((o) => {
                     // 地図と同じ色（場所の種類の色。普通の部屋は中立色）
@@ -446,9 +446,9 @@ function GuideMapContent({
                       </SelectItem>
                     );
                   })}
-                </SelectSection>
+                </SelectGroup>
               ))}
-            </SelectListBox>
+            </SelectList>
           </SelectPopover>
         </Select>
 

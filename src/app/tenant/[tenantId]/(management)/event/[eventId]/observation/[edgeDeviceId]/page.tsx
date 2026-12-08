@@ -1,6 +1,8 @@
+import { CircleAlert } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { ObservationConnectionNotice } from "@/components/pwa/staff-online-boundary";
 import { StaffStorageProvider } from "@/components/pwa/staff-storage-provider";
+import { Alert, AlertTitle } from "@/components/ui/alert";
 import { Link } from "@/components/ui/link";
 import { ManagementPageHeading } from "@/features/tenant/management/components/ManagementPageHeading";
 import { ManagementMain } from "@/features/tenant/management/components/ManagementShell";
@@ -70,21 +72,27 @@ export default async function TenantObservation({
         >
           <div className="flex w-full flex-col">
             <ManagementPageHeading title={t("title", { tenantId })} />
-            <ManagementMain className="flex w-full flex-col items-center gap-4">
+            <ManagementMain className="flex w-full flex-col items-center gap-4 px-4 sm:px-0">
               {machineFailed && (
-                <div role="alert" className="flex flex-col items-center gap-2">
-                  <p>{t("machineSessionFailed")}</p>
-                  <Link
-                    variant="outline"
-                    href={machineSessionPath({
-                      eventId,
-                      pageEdgeDeviceId: edgeDeviceId,
-                      returnPath: observationDevicePath(eventId, edgeDeviceId),
-                    })}
-                  >
-                    {t("machineSessionRetry")}
-                  </Link>
-                </div>
+                <Alert variant="destructive" className="w-auto max-w-3xl">
+                  <CircleAlert aria-hidden />
+                  <AlertTitle>{t("machineSessionFailed")}</AlertTitle>
+                  <div className="col-start-2 mt-2 flex justify-end">
+                    <Link
+                      variant="default"
+                      href={machineSessionPath({
+                        eventId,
+                        pageEdgeDeviceId: edgeDeviceId,
+                        returnPath: observationDevicePath(
+                          eventId,
+                          edgeDeviceId,
+                        ),
+                      })}
+                    >
+                      {t("machineSessionRetry")}
+                    </Link>
+                  </div>
+                </Alert>
               )}
               <ScreenWakeControl />
               {viewer.type === "staff" && !machineFailed && !authMocking && (

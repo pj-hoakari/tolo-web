@@ -2,18 +2,15 @@
 
 import { Download } from "lucide-react";
 import { useId } from "react";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
-import {
-  Disclosure,
-  DisclosureGroup,
-  DisclosureHeader,
-  DisclosurePanel,
-} from "@/components/ui/disclosure";
-import {
-  Popover,
-  PopoverDialog,
-  PopoverTrigger,
-} from "@/components/ui/popover";
+import { Popover, PopoverTrigger } from "@/components/ui/popover";
+import { PopoverDialog } from "@/components/ui/popover-dialog";
 import type { InstallStatus } from "./pwa-provider";
 import type { InstallPlatform } from "./pwa-utils";
 
@@ -104,28 +101,28 @@ export function PwaInstallView({
                   <p className="text-sm text-muted-foreground">
                     {labels.otherIntro}
                   </p>
-                  <DisclosureGroup
+                  <Accordion
                     defaultExpandedKeys={
                       platform === "other" || canPrompt ? [] : [platform]
                     }
                   >
                     {guides.map((guide) => (
-                      <Disclosure
+                      <AccordionItem
                         key={guide.id}
                         id={guide.id}
                         className="min-w-0"
                       >
-                        <DisclosureHeader>{guide.title}</DisclosureHeader>
-                        <DisclosurePanel>
+                        <AccordionTrigger>{guide.title}</AccordionTrigger>
+                        <AccordionContent>
                           <ol className="list-decimal space-y-3 pl-5">
                             {guide.steps.map((step) => (
                               <li key={step}>{step}</li>
                             ))}
                           </ol>
-                        </DisclosurePanel>
-                      </Disclosure>
+                        </AccordionContent>
+                      </AccordionItem>
                     ))}
-                  </DisclosureGroup>
+                  </Accordion>
                 </>
               )}
               <div className="flex justify-end">

@@ -1,15 +1,16 @@
 "use client";
 
 import * as React from "react";
-import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/field";
 import {
   Slider,
-  SliderFillTrack,
+  SliderFill,
   SliderThumb,
   SliderTrack,
-} from "@/components/ui/slider";
-import { Input, TextField } from "@/components/ui/textfield";
+} from "react-aria-components";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { TextField } from "@/components/ui/textfield";
 import { useI18n } from "../../i18n/i18n";
 import { niceSnapPoints, snapRadius, snapToPoints } from "./sliderSnap";
 
@@ -133,13 +134,13 @@ export function SizeSlider({
         )}
       </div>
       <SliderTrack
-        className="h-1.5"
+        className="relative h-1.5 w-full grow rounded-full bg-muted select-none"
         // つまみを押したときも線を押したときも気づけるよう、子より先に受ける
         onPointerDownCapture={() => {
           dragging.current = true;
         }}
       >
-        <SliderFillTrack />
+        <SliderFill className="absolute h-full rounded-full bg-primary select-none" />
         {/* 切りのいい数字の目盛り */}
         {points.map((p) => (
           <span
@@ -149,7 +150,7 @@ export function SizeSlider({
             style={{ left: `${((p - min) / (max - min)) * 100}%` }}
           />
         ))}
-        <SliderThumb className="size-4" />
+        <SliderThumb className="top-1/2 block size-4 shrink-0 rounded-full border border-primary bg-white shadow-sm ring-ring/50 transition-[color,box-shadow] select-none hover:ring-4 focus-visible:ring-4 focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50" />
       </SliderTrack>
     </Slider>
   );

@@ -3,7 +3,7 @@
 import { Eye, PanelRightOpen, Pencil, Plus } from "lucide-react";
 import type * as React from "react";
 import { Button } from "@/components/ui/button";
-import { Toggle, ToggleButtonGroup } from "@/components/ui/toggle";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import type { useCheck } from "../../hooks/useCheck";
 import type { useFloorOps } from "../../hooks/useFloorOps";
 import type { RoutePreview } from "../../hooks/useRoutePreview";
@@ -117,7 +117,7 @@ export function FloorBar({
       {!preview && tool === "connector" && (
         <>
           <span className="mx-1 h-5 w-px shrink-0 bg-border" />
-          <ToggleButtonGroup
+          <ToggleGroup
             aria-label={t("置く種類")}
             selectionMode="single"
             disallowEmptySelection
@@ -130,7 +130,7 @@ export function FloorBar({
           >
             {CONNECTOR_TYPES.map((ct) => (
               <Hint key={ct} text={connectorName(ct)}>
-                <Toggle
+                <ToggleGroupItem
                   id={ct}
                   aria-label={connectorName(ct)}
                   className="selected:bg-accent selected:text-primary h-auto gap-1 rounded px-2 py-1 text-xs font-medium text-muted-foreground hover:bg-accent/60"
@@ -139,10 +139,10 @@ export function FloorBar({
                   <span className="hidden min-[1280px]:inline">
                     {connectorName(ct)}
                   </span>
-                </Toggle>
+                </ToggleGroupItem>
               </Hint>
             ))}
-          </ToggleButtonGroup>
+          </ToggleGroup>
           <span className="hidden min-w-0 truncate text-xs text-muted-foreground min-[1440px]:inline">
             {t("地図をクリックして置く（全部の階の同じ位置に置かれます）")}
           </span>
@@ -156,7 +156,7 @@ export function FloorBar({
         onFocusObject={focusObject}
       />
       {/* 編集 ⇄ プレビュー 切り替え */}
-      <ToggleButtonGroup
+      <ToggleGroup
         aria-label={t("表示の切り替え")}
         selectionMode="single"
         disallowEmptySelection
@@ -168,17 +168,17 @@ export function FloorBar({
         className="shrink-0 gap-0.5 rounded-md border p-0.5"
       >
         <Hint text={t("編集")}>
-          <Toggle
+          <ToggleGroupItem
             id="edit"
             aria-label={t("編集")}
             className="selected:bg-primary selected:text-primary-foreground selected:hover:bg-primary h-auto gap-1 rounded-md px-3 py-1 text-xs font-medium text-muted-foreground hover:bg-accent"
           >
             <Pencil className="size-3.5" />
             <span className="hidden min-[1400px]:inline">{t("編集")}</span>
-          </Toggle>
+          </ToggleGroupItem>
         </Hint>
         <Hint text={t("お客さんから見た表示（プレビュー）")}>
-          <Toggle
+          <ToggleGroupItem
             id="preview"
             aria-label={t("プレビュー")}
             className="selected:bg-primary selected:text-primary-foreground selected:hover:bg-primary h-auto gap-1 rounded-md px-3 py-1 text-xs font-medium text-muted-foreground hover:bg-accent"
@@ -187,9 +187,9 @@ export function FloorBar({
             <span className="hidden min-[1400px]:inline">
               {t("プレビュー")}
             </span>
-          </Toggle>
+          </ToggleGroupItem>
         </Hint>
-      </ToggleButtonGroup>
+      </ToggleGroup>
       {!sideOpen && (
         <Hint text={t("右の設定を出す（\\）")}>
           <Button

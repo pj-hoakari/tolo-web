@@ -1,7 +1,9 @@
 "use client";
 
+import { CircleAlert } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
+import { Alert, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { errorMessageKey } from "@/lib/errorMessageKey";
 import { orpc } from "@/lib/orpc";
@@ -183,12 +185,16 @@ function RemoteList<T>({
       return <p className="text-sm text-muted-foreground">{t("loading")}</p>;
     case "error":
       return (
-        <div role="alert" className="flex items-center gap-2">
-          <p className="text-sm text-destructive">{error}</p>
-          <Button variant="outline" size="sm" onPress={retry}>
+        <Alert
+          variant="destructive"
+          className="flex items-center gap-2 *:[svg]:translate-y-0"
+        >
+          <CircleAlert aria-hidden />
+          <AlertTitle className="flex-1">{error}</AlertTitle>
+          <Button size="sm" onPress={retry}>
             {t("retry")}
           </Button>
-        </div>
+        </Alert>
       );
     case "ready":
       return remote.value.length === 0 ? (
