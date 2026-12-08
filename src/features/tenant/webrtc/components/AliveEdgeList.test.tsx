@@ -10,6 +10,7 @@ import {
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createOrpcHandlers } from "@/mocks/handlers";
 import { server } from "@/mocks/server";
+import type { CameraAuthorizationState } from "@/server/router";
 import { IntlTestProvider } from "@/test/IntlTestProvider";
 import type { ConnectionStatus, EdgeDeviceItem } from "../type";
 import { cameraConnectionPath } from "../utils/cameraConnection";
@@ -89,6 +90,34 @@ const renderList = (
     { wrapper: IntlTestProvider },
   );
 };
+
+const renderCamera = (authorizationState: CameraAuthorizationState) =>
+  render(
+    <AliveEdgeList
+      eventId="e"
+      edges={[
+        {
+          edgeDeviceId: "camera-a",
+          name: "ESP32 カメラ",
+          kind: "camera",
+          cameraLinks: [],
+          online: null,
+          lastHeartbeatAt: null,
+          observationPoints: [],
+          authorizationState,
+        },
+      ]}
+      status="ready"
+      error={null}
+      onRefresh={vi.fn()}
+      connectedEdgeId={null}
+      receiveStatus="idle"
+      onConnect={vi.fn()}
+      onDisconnect={vi.fn()}
+      onUnregistered={vi.fn()}
+    />,
+    { wrapper: IntlTestProvider },
+  );
 
 const row = (name: string) =>
   screen
@@ -258,7 +287,7 @@ describe("AliveEdgeList", () => {
     ).toBeNull();
   });
 
-  it("カメラの行にバッジと紐づけ先を表示し、行には設定とメニューだけを出す", () => {
+  it("認可の状態が分からないカメラの行にバッジと紐づけ先を表示し、行には設定とメニューだけを出す", () => {
     renderList("idle");
 
     const camera = within(row("ESP32 カメラ") as HTMLElement);
@@ -276,6 +305,93 @@ describe("AliveEdgeList", () => {
         .getAllByRole("menuitem")
         .map((item) => item.textContent),
     ).toEqual(["カメラの認可をやり直す", "停止", "登録解除"]);
+  });
+
+  it.each<{
+    state: CameraAuthorizationState;
+    badges: string[];
+    buttons: string[];
+    menu: string[];
+  }>([
+    {
+      state: "unapproved",
+      badges: ["カメラ", "未設定"],
+      buttons: ["「ESP32 カメラ」を設定"],
+      menu: ["登録解除"],
+    },
+    {
+      state: "active",
+      badges: ["カメラ"],
+      buttons: [],
+      menu: ["Wi-Fi を設定し直す", "一時停止", "登録解除"],
+    },
+    {
+      state: "suspended",
+      badges: ["カメラ", "一時停止中"],
+      buttons: ["「ESP32 カメラ」を再開"],
+      menu: ["登録解除"],
+    },
+    {
+      state: "expired",
+      badges: ["カメラ", "期限切れ"],
+      buttons: ["「ESP32 カメラ」を設定"],
+      menu: ["登録解除"],
+    },
+    {
+      state: "revoked",
+      badges: ["カメラ"],
+      buttons: ["「ESP32 カメラ」を設定"],
+      menu: ["カメラの認可をやり直す", "停止", "登録解除"],
+    },
+  ])(
+    "認可の状態が $state のカメラの行に、状態に合うバッジとボタンを出す",
+    ({ state, badges, buttons, menu }) => {
+      renderCamera(state);
+
+      const camera = row("ESP32 カメラ") as HTMLElement;
+      expect(
+        Array.from(camera.querySelectorAll(".rounded-full")).map(
+          (badge) => badge.textContent,
+        ),
+      ).toEqual(badges);
+      expect(
+        within(camera)
+          .getAllByRole("button")
+          .map((button) => button.ariaLabel),
+      ).toEqual([...buttons, "「ESP32 カメラ」の操作"]);
+      expect(
+        openMenu("ESP32 カメラ")
+          .getAllByRole("menuitem")
+          .map((item) => item.textContent),
+      ).toEqual(menu);
+    },
+  );
+
+  it("一時停止中のカメラの再開で一時停止の解除を明示した初期設定ダイアログを開く", () => {
+    renderCamera("suspended");
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "「ESP32 カメラ」を再開" }),
+    );
+
+    expect(
+      screen.getByText(/一時停止中のカメラの認可をやり直します/),
+    ).toBeTruthy();
+  });
+
+  it("有効なカメラのメニューの Wi-Fi を設定し直すで初期設定ダイアログを開く", () => {
+    renderCamera("active");
+
+    fireEvent.click(
+      openMenu("ESP32 カメラ").getByRole("menuitem", {
+        name: "Wi-Fi を設定し直す",
+      }),
+    );
+
+    expect(screen.getByText("ESP32 カメラの初期設定")).toBeTruthy();
+    expect(
+      screen.queryByText(/一時停止中のカメラの認可をやり直します/),
+    ).toBeNull();
   });
 
   it("メニューのカメラの認可をやり直すで一時停止の解除を明示した初期設定ダイアログを開く", () => {

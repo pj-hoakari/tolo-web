@@ -151,7 +151,20 @@ export function AliveEdgeList({
   );
 }
 
-type RowDialog = "reapprove" | "stop" | "unregister";
+type RowDialog = "reprovision" | "reapprove" | "stop" | "unregister";
+
+type CameraRowState = "unapproved" | "active" | "suspended" | "expired" | null;
+
+const CAMERA_STATE_BADGES = {
+  unapproved: "unapprovedBadge",
+  suspended: "suspendedBadge",
+  expired: "expiredBadge",
+} as const;
+
+function cameraRowState(edge: EdgeDeviceItem): CameraRowState {
+  const state = edge.authorizationState;
+  return state === undefined || state === "revoked" ? null : state;
+}
 
 function EdgeDeviceRow({
   eventId,
@@ -184,6 +197,11 @@ function EdgeDeviceRow({
   const [dialog, setDialog] = useState<RowDialog | null>(null);
 
   const isCamera = edge.kind === "camera";
+  const cameraState = isCamera ? cameraRowState(edge) : null;
+  const cameraBadge =
+    cameraState && cameraState !== "active"
+      ? CAMERA_STATE_BADGES[cameraState]
+      : null;
   const isActive = isConnected && isActiveConnection(receiveStatus);
   const showStatus = !isCamera && isConnected && receiveStatus !== "idle";
   const name = edge.name || edge.edgeDeviceId;
@@ -199,6 +217,7 @@ function EdgeDeviceRow({
         <span className="flex flex-wrap items-center gap-2">
           {isCamera && <span className={BADGE_CLASS}>{t("cameraBadge")}</span>}
           <span className="font-medium break-all">{name}</span>
+          {cameraBadge && <span className={BADGE_CLASS}>{t(cameraBadge)}</span>}
           {!isCamera && !edge.online && (
             <span className={BADGE_CLASS}>{t("offline")}</span>
           )}
@@ -241,7 +260,15 @@ function EdgeDeviceRow({
         )}
       </div>
       <div className="flex shrink-0 items-center gap-2">
-        {isCamera ? (
+        {cameraState === "active" ? null : cameraState === "suspended" ? (
+          <Button
+            size="sm"
+            onPress={() => setDialog("reapprove")}
+            aria-label={t("resumeLabel", { name })}
+          >
+            {t("resume")}
+          </Button>
+        ) : isCamera ? (
           <CameraProvisioningDialog
             eventId={eventId}
             edgeDeviceId={edge.edgeDeviceId}
@@ -301,12 +328,22 @@ function EdgeDeviceRow({
                 {t("authorizeConnection")}
               </DropdownMenuItem>
             )}
-            {isCamera && (
+            {cameraState === "active" && (
+              <DropdownMenuItem onAction={() => setDialog("reprovision")}>
+                {t("reprovision")}
+              </DropdownMenuItem>
+            )}
+            {cameraState === "active" && (
+              <DropdownMenuItem onAction={() => setDialog("stop")}>
+                {t("suspend")}
+              </DropdownMenuItem>
+            )}
+            {isCamera && cameraState === null && (
               <DropdownMenuItem onAction={() => setDialog("reapprove")}>
                 {t("reapprove")}
               </DropdownMenuItem>
             )}
-            {isCamera && (
+            {isCamera && cameraState === null && (
               <DropdownMenuItem onAction={() => setDialog("stop")}>
                 {t("stop")}
               </DropdownMenuItem>
@@ -322,6 +359,12 @@ function EdgeDeviceRow({
       </div>
       {isCamera && (
         <>
+          <CameraProvisioningDialog
+            eventId={eventId}
+            edgeDeviceId={edge.edgeDeviceId}
+            edgeName={name}
+            {...dialogProps("reprovision")}
+          />
           <CameraProvisioningDialog
             eventId={eventId}
             edgeDeviceId={edge.edgeDeviceId}

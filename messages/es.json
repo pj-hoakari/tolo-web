@@ -431,6 +431,13 @@
       "cameraConnectionHint": "Staff sessions start the connection authorization automatically when the observation page opens. For a machine session, use “Authorize observation page connection” in this screen to reauthorize.",
       "stop": "Stop",
       "reapprove": "Redo camera authorization",
+      "unapprovedBadge": "Sin configurar",
+      "suspendedBadge": "En pausa",
+      "expiredBadge": "Caducada",
+      "resume": "Reanudar",
+      "resumeLabel": "Reanudar «{name}»",
+      "reprovision": "Volver a configurar el Wi-Fi",
+      "suspend": "Pausar",
       "connection": {
         "authorized": "The camera connection delegation was saved.",
         "login_required": "Reauthorizing the camera connection requires a staff login. Use “Authorize observation page connection” again.",

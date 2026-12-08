@@ -117,7 +117,9 @@ import {
 } from "./authorize";
 import {
   approveDeviceAuthorization,
+  type CameraAuthorizationState,
   type CameraProvisioningDefaults,
+  deviceAuthorizationStates,
   provisioningDefaults,
   revokeDeviceAuthorization,
 } from "./camera";
@@ -346,6 +348,7 @@ export interface EdgeDevice {
   online: boolean | null;
   lastHeartbeatAt: string | null;
   observationPoints: ObservationPoint[];
+  authorizationState?: CameraAuthorizationState;
 }
 
 export interface RegisteredEdgeDevice {
@@ -357,7 +360,7 @@ export interface DelegatedCamera extends EdgeDevice {
   connectionAuthorized: boolean;
 }
 
-export type { CameraProvisioningDefaults };
+export type { CameraAuthorizationState, CameraProvisioningDefaults };
 
 const EDGE_DEVICE_KINDS: Partial<Record<ProtoEdgeDeviceKind, EdgeDeviceKind>> =
   {
@@ -406,6 +409,27 @@ function toEdgeDevice(d: ProtoEdgeDevice): EdgeDevice {
 async function listEdgeDevices(eventId: string): Promise<EdgeDevice[]> {
   const res = await consoleEdgeDeviceClient.listEdgeDevices({ eventId });
   return res.devices.map(toEdgeDevice);
+}
+
+async function withCameraAuthorizationStates(
+  eventId: string,
+  devices: EdgeDevice[],
+): Promise<EdgeDevice[]> {
+  const edgeDeviceIds = devices
+    .filter((d) => d.kind === "camera")
+    .map((d) => d.edgeDeviceId);
+  if (edgeDeviceIds.length === 0) return devices;
+  let states: Map<string, CameraAuthorizationState>;
+  try {
+    states = await deviceAuthorizationStates({ eventId, edgeDeviceIds });
+  } catch (err) {
+    console.error("failed to fetch camera authorization states", err);
+    return devices;
+  }
+  return devices.map((d) => {
+    const authorizationState = states.get(d.edgeDeviceId);
+    return authorizationState ? { ...d, authorizationState } : d;
+  });
 }
 
 async function requireEventCamera(
@@ -1572,7 +1596,10 @@ export const router = {
       async ({ input }): Promise<{ devices: EdgeDevice[] }> => ({
         devices: observationMocking()
           ? sampleObservationDevicesWire
-          : await listEdgeDevices(input.eventId),
+          : await withCameraAuthorizationStates(
+              input.eventId,
+              await listEdgeDevices(input.eventId),
+            ),
       }),
     ),
     registerEdgeDevice: os

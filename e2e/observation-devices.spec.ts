@@ -149,67 +149,72 @@ test("未接続の観測デバイスの行には映像を見るボタンと操�
   ]);
 });
 
-test("カメラの行には設定と操作メニューだけを表示し、メニューにカメラの認可をやり直す・停止・登録解除を出す", async ({
+test("認可が有効なカメラの行にはボタンを出さず、メニューに Wi-Fi を設定し直す・一時停止・登録解除を出す", async ({
   page,
 }) => {
   const row = cameraRow(page);
   await expect(row).toContainText("カメラ");
   await expect(row).toContainText(`紐づけ先: ${cameraObservationPage}`);
-  await expect(row.getByRole("button")).toHaveCount(2);
-  await expect(
-    row.getByRole("button", { name: `「${cameraEdge}」を設定` }),
-  ).toBeVisible();
+  await expect(row.getByRole("button")).toHaveCount(1);
   await expect(row.getByRole("link")).toHaveCount(0);
 
   const menu = await openRowMenu(page, cameraEdge);
   await expect(menu.getByRole("menuitem")).toHaveText([
-    "カメラの認可をやり直す",
-    "停止",
+    "Wi-Fi を設定し直す",
+    "一時停止",
     "登録解除",
   ]);
 });
 
-test("カメラの設定ボタンで初期設定ダイアログを開く", async ({ page }) => {
-  await cameraRow(page)
-    .getByRole("button", { name: `「${cameraEdge}」を設定` })
+test("未設定のカメラの行には未設定のバッジと設定ボタンを出し、メニューは登録解除だけにする", async ({
+  page,
+}) => {
+  const row = secondCameraRow(page);
+  await expect(row).toContainText("未設定");
+  await expect(row.getByRole("button")).toHaveCount(2);
+
+  const menu = await openRowMenu(page, secondCameraEdge);
+  await expect(menu.getByRole("menuitem")).toHaveText(["登録解除"]);
+});
+
+test("未設定のカメラの設定ボタンで初期設定ダイアログを開く", async ({
+  page,
+}) => {
+  await secondCameraRow(page)
+    .getByRole("button", { name: `「${secondCameraEdge}」を設定` })
     .click();
 
   const dialog = page.getByRole("dialog");
-  await expect(dialog).toContainText("ESP32 カメラの初期設定");
+  await expect(dialog).toContainText(`「${secondCameraEdge}」`);
   await expect(dialog).not.toContainText(
     "一時停止中のカメラの認可をやり直します",
   );
 });
 
-test("メニューのカメラの認可をやり直すで一時停止解除の注意を表示する", async ({
+test("カメラを一時停止すると一覧に残ったまま一時停止中になり、再開で一時停止解除の注意を表示する", async ({
   page,
 }) => {
   const menu = await openRowMenu(page, cameraEdge);
-  await menu.getByRole("menuitem", { name: "カメラの認可をやり直す" }).click();
+  await menu.getByRole("menuitem", { name: "一時停止" }).click();
 
+  const alert = page.getByRole("alertdialog");
+  await expect(alert).toContainText(
+    `「${cameraEdge}」の配信を一時停止します。`,
+  );
+  await alert.getByRole("button", { name: "一時停止する" }).click();
+
+  await expect(alert).toBeHidden();
+  await expect(secondCameraRow(page)).toHaveCount(1);
+  await expect(main(page)).toContainText("観測デバイス（5）");
+  await expect(cameraRow(page)).toContainText("一時停止中");
+
+  await cameraRow(page)
+    .getByRole("button", { name: `「${cameraEdge}」を再開` })
+    .click();
   const dialog = page.getByRole("dialog", { name: "ESP32 カメラの初期設定" });
-  await expect(dialog).toContainText("ESP32 カメラの初期設定");
   await expect(dialog).toContainText(
     "一時停止中のカメラの認可をやり直します。この操作で一時停止が解除され、端末が再び接続できるようになります。",
   );
-});
-
-test("メニューからカメラの一時停止を確認すると一覧に残したまま操作を完了する", async ({
-  page,
-}) => {
-  const menu = await openRowMenu(page, cameraEdge);
-  await menu.getByRole("menuitem", { name: "停止" }).click();
-
-  const dialog = page.getByRole("alertdialog");
-  await expect(dialog).toContainText(
-    `「${cameraEdge}」の配信を一時停止します。`,
-  );
-  await dialog.getByRole("button", { name: "一時停止する" }).click();
-
-  await expect(dialog).toBeHidden();
-  await expect(cameraRow(page)).toHaveCount(1);
-  await expect(secondCameraRow(page)).toHaveCount(1);
-  await expect(main(page)).toContainText("観測デバイス（5）");
 });
 
 test("観測デバイスへの接続に失敗するとその行に接続失敗と表示され映像を見るボタンが残りメニューに閉じるが出る", async ({

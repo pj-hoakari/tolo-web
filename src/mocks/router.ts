@@ -30,6 +30,7 @@ import {
   type ObservationSettings,
 } from "@/features/tenant/management/settings/type";
 import type {
+  CameraAuthorizationState,
   CameraConnection,
   CameraProvisioningDefaults,
   EdgeDevice,
@@ -201,6 +202,14 @@ export function createMockRouter(overrides: MockRouterOverrides = {}) {
     ? structuredClone(overrides.savedGuideMap)
     : sampleSavedGuideMap();
   let devices = [...initialDevices];
+  const setAuthorizationState = (
+    edgeDeviceId: string,
+    authorizationState: CameraAuthorizationState,
+  ) => {
+    devices = devices.map((d) =>
+      d.edgeDeviceId === edgeDeviceId ? { ...d, authorizationState } : d,
+    );
+  };
   const observationSettings = new Map<string, ObservationSettings>();
   let members = structuredClone(initialMembers);
   let invitations: TenantInvitation[] = [
@@ -330,6 +339,7 @@ export function createMockRouter(overrides: MockRouterOverrides = {}) {
         )
         .handler(async ({ input }): Promise<void> => {
           await approveDeviceAuthorization?.(input);
+          setAuthorizationState(input.edgeDeviceId, "active");
         }),
       revokeDeviceAuthorization: os
         .input(
@@ -346,7 +356,9 @@ export function createMockRouter(overrides: MockRouterOverrides = {}) {
             edgeDeviceId: z.string().min(1),
           }),
         )
-        .handler(async (): Promise<void> => {}),
+        .handler(async ({ input }): Promise<void> => {
+          setAuthorizationState(input.edgeDeviceId, "suspended");
+        }),
       provisioningDefaults: os.handler(
         async (): Promise<CameraProvisioningDefaults> => ({
           signalingUrl: "http://127.0.0.1:8787",

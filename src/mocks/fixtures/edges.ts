@@ -22,6 +22,7 @@ export const sampleCameraDeviceWire: EdgeDevice = {
   online: null,
   lastHeartbeatAt: null,
   observationPoints: [],
+  authorizationState: "active",
 };
 
 export const sampleSecondCameraDeviceWire: EdgeDevice = {
@@ -37,6 +38,7 @@ export const sampleSecondCameraDeviceWire: EdgeDevice = {
   online: null,
   lastHeartbeatAt: null,
   observationPoints: [],
+  authorizationState: "unapproved",
 };
 
 export const sampleEdgeDevicesWire: EdgeDevice[] = [
@@ -112,6 +114,7 @@ export function registeredEdgeDeviceWire({
         online: null,
         lastHeartbeatAt: null,
         observationPoints: [],
+        authorizationState: "unapproved",
       },
       observationPagePath: "",
     };
