@@ -10,7 +10,6 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { DialogTrigger } from "@/components/ui/dialog";
 import { type ErrorMessageKeys, errorMessageKey } from "@/lib/errorMessageKey";
 import { orpc } from "@/lib/orpc";
 
@@ -28,6 +27,8 @@ type Props = {
   eventId: string;
   edgeDeviceId: string;
   name: string;
+  isOpen: boolean;
+  onOpenChange: (isOpen: boolean) => void;
   onUnregistered: () => void;
 };
 
@@ -35,10 +36,11 @@ export function UnregisterEdgeDeviceDialog({
   eventId,
   edgeDeviceId,
   name,
+  isOpen,
+  onOpenChange,
   onUnregistered,
 }: Props) {
   const t = useTranslations("Webrtc.unregisterEdge");
-  const tList = useTranslations("Webrtc.aliveEdges");
   const [unregistration, setUnregistration] = useState<Unregistration>({
     kind: "idle",
   });
@@ -60,45 +62,41 @@ export function UnregisterEdgeDeviceDialog({
   }
 
   return (
-    <DialogTrigger
-      onOpenChange={(open) => open && setUnregistration({ kind: "idle" })}
+    <AlertDialog
+      isOpen={isOpen}
+      onOpenChange={(open) => {
+        if (!open) setUnregistration({ kind: "idle" });
+        onOpenChange(open);
+      }}
+      isDismissable={!submitting}
     >
-      <Button
-        variant="outline"
-        size="sm"
-        aria-label={tList("unregisterLabel", { name })}
-      >
-        {tList("unregister")}
-      </Button>
-      <AlertDialog isDismissable={!submitting}>
-        {({ close }) => (
-          <>
-            <AlertDialogHeader>
-              <AlertDialogTitle>{t("title")}</AlertDialogTitle>
-              <AlertDialogDescription>
-                {t("description", { name })}
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            {unregistration.kind === "failed" && (
-              <p role="alert" className="text-sm text-destructive">
-                {unregistration.message}
-              </p>
-            )}
-            <AlertDialogFooter>
-              <Button variant="outline" onPress={close} isDisabled={submitting}>
-                {t("cancel")}
-              </Button>
-              <Button
-                variant="destructive"
-                onPress={() => unregister(close)}
-                isDisabled={submitting}
-              >
-                {t("confirm")}
-              </Button>
-            </AlertDialogFooter>
-          </>
-        )}
-      </AlertDialog>
-    </DialogTrigger>
+      {({ close }) => (
+        <>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("title")}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t("description", { name })}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          {unregistration.kind === "failed" && (
+            <p role="alert" className="text-sm text-destructive">
+              {unregistration.message}
+            </p>
+          )}
+          <AlertDialogFooter>
+            <Button variant="outline" onPress={close} isDisabled={submitting}>
+              {t("cancel")}
+            </Button>
+            <Button
+              variant="destructive"
+              onPress={() => unregister(close)}
+              isDisabled={submitting}
+            >
+              {t("confirm")}
+            </Button>
+          </AlertDialogFooter>
+        </>
+      )}
+    </AlertDialog>
   );
 }

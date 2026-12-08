@@ -12,6 +12,7 @@ import { createOrpcHandlers } from "@/mocks/handlers";
 import { server } from "@/mocks/server";
 import { IntlTestProvider } from "@/test/IntlTestProvider";
 import type { ConnectionStatus, EdgeDeviceItem } from "../type";
+import { cameraConnectionPath } from "../utils/cameraConnection";
 import { AliveEdgeList } from "./AliveEdgeList";
 
 afterEach(cleanup);
@@ -47,7 +48,12 @@ const renderList = (
       edgeDeviceId: "edge-c",
       name: "倉庫カメラ",
       kind: "observation_page",
-      cameraLinks: [],
+      cameraLinks: [
+        {
+          cameraEdgeDeviceId: "camera-a",
+          observationPageEdgeDeviceId: "edge-c",
+        },
+      ],
       online: false,
       lastHeartbeatAt: new Date("2026-06-14T09:00:00.000Z"),
       observationPoints: [{ observationPointId: "point-c", name: "倉庫" }],
@@ -89,6 +95,11 @@ const row = (name: string) =>
     .getAllByRole("listitem")
     .find((item) => item.textContent?.includes(name));
 
+const openMenu = (name: string) => {
+  fireEvent.click(screen.getByRole("button", { name: `「${name}」の操作` }));
+  return within(screen.getByRole("menu", { name: `「${name}」の操作` }));
+};
+
 describe("AliveEdgeList", () => {
   it("接続に失敗した観測デバイスの行に接続状態を表示する", () => {
     renderList("error");
@@ -110,7 +121,7 @@ describe("AliveEdgeList", () => {
   });
 
   it.each<ConnectionStatus>(["disconnected", "error"])(
-    "%s の行では状態を表示し、切断の代わりに接続と閉じるを出す",
+    "%s の行では状態を表示し、切断の代わりに映像を見るを出し、閉じるはメニューに出す",
     (status) => {
       const onDisconnect = vi.fn();
       renderList(status, onDisconnect);
@@ -122,19 +133,19 @@ describe("AliveEdgeList", () => {
         ),
       ).toBeTruthy();
       expect(
-        connected.getByRole("button", { name: "「入口カメラ」に接続" }),
+        connected.getByRole("button", { name: "「入口カメラ」の映像を見る" }),
       ).toBeTruthy();
       expect(connected.queryByRole("button", { name: /切断$/ })).toBeNull();
 
       fireEvent.click(
-        connected.getByRole("button", { name: "「入口カメラ」の映像を閉じる" }),
+        openMenu("入口カメラ").getByRole("menuitem", { name: "閉じる" }),
       );
       expect(onDisconnect).toHaveBeenCalledOnce();
     },
   );
 
   it.each<ConnectionStatus>(["connecting", "negotiating", "connected"])(
-    "%s の行では接続を出さずに切断だけを出す",
+    "%s の行では映像を見るを出さずに切断だけを出し、メニューに閉じるを出さない",
     (status) => {
       renderList(status);
 
@@ -142,8 +153,12 @@ describe("AliveEdgeList", () => {
       expect(
         connected.getByRole("button", { name: "「入口カメラ」から切断" }),
       ).toBeTruthy();
-      expect(connected.queryByRole("button", { name: /に接続$/ })).toBeNull();
-      expect(connected.queryByRole("button", { name: /閉じる$/ })).toBeNull();
+      expect(
+        connected.queryByRole("button", { name: /の映像を見る$/ }),
+      ).toBeNull();
+      expect(
+        openMenu("入口カメラ").queryByRole("menuitem", { name: "閉じる" }),
+      ).toBeNull();
     },
   );
 
@@ -163,30 +178,32 @@ describe("AliveEdgeList", () => {
     },
   );
 
-  it("オフラインの端末の行にオフラインと最終応答時刻を表示し、接続を押せなくする", () => {
+  it("オフラインの端末の行にオフラインと最終応答時刻を表示し、映像を見るの代わりにこの端末で開くリンクを出す", () => {
     renderList("idle");
 
     const offline = within(row("倉庫カメラ") as HTMLElement);
     expect(offline.getByText("オフライン")).toBeTruthy();
     expect(offline.getByText(/^最終応答: \S+/)).toBeTruthy();
     expect(offline.queryByText(/不明/)).toBeNull();
+    expect(offline.queryByRole("button", { name: /の映像を見る$/ })).toBeNull();
     expect(
       offline
-        .getByRole("button", { name: "「倉庫カメラ」に接続" })
-        .hasAttribute("disabled"),
-    ).toBe(true);
+        .getByRole("link", { name: "「倉庫カメラ」をこの端末で開く" })
+        .getAttribute("href"),
+    ).toBe("/event/e/observation/edge-c");
 
     const online = within(row("ホールカメラ") as HTMLElement);
     expect(online.queryByText("オフライン")).toBeNull();
+    expect(online.queryByRole("link")).toBeNull();
     expect(
       online
-        .getByRole("button", { name: "「ホールカメラ」に接続" })
+        .getByRole("button", { name: "「ホールカメラ」の映像を見る" })
         .hasAttribute("disabled"),
     ).toBe(false);
   });
 
   it.each<ConnectionStatus>(["disconnected", "error"])(
-    "%s の端末がオフラインになっても、映像を閉じられる",
+    "%s の端末がオフラインになっても、メニューから映像を閉じられる",
     (status) => {
       const onDisconnect = vi.fn();
       renderList(status, onDisconnect, { connectedOnline: false });
@@ -194,40 +211,54 @@ describe("AliveEdgeList", () => {
       const connected = within(row("入口カメラ") as HTMLElement);
       expect(connected.getByText("オフライン")).toBeTruthy();
       expect(
-        connected
-          .getByRole("button", { name: "「入口カメラ」に接続" })
-          .hasAttribute("disabled"),
-      ).toBe(true);
+        connected.queryByRole("button", { name: /の映像を見る$/ }),
+      ).toBeNull();
+      expect(
+        connected.getByRole("link", { name: "「入口カメラ」をこの端末で開く" }),
+      ).toBeTruthy();
 
       fireEvent.click(
-        connected.getByRole("button", { name: "「入口カメラ」の映像を閉じる" }),
+        openMenu("入口カメラ").getByRole("menuitem", { name: "閉じる" }),
       );
       expect(onDisconnect).toHaveBeenCalledOnce();
     },
   );
 
-  it("行ごとの接続と切断のボタンの名前に観測デバイス名を含める", () => {
+  it("行ごとの映像を見ると切断のボタンの名前に観測デバイス名を含める", () => {
     renderList("connected");
 
     expect(
       screen.getByRole("button", { name: "「入口カメラ」から切断" }),
     ).toBeTruthy();
     expect(
-      screen.getByRole("button", { name: "「ホールカメラ」に接続" }),
+      screen.getByRole("button", { name: "「ホールカメラ」の映像を見る" }),
     ).toBeTruthy();
   });
 
-  it("オフラインの端末の行には観測ページを開くリンクを出す", () => {
+  it("カメラが紐づく観測ページの行のメニューにだけ、観測ページの接続を許可を出す", () => {
     renderList("idle");
 
     expect(
-      within(row("倉庫カメラ") as HTMLElement)
-        .getByRole("link", { name: "「倉庫カメラ」をこの端末で開く" })
+      openMenu("倉庫カメラ")
+        .getByRole("menuitem", { name: "観測ページの接続を許可" })
         .getAttribute("href"),
-    ).toBe("/event/e/observation/edge-c");
+    ).toBe(
+      cameraConnectionPath({
+        eventId: "e",
+        pageEdgeDeviceId: "edge-c",
+        returnPath: "/",
+      }),
+    );
+    fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
+
+    expect(
+      openMenu("ホールカメラ").queryByRole("menuitem", {
+        name: "観測ページの接続を許可",
+      }),
+    ).toBeNull();
   });
 
-  it("カメラの行にバッジと紐づけ先を表示し、稼働状態と接続と観測ページリンクを出さない", () => {
+  it("カメラの行にバッジと紐づけ先を表示し、行には設定とメニューだけを出す", () => {
     renderList("idle");
 
     const camera = within(row("ESP32 カメラ") as HTMLElement);
@@ -235,30 +266,24 @@ describe("AliveEdgeList", () => {
     expect(camera.getByText("紐づけ先: 倉庫カメラ")).toBeTruthy();
     expect(camera.queryByText("オフライン")).toBeNull();
     expect(camera.queryByText(/最終応答/)).toBeNull();
-    expect(camera.queryByRole("button", { name: /に接続$/ })).toBeNull();
     expect(camera.queryByRole("link")).toBeNull();
     expect(
-      camera.getByRole("button", { name: "「ESP32 カメラ」を設定" }),
-    ).toBeTruthy();
+      camera.getAllByRole("button").map((button) => button.ariaLabel),
+    ).toEqual(["「ESP32 カメラ」を設定", "「ESP32 カメラ」の操作"]);
+
     expect(
-      camera.getByRole("button", {
-        name: "「ESP32 カメラ」のカメラ認可をやり直す",
-      }),
-    ).toBeTruthy();
-    expect(
-      camera.getByRole("button", { name: "「ESP32 カメラ」を一時停止" }),
-    ).toBeTruthy();
-    expect(
-      camera.getByRole("button", { name: "「ESP32 カメラ」の登録を解除" }),
-    ).toBeTruthy();
+      openMenu("ESP32 カメラ")
+        .getAllByRole("menuitem")
+        .map((item) => item.textContent),
+    ).toEqual(["カメラの認可をやり直す", "停止", "登録解除"]);
   });
 
-  it("カメラの認可をやり直すボタンで一時停止の解除を明示した初期設定ダイアログを開く", () => {
+  it("メニューのカメラの認可をやり直すで一時停止の解除を明示した初期設定ダイアログを開く", () => {
     renderList("idle");
 
     fireEvent.click(
-      screen.getByRole("button", {
-        name: "「ESP32 カメラ」のカメラ認可をやり直す",
+      openMenu("ESP32 カメラ").getByRole("menuitem", {
+        name: "カメラの認可をやり直す",
       }),
     );
 
@@ -268,12 +293,12 @@ describe("AliveEdgeList", () => {
     ).toBeTruthy();
   });
 
-  it("カメラを一時停止すると登録は解除せず一覧の更新を求める", async () => {
+  it("メニューからカメラを一時停止すると登録は解除せず一覧の更新を求める", async () => {
     const onUnregistered = vi.fn();
     renderList("idle", vi.fn(), { onUnregistered });
 
     fireEvent.click(
-      screen.getByRole("button", { name: "「ESP32 カメラ」を一時停止" }),
+      openMenu("ESP32 カメラ").getByRole("menuitem", { name: "停止" }),
     );
     const dialog = screen.getByRole("alertdialog");
     expect(dialog.textContent).toContain(
@@ -298,12 +323,12 @@ describe("AliveEdgeList", () => {
     expect(screen.getByText("ESP32 カメラの初期設定")).toBeTruthy();
   });
 
-  it("登録解除を確認すると端末の登録を解除し、一覧の更新を求める", async () => {
+  it("メニューから登録解除を確認すると端末の登録を解除し、一覧の更新を求める", async () => {
     const onUnregistered = vi.fn();
     renderList("idle", vi.fn(), { onUnregistered });
 
     fireEvent.click(
-      screen.getByRole("button", { name: "「倉庫カメラ」の登録を解除" }),
+      openMenu("倉庫カメラ").getByRole("menuitem", { name: "登録解除" }),
     );
     const dialog = screen.getByRole("alertdialog");
     expect(dialog.textContent).toContain("「倉庫カメラ」の登録を解除します。");
@@ -323,7 +348,7 @@ describe("AliveEdgeList", () => {
     renderList("idle", vi.fn(), { onUnregistered });
 
     fireEvent.click(
-      screen.getByRole("button", { name: "「倉庫カメラ」の登録を解除" }),
+      openMenu("倉庫カメラ").getByRole("menuitem", { name: "登録解除" }),
     );
     fireEvent.click(
       within(screen.getByRole("alertdialog")).getByRole("button", {

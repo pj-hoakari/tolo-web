@@ -1,5 +1,12 @@
+import { Ellipsis } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Link } from "@/components/ui/link";
 import { FlowStateNotes } from "@/features/flowState/FlowStateNotes";
 import type { FlowElementState } from "@/features/flowState/type";
@@ -33,6 +40,9 @@ export type AliveEdgeListProps = {
   connectionNotice?: CameraConnectionNotice | null;
 };
 
+const BADGE_CLASS =
+  "rounded-full border px-2 py-0.5 text-xs text-muted-foreground";
+
 export function AliveEdgeList({
   eventId,
   edges,
@@ -50,22 +60,17 @@ export function AliveEdgeList({
   connectionNotice,
 }: AliveEdgeListProps) {
   const loading = status === "loading";
-  const locale = useLocale();
   const t = useTranslations("Webrtc.aliveEdges");
-  const tStatus = useTranslations("Webrtc.connectionStatus");
   const tFlow = useTranslations("FlowState");
 
-  const formatLastSeen = (lastHeartbeatAt: Date | null): string =>
-    lastHeartbeatAt
-      ? lastHeartbeatAt.toLocaleTimeString(locale)
-      : t("unknownTime");
-
   const observationPageNames = new Map<string, string>();
-  const hasCameraWithPage = edges.some(
-    (edge) => edge.kind === "camera" && pageForCamera(edges, edge.edgeDeviceId),
-  );
+  const pagesWithCamera = new Set<string>();
   for (const edge of edges) {
-    if (edge.kind !== "observation_page") continue;
+    if (edge.kind === "camera") {
+      const page = pageForCamera(edges, edge.edgeDeviceId);
+      if (page) pagesWithCamera.add(page.edgeDeviceId);
+      continue;
+    }
     observationPageNames.set(edge.edgeDeviceId, edge.name || edge.edgeDeviceId);
   }
 
@@ -84,7 +89,7 @@ export function AliveEdgeList({
           {t("refresh")}
         </Button>
       </div>
-      {hasCameraWithPage && (
+      {pagesWithCamera.size > 0 && (
         <p className="text-sm text-muted-foreground">
           {t("cameraConnectionHint")}
         </p>
@@ -114,176 +119,232 @@ export function AliveEdgeList({
         </p>
       ) : (
         <ul className="divide-y rounded-md border">
-          {edges.map((edge) => {
-            const isCamera = edge.kind === "camera";
-            const isConnected = edge.edgeDeviceId === connectedEdgeId;
-            const isActive = isConnected && isActiveConnection(receiveStatus);
-
-            const showStatus =
-              !isCamera && isConnected && receiveStatus !== "idle";
-            const name = edge.name || edge.edgeDeviceId;
-            const linkedPageNames = isCamera
-              ? edge.cameraLinks
-                  .map((link) =>
-                    observationPageNames.get(link.observationPageEdgeDeviceId),
-                  )
-                  .filter((label): label is string => Boolean(label))
-              : [];
-            const owningPage = isCamera
-              ? pageForCamera(edges, edge.edgeDeviceId)
-              : undefined;
-            return (
-              <li
-                key={edge.edgeDeviceId}
-                className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
-              >
-                <div className="flex min-w-0 flex-col">
-                  <span className="flex items-center gap-2">
-                    {isCamera && (
-                      <span className="rounded-full border px-2 py-0.5 text-xs text-muted-foreground">
-                        {t("cameraBadge")}
-                      </span>
-                    )}
-                    <span className="font-medium break-all">{name}</span>
-                  </span>
-                  {isCamera ? (
-                    linkedPageNames.length > 0 ? (
-                      <span className="text-xs text-muted-foreground">
-                        {t("linkedPage", {
-                          name: linkedPageNames.join(", "),
-                        })}
-                      </span>
-                    ) : null
-                  ) : (
-                    <>
-                      {edge.observationPoints.length > 0 ? (
-                        <fieldset
-                          aria-label={t("observationPoints")}
-                          className="mt-1 flex flex-col gap-1 text-sm"
-                        >
-                          {edge.observationPoints.map((point) => (
-                            <div key={point.observationPointId}>
-                              {point.name}
-                              <FlowStateNotes
-                                state={flowStates?.get(
-                                  point.observationPointId,
-                                )}
-                                className="text-xs"
-                              />
-                            </div>
-                          ))}
-                        </fieldset>
-                      ) : null}
-                      <span className="text-xs text-muted-foreground">
-                        {t("lastSeen", {
-                          time: formatLastSeen(edge.lastHeartbeatAt),
-                        })}
-                      </span>
-                    </>
-                  )}
-                </div>
-                <div className="flex flex-wrap items-center gap-2 sm:justify-end">
-                  {!isCamera && !edge.online && (
-                    <span className="rounded-full border px-2 py-0.5 text-xs text-muted-foreground">
-                      {t("offline")}
-                    </span>
-                  )}
-                  {showStatus && (
-                    <span className="rounded-full border px-2 py-0.5 text-xs text-muted-foreground">
-                      {tStatus(receiveStatus)}
-                    </span>
-                  )}
-                  {!isCamera && !isActive && (
-                    <Button
-                      size="sm"
-                      onPress={() => onConnect(edge.edgeDeviceId)}
-                      isDisabled={!edge.online}
-                      aria-label={t("connectLabel", { name })}
-                    >
-                      {t("connect")}
-                    </Button>
-                  )}
-                  {isActive && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onPress={onDisconnect}
-                      aria-label={t("disconnectLabel", { name })}
-                    >
-                      {t("disconnect")}
-                    </Button>
-                  )}
-                  {showStatus && !isActive && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onPress={onDisconnect}
-                      aria-label={t("closeLabel", { name })}
-                    >
-                      {t("close")}
-                    </Button>
-                  )}
-                  {!isCamera && !edge.online && (
-                    <Link
-                      href={observationDevicePath(eventId, edge.edgeDeviceId)}
-                      variant="secondary"
-                      size="sm"
-                      aria-label={t("openHereLabel", { name })}
-                    >
-                      {t("openHere")}
-                    </Link>
-                  )}
-                  {isCamera && owningPage && (
-                    <Link
-                      href={cameraConnectionPath({
-                        eventId,
-                        pageEdgeDeviceId: owningPage.edgeDeviceId,
-                        returnPath: connectionReturnPath ?? "/",
-                      })}
-                      variant="outline"
-                      size="sm"
-                      aria-label={t("authorizeConnectionLabel", { name })}
-                    >
-                      {t("authorizeConnection")}
-                    </Link>
-                  )}
-                  {isCamera && (
-                    <>
-                      <CameraProvisioningDialog
-                        eventId={eventId}
-                        edgeDeviceId={edge.edgeDeviceId}
-                        edgeName={name}
-                        triggerLabel={t("provision")}
-                        triggerAriaLabel={t("provisionLabel", { name })}
-                      />
-                      <CameraProvisioningDialog
-                        eventId={eventId}
-                        edgeDeviceId={edge.edgeDeviceId}
-                        edgeName={name}
-                        triggerLabel={t("reapprove")}
-                        triggerAriaLabel={t("reapproveLabel", { name })}
-                        reapproval
-                      />
-                      <StopCameraDialog
-                        eventId={eventId}
-                        edgeDeviceId={edge.edgeDeviceId}
-                        name={name}
-                        onStopped={onUnregistered}
-                      />
-                    </>
-                  )}
-                  <UnregisterEdgeDeviceDialog
-                    eventId={eventId}
-                    edgeDeviceId={edge.edgeDeviceId}
-                    name={name}
-                    onUnregistered={onUnregistered}
-                  />
-                </div>
-              </li>
-            );
-          })}
+          {edges.map((edge) => (
+            <EdgeDeviceRow
+              key={edge.edgeDeviceId}
+              eventId={eventId}
+              edge={edge}
+              linkedPageNames={
+                edge.kind === "camera"
+                  ? edge.cameraLinks
+                      .map((link) =>
+                        observationPageNames.get(
+                          link.observationPageEdgeDeviceId,
+                        ),
+                      )
+                      .filter((label): label is string => Boolean(label))
+                  : []
+              }
+              hasCamera={pagesWithCamera.has(edge.edgeDeviceId)}
+              flowStates={flowStates}
+              isConnected={edge.edgeDeviceId === connectedEdgeId}
+              receiveStatus={receiveStatus}
+              onConnect={onConnect}
+              onDisconnect={onDisconnect}
+              onUnregistered={onUnregistered}
+              connectionReturnPath={connectionReturnPath}
+            />
+          ))}
         </ul>
       )}
     </div>
+  );
+}
+
+type RowDialog = "reapprove" | "stop" | "unregister";
+
+function EdgeDeviceRow({
+  eventId,
+  edge,
+  linkedPageNames,
+  hasCamera,
+  flowStates,
+  isConnected,
+  receiveStatus,
+  onConnect,
+  onDisconnect,
+  onUnregistered,
+  connectionReturnPath,
+}: {
+  eventId: string;
+  edge: EdgeDeviceItem;
+  linkedPageNames: string[];
+  hasCamera: boolean;
+  flowStates?: ReadonlyMap<string, FlowElementState>;
+  isConnected: boolean;
+  receiveStatus: ConnectionStatus;
+  onConnect: (edgeId: string) => void;
+  onDisconnect: () => void;
+  onUnregistered: () => void;
+  connectionReturnPath?: string;
+}) {
+  const locale = useLocale();
+  const t = useTranslations("Webrtc.aliveEdges");
+  const tStatus = useTranslations("Webrtc.connectionStatus");
+  const [dialog, setDialog] = useState<RowDialog | null>(null);
+
+  const isCamera = edge.kind === "camera";
+  const isActive = isConnected && isActiveConnection(receiveStatus);
+  const showStatus = !isCamera && isConnected && receiveStatus !== "idle";
+  const name = edge.name || edge.edgeDeviceId;
+  const actionsLabel = t("actionsLabel", { name });
+  const dialogProps = (kind: RowDialog) => ({
+    isOpen: dialog === kind,
+    onOpenChange: (open: boolean) => setDialog(open ? kind : null),
+  });
+
+  return (
+    <li className="flex items-start justify-between gap-3 px-4 py-3">
+      <div className="flex min-w-0 flex-col">
+        <span className="flex flex-wrap items-center gap-2">
+          {isCamera && <span className={BADGE_CLASS}>{t("cameraBadge")}</span>}
+          <span className="font-medium break-all">{name}</span>
+          {!isCamera && !edge.online && (
+            <span className={BADGE_CLASS}>{t("offline")}</span>
+          )}
+          {showStatus && (
+            <span className={BADGE_CLASS}>{tStatus(receiveStatus)}</span>
+          )}
+        </span>
+        {isCamera ? (
+          linkedPageNames.length > 0 ? (
+            <span className="text-xs text-muted-foreground">
+              {t("linkedPage", { name: linkedPageNames.join(", ") })}
+            </span>
+          ) : null
+        ) : (
+          <>
+            {edge.observationPoints.length > 0 ? (
+              <fieldset
+                aria-label={t("observationPoints")}
+                className="mt-1 flex flex-col gap-1 text-sm"
+              >
+                {edge.observationPoints.map((point) => (
+                  <div key={point.observationPointId}>
+                    {point.name}
+                    <FlowStateNotes
+                      state={flowStates?.get(point.observationPointId)}
+                      className="text-xs"
+                    />
+                  </div>
+                ))}
+              </fieldset>
+            ) : null}
+            <span className="text-xs text-muted-foreground">
+              {t("lastSeen", {
+                time: edge.lastHeartbeatAt
+                  ? edge.lastHeartbeatAt.toLocaleTimeString(locale)
+                  : t("unknownTime"),
+              })}
+            </span>
+          </>
+        )}
+      </div>
+      <div className="flex shrink-0 items-center gap-2">
+        {isCamera ? (
+          <CameraProvisioningDialog
+            eventId={eventId}
+            edgeDeviceId={edge.edgeDeviceId}
+            edgeName={name}
+            triggerLabel={t("provision")}
+            triggerAriaLabel={t("provisionLabel", { name })}
+          />
+        ) : isActive ? (
+          <Button
+            variant="outline"
+            size="sm"
+            onPress={onDisconnect}
+            aria-label={t("disconnectLabel", { name })}
+          >
+            {t("disconnect")}
+          </Button>
+        ) : edge.online ? (
+          <Button
+            size="sm"
+            onPress={() => onConnect(edge.edgeDeviceId)}
+            aria-label={t("connectLabel", { name })}
+          >
+            {t("connect")}
+          </Button>
+        ) : (
+          <Link
+            href={observationDevicePath(eventId, edge.edgeDeviceId)}
+            variant="secondary"
+            size="sm"
+            aria-label={t("openHereLabel", { name })}
+          >
+            {t("openHere")}
+          </Link>
+        )}
+        <DropdownMenuTrigger>
+          <Button variant="ghost" size="icon-sm" aria-label={actionsLabel}>
+            <Ellipsis aria-hidden className="size-4" />
+          </Button>
+          <DropdownMenu
+            placement="bottom end"
+            className="w-auto"
+            aria-label={actionsLabel}
+          >
+            {showStatus && !isActive && (
+              <DropdownMenuItem onAction={onDisconnect}>
+                {t("close")}
+              </DropdownMenuItem>
+            )}
+            {hasCamera && (
+              <DropdownMenuItem
+                href={cameraConnectionPath({
+                  eventId,
+                  pageEdgeDeviceId: edge.edgeDeviceId,
+                  returnPath: connectionReturnPath ?? "/",
+                })}
+              >
+                {t("authorizeConnection")}
+              </DropdownMenuItem>
+            )}
+            {isCamera && (
+              <DropdownMenuItem onAction={() => setDialog("reapprove")}>
+                {t("reapprove")}
+              </DropdownMenuItem>
+            )}
+            {isCamera && (
+              <DropdownMenuItem onAction={() => setDialog("stop")}>
+                {t("stop")}
+              </DropdownMenuItem>
+            )}
+            <DropdownMenuItem
+              variant="destructive"
+              onAction={() => setDialog("unregister")}
+            >
+              {t("unregister")}
+            </DropdownMenuItem>
+          </DropdownMenu>
+        </DropdownMenuTrigger>
+      </div>
+      {isCamera && (
+        <>
+          <CameraProvisioningDialog
+            eventId={eventId}
+            edgeDeviceId={edge.edgeDeviceId}
+            edgeName={name}
+            reapproval
+            {...dialogProps("reapprove")}
+          />
+          <StopCameraDialog
+            eventId={eventId}
+            edgeDeviceId={edge.edgeDeviceId}
+            name={name}
+            onStopped={onUnregistered}
+            {...dialogProps("stop")}
+          />
+        </>
+      )}
+      <UnregisterEdgeDeviceDialog
+        eventId={eventId}
+        edgeDeviceId={edge.edgeDeviceId}
+        name={name}
+        onUnregistered={onUnregistered}
+        {...dialogProps("unregister")}
+      />
+    </li>
   );
 }
