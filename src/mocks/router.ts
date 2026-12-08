@@ -110,6 +110,7 @@ export type MockRouterOverrides = {
   registerTenantError?: CommonORPCErrorCode;
   listEventsError?: boolean;
   events?: TenantEvent[];
+  unassignedEventIds?: string[];
   createEventError?: CommonORPCErrorCode;
   archiveEventError?: CommonORPCErrorCode;
   restoreEventError?: CommonORPCErrorCode;
@@ -195,6 +196,7 @@ export function createMockRouter(overrides: MockRouterOverrides = {}) {
     overrides.events ?? [...DEFAULT_MOCK_EVENTS],
   );
   let nextEventNumber = events.length + 1;
+  const unassignedEventIds = new Set(overrides.unassignedEventIds);
   let savedGuideMap: SavedGuideMap = overrides.savedGuideMap
     ? structuredClone(overrides.savedGuideMap)
     : sampleSavedGuideMap();
@@ -543,9 +545,13 @@ export function createMockRouter(overrides: MockRouterOverrides = {}) {
             throw new ORPCError("INTERNAL_SERVER_ERROR");
           }
           return {
-            events: input.includeArchived
-              ? [...events]
-              : events.filter((e) => e.status !== "archived"),
+            events: (input.includeArchived
+              ? events
+              : events.filter((e) => e.status !== "archived")
+            ).map((e) => ({
+              ...e,
+              assigned: !unassignedEventIds.has(e.eventId),
+            })),
           };
         }),
       createEvent: os
@@ -685,6 +691,18 @@ export function createMockRouter(overrides: MockRouterOverrides = {}) {
             { eventId: input.eventId, role: input.role },
           ];
           return structuredClone(member);
+        }),
+      assignSelfToEvent: os
+        .input(z.object({ eventId: z.string().min(1) }))
+        .handler(async ({ input }): Promise<void> => {
+          const event = events.find((e) => e.eventId === input.eventId);
+          if (!event) throw new ORPCError("NOT_FOUND");
+          if (event.status === "archived") {
+            throw new ORPCError("PRECONDITION_FAILED", {
+              message: "event is archived",
+            });
+          }
+          unassignedEventIds.delete(input.eventId);
         }),
       revokeEventRole: os
         .input(

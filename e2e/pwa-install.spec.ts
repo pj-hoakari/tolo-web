@@ -174,15 +174,17 @@ for (const [locale, messages] of [
 test("navigation uses the current page's installation guide and appinstalled hides the install action", async ({
   page,
 }) => {
-  await page.goto("/event/test/management");
+  await page.goto("/event/0000000000000002/management");
   await expect(installButton(page)).toBeVisible();
   await emitNativePrompt(page, "accepted");
+  await page.getByRole("link", { name: "イベント設定・ルート図" }).click();
+  await expect(page).toHaveURL("/event/0000000000000002/management/settings");
+  await expect(installButton(page)).toHaveCount(0);
   await page.getByRole("link", { name: "グラフを編集" }).click();
-  await expect(page).toHaveURL("/event/test/management/graph/edit");
+  await expect(page).toHaveURL("/event/0000000000000002/management/graph/edit");
   await expect(installButton(page)).toHaveCount(0);
-  await page.getByRole("button", { name: "テナント管理へ戻る" }).click();
-  await expect(page).toHaveURL("/event/test/management/tenant");
-  await expect(installButton(page)).toHaveCount(0);
+  await page.getByRole("button", { name: "イベント管理へ戻る" }).click();
+  await expect(page).toHaveURL("/event/0000000000000002/management");
   await page.getByRole("button", { name: "イベント一覧に戻る" }).click();
   await expect(page).toHaveURL("/management");
   await installButton(page).click();
@@ -277,7 +279,7 @@ test.describe("online standalone app", () => {
   test("management API data and graph editing work through client navigation", async ({
     page,
   }) => {
-    await page.goto("/event/test/management");
+    await page.goto("/event/test/management/settings");
     await expect(
       page.getByRole("heading", {
         level: 2,
@@ -311,8 +313,8 @@ test.describe("online standalone app", () => {
       .getByRole("textbox", { name: "ラベル（日本語）" })
       .fill("PWA ブース");
     await expect(booth).toContainText("PWA ブース");
-    await page.getByRole("button", { name: "テナント管理へ戻る" }).click();
-    await expect(page).toHaveURL("/event/test/management/tenant");
+    await page.getByRole("button", { name: "イベント管理へ戻る" }).click();
+    await expect(page).toHaveURL("/event/test/management");
   });
 
   test("observation page can be unlocked, configured, and locked again", async ({

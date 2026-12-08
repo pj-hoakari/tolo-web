@@ -4,14 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { listStorageKey, readListPosition } from "../events/eventListState";
-import {
-  eventListPath,
-  eventTenantManagementPath,
-  managementHomePath,
-  tenantDevicesPath,
-  tenantManagementPath,
-  tenantMembersPath,
-} from "../routes";
+import { eventListPath, managementPath } from "../routes";
 
 function restoreEventList(tenantId: string) {
   try {
@@ -32,36 +25,32 @@ function restoreEventList(tenantId: string) {
 export function ManagementBackButton({
   listLabel,
   tenantLabel,
+  eventLabel,
   tenantId,
   staff,
 }: {
   listLabel: string;
   tenantLabel: string;
+  eventLabel: string;
   tenantId: string;
   staff: boolean;
 }) {
   const router = useRouter();
   const pathname = usePathname();
   const { eventId } = useParams<{ eventId?: string }>();
-  if (!staff || pathname === eventListPath || pathname === managementHomePath)
-    return null;
+  if (!staff || pathname === eventListPath) return null;
 
   const dashboard = eventId
-    ? eventTenantManagementPath(encodeURIComponent(eventId))
+    ? managementPath(encodeURIComponent(eventId))
     : undefined;
-  let parent = eventListPath;
-  if (dashboard && pathname !== dashboard) {
-    parent = dashboard;
-  } else if (
-    !dashboard &&
-    (pathname === tenantMembersPath || pathname === tenantDevicesPath)
-  ) {
-    parent = tenantManagementPath;
-  }
+  const parent =
+    dashboard && pathname !== dashboard ? dashboard : eventListPath;
+  let label = eventLabel;
+  if (parent === eventListPath) label = dashboard ? listLabel : tenantLabel;
 
   return (
     <Button
-      aria-label={parent === eventListPath ? listLabel : tenantLabel}
+      aria-label={label}
       variant="ghost"
       size="icon"
       className="size-11 shrink-0"

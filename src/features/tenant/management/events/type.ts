@@ -24,6 +24,7 @@ export interface TenantEvent {
   eventId: string;
   name: string;
   status: EventStatus;
+  assigned?: boolean;
 }
 
 export const ARCHIVABLE_STATUSES: ReadonlySet<EventStatus> = new Set([

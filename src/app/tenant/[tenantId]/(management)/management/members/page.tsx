@@ -28,7 +28,6 @@ export default async function TenantMemberManagement({
       <div className="px-4 sm:px-6">
         <ManagementBreadcrumb
           label={tTenant("overview.breadcrumb")}
-          workspace={tTenant("overview.workspace")}
           tenantTitle={tTenant("overview.title")}
           current={title}
         />

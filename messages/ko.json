@@ -67,18 +67,15 @@
       "unavailable": "이 이벤트를 표시할 수 없습니다.",
       "settings": "이벤트 설정 및 경로 지도",
       "staff": "이벤트 스태프 관리",
-      "guest": "게스트 페이지 열기"
+      "guest": "게스트 페이지 열기",
+      "title": "이벤트 관리",
+      "backToEvent": "이벤트 관리로 돌아가기"
     },
     "overview": {
-      "eventsLink": "이벤트 페이지",
       "devicesLink": "기기 관리",
       "chooseDeviceEvent": "이벤트 선택",
-      "workspace": "관리 화면",
       "title": "테넌트 관리",
-      "breadcrumb": "이동 경로",
-      "subdomain": "하위 도메인",
-      "tenantId": "테넌트 ID",
-      "functions": "관리 기능"
+      "breadcrumb": "이동 경로"
     },
     "title": "{tenantId} 이벤트 관리",
     "membersLink": "멤버 관리",
@@ -163,11 +160,17 @@
       },
       "draftReason": "초안은 생성 시의 상태입니다. 다른 상태에서 초안으로 돌아갈 수 없습니다."
     },
-    "pageTitle": "이벤트 관리",
     "workspace": {
       "brand": "Tolo",
       "allEvents": "모든 이벤트",
-      "navigation": "이벤트 보기"
+      "navigation": "이벤트 보기",
+      "tenantSection": "테넌트"
+    },
+    "assignSelf": {
+      "button": "나를 할당",
+      "label": "\"{name}\"에 나를 할당",
+      "unavailable": "이 이벤트에는 할당할 수 없습니다. 이벤트가 보관되었을 수 있습니다.",
+      "failed": "나를 할당하지 못했습니다."
     }
   },
   "Graph": {
@@ -945,7 +948,7 @@
     "eventRoles": {
       "button": "이벤트 역할",
       "title": "{name}의 이벤트 역할",
-      "description": "이 멤버는 이벤트 역할을 할당한 이벤트의 페이지만 사용할 수 있습니다. 할당하는 이벤트 역할은 이 멤버의 테넌트 역할과 같은 {role}입니다.",
+      "description": "이 멤버는 할당된 이벤트의 페이지만 사용할 수 있습니다.",
       "empty": "할당한 이벤트가 없습니다.",
       "assigned": "할당한 이벤트",
       "revoke": "해제",
@@ -957,6 +960,22 @@
       "notFound": "이벤트 또는 멤버를 찾지 못했습니다. 목록을 다시 불러오세요.",
       "grantFailed": "이벤트 역할을 할당하지 못했습니다.",
       "revokeFailed": "이벤트 역할을 해제하지 못했습니다."
+    },
+    "eventStaff": {
+      "heading": "할당된 스태프",
+      "empty": "이 이벤트에 할당된 스태프가 없습니다.",
+      "remove": "해제",
+      "add": {
+        "heading": "스태프 추가",
+        "label": "추가할 멤버",
+        "choose": "멤버 선택",
+        "submit": "추가"
+      },
+      "removeSelf": {
+        "title": "이 이벤트에서 나를 해제",
+        "description": "해제하면 이 이벤트의 관리 화면을 열 수 없습니다. 다시 열려면 이벤트 목록에서 나를 다시 할당합니다.",
+        "confirm": "해제"
+      }
     }
   },
   "Invitation": {

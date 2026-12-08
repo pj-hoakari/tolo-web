@@ -1,22 +1,15 @@
 "use client";
 
 import { useParams, usePathname } from "next/navigation";
-import { eventListPath, managementHomePath } from "../routes";
+import { eventListPath } from "../routes";
 
-export function ManagementHomeTitle({
-  eventTitle,
-  workspaceTitle,
-}: {
-  eventTitle: string;
-  workspaceTitle: string;
-}) {
+export function ManagementHomeTitle({ title }: { title: string }) {
   const pathname = usePathname();
   const { eventId } = useParams<{ eventId?: string }>();
-  if (pathname === managementHomePath || eventId) return null;
-  const onEventList = pathname === eventListPath;
+  if (eventId) return null;
 
-  if (!onEventList) {
-    return <span className="text-lg font-semibold">{workspaceTitle}</span>;
+  if (pathname !== eventListPath) {
+    return <span className="text-lg font-semibold">{title}</span>;
   }
 
   return (
@@ -24,7 +17,7 @@ export function ManagementHomeTitle({
       aria-current="page"
       className="min-w-0 text-lg font-semibold tracking-tight wrap-anywhere"
     >
-      {eventTitle}
+      {title}
     </h1>
   );
 }

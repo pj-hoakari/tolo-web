@@ -67,18 +67,15 @@
       "unavailable": "無法顯示此活動。",
       "settings": "活動設定和路線圖",
       "staff": "活動人員管理",
-      "guest": "開啟訪客頁面"
+      "guest": "開啟訪客頁面",
+      "title": "活動管理",
+      "backToEvent": "返回活動管理"
     },
     "overview": {
-      "eventsLink": "活動頁面",
       "devicesLink": "裝置管理",
       "chooseDeviceEvent": "選擇活動",
-      "workspace": "管理後台",
       "title": "租戶管理",
-      "breadcrumb": "麵包屑導覽",
-      "subdomain": "子網域",
-      "tenantId": "租戶 ID",
-      "functions": "管理功能"
+      "breadcrumb": "麵包屑導覽"
     },
     "title": "{tenantId} 活動管理",
     "membersLink": "成員管理",
@@ -163,11 +160,17 @@
       },
       "draftReason": "草稿是建立時的狀態。活動無法從其他狀態恢復為草稿。"
     },
-    "pageTitle": "活動管理",
     "workspace": {
       "brand": "Tolo",
       "allEvents": "所有活動",
-      "navigation": "活動檢視"
+      "navigation": "活動檢視",
+      "tenantSection": "租戶"
+    },
+    "assignSelf": {
+      "button": "指派給自己",
+      "label": "將自己指派到「{name}」",
+      "unavailable": "無法將你指派到此活動。活動可能已封存。",
+      "failed": "無法將你指派到此活動。"
     }
   },
   "Graph": {
@@ -945,7 +948,7 @@
     "eventRoles": {
       "button": "活動角色",
       "title": "{name} 的活動角色",
-      "description": "此成員只能使用已分配活動角色的活動頁面。分配的活動角色與此成員的租戶角色相同，為{role}。",
+      "description": "此成員只能使用已指派活動的頁面。",
       "empty": "尚未分配任何活動。",
       "assigned": "已分配的活動",
       "revoke": "取消分配",
@@ -957,6 +960,22 @@
       "notFound": "找不到活動或成員。請重新載入列表。",
       "grantFailed": "無法分配活動角色。",
       "revokeFailed": "無法取消分配活動角色。"
+    },
+    "eventStaff": {
+      "heading": "已指派的人員",
+      "empty": "此活動沒有已指派的人員。",
+      "remove": "取消指派",
+      "add": {
+        "heading": "新增人員",
+        "label": "要新增的成員",
+        "choose": "選擇成員",
+        "submit": "新增"
+      },
+      "removeSelf": {
+        "title": "將自己從此活動取消指派",
+        "description": "取消後，你將無法開啟此活動的管理頁面。若要再次開啟，請在活動清單中重新指派給自己。",
+        "confirm": "取消指派"
+      }
     }
   },
   "Invitation": {

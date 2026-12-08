@@ -1,41 +1,11 @@
-import { notFound } from "next/navigation";
-import { getTranslations } from "next-intl/server";
-import { ManagementMain } from "@/features/tenant/management/components/ManagementShell";
-import { EventWorkspace } from "@/features/tenant/management/events/EventWorkspace";
-import {
-  readStaffEventNavigationAccess,
-  readTenantMemberAccess,
-} from "@/features/tenant/management/headerAccess";
-import { eventTenantManagementPath } from "@/features/tenant/management/routes";
-import { getStaffPwaMetadata } from "@/lib/pwa/staff-manifest";
-import { requireStaff } from "@/server/auth";
+import { permanentRedirect } from "next/navigation";
+import { managementPath } from "@/features/tenant/management/routes";
 
-export const generateMetadata = () => getStaffPwaMetadata();
-
-export default async function EventTenantManagement({
+export default async function LegacyEventManagement({
   params,
 }: {
-  params: Promise<{ tenantId: string; eventId: string }>;
+  params: Promise<{ eventId: string }>;
 }) {
-  const { tenantId, eventId } = await params;
-  await requireStaff(eventTenantManagementPath(encodeURIComponent(eventId)));
-  const access = await readStaffEventNavigationAccess(eventId);
-  if (!access.canViewObservationDevices) notFound();
-
-  const [t, members] = await Promise.all([
-    getTranslations("TenantManagement"),
-    readTenantMemberAccess(),
-  ]);
-  return (
-    <ManagementMain className="mx-auto w-full max-w-5xl px-4 py-5 sm:px-6">
-      <h1 className="text-2xl font-bold">{t("overview.title")}</h1>
-      <EventWorkspace
-        key={eventId}
-        tenantId={tenantId}
-        eventId={eventId}
-        canEdit={access.canEditGuideMap}
-        canReadMembers={members.canRead}
-      />
-    </ManagementMain>
-  );
+  const { eventId } = await params;
+  permanentRedirect(managementPath(encodeURIComponent(eventId)));
 }

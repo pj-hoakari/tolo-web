@@ -21,7 +21,6 @@ export default async function TenantDevices({
     <ManagementMain className="mx-auto w-full max-w-3xl px-4 py-5 sm:px-6">
       <ManagementBreadcrumb
         label={t("overview.breadcrumb")}
-        workspace={t("overview.workspace")}
         tenantTitle={t("overview.title")}
         current={title}
       />

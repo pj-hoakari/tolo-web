@@ -68,7 +68,7 @@ test("招待を受けて参加すると、同じテナントのホストの管�
   await expect(
     page.getByRole("heading", {
       level: 1,
-      name: "イベント管理",
+      name: "テナント管理",
     }),
   ).toBeVisible();
 });

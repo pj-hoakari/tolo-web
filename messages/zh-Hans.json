@@ -67,18 +67,15 @@
       "unavailable": "无法显示此活动。",
       "settings": "活动设置和路线图",
       "staff": "活动人员管理",
-      "guest": "打开访客页面"
+      "guest": "打开访客页面",
+      "title": "活动管理",
+      "backToEvent": "返回活动管理"
     },
     "overview": {
-      "eventsLink": "活动页面",
       "devicesLink": "设备管理",
       "chooseDeviceEvent": "选择活动",
-      "workspace": "管理后台",
       "title": "租户管理",
-      "breadcrumb": "面包屑导航",
-      "subdomain": "子域名",
-      "tenantId": "租户 ID",
-      "functions": "管理功能"
+      "breadcrumb": "面包屑导航"
     },
     "title": "{tenantId} 活动管理",
     "membersLink": "成员管理",
@@ -163,11 +160,17 @@
       },
       "draftReason": "草稿是创建时的状态。活动无法从其他状态恢复为草稿。"
     },
-    "pageTitle": "活动管理",
     "workspace": {
       "brand": "Tolo",
       "allEvents": "所有活动",
-      "navigation": "活动视图"
+      "navigation": "活动视图",
+      "tenantSection": "租户"
+    },
+    "assignSelf": {
+      "button": "分配给自己",
+      "label": "将自己分配到“{name}”",
+      "unavailable": "无法将你分配到此活动。活动可能已归档。",
+      "failed": "无法将你分配到此活动。"
     }
   },
   "Graph": {
@@ -945,7 +948,7 @@
     "eventRoles": {
       "button": "活动角色",
       "title": "{name} 的活动角色",
-      "description": "此成员只能使用已分配活动角色的活动页面。分配的活动角色与此成员的租户角色相同，为{role}。",
+      "description": "此成员只能使用已分配活动的页面。",
       "empty": "尚未分配任何活动。",
       "assigned": "已分配的活动",
       "revoke": "取消分配",
@@ -957,6 +960,22 @@
       "notFound": "未找到活动或成员。请重新加载列表。",
       "grantFailed": "无法分配活动角色。",
       "revokeFailed": "无法取消分配活动角色。"
+    },
+    "eventStaff": {
+      "heading": "已分配的人员",
+      "empty": "此活动没有已分配的人员。",
+      "remove": "取消分配",
+      "add": {
+        "heading": "添加人员",
+        "label": "要添加的成员",
+        "choose": "选择成员",
+        "submit": "添加"
+      },
+      "removeSelf": {
+        "title": "将自己从此活动中取消分配",
+        "description": "取消后，你将无法打开此活动的管理页面。要再次打开，请在活动列表中重新分配给自己。",
+        "confirm": "取消分配"
+      }
     }
   },
   "Invitation": {

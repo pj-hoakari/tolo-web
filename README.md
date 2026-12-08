@@ -291,7 +291,7 @@ GATEWAY_URL=http://127.0.0.1:8080 NEXT_PUBLIC_API_MOCKING=disabled TENANT_SUBDOM
 
 ## テナントのメンバー管理ページ
 
-イベント一覧 `/management` の「管理」から、選択したイベントのテナント管理 `/event/[eventId]/management/tenant` を開きます。イベント別のスタッフ管理は `/event/[eventId]/management/members` で、そのイベントのロールを扱います。テナント全体の招待やロールは既存の `/management/members` で管理します。URL を直接開く場合も `tenant.read` が必要です。`web` は `tenant_access` トークンを Service Gateway へ送り、Service Gateway は呼び出しを Tenant Management の RelationAdminService へ転送します。招待の作成・一覧・取り消し、テナントロールの変更、メンバーの削除は `tenant.write` を求めます。上の手順の `TENANT_ACCESS_TOKEN` はこの 2 つの scope を持ちます。
+テナント管理 `/management` の左のパネル（狭い画面では一覧の上）にある「メンバー管理」から、`/management/members` を開きます。テナント全体の招待とロールは、このページで管理します。イベント一覧の「管理」からはイベント管理 `/event/[eventId]/management` を開き、そこからイベントスタッフ管理 `/event/[eventId]/management/members` へ進みます。イベントスタッフ管理では、そのイベントにメンバーを割り当てたり、割り当てを外したりします。どちらのページも、URL を直接開く場合を含めて `tenant.read` が必要です。オーナーには自分を割り当てていないイベントも一覧に出ます。そのイベントの行には「管理」の代わりに「自分を割り当てる」が出て、押すと自分を割り当ててからイベント管理を開きます。`web` は `tenant_access` トークンを Service Gateway へ送り、Service Gateway は呼び出しを Tenant Management の RelationAdminService へ転送します。招待の作成・一覧・取り消し、テナントロールの変更、メンバーの削除は `tenant.write` を求めます。上の手順の `TENANT_ACCESS_TOKEN` はこの 2 つの scope を持ちます。
 
 招待を作るときは、招待する人の表示名を決めます。招待で付けるテナントロールはスタッフだけです。オーナーを加えるときは、スタッフとして参加した人をメンバーの一覧からオーナーにします。画面はオーナーにする前に電話や対面など別の経路で本人に確かめるよう促し、その手がかりとして参加日時を出します。最後のオーナーをスタッフにする操作と削除する操作は Tenant Management が拒否し、画面はオーナーが 1 人以上必要であることを表示します。
 

@@ -17,7 +17,6 @@ export async function ManagementHeader({
     getTranslations("TenantManagement"),
     getTranslations("Management"),
   ]);
-  const title = t("pageTitle");
   return (
     <ManagementBanner className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-4 border-b border-border bg-background px-4 py-4 sm:px-6">
       <div className="flex min-w-0 flex-1 basis-48 flex-col items-start gap-2">
@@ -25,13 +24,11 @@ export async function ManagementHeader({
           <ManagementBackButton
             listLabel={t("list.backToList")}
             tenantLabel={t("eventWorkspace.backToTenant")}
+            eventLabel={t("eventWorkspace.backToEvent")}
             tenantId={tenantId}
             staff={staff}
           />
-          <ManagementHomeTitle
-            eventTitle={title}
-            workspaceTitle={t("overview.workspace")}
-          />
+          <ManagementHomeTitle title={t("overview.title")} />
         </div>
         <p className="text-xs wrap-anywhere text-muted-foreground lg:hidden">
           {tManagement("tenantId", { id: tenantId })}

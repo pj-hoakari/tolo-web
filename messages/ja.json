@@ -67,18 +67,15 @@
       "unavailable": "対象イベントを表示できません。",
       "settings": "イベント設定・ルート図",
       "staff": "イベントスタッフ管理",
-      "guest": "ゲストページを開く"
+      "guest": "ゲストページを開く",
+      "title": "イベント管理",
+      "backToEvent": "イベント管理へ戻る"
     },
     "overview": {
-      "eventsLink": "イベントページ",
       "devicesLink": "デバイス管理",
       "chooseDeviceEvent": "対象イベントを選択",
-      "workspace": "管理画面",
       "title": "テナント管理",
-      "breadcrumb": "パンくずリスト",
-      "subdomain": "サブドメイン",
-      "tenantId": "テナントID",
-      "functions": "管理機能"
+      "breadcrumb": "パンくずリスト"
     },
     "title": "{tenantId} イベント管理",
     "membersLink": "メンバー管理",
@@ -163,11 +160,17 @@
       },
       "draftReason": "下書きは作成時の状態です。他の状態から下書きには戻せません。"
     },
-    "pageTitle": "イベント管理",
     "workspace": {
       "brand": "Tolo",
       "allEvents": "すべてのイベント",
-      "navigation": "イベントの表示切り替え"
+      "navigation": "イベントの表示切り替え",
+      "tenantSection": "テナント"
+    },
+    "assignSelf": {
+      "button": "自分を割り当てる",
+      "label": "「{name}」に自分を割り当てる",
+      "unavailable": "このイベントには割り当てられません。イベントがアーカイブされた可能性があります。",
+      "failed": "自分を割り当てられませんでした。"
     }
   },
   "Graph": {
@@ -945,7 +948,7 @@
     "eventRoles": {
       "button": "イベントロール",
       "title": "{name} のイベントロール",
-      "description": "このメンバーがイベントのページを使えるのは、イベントロールを割り当てたイベントだけです。割り当てるイベントロールは、このメンバーのテナントロールと同じ{role}です。",
+      "description": "このメンバーがイベントのページを使えるのは、割り当てたイベントだけです。",
       "empty": "割り当てたイベントはありません。",
       "assigned": "割り当てたイベント",
       "revoke": "外す",
@@ -957,6 +960,22 @@
       "notFound": "イベントまたはメンバーが見つかりませんでした。一覧を再読み込みしてください。",
       "grantFailed": "イベントロールを割り当てられませんでした。",
       "revokeFailed": "イベントロールを外せませんでした。"
+    },
+    "eventStaff": {
+      "heading": "割り当てたスタッフ",
+      "empty": "このイベントに割り当てたスタッフはいません。",
+      "remove": "外す",
+      "add": {
+        "heading": "スタッフを追加",
+        "label": "追加するメンバー",
+        "choose": "メンバーを選ぶ",
+        "submit": "追加"
+      },
+      "removeSelf": {
+        "title": "自分をこのイベントから外す",
+        "description": "外すと、このイベントの管理画面を開けなくなります。開くには、イベント一覧から自分を割り当て直します。",
+        "confirm": "外す"
+      }
     }
   },
   "Invitation": {

@@ -12,7 +12,7 @@ for (const { name, viewport, locale, labels } of [
     locale: "ja-JP",
     labels: {
       edit: "案内マップを編集",
-      back: "テナント管理へ戻る",
+      back: "イベント管理へ戻る",
       code: "解除コード",
       confirmation: "解除コード（確認）",
       unlock: "設定して解除",
@@ -24,7 +24,7 @@ for (const { name, viewport, locale, labels } of [
     locale: "en-US",
     labels: {
       edit: "Edit guide map",
-      back: "Back to tenant management",
+      back: "Back to event management",
       code: "Unlock code",
       confirmation: "Unlock code (confirmation)",
       unlock: "Set and unlock",
@@ -43,7 +43,7 @@ for (const { name, viewport, locale, labels } of [
       page,
     }) => {
       const event = "/event/0000000000000002/management";
-      await page.goto(`${event}/tenant`);
+      await page.goto(event);
       const editLink = page.getByRole("link", { name: labels.edit });
       await expect(editLink).toBeInViewport({ ratio: 1 });
       await editLink.click();
@@ -52,7 +52,7 @@ for (const { name, viewport, locale, labels } of [
       await page
         .getByRole("button", { name: labels.back, exact: true })
         .click();
-      await expect(page).toHaveURL(`${event}/tenant`);
+      await expect(page).toHaveURL(event);
     });
 
     test("returns from device observation to the same event workspace", async ({
@@ -70,12 +70,12 @@ for (const { name, viewport, locale, labels } of [
       const back = page.getByRole("button", { name: labels.back, exact: true });
       await expect(back).toBeInViewport({ ratio: 1 });
       await back.click();
-      await expect(page).toHaveURL(`${management}/tenant`);
+      await expect(page).toHaveURL(management);
     });
   });
 }
 
-test("イベント一覧の管理からイベント別のテナント管理へ進み、左矢印で一覧へ戻る", async ({
+test("イベント一覧の管理からイベント管理へ進み、左矢印で一覧へ戻る", async ({
   page,
 }) => {
   await page.goto("/management");
@@ -90,7 +90,7 @@ test("イベント一覧の管理からイベント別のテナント管理へ�
       .getByRole("listitem")
       .filter({ has: page.getByRole("link", { name, exact: true }) });
     await event.getByRole("link", { name: "管理", exact: true }).click();
-    await expect(page).toHaveURL(`/event/${id}/management/tenant`);
+    await expect(page).toHaveURL(`/event/${id}/management`);
     await page.reload();
     await expect(
       page.getByRole("heading", { name, exact: true }),
@@ -103,11 +103,11 @@ test("イベント一覧の管理からイベント別のテナント管理へ�
   }
 });
 
-test("テナント管理から現在のイベントの機能を開ける", async ({ page }) => {
+test("イベント管理から現在のイベントの機能を開ける", async ({ page }) => {
   const event = "/event/0000000000000002";
-  await page.goto(`${event}/management/tenant`);
+  await page.goto(`${event}/management`);
   const destinations = [
-    ["イベント設定・ルート図", `${event}/management`],
+    ["イベント設定・ルート図", `${event}/management/settings`],
     ["案内マップを編集", `${event}/management/guide-map/edit`],
     ["観測デバイス管理", `${event}/observation`],
     ["イベントスタッフ管理", `${event}/management/members`],
@@ -126,7 +126,7 @@ test("テナント管理から現在のイベントの機能を開ける", async
     page.getByRole("link", { name: "ルート図を編集", exact: true }),
   ).toHaveCount(0);
   await page.getByRole("link", { name: "イベント設定・ルート図" }).click();
-  await expect(page).toHaveURL(`${event}/management`);
+  await expect(page).toHaveURL(`${event}/management/settings`);
   await expect(page.locator("[data-management-shell]")).toHaveCount(1);
   await expect(page.locator("[data-management-event-sidebar]")).toHaveCount(0);
   await expect(
@@ -135,34 +135,32 @@ test("テナント管理から現在のイベントの機能を開ける", async
   await expect(
     page
       .getByRole("banner")
-      .getByRole("button", { name: "テナント管理へ戻る" }),
+      .getByRole("button", { name: "イベント管理へ戻る" }),
   ).toBeVisible();
   await page.getByRole("link", { name: "グラフを編集" }).click();
   await expect(page).toHaveURL(`${event}/management/graph/edit`);
-  await page.getByRole("button", { name: "テナント管理へ戻る" }).click();
-  await expect(page).toHaveURL(`${event}/management/tenant`);
+  await page.getByRole("button", { name: "イベント管理へ戻る" }).click();
+  await expect(page).toHaveURL(`${event}/management`);
 
   await page.getByRole("link", { name: "イベントスタッフ管理" }).click();
   await expect(
-    page.getByRole("list", { name: "メンバー", exact: true }),
-  ).toBeVisible();
-  await expect(page.getByText("イベント: Event A")).toHaveCount(0);
-  await expect(page.getByText("イベント: Event B")).toBeVisible();
-  await page.getByRole("button", { name: "テナント管理へ戻る" }).click();
-  await expect(page).toHaveURL(`${event}/management/tenant`);
+    page.getByRole("list", { name: "割り当てたスタッフ", exact: true }),
+  ).toHaveText("山田 太郎外す");
+  await page.getByRole("button", { name: "イベント管理へ戻る" }).click();
+  await expect(page).toHaveURL(`${event}/management`);
 });
 
-test("直接アクセスでも同じイベントのテナント管理へ戻る", async ({ page }) => {
+test("直接アクセスでも同じイベントのイベント管理へ戻る", async ({ page }) => {
   const event = "/event/0000000000000002";
-  await page.goto(`${event}/management`);
-  await page.getByRole("button", { name: "テナント管理へ戻る" }).click();
-  await expect(page).toHaveURL(`${event}/management/tenant`);
+  await page.goto(`${event}/management/settings`);
+  await page.getByRole("button", { name: "イベント管理へ戻る" }).click();
+  await expect(page).toHaveURL(`${event}/management`);
   await expect(
     page.getByRole("heading", { name: "Event B", exact: true }),
   ).toBeVisible();
   await page.goto(`${event}/observation`);
-  await page.getByRole("button", { name: "テナント管理へ戻る" }).click();
-  await expect(page).toHaveURL(`${event}/management/tenant`);
+  await page.getByRole("button", { name: "イベント管理へ戻る" }).click();
+  await expect(page).toHaveURL(`${event}/management`);
   await expect(
     page.getByRole("heading", { name: "Event B", exact: true }),
   ).toBeVisible();
@@ -180,8 +178,8 @@ test("外部サイトと別テナントの履歴を使わず指定の画面に�
     await page.route(url, (route) => route.fulfill({ body: "Previous site" }));
     await page.goto(url);
     await page.goto("/event/0000000000000001/management/graph/edit");
-    await page.getByRole("button", { name: "テナント管理へ戻る" }).click();
-    await expect(page).toHaveURL("/event/0000000000000001/management/tenant");
+    await page.getByRole("button", { name: "イベント管理へ戻る" }).click();
+    await expect(page).toHaveURL("/event/0000000000000001/management");
     await page.getByRole("button", { name: "イベント一覧に戻る" }).click();
     await expect(page).toHaveURL("/management");
   }
@@ -194,14 +192,27 @@ test("最上位のイベント一覧には戻るボタンが表示されない",
   ).toHaveCount(0);
 });
 
-test("存在しないイベントのテナント管理には機能リンクが表示されない", async ({
+test("存在しないイベントのイベント管理には機能リンクが表示されない", async ({
   page,
 }) => {
-  await page.goto("/event/ffffffffffffffff/management/tenant");
+  await page.goto("/event/ffffffffffffffff/management");
   await expect(
     page.getByText("対象イベントを表示できません。", { exact: true }),
   ).toBeVisible();
   await expect(
     page.getByRole("link", { name: "観測デバイス管理" }),
   ).toHaveCount(0);
+});
+
+test("イベント別の旧テナント管理の URL はイベント管理へ移る", async ({
+  page,
+}) => {
+  const response = await page.goto("/event/0000000000000002/management/tenant");
+  expect(response?.request().redirectedFrom()?.url()).toMatch(
+    /\/event\/0000000000000002\/management\/tenant$/,
+  );
+  await expect(page).toHaveURL("/event/0000000000000002/management");
+  await expect(
+    page.getByRole("heading", { name: "イベント管理", exact: true }),
+  ).toBeVisible();
 });
