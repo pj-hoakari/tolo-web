@@ -6,6 +6,7 @@ import {
 import { SAVED_GUIDE_MAP_KEY } from "@/mocks/overrides";
 import type { MockRouterOverrides } from "@/mocks/router";
 import type { SavedGuideMap } from "@/server/router";
+import { selectRadio, tabTo } from "./keyboard-helpers";
 
 test.use({ viewport: { width: 1600, height: 1000 } });
 
@@ -47,6 +48,172 @@ const open = async (
   );
   await page.goto(`${editPath}${search}`);
 };
+
+async function saveEditedMap(page: Page) {
+  const save = saveButton(page);
+  await tabTo(page, save);
+  await page.keyboard.press("Enter");
+  await expect(save).toHaveAccessibleName("保存しました");
+  const stored = await page.evaluate(
+    (key) => localStorage.getItem(key),
+    SAVED_GUIDE_MAP_KEY,
+  );
+  expect(stored).not.toBeNull();
+  return JSON.parse(stored ?? "{}") as SavedGuideMap;
+}
+
+async function mapOrigin(page: Page) {
+  const panel = page.getByRole("tabpanel", { name: "1F", exact: true });
+  await expect(panel).toBeVisible();
+  const box = await panel.boundingBox();
+  if (!box) throw new Error("案内マップの描画面が表示されていません");
+  return box;
+}
+
+async function drawRoom(
+  page: Page,
+  start: [number, number],
+  end: [number, number],
+) {
+  const { x, y } = await mapOrigin(page);
+  await page.mouse.move(x + start[0], y + start[1]);
+  await page.mouse.down();
+  await page.mouse.move(x + end[0], y + end[1], { steps: 8 });
+  await page.mouse.up();
+}
+
+test("同一区画を描画し、名前・色・幅・位置を編集してプレビューし、保存できる", async ({
+  page,
+}) => {
+  await open(page);
+  const firstFloor = floorTab(page, "1F");
+  await expect(firstFloor).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("r");
+  await expect(
+    page.getByRole("button", { name: "部屋・区画" }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await drawRoom(page, [178, 151], [382, 241]);
+
+  const name = page.getByRole("textbox", { name: "名前", exact: true });
+  await tabTo(page, name);
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.keyboard.insertText("ワークショップ室");
+  await expect(name).toHaveValue("ワークショップ室");
+  const room = page
+    .getByRole("tabpanel", { name: "1F", exact: true })
+    .getByText("ワークショップ室", { exact: true });
+  await expect(room).toBeVisible();
+
+  const width = page.getByRole("button", { name: /^幅を数字で入力/ });
+  await tabTo(page, width);
+  await page.keyboard.press("Enter");
+  const widthInput = page.getByRole("textbox", { name: "幅", exact: true });
+  await expect(widthInput).toBeFocused();
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.keyboard.type("280");
+  await page.keyboard.press("Enter");
+  await expect(width).toHaveAccessibleName(/280\s*px/);
+
+  const navy = page.getByRole("button", { name: "基本（藍色）", exact: true });
+  await tabTo(page, navy);
+  await page.keyboard.press("Enter");
+  await expect(navy).toHaveAttribute("aria-pressed", "true");
+
+  const before = await room.boundingBox();
+  expect(before).not.toBeNull();
+  await page.keyboard.press("Shift+ArrowLeft");
+  await expect
+    .poll(async () => (await room.boundingBox())?.x ?? Infinity)
+    .toBeLessThan(before?.x ?? 0);
+
+  await tabTo(page, firstFloor);
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Enter");
+  await expect(floorTab(page, "2F")).toHaveAttribute("aria-selected", "true");
+  await expect(room).toHaveCount(0);
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("Enter");
+  await expect(firstFloor).toHaveAttribute("aria-selected", "true");
+  await expect(room).toBeVisible();
+
+  const viewMode = page.getByRole("radiogroup", { name: "表示の切り替え" });
+  await selectRadio(page, viewMode, "プレビュー");
+  await expect(page.getByText("プレビュー中", { exact: true })).toBeVisible();
+  await expect(room).toBeVisible();
+  await selectRadio(page, viewMode, "編集", "ArrowLeft");
+
+  const saved = await saveEditedMap(page);
+  expect(saved.layout.objects).toContainEqual(
+    expect.objectContaining({
+      kind: "place",
+      shape: "rect",
+      title: { ja: "ワークショップ室" },
+      color: "navy",
+      w: 280,
+    }),
+  );
+  await page.reload();
+  await expect(room).toBeVisible();
+});
+
+test("丸い区画・目印・階段・エレベーターを地図に配置して保存できる", async ({
+  page,
+}) => {
+  await open(page);
+  await expect(floorTab(page, "1F")).toHaveAttribute("aria-selected", "true");
+  const name = page.getByRole("textbox", { name: "名前", exact: true });
+
+  await page.keyboard.press("c");
+  await drawRoom(page, [580, 171], [730, 321]);
+  await expect(
+    page.getByRole("button", { name: /^幅を数字で入力/ }),
+  ).toBeVisible();
+
+  await page.keyboard.press("p");
+  const { x, y } = await mapOrigin(page);
+  await page.mouse.click(x + 240, y + 465);
+  await expect(name).toHaveValue("新しい場所");
+
+  for (const [connector, position] of [
+    ["階段", 575],
+    ["エレベーター", 680],
+  ] as const) {
+    await page.keyboard.press("e");
+    await selectRadio(
+      page,
+      page.getByRole("radiogroup", { name: "置く種類" }),
+      connector,
+    );
+    await page.mouse.click(x + position, y + 480);
+    await expect(name).toHaveValue(connector);
+  }
+
+  const saved = await saveEditedMap(page);
+  // 階段とエレベーターは配置した階と、同じ link を持つ別の階にも保存される。
+  const placed = saved.layout.objects.slice(
+    -2 - 2 * saved.layout.groups.length,
+  );
+  expect(placed.slice(0, 2)).toEqual([
+    expect.objectContaining({ kind: "place", shape: "circle" }),
+    expect.objectContaining({
+      kind: "place",
+      shape: "pin",
+      title: { ja: "新しい場所" },
+    }),
+  ]);
+  for (const connector of ["stairs", "elevator"]) {
+    const copies = placed.filter(
+      (object) => object.kind === "place" && object.connector === connector,
+    );
+    expect(copies.map((object) => object.groupId).sort()).toEqual(
+      saved.layout.groups.map((group) => group.groupId).sort(),
+    );
+    const links = new Set(
+      copies.map((object) => (object.kind === "place" ? object.link : null)),
+    );
+    expect([...links]).toEqual([expect.any(String)]);
+  }
+});
 
 test("開発サーバーのモックでは、スタジオに KCG本館の見本が最初から入っている", async ({
   page,

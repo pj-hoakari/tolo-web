@@ -307,6 +307,10 @@ GATEWAY_URL=http://127.0.0.1:8080 NEXT_PUBLIC_API_MOCKING=disabled TENANT_SUBDOM
 
 `AUTH_MOCKING` が `enabled` のときは、参加のボタンを押すとすぐに受諾します。`registration` トークンは、オンボーディングと同じく偽 IdP から、`sub` が `AUTH_MOCK_USER_ID` で scope が `tenant.join` のものを発行します。受諾できたら Cookie を消し、`/management` へ移ります。オーナーはすでにテナントに所属しているので、受諾を試すときは `AUTH_MOCK_USER_ID` にほかの値を設定します。
 
+## E2E 操作デモ
+
+操作と既存テストの対応、Playwright での録画手順は [E2E 操作デモの再現と録画](e2e/README.md) を参照してください。
+
 ## 案内マップ・スタジオ
 
 `/event/<イベント ID>/management/guide-map/edit` は、ゲスト画面の案内マップを作るページです。作業途中の地図はブラウザに一時保存し、「保存」で `graph.saveGuideMapLayout` を通して Graph Authoring に保存します。ブラウザに一時保存がなければ、Graph Authoring に保存した地図を開きます。
