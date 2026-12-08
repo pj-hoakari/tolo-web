@@ -491,7 +491,7 @@
     },
     "stopCamera": {
       "title": "Temporarily stop the camera",
-      "description": "Stops the stream from “{name}” temporarily. The registration remains; redo the camera authorization to resume.",
+      "description": "Stops the stream from “{name}” temporarily. The registration remains; use “Resume” to resume.",
       "cancel": "Cancel",
       "confirm": "Stop temporarily",
       "failed": "Could not stop the camera.",
