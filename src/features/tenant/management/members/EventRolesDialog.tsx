@@ -95,9 +95,7 @@ export function EventRolesDialog({ member, events, onChanged }: Props) {
                 {t("eventRoles.title", { name: member.displayName })}
               </DialogTitle>
               <DialogDescription>
-                {t("eventRoles.description", {
-                  role: t(`roles.${member.role}`),
-                })}
+                {t("eventRoles.description")}
               </DialogDescription>
             </DialogHeader>
             {member.eventRoles.length === 0 ? (
@@ -114,12 +112,7 @@ export function EventRolesDialog({ member, events, onChanged }: Props) {
                     key={r.eventId}
                     className="flex items-center justify-between gap-4 px-3 py-2"
                   >
-                    <div className="flex items-center gap-3">
-                      <span>{eventName(r.eventId)}</span>
-                      <span className="rounded-full border px-2 py-0.5 text-xs text-muted-foreground">
-                        {t(`roles.${r.role}`)}
-                      </span>
-                    </div>
+                    <span>{eventName(r.eventId)}</span>
                     <Button
                       variant="outline"
                       size="sm"

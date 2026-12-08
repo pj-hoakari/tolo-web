@@ -5,8 +5,6 @@
  */
 
 export const eventListPath = "/management";
-export const managementHomePath = "/management/home";
-export const tenantManagementPath = "/management/tenant";
 export const tenantDevicesPath = "/management/devices";
 export const tenantMembersPath = "/management/members";
 
@@ -14,8 +12,8 @@ export function managementPath(eventId: string): string {
   return `/event/${eventId}/management`;
 }
 
-export function eventTenantManagementPath(eventId: string): string {
-  return `${managementPath(eventId)}/tenant`;
+export function eventSettingsPath(eventId: string): string {
+  return `${managementPath(eventId)}/settings`;
 }
 
 export function eventMembersPath(eventId: string): string {

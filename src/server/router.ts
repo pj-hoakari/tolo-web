@@ -184,7 +184,7 @@ function tenantMemberProcedure(scope: "tenant.read" | "tenant.write") {
       throw new ORPCError("UNAUTHORIZED");
     }
     if (!scopes.has(scope)) throw new ORPCError("FORBIDDEN");
-    return next();
+    return next({ context: { userId: viewer.userId } });
   });
 }
 
@@ -552,6 +552,21 @@ const PROTO_ROLES: Record<TenantRole, Role> = {
   owner: Role.OWNER,
   staff: Role.STAFF,
 };
+
+async function assignedEventIds(
+  tenantId: string,
+  userId: string,
+): Promise<Set<string> | undefined> {
+  try {
+    const res = await relationAdminClient.listMemberships({
+      filter: { case: "tenantId", value: tenantId },
+    });
+    const self = res.memberships.find((m) => m.userId === userId);
+    return new Set(self?.eventRoles.map((role) => role.eventId));
+  } catch {
+    return undefined;
+  }
+}
 
 function toTenantRole(role: Role): TenantRole {
   const known = TENANT_ROLES[role];
@@ -1002,15 +1017,30 @@ export const router = {
           includeArchived: z.boolean().default(false),
         }),
       )
-      .handler(async ({ input }): Promise<{ events: TenantEvent[] }> => {
-        await requireCurrentTenant(input.tenantId);
-        try {
-          const res = await tenantManagementClient.listEvents(input);
-          return { events: res.events.map(toTenantEvent) };
-        } catch (err) {
-          throw toORPCError(err);
-        }
-      }),
+      .handler(
+        async ({
+          input,
+          context: { viewer },
+        }): Promise<{ events: TenantEvent[] }> => {
+          await requireCurrentTenant(input.tenantId);
+          try {
+            const [res, assigned] = await Promise.all([
+              tenantManagementClient.listEvents(input),
+              viewer.type === "staff"
+                ? assignedEventIds(input.tenantId, viewer.userId)
+                : undefined,
+            ]);
+            return {
+              events: res.events.map((event) => ({
+                ...toTenantEvent(event),
+                assigned: assigned?.has(event.eventId) ?? true,
+              })),
+            };
+          } catch (err) {
+            throw toORPCError(err);
+          }
+        },
+      ),
     createEvent: os
       .input(z.object({ tenantId: publicId, name: z.string().trim().min(1) }))
       .handler(async ({ input }): Promise<TenantEvent> => {
@@ -1115,6 +1145,19 @@ export const router = {
             role: PROTO_ROLES[input.role],
           });
           return toTenantMember(res.membership);
+        } catch (err) {
+          throw toORPCError(err);
+        }
+      }),
+    assignSelfToEvent: manageTenantMembers
+      .input(z.object({ eventId: publicId }))
+      .handler(async ({ input, context: { userId } }): Promise<void> => {
+        try {
+          await relationAdminClient.grantEventRole({
+            eventId: input.eventId,
+            userId,
+            role: Role.OWNER,
+          });
         } catch (err) {
           throw toORPCError(err);
         }

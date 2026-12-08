@@ -10,6 +10,7 @@ import {
   List,
   Lock,
   Radio,
+  Users,
   X,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -22,8 +23,14 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { matchesSearch } from "@/lib/matchesSearch";
 import { ListFilters } from "../components/ListFilters";
 import { ManagementMain } from "../components/ManagementShell";
-import { eventTenantManagementPath, managementPath } from "../routes";
+import {
+  eventSettingsPath,
+  managementPath,
+  tenantDevicesPath,
+  tenantMembersPath,
+} from "../routes";
 import { ArchiveEventDialog } from "./ArchiveEventDialog";
+import { AssignSelfButton } from "./AssignSelfButton";
 import { CreateEventForm } from "./CreateEventForm";
 import { EventId } from "./EventId";
 import { EventStatusControl } from "./EventStatusControl";
@@ -39,9 +46,15 @@ import { useTenantEvents } from "./useTenantEvents";
 
 type Props = {
   tenantId: string;
+  canReadMembers: boolean;
+  canAssignSelf: boolean;
 };
 
-export function TenantEvents({ tenantId }: Props) {
+export function TenantEvents({
+  tenantId,
+  canReadMembers,
+  canAssignSelf,
+}: Props) {
   const t = useTranslations("TenantManagement");
   const tManagement = useTranslations("Management");
   const tFilters = useTranslations("Management.filters");
@@ -80,7 +93,7 @@ export function TenantEvents({ tenantId }: Props) {
       <span className="mt-1 block">
         {t("create.created", { name: event.name })}{" "}
         <Link
-          href={managementPath(event.eventId)}
+          href={eventSettingsPath(event.eventId)}
           onPress={rememberList}
           variant="outline"
           size="sm"
@@ -92,6 +105,17 @@ export function TenantEvents({ tenantId }: Props) {
     );
     list.refresh();
   }
+
+  const tenantLinks = [
+    ...(canReadMembers
+      ? [{ href: tenantMembersPath, label: t("membersLink"), icon: Users }]
+      : []),
+    {
+      href: tenantDevicesPath,
+      label: t("overview.devicesLink"),
+      icon: Radio,
+    },
+  ];
 
   const views = [
     { id: "all", label: t("workspace.allEvents"), icon: List },
@@ -157,6 +181,25 @@ export function TenantEvents({ tenantId }: Props) {
             ))}
           </ToggleGroup>
         </nav>
+        <nav aria-label={t("workspace.tenantSection")} className="mt-8 px-3">
+          <p className="mb-3 px-3 text-xs font-medium text-muted-foreground">
+            {t("workspace.tenantSection")}
+          </p>
+          <ul className="flex flex-col gap-1">
+            {tenantLinks.map(({ href, label, icon: Icon }) => (
+              <li key={href}>
+                <Link
+                  href={href}
+                  variant="ghost"
+                  className="h-10 w-full justify-start gap-3 px-3 text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                >
+                  <Icon aria-hidden className="size-4 shrink-0" />
+                  {label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
         <div className="mt-auto border-t border-sidebar-border px-5 py-5 text-xs text-muted-foreground">
           <p className="leading-5 break-all">
             {tManagement("tenantId", { id: tenantId })}
@@ -164,7 +207,24 @@ export function TenantEvents({ tenantId }: Props) {
         </div>
       </aside>
       <ManagementMain data-management-events>
-        <div className="flex justify-end border-b border-border px-4 py-3 lg:hidden">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3 lg:hidden">
+          <nav aria-label={t("workspace.tenantSection")}>
+            <ul className="flex flex-wrap gap-2">
+              {tenantLinks.map(({ href, label, icon: Icon }) => (
+                <li key={href}>
+                  <Link
+                    href={href}
+                    variant="outline"
+                    size="sm"
+                    className="min-h-11 gap-2"
+                  >
+                    <Icon aria-hidden className="size-4 shrink-0" />
+                    {label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
           <CreateEventForm tenantId={tenantId} onCreated={handleCreated} />
         </div>
         {notice && (
@@ -371,15 +431,24 @@ export function TenantEvents({ tenantId }: Props) {
                   className="grid grid-cols-[minmax(0,1fr)_9rem] items-center gap-x-4 gap-y-2 px-4 py-2 transition-colors duration-150 focus-within:bg-muted/50 hover:bg-muted/50 sm:px-6 md:min-h-16 md:grid-cols-[minmax(0,1fr)_8rem_10rem]"
                 >
                   <div className="col-span-2 min-w-0 md:col-span-1">
-                    <Link
-                      href={eventTenantManagementPath(event.eventId)}
-                      onPress={rememberList}
-                      className="block min-w-0 rounded-sm text-sm leading-5 font-medium underline-offset-4 hover:bg-accent hover:text-accent-foreground hover:underline focus-visible:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                    >
-                      <span title={event.name} className="block truncate">
+                    {canAssignSelf && event.assigned === false ? (
+                      <span
+                        title={event.name}
+                        className="block truncate text-sm leading-5 font-medium"
+                      >
                         {event.name}
                       </span>
-                    </Link>
+                    ) : (
+                      <Link
+                        href={managementPath(event.eventId)}
+                        onPress={rememberList}
+                        className="block min-w-0 rounded-sm text-sm leading-5 font-medium underline-offset-4 hover:bg-accent hover:text-accent-foreground hover:underline focus-visible:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                      >
+                        <span title={event.name} className="block truncate">
+                          {event.name}
+                        </span>
+                      </Link>
+                    )}
                     <EventId id={event.eventId} name={event.name} />
                   </div>
                   <div className="min-w-0">
@@ -398,15 +467,22 @@ export function TenantEvents({ tenantId }: Props) {
                     />
                   </div>
                   <div className="grid grid-cols-[minmax(0,1fr)_2.75rem] items-center gap-2 lg:grid-cols-[minmax(0,1fr)_2.5rem]">
-                    <Link
-                      href={eventTenantManagementPath(event.eventId)}
-                      onPress={rememberList}
-                      variant="outline"
-                      size="sm"
-                      className="min-h-11 w-full px-2 lg:min-h-8 lg:text-xs"
-                    >
-                      {t("list.open")}
-                    </Link>
+                    {canAssignSelf && event.assigned === false ? (
+                      <AssignSelfButton
+                        event={event}
+                        onAssigned={rememberList}
+                      />
+                    ) : (
+                      <Link
+                        href={managementPath(event.eventId)}
+                        onPress={rememberList}
+                        variant="outline"
+                        size="sm"
+                        className="min-h-11 w-full px-2 lg:min-h-8 lg:text-xs"
+                      >
+                        {t("list.open")}
+                      </Link>
+                    )}
                     {ARCHIVABLE_STATUSES.has(event.status) ? (
                       <div className="justify-self-end">
                         <ArchiveEventDialog

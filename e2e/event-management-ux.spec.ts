@@ -45,7 +45,7 @@ test("PCでは一覧をスクロールしても共通バーとサイドバーの
   expect(header?.x).toBe(sidebar?.width);
 });
 
-test("管理リンクはメニューを開かずキーボードでテナント管理へ移動する", async ({
+test("管理リンクはメニューを開かずキーボードでイベント管理へ移動する", async ({
   page,
 }) => {
   await open(page);
@@ -55,14 +55,14 @@ test("管理リンクはメニューを開かずキーボードでテナント�
   });
   await expect(manage).toHaveAttribute(
     "href",
-    "/event/0000000000000002/management/tenant",
+    "/event/0000000000000002/management",
   );
   await expect(manage).not.toHaveAttribute("aria-haspopup", /.+/);
   await manage.focus();
   await manage.press("Enter");
-  await expect(page).toHaveURL("/event/0000000000000002/management/tenant");
+  await expect(page).toHaveURL("/event/0000000000000002/management");
   await expect(
-    page.getByRole("heading", { name: "テナント管理", exact: true }),
+    page.getByRole("heading", { name: "イベント管理", exact: true }),
   ).toBeVisible();
 });
 
@@ -74,15 +74,16 @@ test.describe("英語のスマートフォン表示", () => {
     hasTouch: true,
   });
 
-  test("管理リンクをタップするとテナント管理へ移動する", async ({ page }) => {
+  test("管理リンクをタップするとイベント管理へ移動する", async ({ page }) => {
     await open(page);
     const manage = row(page, "Event B").getByRole("link", {
       name: "Manage",
       exact: true,
     });
+    await manage.scrollIntoViewIfNeeded();
     await expect(manage).toBeInViewport({ ratio: 1 });
     await manage.tap();
-    await expect(page).toHaveURL("/event/0000000000000002/management/tenant");
+    await expect(page).toHaveURL("/event/0000000000000002/management");
   });
 });
 
@@ -145,7 +146,7 @@ for (const way of ["history", "button"] as const) {
     const y = await page.evaluate(() => window.scrollY);
     expect(y).toBeGreaterThan(500);
     await event.getByRole("link", { name: "管理", exact: true }).click();
-    await expect(page).toHaveURL("/event/0000000000000023/management/tenant");
+    await expect(page).toHaveURL("/event/0000000000000023/management");
     if (way === "history") await page.goBack();
     else await page.getByRole("button", { name: "イベント一覧に戻る" }).click();
     await expect(search(page)).toHaveValue("Event");
@@ -174,11 +175,11 @@ test("不正な状態の直接URLは既定値になり、戻り先は外部ホ�
     ),
   );
   await page.evaluate(() =>
-    window.location.replace("/event/0000000000000001/management"),
+    window.location.replace("/event/0000000000000001/management/settings"),
   );
+  await expect(page).toHaveURL("/event/0000000000000001/management/settings");
+  await page.getByRole("button", { name: "イベント管理へ戻る" }).click();
   await expect(page).toHaveURL("/event/0000000000000001/management");
-  await page.getByRole("button", { name: "テナント管理へ戻る" }).click();
-  await expect(page).toHaveURL("/event/0000000000000001/management/tenant");
   await page.getByRole("button", { name: "イベント一覧に戻る" }).click();
   await expect(page).toHaveURL("/management?status=open");
 });
@@ -209,7 +210,7 @@ test("未作成の案内から作成でき、作成通知が重複せず次の�
   ).toHaveCount(0);
   await expect(
     notice.getByRole("link", { name: "イベント種別を設定する" }),
-  ).toHaveAttribute("href", "/event/0000000000000001/management");
+  ).toHaveAttribute("href", "/event/0000000000000001/management/settings");
   await page.getByRole("button", { name: "通知を閉じる" }).click();
   await expect(notice).toHaveCount(0);
 });
@@ -317,7 +318,7 @@ test("英語でも適用条件・状態操作・非活性理由を表示でき�
   ]);
   await page.goto("/management?q=Event&status=open");
   await expect(
-    page.getByRole("heading", { name: "Event management", exact: true }),
+    page.getByRole("heading", { name: "Tenant management", exact: true }),
   ).toBeVisible();
   await expect(
     page.getByRole("region", { name: "Active filters" }),

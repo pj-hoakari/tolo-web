@@ -43,7 +43,7 @@ const nodeTransform = (page: Page, id: string) =>
     .evaluate((el: HTMLElement) => el.style.transform);
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("/event/test/management");
+  await page.goto("/event/test/management/settings");
   await expect(
     page.getByRole("heading", {
       level: 2,

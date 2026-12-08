@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Link } from "@/components/ui/link";
 import { guideMapEditPath } from "@/features/guide-map-studio/routes";
 import { observationPath } from "@/features/tenant/observation/routes";
-import { eventMembersPath, managementPath } from "../routes";
+import { eventMembersPath, eventSettingsPath } from "../routes";
 import { ArchiveEventDialog } from "./ArchiveEventDialog";
 import { EventStatusControl } from "./EventStatusControl";
 import { RestoreEventButton } from "./RestoreEventButton";
@@ -63,7 +63,7 @@ export function EventWorkspace({
   const id = encodeURIComponent(event.eventId);
   const cards = [
     {
-      href: managementPath(id),
+      href: eventSettingsPath(id),
       label: t("eventWorkspace.settings"),
       icon: Route,
     },

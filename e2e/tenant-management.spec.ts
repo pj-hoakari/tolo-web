@@ -28,6 +28,7 @@ const checkShowArchived = async (page: Page) => {
 type MockOverrides = Pick<
   MockRouterOverrides,
   | "events"
+  | "unassignedEventIds"
   | "listEventsError"
   | "createEventError"
   | "archiveEventError"
@@ -74,7 +75,7 @@ const open = async (page: Page, overrides?: MockOverrides) => {
   await expect(
     page.getByRole("heading", {
       level: 1,
-      name: "イベント管理",
+      name: "テナント管理",
     }),
   ).toBeVisible();
 };
@@ -91,7 +92,7 @@ test("テナントのイベントが状態とともに一覧に表示される",
       name: "Event A",
       exact: true,
     }),
-  ).toHaveAttribute("href", "/event/0000000000000001/management/tenant");
+  ).toHaveAttribute("href", "/event/0000000000000001/management");
 });
 
 test("作成ダイアログからイベントを作成すると一覧に追加され、次回は空の入力欄で開く", async ({
@@ -142,10 +143,10 @@ test("イベントを作成すると、イベント種別が未設定である�
   );
   await expect(
     status.getByRole("link", { name: "イベント種別を設定する" }),
-  ).toHaveAttribute("href", "/event/0000000000000006/management");
+  ).toHaveAttribute("href", "/event/0000000000000006/management/settings");
 });
 
-test("イベント名から同じイベントのテナント管理を開き、一覧に戻れる", async ({
+test("イベント名から同じイベントのイベント管理を開き、一覧に戻れる", async ({
   page,
 }) => {
   await open(page);
@@ -159,9 +160,40 @@ test("イベント名から同じイベントのテナント管理を開き、�
       exact: true,
     }),
   ).toBeVisible();
-  await expect(page).toHaveURL("/event/0000000000000002/management/tenant");
+  await expect(page).toHaveURL("/event/0000000000000002/management");
   await page.getByRole("button", { name: "イベント一覧に戻る" }).click();
   await expect(page).toHaveURL("/management");
+});
+
+test("自分が割り当てられていないイベントは、名前をリンクにせず、自分を割り当てるとイベント管理へ移る", async ({
+  page,
+}) => {
+  await open(page, { unassignedEventIds: ["0000000000000002"] });
+  const row = eventRow(page, "Event B");
+  await expect(row.getByRole("link")).toHaveCount(0);
+  const assign = row.getByRole("button", {
+    name: "「Event B」に自分を割り当てる",
+  });
+  await expect(assign).toHaveText("自分を割り当てる");
+  await expect(
+    eventRow(page, "Event A").getByRole("link", { name: "管理", exact: true }),
+  ).toBeVisible();
+
+  await assign.click();
+  await expect(page).toHaveURL("/event/0000000000000002/management");
+  await expect(
+    page.getByRole("heading", { level: 1, name: "イベント管理", exact: true }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "イベント一覧に戻る" }).click();
+  await expect(page).toHaveURL("/management");
+  await expect(
+    eventRow(page, "Event B").getByRole("link", { name: "管理", exact: true }),
+  ).toBeVisible();
+  await expect(
+    eventRow(page, "Event B").getByRole("button", {
+      name: "「Event B」に自分を割り当てる",
+    }),
+  ).toHaveCount(0);
 });
 
 test("イベントIDをコピーしても管理画面には遷移せず、先頭のゼロも保持する", async ({

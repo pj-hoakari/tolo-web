@@ -7,14 +7,13 @@ import { IntlTestProvider } from "@/test/IntlTestProvider";
 import TenantGraphEdit from "./(management)/event/[eventId]/management/graph/edit/page";
 import TenantGuideMapEdit from "./(management)/event/[eventId]/management/guide-map/edit/page";
 import EventMembers from "./(management)/event/[eventId]/management/members/page";
-import TenantManagement from "./(management)/event/[eventId]/management/page";
-import EventTenantManagement from "./(management)/event/[eventId]/management/tenant/page";
+import EventManagement from "./(management)/event/[eventId]/management/page";
+import EventSettings from "./(management)/event/[eventId]/management/settings/page";
+import LegacyEventManagement from "./(management)/event/[eventId]/management/tenant/page";
 import TenantObservationDevices from "./(management)/event/[eventId]/observation/page";
 import TenantDevices from "./(management)/management/devices/page";
-import ManagementHome from "./(management)/management/home/page";
 import TenantMemberManagement from "./(management)/management/members/page";
 import TenantEventManagement from "./(management)/management/page";
-import TenantOverview from "./(management)/management/tenant/page";
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/headers", () => ({ headers: vi.fn() }));
@@ -46,12 +45,10 @@ function signInAsStaff() {
 
 it.each([
   ["/management", () => TenantEventManagement({ params })],
-  ["/management/home", () => ManagementHome()],
   ["/management/devices", () => TenantDevices({ params })],
-  ["/management/tenant", () => TenantOverview({ params })],
   ["/management/members", () => TenantMemberManagement({ params })],
-  ["/event/e1/management", () => TenantManagement({ params })],
-  ["/event/e1/management/tenant", () => EventTenantManagement({ params })],
+  ["/event/e1/management", () => EventManagement({ params })],
+  ["/event/e1/management/settings", () => EventSettings({ params })],
   ["/event/e1/management/members", () => EventMembers({ params })],
   ["/event/e1/management/graph/edit", () => TenantGraphEdit({ params })],
   ["/event/e1/management/guide-map/edit", () => TenantGuideMapEdit({ params })],
@@ -74,7 +71,17 @@ it.each([
   },
 );
 
-it.each([EventTenantManagement, EventMembers])(
+it("redirects the former event workspace URL to event management", async () => {
+  const interrupt = await LegacyEventManagement({ params }).catch(
+    (err: unknown) => err,
+  );
+
+  expect(getURLFromRedirectError(interrupt as never)).toBe(
+    "/event/e1/management",
+  );
+});
+
+it.each([EventManagement, EventMembers])(
   "refuses the event workspace when the tenant's event grant is unavailable",
   async (render) => {
     signInAsStaff();
@@ -95,14 +102,13 @@ it.each([
   { scopes: "tenant.read tenant.write", showsMembers: true },
   { scopes: "events.read", showsMembers: false },
 ])(
-  "shows the overview's member entry according to $scopes",
+  "shows the event list's member entry according to $scopes",
   async ({ scopes, showsMembers }) => {
     signInAsStaff();
     accessToken.mockResolvedValueOnce(scopes);
 
-    const markup = renderToStaticMarkup(await TenantOverview({ params }));
-    expect(markup.includes('href="/management/members"')).toBe(showsMembers);
-    expect(markup).toContain('href="/management"');
+    const page = await TenantEventManagement({ params });
+    expect(page.props.canReadMembers).toBe(showsMembers);
   },
 );
 
@@ -114,22 +120,6 @@ it("refuses a direct member-management visit without tenant.read", async () => {
     digest: "NEXT_HTTP_ERROR_FALLBACK;404",
   });
 });
-
-it.each([
-  { host: "test.localhost", showsSubdomain: true },
-  { host: "localhost", showsSubdomain: false },
-])(
-  "renders the available tenant identifiers for $host",
-  async ({ host, showsSubdomain }) => {
-    signInAsStaff();
-    vi.mocked(headers).mockResolvedValue(new Headers({ host }));
-    accessToken.mockResolvedValueOnce("tenant.read");
-
-    const markup = renderToStaticMarkup(await TenantOverview({ params }));
-    expect(markup.includes(">test</dd>")).toBe(showsSubdomain);
-    expect(markup).toContain(`>${tenantId}</dd>`);
-  },
-);
 
 it("allows a bookmarked member page with tenant.read while reserving invitation controls for tenant.write", async () => {
   signInAsStaff();
@@ -149,9 +139,9 @@ it("refuses an event detail when the tenant's event grant is unavailable", async
   const eventId = "0000000000000001";
   const eventParams = Promise.resolve({ tenantId, eventId });
 
-  await expect(TenantManagement({ params: eventParams })).rejects.toMatchObject(
-    { digest: "NEXT_HTTP_ERROR_FALLBACK;404" },
-  );
+  await expect(EventSettings({ params: eventParams })).rejects.toMatchObject({
+    digest: "NEXT_HTTP_ERROR_FALLBACK;404",
+  });
   expect(accessToken).toHaveBeenLastCalledWith(expect.any(Headers), tenantId, {
     type: "event_access",
     eventId,

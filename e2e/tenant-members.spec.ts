@@ -30,30 +30,54 @@ const open = async (page: Page, overrides?: MockOverrides) => {
   ).toBeVisible();
 };
 
-test("テナント管理からイベント管理とメンバー管理を開く", async ({ page }) => {
+test("テナント管理のサイドバーからメンバー管理と観測デバイス管理を開き、パンくずリストと戻るボタンでテナント管理へ戻る", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/management");
-  await expect(
-    page.getByRole("heading", { name: "イベント管理", exact: true }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("link", { name: "メンバー管理", exact: true }),
-  ).toHaveCount(0);
-  await page.goto("/management/tenant");
-  await expect(page).toHaveURL("/management/tenant");
   await expect(
     page.getByRole("heading", { name: "テナント管理", exact: true }),
   ).toBeVisible();
-  await expect(
-    page.getByText("0123456789abcdef", { exact: true }),
-  ).toBeVisible();
-  await page.getByRole("link", { name: "メンバー管理" }).click();
+  const tenantNav = page
+    .getByRole("complementary")
+    .getByRole("navigation", { name: "テナント", exact: true });
+  await expect(tenantNav.getByRole("link")).toHaveText([
+    "メンバー管理",
+    "観測デバイス管理",
+  ]);
+  await tenantNav.getByRole("link", { name: "メンバー管理" }).click();
   await expect(page).toHaveURL("/management/members");
   await expect(memberList(page)).toBeVisible();
+  const breadcrumb = page.getByRole("navigation", { name: "パンくずリスト" });
+  await expect(breadcrumb.getByRole("listitem")).toHaveText([
+    "テナント管理",
+    "メンバー管理",
+  ]);
 
-  await page.getByRole("link", { name: "テナント管理", exact: true }).click();
-  await expect(page).toHaveURL("/management/tenant");
-  await page.getByRole("link", { name: "イベントページ", exact: true }).click();
+  await breadcrumb
+    .getByRole("link", { name: "テナント管理", exact: true })
+    .click();
   await expect(page).toHaveURL("/management");
+  await tenantNav.getByRole("link", { name: "観測デバイス管理" }).click();
+  await expect(page).toHaveURL("/management/devices");
+  await page.getByRole("button", { name: "テナント管理へ戻る" }).click();
+  await expect(page).toHaveURL("/management");
+});
+
+test("狭い画面では一覧の上のバーからメンバー管理と観測デバイス管理を開ける", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/management");
+  const tenantNav = page
+    .getByRole("main")
+    .getByRole("navigation", { name: "テナント", exact: true });
+  await expect(tenantNav.getByRole("link")).toHaveText([
+    "メンバー管理",
+    "観測デバイス管理",
+  ]);
+  await tenantNav.getByRole("link", { name: "観測デバイス管理" }).click();
+  await expect(page).toHaveURL("/management/devices");
 });
 
 test("メンバーが表示名・テナントロール・参加日時とともに一覧に表示される", async ({

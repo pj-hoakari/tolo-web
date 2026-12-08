@@ -37,12 +37,12 @@ test("メンバーの一覧に、イベントロールを割り当てたイベ�
   await expect(memberRow(page, "佐藤 花子")).toContainText("イベント: なし");
 });
 
-test("イベントを選んで割り当てると、メンバーのテナントロールと同じイベントロールが付き、ロールとともに一覧に表示される", async ({
+test("イベントを選んで割り当てると、割り当てたイベントの一覧に表示される", async ({
   page,
 }) => {
   const dialog = await openEventRoles(page, "佐藤 花子");
   await expect(dialog).toContainText(
-    "このメンバーがイベントのページを使えるのは、イベントロールを割り当てたイベントだけです。割り当てるイベントロールは、このメンバーのテナントロールと同じスタッフです。",
+    "このメンバーがイベントのページを使えるのは、割り当てたイベントだけです。",
   );
   await expect(dialog).toContainText("割り当てたイベントはありません。");
 
@@ -52,7 +52,7 @@ test("イベントを選んで割り当てると、メンバーのテナント�
 
   await expect(
     dialog.getByRole("list", { name: "割り当てたイベント" }),
-  ).toHaveText("Event Cスタッフ外す");
+  ).toHaveText("Event C外す");
   await dialog.getByRole("button", { name: "閉じる" }).click();
   await expect(memberRow(page, "佐藤 花子")).toContainText("イベント: Event C");
 });
@@ -78,9 +78,7 @@ test("割り当てたイベントを外すと、そのイベントは一覧か�
     .getByRole("button", { name: "外す" })
     .click();
 
-  await expect(assigned.getByRole("listitem")).toHaveText([
-    "Event Bオーナー外す",
-  ]);
+  await expect(assigned.getByRole("listitem")).toHaveText(["Event B外す"]);
   await dialog.getByRole("button", { name: "閉じる" }).click();
   await expect(memberRow(page, "山田 太郎")).toContainText("イベント: Event B");
 });
@@ -99,4 +97,61 @@ test("イベントロールを割り当てられないときは、イベント�
     "このイベントには割り当てられません。イベントがアーカイブされたか、メンバーがテナントから外れた可能性があります。",
   );
   await expect(dialog).toContainText("割り当てたイベントはありません。");
+});
+
+const staffList = (page: Page) =>
+  page.getByRole("list", { name: "割り当てたスタッフ", exact: true });
+
+test("イベントスタッフ管理には、このイベントに割り当てたメンバーだけが表示され、メンバーを追加して外せる", async ({
+  page,
+}) => {
+  await page.goto("/event/0000000000000001/management/members");
+  await expect(staffList(page).getByRole("listitem")).toHaveText([
+    "山田 太郎外す",
+  ]);
+
+  await page.getByRole("button", { name: /メンバーを選ぶ/ }).click();
+  await expect(page.getByRole("option")).toHaveText(["佐藤 花子"]);
+  await page.getByRole("option", { name: "佐藤 花子" }).click();
+  await page.getByRole("button", { name: "追加", exact: true }).click();
+  await expect(staffList(page).getByRole("listitem")).toHaveText([
+    "山田 太郎外す",
+    "佐藤 花子外す",
+  ]);
+
+  await staffList(page)
+    .getByRole("listitem")
+    .filter({ hasText: "佐藤 花子" })
+    .getByRole("button", { name: "外す" })
+    .click();
+  await expect(staffList(page).getByRole("listitem")).toHaveText([
+    "山田 太郎外す",
+  ]);
+});
+
+test("イベントスタッフ管理で自分を外すと、確認したうえで外し、イベント一覧へ移る", async ({
+  page,
+}) => {
+  await page.goto("/event/0000000000000001/management/members");
+  await staffList(page)
+    .getByRole("listitem")
+    .filter({ hasText: "山田 太郎" })
+    .getByRole("button", { name: "外す" })
+    .click();
+  const dialog = page.getByRole("alertdialog", {
+    name: "自分をこのイベントから外す",
+  });
+  await dialog.getByRole("button", { name: "外す", exact: true }).click();
+  await expect(page).toHaveURL("/management");
+});
+
+test("イベントスタッフ管理で割り当てたスタッフがいなければ、その旨が表示される", async ({
+  page,
+}) => {
+  await page.goto("/event/0000000000000003/management/members");
+  await expect(
+    page.getByText("このイベントに割り当てたスタッフはいません。", {
+      exact: true,
+    }),
+  ).toBeVisible();
 });

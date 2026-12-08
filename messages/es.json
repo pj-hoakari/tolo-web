@@ -67,18 +67,15 @@
       "unavailable": "Este evento no está disponible.",
       "settings": "Configuración y mapa del evento",
       "staff": "Gestión del personal del evento",
-      "guest": "Abrir página de invitados"
+      "guest": "Abrir página de invitados",
+      "title": "Gestión del evento",
+      "backToEvent": "Volver a la gestión del evento"
     },
     "overview": {
-      "eventsLink": "Página de eventos",
-      "devicesLink": "Gestión de dispositivos",
+      "devicesLink": "Dispositivos de observación",
       "chooseDeviceEvent": "Seleccionar un evento",
-      "workspace": "Administración",
       "title": "Gestión del inquilino",
-      "breadcrumb": "Ruta de navegación",
-      "subdomain": "Subdominio",
-      "tenantId": "ID del inquilino",
-      "functions": "Herramientas de gestión"
+      "breadcrumb": "Ruta de navegación"
     },
     "title": "{tenantId} Gestión de eventos",
     "membersLink": "Miembros",
@@ -163,11 +160,17 @@
       },
       "draftReason": "Borrador es el estado inicial. Los eventos no pueden volver a borrador desde otro estado."
     },
-    "pageTitle": "Gestión de eventos",
     "workspace": {
       "brand": "Tolo",
       "allEvents": "Todos los eventos",
-      "navigation": "Vistas de eventos"
+      "navigation": "Vistas de eventos",
+      "tenantSection": "Inquilino"
+    },
+    "assignSelf": {
+      "button": "Asignarme",
+      "label": "Asignarme a «{name}»",
+      "unavailable": "No puedes asignarte a este evento. Es posible que se haya archivado.",
+      "failed": "No se pudo asignarte al evento."
     }
   },
   "Graph": {
@@ -945,7 +948,7 @@
     "eventRoles": {
       "button": "Roles de evento",
       "title": "Roles de evento de {name}",
-      "description": "Este miembro solo puede usar las páginas de un evento si tiene un rol en ese evento. El rol de evento que asignas es el mismo que su rol en el inquilino: {role}.",
+      "description": "Este miembro solo puede usar las páginas de los eventos a los que está asignado.",
       "empty": "No hay eventos asignados.",
       "assigned": "Eventos asignados",
       "revoke": "Quitar",
@@ -957,6 +960,22 @@
       "notFound": "No se encontró el evento o el miembro. Vuelve a cargar la lista.",
       "grantFailed": "No se pudo asignar el rol de evento.",
       "revokeFailed": "No se pudo quitar el rol de evento."
+    },
+    "eventStaff": {
+      "heading": "Personal asignado",
+      "empty": "No hay personal asignado a este evento.",
+      "remove": "Quitar",
+      "add": {
+        "heading": "Añadir personal",
+        "label": "Miembro que añadir",
+        "choose": "Elige un miembro",
+        "submit": "Añadir"
+      },
+      "removeSelf": {
+        "title": "Quitarte de este evento",
+        "description": "Si te quitas, no podrás abrir las páginas de gestión de este evento. Para volver a abrirlas, asígnate desde la lista de eventos.",
+        "confirm": "Quitar"
+      }
     }
   },
   "Invitation": {

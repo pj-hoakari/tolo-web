@@ -67,18 +67,15 @@
       "unavailable": "This event is unavailable.",
       "settings": "Event settings and route map",
       "staff": "Event staff management",
-      "guest": "Open guest page"
+      "guest": "Open guest page",
+      "title": "Event management",
+      "backToEvent": "Back to event management"
     },
     "overview": {
-      "eventsLink": "Event page",
-      "devicesLink": "Device management",
+      "devicesLink": "Observation devices",
       "chooseDeviceEvent": "Select an event",
-      "workspace": "Administration",
       "title": "Tenant management",
-      "breadcrumb": "Breadcrumb",
-      "subdomain": "Subdomain",
-      "tenantId": "Tenant ID",
-      "functions": "Management tools"
+      "breadcrumb": "Breadcrumb"
     },
     "title": "{tenantId} Event management",
     "membersLink": "Members",
@@ -163,11 +160,17 @@
       },
       "draftReason": "Draft is the initial state. Events cannot return to draft from another state."
     },
-    "pageTitle": "Event management",
     "workspace": {
       "brand": "Tolo",
       "allEvents": "All events",
-      "navigation": "Event views"
+      "navigation": "Event views",
+      "tenantSection": "Tenant"
+    },
+    "assignSelf": {
+      "button": "Assign myself",
+      "label": "Assign myself to \"{name}\"",
+      "unavailable": "You can't be assigned to this event. It may have been archived.",
+      "failed": "Couldn't assign you to the event."
     }
   },
   "Graph": {
@@ -945,7 +948,7 @@
     "eventRoles": {
       "button": "Event roles",
       "title": "Event roles of {name}",
-      "description": "This member can use the pages of an event only when it has an event role for that event. The event role you assign is the same as the member's tenant role: {role}.",
+      "description": "This member can use the pages of an event only when assigned to that event.",
       "empty": "No events are assigned.",
       "assigned": "Assigned events",
       "revoke": "Unassign",
@@ -957,6 +960,22 @@
       "notFound": "The event or the member was not found. Reload the list.",
       "grantFailed": "Could not assign the event role.",
       "revokeFailed": "Could not unassign the event role."
+    },
+    "eventStaff": {
+      "heading": "Assigned staff",
+      "empty": "No staff are assigned to this event.",
+      "remove": "Unassign",
+      "add": {
+        "heading": "Add staff",
+        "label": "Member to add",
+        "choose": "Choose a member",
+        "submit": "Add"
+      },
+      "removeSelf": {
+        "title": "Unassign yourself from this event",
+        "description": "After you unassign yourself, you can't open this event's management pages. To open them again, assign yourself from the event list.",
+        "confirm": "Unassign"
+      }
     }
   },
   "Invitation": {
