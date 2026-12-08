@@ -72,7 +72,7 @@
       "backToEvent": "이벤트 관리로 돌아가기"
     },
     "overview": {
-      "devicesLink": "기기 관리",
+      "devicesLink": "관측 장치 관리",
       "chooseDeviceEvent": "이벤트 선택",
       "title": "테넌트 관리",
       "breadcrumb": "이동 경로"

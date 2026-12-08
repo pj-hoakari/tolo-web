@@ -72,7 +72,7 @@
       "backToEvent": "返回活动管理"
     },
     "overview": {
-      "devicesLink": "设备管理",
+      "devicesLink": "观测设备管理",
       "chooseDeviceEvent": "选择活动",
       "title": "租户管理",
       "breadcrumb": "面包屑导航"

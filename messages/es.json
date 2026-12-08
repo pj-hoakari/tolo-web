@@ -72,7 +72,7 @@
       "backToEvent": "Volver a la gestión del evento"
     },
     "overview": {
-      "devicesLink": "Gestión de dispositivos",
+      "devicesLink": "Dispositivos de observación",
       "chooseDeviceEvent": "Seleccionar un evento",
       "title": "Gestión del inquilino",
       "breadcrumb": "Ruta de navegación"

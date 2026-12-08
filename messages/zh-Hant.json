@@ -72,7 +72,7 @@
       "backToEvent": "返回活動管理"
     },
     "overview": {
-      "devicesLink": "裝置管理",
+      "devicesLink": "觀測裝置管理",
       "chooseDeviceEvent": "選擇活動",
       "title": "租戶管理",
       "breadcrumb": "麵包屑導覽"

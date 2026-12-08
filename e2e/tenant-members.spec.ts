@@ -30,7 +30,7 @@ const open = async (page: Page, overrides?: MockOverrides) => {
   ).toBeVisible();
 };
 
-test("テナント管理のサイドバーからメンバー管理とデバイス管理を開き、パンくずリストと戻るボタンでテナント管理へ戻る", async ({
+test("テナント管理のサイドバーからメンバー管理と観測デバイス管理を開き、パンくずリストと戻るボタンでテナント管理へ戻る", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -43,7 +43,7 @@ test("テナント管理のサイドバーからメンバー管理とデバイ�
     .getByRole("navigation", { name: "テナント", exact: true });
   await expect(tenantNav.getByRole("link")).toHaveText([
     "メンバー管理",
-    "デバイス管理",
+    "観測デバイス管理",
   ]);
   await tenantNav.getByRole("link", { name: "メンバー管理" }).click();
   await expect(page).toHaveURL("/management/members");
@@ -58,13 +58,13 @@ test("テナント管理のサイドバーからメンバー管理とデバイ�
     .getByRole("link", { name: "テナント管理", exact: true })
     .click();
   await expect(page).toHaveURL("/management");
-  await tenantNav.getByRole("link", { name: "デバイス管理" }).click();
+  await tenantNav.getByRole("link", { name: "観測デバイス管理" }).click();
   await expect(page).toHaveURL("/management/devices");
   await page.getByRole("button", { name: "テナント管理へ戻る" }).click();
   await expect(page).toHaveURL("/management");
 });
 
-test("狭い画面では一覧の上のバーからメンバー管理とデバイス管理を開ける", async ({
+test("狭い画面では一覧の上のバーからメンバー管理と観測デバイス管理を開ける", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -74,9 +74,9 @@ test("狭い画面では一覧の上のバーからメンバー管理とデバ�
     .getByRole("navigation", { name: "テナント", exact: true });
   await expect(tenantNav.getByRole("link")).toHaveText([
     "メンバー管理",
-    "デバイス管理",
+    "観測デバイス管理",
   ]);
-  await tenantNav.getByRole("link", { name: "デバイス管理" }).click();
+  await tenantNav.getByRole("link", { name: "観測デバイス管理" }).click();
   await expect(page).toHaveURL("/management/devices");
 });
 

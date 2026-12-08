@@ -72,7 +72,7 @@
       "backToEvent": "イベント管理へ戻る"
     },
     "overview": {
-      "devicesLink": "デバイス管理",
+      "devicesLink": "観測デバイス管理",
       "chooseDeviceEvent": "対象イベントを選択",
       "title": "テナント管理",
       "breadcrumb": "パンくずリスト"
