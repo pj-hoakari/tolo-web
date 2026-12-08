@@ -42,6 +42,12 @@ const secondCameraRow = (page: Page) =>
     .getByRole("listitem")
     .filter({ has: page.getByText(secondCameraEdge, { exact: true }) })
     .filter({ has: cameraBadge(page) });
+const openRowMenu = async (page: Page, name: string) => {
+  await main(page)
+    .getByRole("button", { name: `「${name}」の操作` })
+    .click();
+  return page.getByRole("menu", { name: `「${name}」の操作` });
+};
 const registerEdge = async (page: Page, name: string) => {
   await main(page).getByRole("textbox", { name: "デバイス名" }).fill(name);
   await main(page).getByRole("button", { name: "登録", exact: true }).click();
@@ -109,10 +115,13 @@ test("観測デバイス管理ページを開くとオフラインのものを�
   await expect(items.nth(4)).toContainText(secondCameraEdge);
   await expect(items.nth(4)).toContainText("カメラ");
   await expect(
-    list.getByRole("button", { name: `「${offlineEdge}」に接続` }),
-  ).toBeDisabled();
+    list.getByRole("button", { name: `「${offlineEdge}」の映像を見る` }),
+  ).toHaveCount(0);
   await expect(
-    list.getByRole("button", { name: `「${edgeA}」に接続` }),
+    list.getByRole("link", { name: `「${offlineEdge}」をこの端末で開く` }),
+  ).toBeVisible();
+  await expect(
+    list.getByRole("button", { name: `「${edgeA}」の映像を見る` }),
   ).toBeEnabled();
 });
 
@@ -124,44 +133,40 @@ test("観測デバイスの一覧には各観測デバイスの最終応答時�
   await expect(edgeRow(page, offlineEdge)).toContainText("最終応答: 18:00:00");
 });
 
-test("未接続の観測デバイスの行には接続ボタンと登録解除ボタンだけが表示される", async ({
+test("未接続の観測デバイスの行には映像を見るボタンと操作メニューだけが表示され、カメラが紐づくのでメニューに接続の許可が出る", async ({
   page,
 }) => {
   const row = edgeRow(page, edgeA);
   await expect(row.getByRole("button")).toHaveCount(2);
   await expect(
-    row.getByRole("button", { name: `「${edgeA}」に接続` }),
+    row.getByRole("button", { name: `「${edgeA}」の映像を見る` }),
   ).toBeEnabled();
-  await expect(
-    row.getByRole("button", { name: `「${edgeA}」の登録を解除` }),
-  ).toBeEnabled();
+
+  const menu = await openRowMenu(page, edgeA);
+  await expect(menu.getByRole("menuitem")).toHaveText([
+    "観測ページの接続を許可",
+    "登録解除",
+  ]);
 });
 
-test("カメラの行には設定・カメラの認可をやり直す・一時停止・登録解除だけを表示する", async ({
+test("カメラの行には設定と操作メニューだけを表示し、メニューにカメラの認可をやり直す・停止・登録解除を出す", async ({
   page,
 }) => {
   const row = cameraRow(page);
   await expect(row).toContainText("カメラ");
   await expect(row).toContainText(`紐づけ先: ${cameraObservationPage}`);
-  await expect(row.getByRole("button")).toHaveCount(4);
+  await expect(row.getByRole("button")).toHaveCount(2);
   await expect(
     row.getByRole("button", { name: `「${cameraEdge}」を設定` }),
   ).toBeVisible();
-  await expect(
-    row.getByRole("button", {
-      name: `「${cameraEdge}」のカメラ認可をやり直す`,
-    }),
-  ).toBeVisible();
-  await expect(
-    row.getByRole("button", { name: `「${cameraEdge}」を一時停止` }),
-  ).toBeVisible();
-  await expect(
-    row.getByRole("button", { name: `「${cameraEdge}」の登録を解除` }),
-  ).toBeVisible();
-  await expect(row.getByRole("button", { name: /に接続$/ })).toHaveCount(0);
-  await expect(row.getByRole("link", { name: /この端末で開く$/ })).toHaveCount(
-    0,
-  );
+  await expect(row.getByRole("link")).toHaveCount(0);
+
+  const menu = await openRowMenu(page, cameraEdge);
+  await expect(menu.getByRole("menuitem")).toHaveText([
+    "カメラの認可をやり直す",
+    "停止",
+    "登録解除",
+  ]);
 });
 
 test("カメラの設定ボタンで初期設定ダイアログを開く", async ({ page }) => {
@@ -176,26 +181,24 @@ test("カメラの設定ボタンで初期設定ダイアログを開く", async
   );
 });
 
-test("カメラの認可をやり直すボタンで一時停止解除の注意を表示する", async ({
+test("メニューのカメラの認可をやり直すで一時停止解除の注意を表示する", async ({
   page,
 }) => {
-  await cameraRow(page)
-    .getByRole("button", { name: `「${cameraEdge}」のカメラ認可をやり直す` })
-    .click();
+  const menu = await openRowMenu(page, cameraEdge);
+  await menu.getByRole("menuitem", { name: "カメラの認可をやり直す" }).click();
 
-  const dialog = page.getByRole("dialog");
+  const dialog = page.getByRole("dialog", { name: "ESP32 カメラの初期設定" });
   await expect(dialog).toContainText("ESP32 カメラの初期設定");
   await expect(dialog).toContainText(
     "一時停止中のカメラの認可をやり直します。この操作で一時停止が解除され、端末が再び接続できるようになります。",
   );
 });
 
-test("カメラの一時停止を確認すると一覧に残したまま操作を完了する", async ({
+test("メニューからカメラの一時停止を確認すると一覧に残したまま操作を完了する", async ({
   page,
 }) => {
-  await cameraRow(page)
-    .getByRole("button", { name: `「${cameraEdge}」を一時停止` })
-    .click();
+  const menu = await openRowMenu(page, cameraEdge);
+  await menu.getByRole("menuitem", { name: "停止" }).click();
 
   const dialog = page.getByRole("alertdialog");
   await expect(dialog).toContainText(
@@ -209,29 +212,29 @@ test("カメラの一時停止を確認すると一覧に残したまま操作�
   await expect(main(page)).toContainText("観測デバイス（5）");
 });
 
-test("観測デバイスへの接続に失敗するとその行に接続失敗と表示され接続ボタンと閉じるボタンが出る", async ({
+test("観測デバイスへの接続に失敗するとその行に接続失敗と表示され映像を見るボタンが残りメニューに閉じるが出る", async ({
   page,
 }) => {
   const row = edgeRow(page, edgeA);
-  await row.getByRole("button", { name: `「${edgeA}」に接続` }).click();
+  await row.getByRole("button", { name: `「${edgeA}」の映像を見る` }).click();
 
   await expect(row).toContainText("接続失敗");
-  await expect(row.getByRole("button")).toHaveCount(3);
+  await expect(row.getByRole("button")).toHaveCount(2);
   await expect(
-    row.getByRole("button", { name: `「${edgeA}」に接続` }),
+    row.getByRole("button", { name: `「${edgeA}」の映像を見る` }),
   ).toBeEnabled();
-  await expect(
-    row.getByRole("button", { name: `「${edgeA}」の映像を閉じる` }),
-  ).toBeVisible();
   await expect(page.getByRole("main").getByRole("alert")).toBeVisible();
+
+  const menu = await openRowMenu(page, edgeA);
+  await expect(menu.getByRole("menuitem", { name: "閉じる" })).toBeVisible();
 });
 
-test("接続に失敗した観測デバイスがオフラインになっても行が残り閉じるを押すと映像の枠が消えて未接続の行に戻る", async ({
+test("接続に失敗した観測デバイスがオフラインになっても行が残りメニューの閉じるを押すと映像の枠が消えて未接続の行に戻る", async ({
   page,
 }) => {
   const list = main(page);
   const row = edgeRow(page, edgeA);
-  await row.getByRole("button", { name: `「${edgeA}」に接続` }).click();
+  await row.getByRole("button", { name: `「${edgeA}」の映像を見る` }).click();
   await expect(row).toContainText("接続失敗");
 
   await overrideMock(page, {
@@ -244,19 +247,20 @@ test("接続に失敗した観測デバイスがオフラインになっても�
   await expect(row).toContainText("オフライン");
   await expect(row).toContainText("接続失敗");
   await expect(
-    row.getByRole("button", { name: `「${edgeA}」に接続` }),
-  ).toBeDisabled();
+    row.getByRole("button", { name: `「${edgeA}」の映像を見る` }),
+  ).toHaveCount(0);
 
-  await row.getByRole("button", { name: `「${edgeA}」の映像を閉じる` }).click();
+  const menu = await openRowMenu(page, edgeA);
+  await menu.getByRole("menuitem", { name: "閉じる" }).click();
 
   await expect(list.getByRole("alert")).toHaveCount(0);
   await expect(list).toContainText("観測デバイス（3）");
   await expect(row).toContainText("オフライン");
   await expect(row).not.toContainText("接続失敗");
-  await expect(row.getByRole("button")).toHaveCount(2);
+  await expect(row.getByRole("button")).toHaveCount(1);
   await expect(
-    row.getByRole("button", { name: `「${edgeA}」に接続` }),
-  ).toBeDisabled();
+    row.getByRole("link", { name: `「${edgeA}」をこの端末で開く` }),
+  ).toBeVisible();
 });
 
 test("観測デバイスを登録すると一覧に加わり発行 URL とこの端末で開くリンクが表示される", async ({
@@ -377,8 +381,8 @@ test("オフラインの観測デバイスの行からその観測デバイス�
 test("登録解除を確認するとその観測デバイスが一覧から消える", async ({
   page,
 }) => {
-  await edgeRow(page, offlineEdge)
-    .getByRole("button", { name: `「${offlineEdge}」の登録を解除` })
+  await (await openRowMenu(page, offlineEdge))
+    .getByRole("menuitem", { name: "登録解除" })
     .click();
   const dialog = page.getByRole("alertdialog");
   await expect(dialog).toContainText(`「${offlineEdge}」の登録を解除します。`);
@@ -392,8 +396,8 @@ test("登録解除を確認するとその観測デバイスが一覧から消�
 test("登録解除の確認でキャンセルすると観測デバイスは一覧に残る", async ({
   page,
 }) => {
-  await edgeRow(page, offlineEdge)
-    .getByRole("button", { name: `「${offlineEdge}」の登録を解除` })
+  await (await openRowMenu(page, offlineEdge))
+    .getByRole("menuitem", { name: "登録解除" })
     .click();
   await page
     .getByRole("alertdialog")
@@ -411,8 +415,8 @@ test("登録解除に失敗すると確認ダイアログに理由が表示さ�
   await overrideMock(page, {
     unregisterEdgeDeviceError: "PRECONDITION_FAILED",
   });
-  await edgeRow(page, offlineEdge)
-    .getByRole("button", { name: `「${offlineEdge}」の登録を解除` })
+  await (await openRowMenu(page, offlineEdge))
+    .getByRole("menuitem", { name: "登録解除" })
     .click();
   const dialog = page.getByRole("alertdialog");
   await dialog.getByRole("button", { name: "登録を解除する" }).click();
