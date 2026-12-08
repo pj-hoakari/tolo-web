@@ -60,3 +60,6 @@ storybook-static
 /test-results/
 /playwright-report/
 /playwright/.cache/
+
+# Local recordings and the original demo materials
+/e2e-video/
