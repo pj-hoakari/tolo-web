@@ -1,6 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 import { GUEST_REFRESH_INTERVAL_MS } from "@/features/guest/useGuestPolling";
 import type { MockRouterOverrides } from "@/mocks/router";
+import { tabTo } from "./keyboard-helpers";
 
 const destinationSelect = (page: Page, name: string | RegExp = /目的地/) =>
   page.getByRole("button", { name });
@@ -407,7 +408,14 @@ test("混雑状況で危険なエレベーターは避け、階段を使う道�
   page,
 }) => {
   // API モックでは 1F エレベーター前が危険（地図の 1F エレベーターに結び付けてある）
-  await pickDestination(page, "403");
+  await tabTo(page, destinationSelect(page));
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("403");
+  await expect(
+    page.getByRole("option", { name: "403", exact: true }),
+  ).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(destinationSelect(page)).toContainText("403");
 
   await expect(page.getByRole("status")).toHaveText(
     "混雑している所を避けたルートです",
