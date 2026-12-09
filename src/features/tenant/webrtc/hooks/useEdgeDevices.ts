@@ -39,6 +39,7 @@ export function useEdgeDevices(params: {
             ? new Date(device.lastHeartbeatAt)
             : null,
           observationPoints: device.observationPoints,
+          authorizationState: device.authorizationState,
         }))
         .toSorted((a, b) => Number(b.online) - Number(a.online));
       setEdges(items);

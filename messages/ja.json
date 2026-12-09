@@ -431,6 +431,13 @@
       "cameraConnectionHint": "スタッフが観測ページを開くと接続認可は自動で始まります。観測ページ端末（マシンセッション）では、この画面の「観測ページの接続を許可」からスタッフが再認可してください。",
       "stop": "停止",
       "reapprove": "カメラの認可をやり直す",
+      "unapprovedBadge": "未設定",
+      "suspendedBadge": "一時停止中",
+      "expiredBadge": "期限切れ",
+      "resume": "再開",
+      "resumeLabel": "「{name}」を再開",
+      "reprovision": "Wi-Fi を設定し直す",
+      "suspend": "一時停止",
       "connection": {
         "authorized": "カメラ接続の委任を保存しました。",
         "login_required": "カメラ接続の認可にはスタッフの再ログインが必要です。もう一度「観測ページの接続を許可」からやり直してください。",
@@ -484,7 +491,7 @@
     },
     "stopCamera": {
       "title": "カメラを一時停止",
-      "description": "「{name}」の配信を一時停止します。登録は解除されず、カメラの認可をやり直すと再開できます。",
+      "description": "「{name}」の配信を一時停止します。登録は解除されず、「再開」から再開できます。",
       "cancel": "キャンセル",
       "confirm": "一時停止する",
       "failed": "カメラを一時停止できませんでした。",

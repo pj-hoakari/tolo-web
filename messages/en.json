@@ -431,6 +431,13 @@
       "cameraConnectionHint": "Staff sessions start the connection authorization automatically when the observation page opens. For a machine session, use “Authorize observation page connection” in this screen to reauthorize.",
       "stop": "Stop",
       "reapprove": "Redo camera authorization",
+      "unapprovedBadge": "Not set up",
+      "suspendedBadge": "Paused",
+      "expiredBadge": "Expired",
+      "resume": "Resume",
+      "resumeLabel": "Resume \"{name}\"",
+      "reprovision": "Set up Wi-Fi again",
+      "suspend": "Pause",
       "connection": {
         "authorized": "The camera connection delegation was saved.",
         "login_required": "Reauthorizing the camera connection requires a staff login. Use “Authorize observation page connection” again.",
@@ -484,7 +491,7 @@
     },
     "stopCamera": {
       "title": "Temporarily stop the camera",
-      "description": "Stops the stream from “{name}” temporarily. The registration remains; redo the camera authorization to resume.",
+      "description": "Stops the stream from “{name}” temporarily. The registration remains; use “Resume” to resume.",
       "cancel": "Cancel",
       "confirm": "Stop temporarily",
       "failed": "Could not stop the camera.",

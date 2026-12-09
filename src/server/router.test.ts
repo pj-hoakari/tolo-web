@@ -1517,6 +1517,58 @@ describe("observation credentials by caller", () => {
     ).resolves.toEqual({ devices: [wireDevice, wireCamera] });
   });
 
+  it("adds the camera authorization state from the IdP to camera devices", async () => {
+    vi.stubEnv("AUTH_IDP_ISSUER", "https://idp.test");
+    vi.mocked(authMockingEnabled).mockReturnValue(false);
+    vi.mocked(getAccessToken).mockResolvedValue("staff-token");
+    vi.spyOn(consoleEdgeDeviceClient, "listEdgeDevices").mockResolvedValue(
+      create(ListEdgeDevicesResponseSchema, {
+        devices: [protoDevice, protoCamera],
+      }),
+    );
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      Response.json({
+        devices: [
+          { edge_device_id: wireCamera.edgeDeviceId, state: "suspended" },
+        ],
+      }),
+    );
+
+    await expect(
+      call(router.observation.listEdgeDevices, { eventId }),
+    ).resolves.toEqual({
+      devices: [wireDevice, { ...wireCamera, authorizationState: "suspended" }],
+    });
+    expect(fetchSpy).toHaveBeenCalledWith(
+      "https://idp.test/api/device-authorization/status",
+      expect.objectContaining({
+        body: JSON.stringify({
+          event_id: eventId,
+          edge_device_ids: [wireCamera.edgeDeviceId],
+        }),
+      }),
+    );
+  });
+
+  it("lists camera devices without an authorization state when the IdP cannot report it", async () => {
+    vi.stubEnv("AUTH_IDP_ISSUER", "https://idp.test");
+    vi.mocked(authMockingEnabled).mockReturnValue(false);
+    vi.mocked(getAccessToken).mockResolvedValue("staff-token");
+    vi.spyOn(consoleEdgeDeviceClient, "listEdgeDevices").mockResolvedValue(
+      create(ListEdgeDevicesResponseSchema, {
+        devices: [protoDevice, protoCamera],
+      }),
+    );
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(null, { status: 404 }),
+    );
+    vi.spyOn(console, "error").mockImplementation(() => {});
+
+    await expect(
+      call(router.observation.listEdgeDevices, { eventId }),
+    ).resolves.toEqual({ devices: [wireDevice, wireCamera] });
+  });
+
   it("lists the observation points of the edge device with the edge credentials", async () => {
     const edgeList = vi
       .spyOn(edgeEdgeDeviceClient, "listEdgeDeviceObservationPoints")

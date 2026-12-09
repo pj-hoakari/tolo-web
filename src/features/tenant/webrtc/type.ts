@@ -1,4 +1,5 @@
 import type {
+  CameraAuthorizationState,
   CameraLink,
   EdgeDeviceKind,
   ObservationPoint,
@@ -14,6 +15,7 @@ export type EdgeDeviceItem = {
   // Heartbeat を一度も受けていなければ null
   lastHeartbeatAt: Date | null;
   observationPoints: ObservationPoint[];
+  authorizationState?: CameraAuthorizationState;
 };
 
 /** management側の接続状態。 */

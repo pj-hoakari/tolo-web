@@ -2,10 +2,27 @@ import "server-only";
 
 import { ORPCError } from "@orpc/server";
 import { encodeBasicCredentials } from "better-auth/oauth2";
+import { z } from "zod";
 import { getAccessToken } from "./auth";
 import { authMockingEnabled } from "./auth/mocking";
 
 const DEVICE_AUTHORIZATION_PATH = "/api/device-authorization";
+
+const cameraAuthorizationState = z.enum([
+  "unapproved",
+  "active",
+  "suspended",
+  "expired",
+  "revoked",
+]);
+
+export type CameraAuthorizationState = z.infer<typeof cameraAuthorizationState>;
+
+const deviceAuthorizationStatusResponse = z.object({
+  devices: z.array(
+    z.object({ edge_device_id: z.string(), state: cameraAuthorizationState }),
+  ),
+});
 
 export interface CameraProvisioningDefaults {
   signalingUrl: string;
@@ -22,12 +39,12 @@ function idpIssuer(): string | undefined {
 }
 
 async function postDeviceAuthorization(
-  operation: "approve" | "revoke",
-  body: Record<string, string | boolean>,
-): Promise<void> {
+  operation: "approve" | "revoke" | "status",
+  body: Record<string, string | string[] | boolean>,
+): Promise<Response | null> {
   const issuer = idpIssuer();
   if (!issuer) {
-    if (authMockingEnabled()) return;
+    if (authMockingEnabled()) return null;
     throw new ORPCError("INTERNAL_SERVER_ERROR", {
       message: "AUTH_IDP_ISSUER is not configured",
     });
@@ -56,6 +73,7 @@ async function postDeviceAuthorization(
       message: `device authorization ${operation} failed with ${response.status}`,
     });
   }
+  return response;
 }
 
 export async function approveDeviceAuthorization(
@@ -86,6 +104,21 @@ export async function revokeDeviceAuthorization(
     edge_device_id: input.edgeDeviceId,
     permanent: options.permanent ?? true,
   });
+}
+
+export async function deviceAuthorizationStates(input: {
+  eventId: string;
+  edgeDeviceIds: string[];
+}): Promise<Map<string, CameraAuthorizationState>> {
+  const response = await postDeviceAuthorization("status", {
+    event_id: input.eventId,
+    edge_device_ids: input.edgeDeviceIds,
+  });
+  if (!response) return new Map();
+  const { devices } = deviceAuthorizationStatusResponse.parse(
+    await response.json(),
+  );
+  return new Map(devices.map((d) => [d.edge_device_id, d.state]));
 }
 
 export function provisioningDefaults(): CameraProvisioningDefaults {
