@@ -391,6 +391,82 @@
         "label": "Solo hay {count} mediciones de flujo recientes",
         "action": "Compruebe que el dispositivo sigue midiendo y reinícielo si se ha detenido"
       }
+    },
+    "cycle": {
+      "title": "Juicio de flujo",
+      "none": "Aún no hay juicio",
+      "heading": {
+        "latest": "Último juicio",
+        "lastOptimized": "Último juicio con propuesta"
+      },
+      "verdict": {
+        "optimized": "Se emitió una propuesta",
+        "queued": "Disparadores en espera; sin propuesta",
+        "skippedNoTrigger": "Sin propuesta: ninguna ruta cumplió una condición",
+        "skippedCooldown": "Sin propuesta: en el periodo de espera de la propuesta anterior",
+        "skippedWarmup": "Sin propuesta: en periodo de preparación",
+        "skippedTime": "Sin propuesta: el cálculo no terminó a tiempo",
+        "errorSizeExceeded": "No se pudo juzgar: el mapa de rutas es demasiado grande",
+        "errorInvalidInput": "No se pudo juzgar: la entrada no es válida",
+        "unknown": "Resultado desconocido"
+      },
+      "source": {
+        "surge": "Aumento repentino",
+        "highStagnation": "Alerta de estancamiento",
+        "puncture": "Saturación",
+        "danger": "Señal de peligro",
+        "queueDiversity": "Disparadores en espera de muchos orígenes",
+        "queueExpired": "Disparadores en espera descartados por antigüedad"
+      },
+      "metric": {
+        "surge": "pendiente del flujo {value} %/min",
+        "highStagnation": "estancamiento {value}",
+        "puncture": "proporción de permanencia {value}",
+        "queueDiversity": "{value} orígenes",
+        "queueExpired": "{value} descartados"
+      },
+      "threshold": {
+        "surge": "umbral {value} %/min",
+        "highStagnation": "p90 {value}",
+        "puncture": "umbral {value}",
+        "queueDiversity": "umbral {value}"
+      },
+      "duration": "durante {value} min",
+      "queued": "en espera durante el periodo de espera, último disparo {time}",
+      "queuedReleased": "en espera durante el periodo de espera e incluido en esta propuesta, último disparo {time}",
+      "withDetails": "{label} ({details})",
+      "onTarget": "{target}: {text}",
+      "affecting": "{text} (en {targets})",
+      "fallback": {
+        "referenceUsed": "Demanda completada con valores de referencia",
+        "defaultEtaUsed": "Se usó el tiempo de recorrido predeterminado",
+        "percentileDegraded": "Se omitió el percentil por falta de historial",
+        "directionProposalHeld": "Se retuvo la propuesta de dirección",
+        "phase2Skipped": "Se omitió la maximización del flujo",
+        "budgetExtended": "Se amplió el límite de tiempo",
+        "forecastPriorDegraded": "Previsión de demanda basada en la distancia",
+        "forecastArcImputed": "Demanda completada en rutas sin observación",
+        "infeasibleLpRelaxed": "Se elevaron las capacidades orientativas y se recalculó la asignación",
+        "detourTruncated": "Se detuvo antes la búsqueda de desvíos",
+        "lpInfeasibleHeld": "No se resolvió la asignación; se mantienen las direcciones",
+        "greedyNoImprovement": "Se mantienen las direcciones; cambiarlas no mejora",
+        "localizationCapped": "Demasiadas zonas; solo se calcularon las más graves",
+        "restrictionProposed": "Se propuso una restricción"
+      },
+      "warning": {
+        "retrigger": "La misma ruta sigue disparándose",
+        "sizeNearLimit": "El mapa de rutas está cerca del límite de tamaño",
+        "constraintNear": "Cerca de un límite de capacidad",
+        "lowCoverage": "Pocas rutas observadas",
+        "fallbackApplied": "Se usó un cálculo alternativo",
+        "queueExpired": "Disparadores en espera descartados por antigüedad",
+        "solverGiveup": "Se dejó de reintentar el cálculo",
+        "undrainableEdge": "Se excluyeron rutas que no pueden desalojar",
+        "manyTriggerZones": "Demasiadas zonas disparadas; se alcanzó el límite",
+        "lowConfidenceProposal": "Incluye propuestas de baja confianza",
+        "insufficientWindowSamples": "Faltan mediciones recientes",
+        "partialCombinedTrigger": "No se disparó: solo se cumplió una parte del disparador combinado"
+      }
     }
   },
   "Webrtc": {

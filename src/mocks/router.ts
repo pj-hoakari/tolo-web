@@ -1,7 +1,12 @@
 import type { CommonORPCErrorCode } from "@orpc/client";
 import { ORPCError, os } from "@orpc/server";
 import { z } from "zod";
-import type { FlowElementState } from "@/features/flowState/type";
+import type {
+  FlowCycle,
+  FlowDiagnostics,
+  FlowElementState,
+  FlowWarning,
+} from "@/features/flowState/type";
 import {
   type GraphViolation,
   graphDataSchema,
@@ -92,6 +97,9 @@ export type MockRouterOverrides = {
   getObservationSettingsError?: boolean;
   updateObservationSettingsError?: CommonORPCErrorCode;
   flowElementStates?: FlowElementState[];
+  flowWarnings?: FlowWarning[];
+  latestFlowCycle?: FlowCycle | null;
+  lastOptimizedFlowCycle?: FlowCycle | null;
   getFlowElementStatesError?: boolean;
   /** graph.getGraph が返すグラフ（未指定なら PLACEHOLDER_GRAPH） */
   graph?: GraphData;
@@ -169,6 +177,9 @@ export function createMockRouter(overrides: MockRouterOverrides = {}) {
     getObservationSettingsError = false,
     updateObservationSettingsError,
     flowElementStates = [],
+    flowWarnings = [],
+    latestFlowCycle = null,
+    lastOptimizedFlowCycle = null,
     getFlowElementStatesError = false,
     graph = PLACEHOLDER_GRAPH,
     graphsByEvent = {},
@@ -483,16 +494,19 @@ export function createMockRouter(overrides: MockRouterOverrides = {}) {
           });
         }
       }),
-      getFlowElementStates: os
+      getFlowDiagnostics: os
         .input(z.object({ eventId: z.string().min(1) }))
-        .handler(
-          async (): Promise<{ flowElementStates: FlowElementState[] }> => {
-            if (getFlowElementStatesError) {
-              throw new ORPCError("INTERNAL_SERVER_ERROR");
-            }
-            return { flowElementStates };
-          },
-        ),
+        .handler(async (): Promise<FlowDiagnostics> => {
+          if (getFlowElementStatesError) {
+            throw new ORPCError("INTERNAL_SERVER_ERROR");
+          }
+          return {
+            flowElementStates,
+            flowWarnings,
+            latestCycle: latestFlowCycle,
+            lastOptimizedCycle: lastOptimizedFlowCycle,
+          };
+        }),
       getSettings: os
         .input(z.object({ eventId: z.string().min(1) }))
         .handler(async ({ input }): Promise<ObservationSettings> => {

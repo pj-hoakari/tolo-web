@@ -391,6 +391,82 @@
         "label": "हालका प्रवाह मापन {count} वटा मात्र छन्",
         "action": "उपकरणले मापन जारी राखेको छ कि जाँच्नुहोस्, रोकिएको भए पुनः सुरु गर्नुहोस्"
       }
+    },
+    "cycle": {
+      "title": "प्रवाह निर्णय",
+      "none": "अहिलेसम्म कुनै निर्णय छैन",
+      "heading": {
+        "latest": "पछिल्लो निर्णय",
+        "lastOptimized": "प्रस्ताव दिएको पछिल्लो निर्णय"
+      },
+      "verdict": {
+        "optimized": "प्रस्ताव दिइयो",
+        "queued": "ट्रिगरहरू रोकिए; प्रस्ताव दिइएन",
+        "skippedNoTrigger": "कुनै मार्गले ट्रिगर सर्त पूरा नगरेकाले प्रस्ताव दिइएन",
+        "skippedCooldown": "अघिल्लो प्रस्तावको कूलडाउन चलिरहेकाले प्रस्ताव दिइएन",
+        "skippedWarmup": "सुरुको तयारी अवधि भएकाले प्रस्ताव दिइएन",
+        "skippedTime": "गणना समयमा नसकिएकाले प्रस्ताव दिइएन",
+        "errorSizeExceeded": "मार्ग नक्सा धेरै ठूलो भएकाले निर्णय गर्न सकिएन",
+        "errorInvalidInput": "इनपुट अमान्य भएकाले निर्णय गर्न सकिएन",
+        "unknown": "निर्णयको नतिजा थाहा छैन"
+      },
+      "source": {
+        "surge": "अचानक वृद्धि",
+        "highStagnation": "जमघट चेतावनी",
+        "puncture": "भराइ",
+        "danger": "खतरा संकेत",
+        "queueDiversity": "रोकिएका ट्रिगरका धेरै सुरुवात बिन्दु",
+        "queueExpired": "पुराना रोकिएका ट्रिगर हटाइए"
+      },
+      "metric": {
+        "surge": "प्रवाहको ढलान {value} %/मिनेट",
+        "highStagnation": "जमघट {value}",
+        "puncture": "बसाइ अनुपात {value}",
+        "queueDiversity": "{value} सुरुवात बिन्दु",
+        "queueExpired": "{value} वटा"
+      },
+      "threshold": {
+        "surge": "सीमा {value} %/मिनेट",
+        "highStagnation": "p90 {value}",
+        "puncture": "सीमा {value}",
+        "queueDiversity": "सीमा {value}"
+      },
+      "duration": "{value} मिनेटसम्म",
+      "queued": "कूलडाउनमा रोकिएको, अन्तिम ट्रिगर {time}",
+      "queuedReleased": "कूलडाउनमा रोकिएको र यो प्रस्तावमा समावेश, अन्तिम ट्रिगर {time}",
+      "withDetails": "{label} ({details})",
+      "onTarget": "{target}: {text}",
+      "affecting": "{text} (लक्ष्य: {targets})",
+      "fallback": {
+        "referenceUsed": "सन्दर्भ मानले माग पूरा गरियो",
+        "defaultEtaUsed": "पूर्वनिर्धारित यात्रा समय प्रयोग गरियो",
+        "percentileDegraded": "इतिहास अपुग भएकाले प्रतिशतक जाँच छोडियो",
+        "directionProposalHeld": "दिशा प्रस्ताव रोकियो",
+        "phase2Skipped": "प्रवाह अधिकतम बनाउने चरण छोडियो",
+        "budgetExtended": "गणना समय सीमा बढाइयो",
+        "forecastPriorDegraded": "माग पूर्वानुमान दूरीमा आधारित अनुमानमा बदलियो",
+        "forecastArcImputed": "अवलोकन नभएका मार्गको माग पूरा गरियो",
+        "infeasibleLpRelaxed": "क्षमता संकेत बढाएर बाँडफाँट फेरि गणना गरियो",
+        "detourTruncated": "वैकल्पिक मार्ग खोज बीचमै रोकियो",
+        "lpInfeasibleHeld": "बाँडफाँट गणना हुन सकेन; हालको दिशा कायम राखियो",
+        "greedyNoImprovement": "दिशा बदल्दा सुधार नहुने भएकाले हालको दिशा राखियो",
+        "localizationCapped": "धेरै क्षेत्र ट्रिगर भएकाले गम्भीर क्षेत्र मात्र गणना गरियो",
+        "restrictionProposed": "आवागमन प्रतिबन्ध प्रस्ताव गरियो"
+      },
+      "warning": {
+        "retrigger": "एउटै मार्ग बारम्बार ट्रिगर भइरहेको छ",
+        "sizeNearLimit": "मार्ग नक्साको आकार सीमाको नजिक छ",
+        "constraintNear": "क्षमता सीमाको नजिक छ",
+        "lowCoverage": "थोरै मार्ग मात्र अवलोकनमा छन्",
+        "fallbackApplied": "वैकल्पिक विधिले गणना गरियो",
+        "queueExpired": "पुराना रोकिएका ट्रिगर हटाइए",
+        "solverGiveup": "गणना पुनः प्रयास छोडियो",
+        "undrainableEdge": "मानिस निकाल्न नसकिने मार्ग गणनाबाट हटाइयो",
+        "manyTriggerZones": "धेरै क्षेत्र ट्रिगर भई सीमामा पुग्यो",
+        "lowConfidenceProposal": "कम भरपर्दो प्रस्ताव समावेश छ",
+        "insufficientWindowSamples": "हालका मापन अपुग छन्",
+        "partialCombinedTrigger": "संयुक्त ट्रिगरको एक पक्ष मात्र पूरा भएकाले ट्रिगर भएन"
+      }
     }
   },
   "Webrtc": {

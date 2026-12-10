@@ -391,6 +391,82 @@
         "label": "Only {count} recent flow measurements",
         "action": "Check that the device keeps measuring, and restart it if it has stopped"
       }
+    },
+    "cycle": {
+      "title": "Flow judgement",
+      "none": "No judgement yet",
+      "heading": {
+        "latest": "Latest judgement",
+        "lastOptimized": "Last judgement with a proposal"
+      },
+      "verdict": {
+        "optimized": "Proposed",
+        "queued": "Held the triggers; no proposal yet",
+        "skippedNoTrigger": "No proposal: no route met a trigger condition",
+        "skippedCooldown": "No proposal: still in the cooldown of the previous proposal",
+        "skippedWarmup": "No proposal: still warming up",
+        "skippedTime": "No proposal: the calculation did not finish in time",
+        "errorSizeExceeded": "Could not judge: the route map is too large",
+        "errorInvalidInput": "Could not judge: the input is invalid",
+        "unknown": "The result is unknown"
+      },
+      "source": {
+        "surge": "Surge",
+        "highStagnation": "High stagnation",
+        "puncture": "Puncture",
+        "danger": "Danger flag",
+        "queueDiversity": "Held triggers come from many places",
+        "queueExpired": "Dropped stale held triggers"
+      },
+      "metric": {
+        "surge": "flow slope {value} %/min",
+        "highStagnation": "stagnation {value}",
+        "puncture": "dwell ratio {value}",
+        "queueDiversity": "{value} origins",
+        "queueExpired": "{value} dropped"
+      },
+      "threshold": {
+        "surge": "threshold {value} %/min",
+        "highStagnation": "p90 {value}",
+        "puncture": "threshold {value}",
+        "queueDiversity": "threshold {value}"
+      },
+      "duration": "for {value} min",
+      "queued": "held during the cooldown, last fired {time}",
+      "queuedReleased": "held during the cooldown and included in this proposal, last fired {time}",
+      "withDetails": "{label} ({details})",
+      "onTarget": "{target}: {text}",
+      "affecting": "{text} (on {targets})",
+      "fallback": {
+        "referenceUsed": "Filled demand with reference values",
+        "defaultEtaUsed": "Used the default travel time",
+        "percentileDegraded": "Skipped the percentile check for lack of history",
+        "directionProposalHeld": "Held back the direction proposal",
+        "phase2Skipped": "Skipped throughput maximisation",
+        "budgetExtended": "Extended the time limit",
+        "forecastPriorDegraded": "Switched demand forecast to a distance-based estimate",
+        "forecastArcImputed": "Filled demand on unobserved routes",
+        "infeasibleLpRelaxed": "Raised capacity hints and solved the assignment again",
+        "detourTruncated": "Stopped the detour search early",
+        "lpInfeasibleHeld": "Could not solve the assignment; kept the current directions",
+        "greedyNoImprovement": "Kept the current directions; changing them would not help",
+        "localizationCapped": "Too many triggered areas; computed only the most severe",
+        "restrictionProposed": "Proposed a restriction"
+      },
+      "warning": {
+        "retrigger": "The same route keeps triggering",
+        "sizeNearLimit": "The route map is close to its size limit",
+        "constraintNear": "Close to a capacity constraint",
+        "lowCoverage": "Few routes are observed",
+        "fallbackApplied": "Used a fallback calculation",
+        "queueExpired": "Dropped stale held triggers",
+        "solverGiveup": "Gave up retrying the calculation",
+        "undrainableEdge": "Excluded routes that cannot drain",
+        "manyTriggerZones": "Too many triggered areas; reached the limit",
+        "lowConfidenceProposal": "Includes low-confidence proposals",
+        "insufficientWindowSamples": "Not enough recent measurements",
+        "partialCombinedTrigger": "Did not fire: only one side of the combined trigger held"
+      }
     }
   },
   "Webrtc": {

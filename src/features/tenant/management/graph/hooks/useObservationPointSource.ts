@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { useFlowElementStates } from "@/features/flowState/useFlowElementStates";
+import { useFlowDiagnostics } from "@/features/flowState/useFlowDiagnostics";
 import { useEdgeDevices } from "@/features/tenant/webrtc/hooks/useEdgeDevices";
 import type { ObservationPointsSource } from "../components/observation";
 import type { GraphData } from "../type";
@@ -36,10 +36,15 @@ export function useObservationPointSource({
     [graph],
   );
 
-  const flow = useFlowElementStates(eventId);
+  const flow = useFlowDiagnostics(eventId);
   const flowStates = useMemo(
-    () => flowStatesByObservationPoint(graph.nodes, graph.edges, flow.states),
-    [graph, flow.states],
+    () =>
+      flowStatesByObservationPoint(
+        graph.nodes,
+        graph.edges,
+        flow.flowElementStates,
+      ),
+    [graph, flow.flowElementStates],
   );
 
   return {

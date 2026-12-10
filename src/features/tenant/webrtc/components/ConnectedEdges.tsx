@@ -1,7 +1,8 @@
 "use client";
 
 import { useMemo } from "react";
-import { useFlowElementStates } from "@/features/flowState/useFlowElementStates";
+import { FlowCyclePanel } from "@/features/flowState/FlowCyclePanel";
+import { useFlowDiagnostics } from "@/features/flowState/useFlowDiagnostics";
 import { useGraph } from "@/features/graph";
 import { DetectionLineCountList } from "@/features/tenant/detection/components/DetectionLineCountList";
 import { DetectionSettingsPanel } from "@/features/tenant/detection/components/DetectionSettingsPanel";
@@ -27,17 +28,17 @@ export function ConnectedEdges({
 }: ConnectedEdgesProps) {
   const { edges, status, error, refresh } = useEdgeDevices({ eventId });
   const loaded = useGraph({ tenantId, eventId });
-  const flow = useFlowElementStates(eventId);
+  const flow = useFlowDiagnostics(eventId);
   const flowStates = useMemo(
     () =>
       loaded.graph
         ? flowStatesByObservationPoint(
             loaded.graph.nodes,
             loaded.graph.edges,
-            flow.states,
+            flow.flowElementStates,
           )
         : undefined,
-    [loaded.graph, flow.states],
+    [loaded.graph, flow.flowElementStates],
   );
   const {
     status: receiveStatus,
@@ -82,6 +83,14 @@ export function ConnectedEdges({
         connectionReturnPath={observationPath(eventId)}
         connectionNotice={connectionNotice}
       />
+      {flow.failed ? null : (
+        <FlowCyclePanel
+          latestCycle={flow.latestCycle}
+          lastOptimizedCycle={flow.lastOptimizedCycle}
+          warnings={flow.flowWarnings}
+          graph={loaded.graph}
+        />
+      )}
       {connectedEdgeId && (
         <div className="flex w-full flex-col items-center gap-2">
           <VideoReceiverView

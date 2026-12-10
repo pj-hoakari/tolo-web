@@ -391,6 +391,82 @@
         "label": "最近的流量测量值只有 {count} 个",
         "action": "请确认设备是否在持续测量，如已停止请重启"
       }
+    },
+    "cycle": {
+      "title": "人流判定",
+      "none": "尚无判定",
+      "heading": {
+        "latest": "最新判定",
+        "lastOptimized": "最近一次给出建议的判定"
+      },
+      "verdict": {
+        "optimized": "已给出建议",
+        "queued": "已暂存触发，未给出建议",
+        "skippedNoTrigger": "没有路线满足触发条件，未给出建议",
+        "skippedCooldown": "处于上次建议的冷却期，未给出建议",
+        "skippedWarmup": "处于启动后的准备期，未给出建议",
+        "skippedTime": "计算未能按时完成，未给出建议",
+        "errorSizeExceeded": "路线图过大，无法判定",
+        "errorInvalidInput": "输入不正确，无法判定",
+        "unknown": "判定结果未知"
+      },
+      "source": {
+        "surge": "激增",
+        "highStagnation": "滞留警戒",
+        "puncture": "饱和",
+        "danger": "危险标记",
+        "queueDiversity": "暂存触发的起点过多",
+        "queueExpired": "已丢弃过期的暂存触发"
+      },
+      "metric": {
+        "surge": "流量斜率 {value} %/分",
+        "highStagnation": "滞留量 {value}",
+        "puncture": "滞留比 {value}",
+        "queueDiversity": "{value} 个起点",
+        "queueExpired": "{value} 条"
+      },
+      "threshold": {
+        "surge": "阈值 {value} %/分",
+        "highStagnation": "基准 p90 {value}",
+        "puncture": "阈值 {value}",
+        "queueDiversity": "阈值 {value} 个"
+      },
+      "duration": "持续 {value} 分钟",
+      "queued": "冷却期内暂存，最后触发 {time}",
+      "queuedReleased": "冷却期内暂存，已纳入本次建议，最后触发 {time}",
+      "withDetails": "{label}（{details}）",
+      "onTarget": "{target}：{text}",
+      "affecting": "{text}（对象：{targets}）",
+      "fallback": {
+        "referenceUsed": "用参考值补充了需求",
+        "defaultEtaUsed": "使用了默认通行时间",
+        "percentileDegraded": "历史不足，省略了百分位判定",
+        "directionProposalHeld": "暂缓了通行方向建议",
+        "phase2Skipped": "省略了通过量最大化",
+        "budgetExtended": "延长了计算时间上限",
+        "forecastPriorDegraded": "需求预测改为基于距离的估计",
+        "forecastArcImputed": "补充了未观测路线的需求",
+        "infeasibleLpRelaxed": "提高容量参考值后重新求解了分配",
+        "detourTruncated": "中途停止了绕行路线搜索",
+        "lpInfeasibleHeld": "无法求解分配，保持当前通行方向",
+        "greedyNoImprovement": "改变方向无改善，保持当前方向",
+        "localizationCapped": "触发范围过多，仅计算了最严重的范围",
+        "restrictionProposed": "建议了通行限制"
+      },
+      "warning": {
+        "retrigger": "同一路线持续触发",
+        "sizeNearLimit": "路线图规模接近上限",
+        "constraintNear": "接近容量约束",
+        "lowCoverage": "被观测的路线较少",
+        "fallbackApplied": "使用了替代方法计算",
+        "queueExpired": "已丢弃过期的暂存触发",
+        "solverGiveup": "已放弃重试计算",
+        "undrainableEdge": "已将无法疏散的路线排除在计算之外",
+        "manyTriggerZones": "触发范围过多，已达上限",
+        "lowConfidenceProposal": "包含可信度较低的建议",
+        "insufficientWindowSamples": "近期测量值不足",
+        "partialCombinedTrigger": "组合触发只有一方成立，未触发"
+      }
     }
   },
   "Webrtc": {

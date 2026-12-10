@@ -346,7 +346,7 @@ test.describe("flow-control の判定できない状態", () => {
     await overrideMock(page, {
       flowElementStates: [
         {
-          targetKey: "node:ph_booth",
+          target: { kind: "point", id: "ph_booth" },
           observation: "ok",
           history: "none",
           linePoints: 5,
@@ -372,7 +372,7 @@ test.describe("flow-control の判定できない状態", () => {
     await overrideMock(page, {
       flowElementStates: [
         {
-          targetKey: "edge:ph_e2",
+          target: { kind: "route", id: "ph_e2" },
           observation: "hold",
           history: "established",
           linePoints: 1,
@@ -397,7 +397,7 @@ test.describe("flow-control の判定できない状態", () => {
     await overrideMock(page, {
       flowElementStates: [
         {
-          targetKey: "edge:ph_e2",
+          target: { kind: "route", id: "ph_e2" },
           observation: "unobserved",
           history: "none",
           linePoints: 0,
