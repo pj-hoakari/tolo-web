@@ -437,6 +437,7 @@
       "withDetails": "{label} ({details})",
       "onTarget": "{target}: {text}",
       "affecting": "{text} (on {targets})",
+      "reproductionError": "Gap between the demand estimate and the observed flow: {value} of the observed flow (the larger the gap, the less the estimate reflects the observed flow)",
       "fallback": {
         "referenceUsed": "Filled demand with reference values",
         "defaultEtaUsed": "Used the default travel time",

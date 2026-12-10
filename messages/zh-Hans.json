@@ -437,6 +437,7 @@
       "withDetails": "{label}（{details}）",
       "onTarget": "{target}：{text}",
       "affecting": "{text}（对象：{targets}）",
+      "reproductionError": "需求估计与观测到的人流之间的偏差：观测流量的 {value}（偏差越大，需求估计越不能反映观测到的人流）",
       "fallback": {
         "referenceUsed": "用参考值补充了需求",
         "defaultEtaUsed": "使用了默认通行时间",
