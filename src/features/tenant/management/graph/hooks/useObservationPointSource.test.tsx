@@ -36,7 +36,13 @@ vi.mock("@/lib/orpc", () => ({
   orpc: {
     observation: {
       listEdgeDevices: () => Promise.resolve({ devices }),
-      getFlowElementStates: () => Promise.resolve({ flowElementStates: [] }),
+      getFlowDiagnostics: () =>
+        Promise.resolve({
+          flowElementStates: [],
+          flowWarnings: [],
+          latestCycle: null,
+          lastOptimizedCycle: null,
+        }),
     },
   },
 }));

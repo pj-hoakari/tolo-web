@@ -391,6 +391,81 @@
         "label": "最近的流量測量值只有 {count} 個",
         "action": "請確認裝置是否持續測量，如已停止請重新啟動"
       }
+    },
+    "cycle": {
+      "title": "人流判定",
+      "none": "尚無判定",
+      "heading": {
+        "latest": "最新判定",
+        "lastOptimized": "最近一次給出建議的判定"
+      },
+      "verdict": {
+        "optimized": "已給出建議",
+        "queued": "已暫存觸發，未給出建議",
+        "skippedNoTrigger": "沒有路線滿足觸發條件，未給出建議",
+        "skippedCooldown": "處於上次建議的冷卻期，未給出建議",
+        "skippedWarmup": "處於啟動後的準備期，未給出建議",
+        "skippedTime": "計算未能按時完成，未給出建議",
+        "errorSizeExceeded": "路線圖過大，無法判定",
+        "errorInvalidInput": "輸入不正確，無法判定",
+        "unknown": "判定結果未知"
+      },
+      "source": {
+        "surge": "激增",
+        "highStagnation": "滯留警戒",
+        "puncture": "飽和",
+        "danger": "危險標記",
+        "queueDiversity": "暫存觸發的起點過多",
+        "queueExpired": "已丟棄過期的暫存觸發"
+      },
+      "metric": {
+        "surge": "流量斜率 {value} %/分",
+        "highStagnation": "滯留量 {value}",
+        "puncture": "滯留比 {value}",
+        "queueDiversity": "{value} 個起點",
+        "queueExpired": "{value} 條"
+      },
+      "threshold": {
+        "surge": "閾值 {value} %/分",
+        "highStagnation": "基準 p90 {value}",
+        "puncture": "閾值 {value}",
+        "queueDiversity": "閾值 {value} 個"
+      },
+      "duration": "持續 {value} 分鐘",
+      "queued": "冷卻期內暫存，最後觸發 {time}",
+      "withDetails": "{label}（{details}）",
+      "onTarget": "{target}：{text}",
+      "affecting": "{text}（對象：{targets}）",
+      "fallback": {
+        "referenceUsed": "用參考值補充了需求",
+        "defaultEtaUsed": "使用了默認通行時間",
+        "percentileDegraded": "歷史不足，省略了百分位判定",
+        "directionProposalHeld": "暫緩了通行方向建議",
+        "phase2Skipped": "省略了通過量最大化",
+        "budgetExtended": "延長了計算時間上限",
+        "forecastPriorDegraded": "需求預測改為基於距離的估計",
+        "forecastArcImputed": "補充了未觀測路線的需求",
+        "infeasibleLpRelaxed": "提高容量參考值後重新求解了分配",
+        "detourTruncated": "中途停止了繞行路線搜索",
+        "lpInfeasibleHeld": "無法求解分配，保持當前通行方向",
+        "greedyNoImprovement": "改變方向無改善，保持當前方向",
+        "localizationCapped": "觸發範圍過多，僅計算了最嚴重的範圍",
+        "restrictionProposed": "建議了通行限制"
+      },
+      "warning": {
+        "retrigger": "同一路線持續觸發",
+        "sizeNearLimit": "路線圖規模接近上限",
+        "constraintNear": "接近容量約束",
+        "lowCoverage": "被觀測的路線較少",
+        "fallbackApplied": "使用了替代方法計算",
+        "queueExpired": "已丟棄過期的暫存觸發",
+        "solverGiveup": "已放棄重試計算",
+        "undrainableEdge": "已將無法疏散的路線排除在計算之外",
+        "manyTriggerZones": "觸發範圍過多，已達上限",
+        "lowConfidenceProposal": "包含可信度較低的建議",
+        "insufficientWindowSamples": "近期測量值不足",
+        "partialCombinedTrigger": "組合觸發只有一方成立，未觸發"
+      }
     }
   },
   "Webrtc": {

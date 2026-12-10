@@ -26,9 +26,13 @@ import {
   EdgeDeviceKind,
   EdgeDeviceSchema,
   EventType,
+  FlowFallbackKind,
   FlowHistoryTier,
   FlowJudgement,
   FlowObservationState,
+  FlowTriggerEvidenceSource,
+  FlowVerdict,
+  FlowWarningCode,
   GetEventOverviewResponseSchema,
   GetObservationSettingsResponseSchema,
   HeartbeatResponseSchema,
@@ -1440,7 +1444,7 @@ describe("observation settings", () => {
   });
 });
 
-describe("observation.getFlowElementStates", () => {
+describe("observation.getFlowDiagnostics", () => {
   it("returns the flow element states of the latest cycle with the axes as names and unspecified values as null", async () => {
     const get = vi
       .spyOn(consoleStatusQueryClient, "getEventOverview")
@@ -1466,8 +1470,8 @@ describe("observation.getFlowElementStates", () => {
       );
 
     await expect(
-      call(router.observation.getFlowElementStates, { eventId }),
-    ).resolves.toEqual({
+      call(router.observation.getFlowDiagnostics, { eventId }),
+    ).resolves.toMatchObject({
       flowElementStates: [
         {
           targetKey: "node:gate",
@@ -1486,6 +1490,112 @@ describe("observation.getFlowElementStates", () => {
       ],
     });
     expect(get).toHaveBeenCalledWith({ eventId });
+  });
+
+  it("returns the warnings and the latest and last optimized cycles with their reasons", async () => {
+    vi.spyOn(consoleStatusQueryClient, "getEventOverview").mockResolvedValue(
+      create(GetEventOverviewResponseSchema, {
+        overview: {
+          flowWarnings: [
+            {
+              code: FlowWarningCode.PARTIAL_COMBINED_TRIGGER,
+              context: { edge_id: "hall", held: "SURGE" },
+            },
+            { code: FlowWarningCode.UNSPECIFIED },
+          ],
+          latestFlowCycle: {
+            verdict: FlowVerdict.SKIPPED_COOLDOWN,
+            judgedAt: { seconds: BigInt(1_800_000_060) },
+            triggerEvidences: [
+              {
+                source: FlowTriggerEvidenceSource.DANGER,
+                occurredAt: { seconds: BigInt(1_800_000_000) },
+                target: { case: "pointId", value: "gate" },
+              },
+              { source: FlowTriggerEvidenceSource.UNSPECIFIED },
+            ],
+          },
+          lastOptimizedFlowCycle: {
+            verdict: FlowVerdict.OPTIMIZED,
+            judgedAt: { seconds: BigInt(1_800_000_000) },
+            triggerEvidences: [
+              {
+                source: FlowTriggerEvidenceSource.SURGE,
+                occurredAt: { seconds: BigInt(1_800_000_000) },
+                target: { case: "routeId", value: "hall" },
+                metricValue: 12.5,
+                thresholdValue: 0,
+              },
+            ],
+            fallbacks: [
+              {
+                kind: FlowFallbackKind.INFEASIBLE_LP_RELAXED,
+                reason: "raised hall",
+                affectedTargets: ["hall"],
+              },
+            ],
+          },
+        },
+      }),
+    );
+
+    await expect(
+      call(router.observation.getFlowDiagnostics, { eventId }),
+    ).resolves.toEqual({
+      flowElementStates: [],
+      flowWarnings: [
+        {
+          code: "partialCombinedTrigger",
+          context: { edge_id: "hall", held: "SURGE" },
+        },
+      ],
+      latestCycle: {
+        verdict: "skippedCooldown",
+        judgedAt: "2027-01-15T08:01:00.000Z",
+        triggerEvidences: [
+          {
+            source: "danger",
+            occurredAt: "2027-01-15T08:00:00.000Z",
+            target: { kind: "point", id: "gate" },
+            metricValue: null,
+            thresholdValue: null,
+            durationMin: null,
+          },
+        ],
+        fallbacks: [],
+      },
+      lastOptimizedCycle: {
+        verdict: "optimized",
+        judgedAt: "2027-01-15T08:00:00.000Z",
+        triggerEvidences: [
+          {
+            source: "surge",
+            occurredAt: "2027-01-15T08:00:00.000Z",
+            target: { kind: "route", id: "hall" },
+            metricValue: 12.5,
+            thresholdValue: 0,
+            durationMin: null,
+          },
+        ],
+        fallbacks: [
+          {
+            kind: "infeasibleLpRelaxed",
+            reason: "raised hall",
+            affectedTargets: ["hall"],
+          },
+        ],
+      },
+    });
+  });
+
+  it("returns no cycles before the first judgement", async () => {
+    vi.spyOn(consoleStatusQueryClient, "getEventOverview").mockResolvedValue(
+      create(GetEventOverviewResponseSchema, { overview: {} }),
+    );
+
+    await expect(
+      call(router.observation.getFlowDiagnostics, { eventId }),
+    ).resolves.toMatchObject({ latestCycle: null, lastOptimizedCycle: null });
   });
 });
 

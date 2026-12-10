@@ -22,15 +22,20 @@ import {
   GuestComponent,
 } from "@pj-hoakari/tolo-guest-client-es/tolo/guest/v1/guest_pb";
 import {
+  FlowFallbackKind,
   FlowHistoryTier,
   FlowObservationState,
+  FlowTriggerEvidenceSource,
   MeasurementSource,
   type CameraLink as ProtoCameraLink,
   type EdgeDevice as ProtoEdgeDevice,
   EdgeDeviceKind as ProtoEdgeDeviceKind,
   EventType as ProtoEventType,
+  type FlowCycle as ProtoFlowCycle,
   type FlowElementState as ProtoFlowElementState,
   FlowJudgement as ProtoFlowJudgement,
+  FlowVerdict as ProtoFlowVerdict,
+  FlowWarningCode as ProtoFlowWarningCode,
   type ObservationPoint as ProtoObservationPoint,
   type ObservationSettings as ProtoObservationSettings,
 } from "@pj-hoakari/tolo-observation-client-es/tolo/observation/v1/observation_pb";
@@ -45,10 +50,18 @@ import {
 } from "@pj-hoakari/tolo-tenant-management-connect-es/tolo/tenant/v1/tenant_pb";
 import { z } from "zod";
 import type {
+  FlowCycle,
+  FlowDiagnostics,
   FlowElementState,
+  FlowFallback,
   FlowHistory,
   FlowJudgement,
   FlowObservation,
+  FlowTriggerEvidence,
+  FlowTriggerSource,
+  FlowVerdict,
+  FlowWarning,
+  FlowWarningCode,
 } from "@/features/flowState/type";
 import {
   type GraphViolation,
@@ -519,6 +532,100 @@ function toFlowElementState(state: ProtoFlowElementState): FlowElementState {
     history: FLOW_HISTORIES[state.history] ?? null,
     linePoints: state.linePoints,
     skipped: state.skipped.flatMap((j) => FLOW_JUDGEMENTS[j] ?? []),
+  };
+}
+
+const FLOW_VERDICTS: Partial<Record<ProtoFlowVerdict, FlowVerdict>> = {
+  [ProtoFlowVerdict.OPTIMIZED]: "optimized",
+  [ProtoFlowVerdict.QUEUED]: "queued",
+  [ProtoFlowVerdict.SKIPPED_NO_TRIGGER]: "skippedNoTrigger",
+  [ProtoFlowVerdict.SKIPPED_COOLDOWN]: "skippedCooldown",
+  [ProtoFlowVerdict.SKIPPED_WARMUP]: "skippedWarmup",
+  [ProtoFlowVerdict.SKIPPED_TIME]: "skippedTime",
+  [ProtoFlowVerdict.ERROR_SIZE_EXCEEDED]: "errorSizeExceeded",
+  [ProtoFlowVerdict.ERROR_INVALID_INPUT]: "errorInvalidInput",
+};
+
+const FLOW_TRIGGER_SOURCES: Partial<
+  Record<FlowTriggerEvidenceSource, FlowTriggerSource>
+> = {
+  [FlowTriggerEvidenceSource.SURGE]: "surge",
+  [FlowTriggerEvidenceSource.HIGH_STAGNATION]: "highStagnation",
+  [FlowTriggerEvidenceSource.PUNCTURE]: "puncture",
+  [FlowTriggerEvidenceSource.DANGER]: "danger",
+  [FlowTriggerEvidenceSource.QUEUE_DIVERSITY]: "queueDiversity",
+  [FlowTriggerEvidenceSource.QUEUE_EXPIRED]: "queueExpired",
+};
+
+const FLOW_FALLBACK_KINDS: Partial<
+  Record<FlowFallbackKind, FlowFallback["kind"]>
+> = {
+  [FlowFallbackKind.REFERENCE_USED]: "referenceUsed",
+  [FlowFallbackKind.DEFAULT_ETA_USED]: "defaultEtaUsed",
+  [FlowFallbackKind.PERCENTILE_DEGRADED]: "percentileDegraded",
+  [FlowFallbackKind.DIRECTION_PROPOSAL_HELD]: "directionProposalHeld",
+  [FlowFallbackKind.PHASE2_SKIPPED]: "phase2Skipped",
+  [FlowFallbackKind.BUDGET_EXTENDED]: "budgetExtended",
+  [FlowFallbackKind.FORECAST_PRIOR_DEGRADED]: "forecastPriorDegraded",
+  [FlowFallbackKind.FORECAST_ARC_IMPUTED]: "forecastArcImputed",
+  [FlowFallbackKind.INFEASIBLE_LP_RELAXED]: "infeasibleLpRelaxed",
+  [FlowFallbackKind.DETOUR_TRUNCATED]: "detourTruncated",
+  [FlowFallbackKind.LP_INFEASIBLE_HELD]: "lpInfeasibleHeld",
+  [FlowFallbackKind.GREEDY_NO_IMPROVEMENT]: "greedyNoImprovement",
+  [FlowFallbackKind.LOCALIZATION_CAPPED]: "localizationCapped",
+  [FlowFallbackKind.RESTRICTION_PROPOSED]: "restrictionProposed",
+};
+
+const FLOW_WARNING_CODES: Partial<
+  Record<ProtoFlowWarningCode, FlowWarningCode>
+> = {
+  [ProtoFlowWarningCode.RETRIGGER]: "retrigger",
+  [ProtoFlowWarningCode.SIZE_NEAR_LIMIT]: "sizeNearLimit",
+  [ProtoFlowWarningCode.CONSTRAINT_NEAR]: "constraintNear",
+  [ProtoFlowWarningCode.LOW_COVERAGE]: "lowCoverage",
+  [ProtoFlowWarningCode.FALLBACK_APPLIED]: "fallbackApplied",
+  [ProtoFlowWarningCode.QUEUE_EXPIRED]: "queueExpired",
+  [ProtoFlowWarningCode.SOLVER_GIVEUP]: "solverGiveup",
+  [ProtoFlowWarningCode.UNDRAINABLE_EDGE]: "undrainableEdge",
+  [ProtoFlowWarningCode.MANY_TRIGGER_ZONES]: "manyTriggerZones",
+  [ProtoFlowWarningCode.LOW_CONFIDENCE_PROPOSAL]: "lowConfidenceProposal",
+  [ProtoFlowWarningCode.INSUFFICIENT_WINDOW_SAMPLES]:
+    "insufficientWindowSamples",
+  [ProtoFlowWarningCode.PARTIAL_COMBINED_TRIGGER]: "partialCombinedTrigger",
+};
+
+function toFlowCycle(cycle: ProtoFlowCycle | undefined): FlowCycle | null {
+  if (!cycle) return null;
+  return {
+    verdict: FLOW_VERDICTS[cycle.verdict] ?? null,
+    judgedAt: toISOString(cycle.judgedAt),
+    triggerEvidences: cycle.triggerEvidences.flatMap(
+      (e): FlowTriggerEvidence[] => {
+        const source = FLOW_TRIGGER_SOURCES[e.source];
+        if (!source) return [];
+        return [
+          {
+            source,
+            occurredAt: toISOString(e.occurredAt),
+            target:
+              e.target.case === "pointId"
+                ? { kind: "point", id: e.target.value }
+                : e.target.case === "routeId"
+                  ? { kind: "route", id: e.target.value }
+                  : null,
+            metricValue: e.metricValue ?? null,
+            thresholdValue: e.thresholdValue ?? null,
+            durationMin: e.durationMin ?? null,
+          },
+        ];
+      },
+    ),
+    fallbacks: cycle.fallbacks.flatMap((f): FlowFallback[] => {
+      const kind = FLOW_FALLBACK_KINDS[f.kind];
+      return kind
+        ? [{ kind, reason: f.reason, affectedTargets: f.affectedTargets }]
+        : [];
+    }),
   };
 }
 
@@ -1729,27 +1836,37 @@ export const router = {
           throw toORPCError(err);
         }
       }),
-    getFlowElementStates: os
+    getFlowDiagnostics: os
       .input(z.object({ eventId: z.string().min(1) }))
-      .handler(
-        async ({
-          input,
-        }): Promise<{ flowElementStates: FlowElementState[] }> => {
-          if (observationMocking()) {
-            return { flowElementStates: [] };
-          }
-          try {
-            const res = await consoleStatusQueryClient.getEventOverview(input);
-            return {
-              flowElementStates: (res.overview?.flowElementStates ?? []).map(
-                toFlowElementState,
-              ),
-            };
-          } catch (err) {
-            throw toORPCError(err);
-          }
-        },
-      ),
+      .handler(async ({ input }): Promise<FlowDiagnostics> => {
+        if (observationMocking()) {
+          return {
+            flowElementStates: [],
+            flowWarnings: [],
+            latestCycle: null,
+            lastOptimizedCycle: null,
+          };
+        }
+        try {
+          const res = await consoleStatusQueryClient.getEventOverview(input);
+          const overview = res.overview;
+          return {
+            flowElementStates: (overview?.flowElementStates ?? []).map(
+              toFlowElementState,
+            ),
+            flowWarnings: (overview?.flowWarnings ?? []).flatMap(
+              (w): FlowWarning[] => {
+                const code = FLOW_WARNING_CODES[w.code];
+                return code ? [{ code, context: { ...w.context } }] : [];
+              },
+            ),
+            latestCycle: toFlowCycle(overview?.latestFlowCycle),
+            lastOptimizedCycle: toFlowCycle(overview?.lastOptimizedFlowCycle),
+          };
+        } catch (err) {
+          throw toORPCError(err);
+        }
+      }),
     getSettings: os
       .input(z.object({ eventId: z.string().min(1) }))
       .handler(async ({ input }): Promise<ObservationSettings> => {

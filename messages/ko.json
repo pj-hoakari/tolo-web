@@ -391,6 +391,81 @@
         "label": "최근 유량 측정값이 {count}개뿐입니다",
         "action": "단말이 측정을 계속하는지 확인하고, 멈췄다면 재시작하세요"
       }
+    },
+    "cycle": {
+      "title": "흐름 판정",
+      "none": "아직 판정이 없습니다",
+      "heading": {
+        "latest": "최신 판정",
+        "lastOptimized": "마지막으로 제안을 낸 판정"
+      },
+      "verdict": {
+        "optimized": "제안을 냈습니다",
+        "queued": "트리거를 보류했으며 제안은 내지 않았습니다",
+        "skippedNoTrigger": "발화 조건을 만족한 경로가 없어 제안을 내지 않았습니다",
+        "skippedCooldown": "이전 제안의 쿨타임 중이라 제안을 내지 않았습니다",
+        "skippedWarmup": "시작 직후 준비 기간이라 제안을 내지 않았습니다",
+        "skippedTime": "계산이 시간 안에 끝나지 않아 제안을 내지 않았습니다",
+        "errorSizeExceeded": "경로도가 너무 커서 판정하지 못했습니다",
+        "errorInvalidInput": "입력이 올바르지 않아 판정하지 못했습니다",
+        "unknown": "판정 결과를 알 수 없습니다"
+      },
+      "source": {
+        "surge": "급증",
+        "highStagnation": "정체 경계",
+        "puncture": "포화",
+        "danger": "위험 플래그",
+        "queueDiversity": "보류 중인 트리거의 출발점이 많음",
+        "queueExpired": "오래된 보류 트리거를 폐기"
+      },
+      "metric": {
+        "surge": "유량 기울기 {value} %/분",
+        "highStagnation": "정체량 {value}",
+        "puncture": "체류 비율 {value}",
+        "queueDiversity": "출발점 {value}개",
+        "queueExpired": "{value}건"
+      },
+      "threshold": {
+        "surge": "임계값 {value} %/분",
+        "highStagnation": "기준 p90 {value}",
+        "puncture": "임계값 {value}",
+        "queueDiversity": "임계값 {value}개"
+      },
+      "duration": "{value}분 지속",
+      "queued": "쿨타임 중 보류, 마지막 발화 {time}",
+      "withDetails": "{label} ({details})",
+      "onTarget": "{target}: {text}",
+      "affecting": "{text} (대상: {targets})",
+      "fallback": {
+        "referenceUsed": "참조값으로 수요를 보충했습니다",
+        "defaultEtaUsed": "기본 소요 시간을 사용했습니다",
+        "percentileDegraded": "이력이 부족해 백분위 판정을 생략했습니다",
+        "directionProposalHeld": "통행 방향 제안을 보류했습니다",
+        "phase2Skipped": "처리량 최대화를 생략했습니다",
+        "budgetExtended": "계산 시간 상한을 늘렸습니다",
+        "forecastPriorDegraded": "수요 예측을 거리 기반 추정으로 바꿨습니다",
+        "forecastArcImputed": "관측되지 않은 경로의 수요를 보충했습니다",
+        "infeasibleLpRelaxed": "용량 기준을 올려 배분을 다시 풀었습니다",
+        "detourTruncated": "우회 경로 탐색을 도중에 멈췄습니다",
+        "lpInfeasibleHeld": "배분을 풀지 못해 현재 통행 방향을 유지했습니다",
+        "greedyNoImprovement": "방향을 바꿔도 개선되지 않아 현재 방향을 유지했습니다",
+        "localizationCapped": "발화 범위가 많아 심각한 범위만 계산했습니다",
+        "restrictionProposed": "통행 제한을 제안했습니다"
+      },
+      "warning": {
+        "retrigger": "같은 경로에서 발화가 계속되고 있습니다",
+        "sizeNearLimit": "경로도의 크기가 상한에 가깝습니다",
+        "constraintNear": "용량 제약에 가깝습니다",
+        "lowCoverage": "관측되는 경로가 적습니다",
+        "fallbackApplied": "대체 방법으로 계산했습니다",
+        "queueExpired": "오래된 보류 트리거를 폐기했습니다",
+        "solverGiveup": "계산 재시도를 포기했습니다",
+        "undrainableEdge": "사람을 내보낼 수 없는 경로를 계산에서 제외했습니다",
+        "manyTriggerZones": "발화 범위가 많아 상한에 도달했습니다",
+        "lowConfidenceProposal": "신뢰도가 낮은 제안을 포함합니다",
+        "insufficientWindowSamples": "최근 측정값이 부족합니다",
+        "partialCombinedTrigger": "조합 발화 조건이 한쪽만 성립해 발화하지 않았습니다"
+      }
     }
   },
   "Webrtc": {

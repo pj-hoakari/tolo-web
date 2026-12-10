@@ -391,6 +391,81 @@
         "label": "直近の流量の計測値が {count} 点しかありません",
         "action": "端末が計測を続けているか確かめ、止まっていれば再起動してください"
       }
+    },
+    "cycle": {
+      "title": "流れの判定",
+      "none": "まだ判定がありません",
+      "heading": {
+        "latest": "最新の判定",
+        "lastOptimized": "最後に提案を出した判定"
+      },
+      "verdict": {
+        "optimized": "提案を出しました",
+        "queued": "トリガーを保留し、提案は出していません",
+        "skippedNoTrigger": "発火の条件を満たすルートがないため、提案は出していません",
+        "skippedCooldown": "前の提案のクールタイム中のため、提案は出していません",
+        "skippedWarmup": "開始直後の準備期間のため、提案は出していません",
+        "skippedTime": "計算が時間内に終わらなかったため、提案は出していません",
+        "errorSizeExceeded": "ルート図が大きすぎるため、判定できませんでした",
+        "errorInvalidInput": "入力が正しくないため、判定できませんでした",
+        "unknown": "判定の結果が分かりません"
+      },
+      "source": {
+        "surge": "急増",
+        "highStagnation": "停滞警戒",
+        "puncture": "パンク",
+        "danger": "危険フラグ",
+        "queueDiversity": "保留中のトリガーの起点が多い",
+        "queueExpired": "古くなった保留中のトリガーを破棄"
+      },
+      "metric": {
+        "surge": "流量の傾き {value} %/分",
+        "highStagnation": "停滞量 {value}",
+        "puncture": "滞留の比 {value}",
+        "queueDiversity": "起点 {value} 本",
+        "queueExpired": "{value} 件"
+      },
+      "threshold": {
+        "surge": "しきい値 {value} %/分",
+        "highStagnation": "基準の p90 {value}",
+        "puncture": "しきい値 {value}",
+        "queueDiversity": "しきい値 {value} 本"
+      },
+      "duration": "{value} 分継続",
+      "queued": "クールタイム中に保留、最後の発火 {time}",
+      "withDetails": "{label}（{details}）",
+      "onTarget": "{target}: {text}",
+      "affecting": "{text}（対象: {targets}）",
+      "fallback": {
+        "referenceUsed": "参照値で需要を補いました",
+        "defaultEtaUsed": "既定の所要時間を使いました",
+        "percentileDegraded": "履歴が足りず、パーセンタイルの判定を省きました",
+        "directionProposalHeld": "通行方向の提案を見送りました",
+        "phase2Skipped": "スループットの最大化を省きました",
+        "budgetExtended": "計算時間の上限を延ばしました",
+        "forecastPriorDegraded": "需要予測を距離にもとづく推定に切り替えました",
+        "forecastArcImputed": "観測のないルートの需要を補いました",
+        "infeasibleLpRelaxed": "容量の目安を引き上げて配分を解き直しました",
+        "detourTruncated": "迂回経路の探索を途中で打ち切りました",
+        "lpInfeasibleHeld": "配分を解けず、今の通行方向を保ちました",
+        "greedyNoImprovement": "方向を変えても改善しないため、今の方向を保ちました",
+        "localizationCapped": "発火した範囲が多いため、重大な範囲だけを計算しました",
+        "restrictionProposed": "通行制限を提案しました"
+      },
+      "warning": {
+        "retrigger": "同じルートで発火が続いています",
+        "sizeNearLimit": "ルート図の大きさが上限に近づいています",
+        "constraintNear": "容量の制約に近づいています",
+        "lowCoverage": "観測されているルートが少なくなっています",
+        "fallbackApplied": "代わりの方法で計算しました",
+        "queueExpired": "古くなった保留中のトリガーを破棄しました",
+        "solverGiveup": "計算の再試行をあきらめました",
+        "undrainableEdge": "人を流し出せないルートを計算から外しました",
+        "manyTriggerZones": "発火した範囲が多く、上限に達しました",
+        "lowConfidenceProposal": "確かさの低い提案を含みます",
+        "insufficientWindowSamples": "直近の計測値が足りません",
+        "partialCombinedTrigger": "組合せ発火の条件が片方しか成り立たないため、発火しませんでした"
+      }
     }
   },
   "Webrtc": {
