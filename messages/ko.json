@@ -437,6 +437,7 @@
       "withDetails": "{label} ({details})",
       "onTarget": "{target}: {text}",
       "affecting": "{text} (대상: {targets})",
+      "reproductionError": "수요 추정과 관측된 흐름의 차이: 관측된 유량의 {value} (차이가 클수록 수요 추정이 관측된 흐름을 반영하지 못합니다)",
       "fallback": {
         "referenceUsed": "참조값으로 수요를 보충했습니다",
         "defaultEtaUsed": "기본 소요 시간을 사용했습니다",

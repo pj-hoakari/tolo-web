@@ -437,6 +437,7 @@
       "withDetails": "{label} ({details})",
       "onTarget": "{target}: {text}",
       "affecting": "{text} (लक्ष्य: {targets})",
+      "reproductionError": "मागको अनुमान र अवलोकन गरिएको प्रवाहबीचको फरक: अवलोकन गरिएको प्रवाहको {value} (फरक जति ठूलो, अनुमानले अवलोकन गरिएको प्रवाहलाई त्यति कम देखाउँछ)",
       "fallback": {
         "referenceUsed": "सन्दर्भ मानले माग पूरा गरियो",
         "defaultEtaUsed": "पूर्वनिर्धारित यात्रा समय प्रयोग गरियो",

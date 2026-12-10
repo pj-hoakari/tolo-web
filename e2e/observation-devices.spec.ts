@@ -567,6 +567,7 @@ test.describe("flow-control の判定の理由", () => {
           },
         ],
         fallbacks: [],
+        reproductionError: null,
       },
       lastOptimizedFlowCycle: {
         verdict: "optimized",
@@ -607,6 +608,7 @@ test.describe("flow-control の判定の理由", () => {
             affectedTargets: [{ kind: "route", id: "ph_e2" }],
           },
         ],
+        reproductionError: 0.77,
       },
     });
     await page.reload();
@@ -637,6 +639,12 @@ test.describe("flow-control の判定の理由", () => {
     await expect(reasons).toContainText(
       "容量の目安を引き上げて配分を解き直しました（対象: ",
     );
+    await expect(reasons).toContainText(
+      "需要の推定と観測した流れのずれ: 観測した流量の 77%",
+    );
+    await expect(
+      reasons.getByText(/需要の推定と観測した流れのずれ/),
+    ).toHaveCount(1);
   });
 
   test("判定がまだないときは、その旨が表示される", async ({ page }) => {

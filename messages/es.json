@@ -437,6 +437,7 @@
       "withDetails": "{label} ({details})",
       "onTarget": "{target}: {text}",
       "affecting": "{text} (en {targets})",
+      "reproductionError": "Diferencia entre la estimación de la demanda y el flujo observado: {value} del flujo observado (cuanto mayor es la diferencia, menos refleja la estimación el flujo observado)",
       "fallback": {
         "referenceUsed": "Demanda completada con valores de referencia",
         "defaultEtaUsed": "Se usó el tiempo de recorrido predeterminado",

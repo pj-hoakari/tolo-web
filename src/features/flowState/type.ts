@@ -78,6 +78,7 @@ export interface FlowCycle {
   judgedAt: string | null;
   triggerEvidences: FlowTriggerEvidence[];
   fallbacks: FlowFallback[];
+  reproductionError: number | null;
 }
 
 export type FlowWarningCode =

@@ -655,6 +655,7 @@ function toFlowCycle(cycle: ProtoFlowCycle | undefined): FlowCycle | null {
           ]
         : [];
     }),
+    reproductionError: cycle.reproductionError ?? null,
   };
 }
 

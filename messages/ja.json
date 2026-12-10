@@ -437,6 +437,7 @@
       "withDetails": "{label}（{details}）",
       "onTarget": "{target}: {text}",
       "affecting": "{text}（対象: {targets}）",
+      "reproductionError": "需要の推定と観測した流れのずれ: 観測した流量の {value}（ずれが大きいほど、推定は観測した流れを表していません）",
       "fallback": {
         "referenceUsed": "参照値で需要を補いました",
         "defaultEtaUsed": "既定の所要時間を使いました",

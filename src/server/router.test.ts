@@ -1542,6 +1542,7 @@ describe("observation.getFlowDiagnostics", () => {
                 affectedRouteIds: ["hall"],
               },
             ],
+            reproductionError: 0.77,
           },
         },
       }),
@@ -1572,6 +1573,7 @@ describe("observation.getFlowDiagnostics", () => {
           },
         ],
         fallbacks: [],
+        reproductionError: null,
       },
       lastOptimizedCycle: {
         verdict: "optimized",
@@ -1606,6 +1608,7 @@ describe("observation.getFlowDiagnostics", () => {
             ],
           },
         ],
+        reproductionError: 0.77,
       },
     });
   });

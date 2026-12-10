@@ -192,6 +192,16 @@ function CycleView({
       <p>
         {cycle.verdict ? t(`verdict.${cycle.verdict}`) : t("verdict.unknown")}
       </p>
+      {cycle.reproductionError !== null ? (
+        <p>
+          {t("reproductionError", {
+            value: format.number(cycle.reproductionError, {
+              style: "percent",
+              maximumFractionDigits: 0,
+            }),
+          })}
+        </p>
+      ) : null}
       {reasons.length > 0 ? (
         <ul className="mt-1 list-disc space-y-0.5 pl-5 text-muted-foreground">
           {reasons.map((reason, i) => (
