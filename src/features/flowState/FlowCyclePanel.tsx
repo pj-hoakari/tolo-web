@@ -100,8 +100,13 @@ function CycleView({
   const t = useTranslations("FlowState.cycle");
   const format = useFormatter();
   const locale = useLocale();
-  const time = (iso: string | null) =>
-    iso ? format.dateTime(new Date(iso), { timeStyle: "medium" }) : "";
+  const time = (iso: string | null) => {
+    if (!iso) return "";
+    const date = new Date(iso);
+    return date.toDateString() === new Date().toDateString()
+      ? format.dateTime(date, { timeStyle: "medium" })
+      : format.dateTime(date, { dateStyle: "short", timeStyle: "medium" });
+  };
   const number = (value: number) =>
     format.number(value, { maximumFractionDigits: 2 });
   const name = (key: string) => flowTargetName(key, graph, locale);

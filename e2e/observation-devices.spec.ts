@@ -592,17 +592,19 @@ test.describe("flow-control の判定の理由", () => {
     await page.reload();
 
     const reasons = panel(page);
-    await expect(reasons).toContainText("最新の判定 17:05:00");
+    await expect(reasons).toContainText("最新の判定 2027/01/15 17:05:00");
     await expect(reasons).toContainText(
       "前の提案のクールタイム中のため、提案は出していません",
     );
     await expect(reasons).toContainText(
-      "ブースA: 危険フラグ（クールタイム中に保留、最後の発火 17:00:00）",
+      "ブースA: 危険フラグ（クールタイム中に保留、最後の発火 2027/01/15 17:00:00）",
     );
     await expect(reasons).toContainText(
       "組合せ発火の条件が片方しか成り立たないため、発火しませんでした",
     );
-    await expect(reasons).toContainText("最後に提案を出した判定 17:00:00");
+    await expect(reasons).toContainText(
+      "最後に提案を出した判定 2027/01/15 17:00:00",
+    );
     await expect(reasons).toContainText("提案を出しました");
     await expect(reasons).toContainText(
       "停滞警戒（停滞量 14.2、基準の p90 9.5、6 分継続）",
@@ -610,7 +612,6 @@ test.describe("flow-control の判定の理由", () => {
     await expect(reasons).toContainText(
       "容量の目安を引き上げて配分を解き直しました（対象: ",
     );
-    await reasons.screenshot({ path: "test-results/flow-cycle-panel.png" });
   });
 
   test("判定がまだないときは、その旨が表示される", async ({ page }) => {
