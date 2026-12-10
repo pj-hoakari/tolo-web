@@ -433,6 +433,7 @@
       },
       "duration": "durante {value} min",
       "queued": "en espera durante el periodo de espera, último disparo {time}",
+      "queuedReleased": "en espera durante el periodo de espera e incluido en esta propuesta, último disparo {time}",
       "withDetails": "{label} ({details})",
       "onTarget": "{target}: {text}",
       "affecting": "{text} (en {targets})",

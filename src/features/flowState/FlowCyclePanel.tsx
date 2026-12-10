@@ -1,9 +1,10 @@
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import type { GraphData } from "@/features/tenant/management/graph/type";
-import { flowTargetName, isQueuedEvidence } from "./flowCycle";
+import { flowTargetName } from "./flowCycle";
 import type {
   FlowCycle,
   FlowFallback,
+  FlowTarget,
   FlowTriggerEvidence,
   FlowTriggerSource,
   FlowWarning,
@@ -109,13 +110,17 @@ function CycleView({
   };
   const number = (value: number) =>
     format.number(value, { maximumFractionDigits: 2 });
-  const name = (key: string) => flowTargetName(key, graph, locale);
+  const name = (target: FlowTarget) => flowTargetName(target, graph, locale);
 
   const evidenceText = (evidence: FlowTriggerEvidence) => {
     const label = t(`source.${evidence.source}`);
     const details: string[] = [];
-    if (isQueuedEvidence(evidence, cycle)) {
-      details.push(t("queued", { time: time(evidence.occurredAt) }));
+    if (evidence.queued) {
+      details.push(
+        t(cycle.verdict === "optimized" ? "queuedReleased" : "queued", {
+          time: time(evidence.occurredAt),
+        }),
+      );
     } else {
       const metricKey = METRIC_KEYS[evidence.source];
       if (evidence.metricValue !== null && metricKey) {
@@ -138,7 +143,7 @@ function CycleView({
         })
       : label;
     return evidence.target
-      ? t("onTarget", { target: name(evidence.target.id), text })
+      ? t("onTarget", { target: name(evidence.target), text })
       : text;
   };
 
@@ -156,9 +161,12 @@ function CycleView({
 
   const warningText = (warning: FlowWarning) => {
     const label = t(`warning.${warning.code}`);
-    const target = warning.context.edge_id;
-    return target
-      ? t("onTarget", { target: name(target), text: label })
+    const routeId = warning.context.edge_id;
+    return routeId
+      ? t("onTarget", {
+          target: name({ kind: "route", id: routeId }),
+          text: label,
+        })
       : label;
   };
 

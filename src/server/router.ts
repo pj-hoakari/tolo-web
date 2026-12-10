@@ -57,6 +57,7 @@ import type {
   FlowHistory,
   FlowJudgement,
   FlowObservation,
+  FlowTarget,
   FlowTriggerEvidence,
   FlowTriggerSource,
   FlowVerdict,
@@ -525,14 +526,33 @@ const FLOW_JUDGEMENTS: Partial<Record<ProtoFlowJudgement, FlowJudgement>> = {
   [ProtoFlowJudgement.PUNCTURE]: "puncture",
 };
 
-function toFlowElementState(state: ProtoFlowElementState): FlowElementState {
-  return {
-    targetKey: state.targetKey,
-    observation: FLOW_OBSERVATIONS[state.observation] ?? null,
-    history: FLOW_HISTORIES[state.history] ?? null,
-    linePoints: state.linePoints,
-    skipped: state.skipped.flatMap((j) => FLOW_JUDGEMENTS[j] ?? []),
-  };
+function toFlowTarget(
+  target:
+    | ProtoFlowElementState["target"]
+    | ProtoFlowCycle["triggerEvidences"][number]["target"],
+): FlowTarget | null {
+  switch (target.case) {
+    case "pointId":
+      return { kind: "point", id: target.value };
+    case "routeId":
+      return { kind: "route", id: target.value };
+    default:
+      return null;
+  }
+}
+
+function toFlowElementStates(state: ProtoFlowElementState): FlowElementState[] {
+  const target = toFlowTarget(state.target);
+  if (!target) return [];
+  return [
+    {
+      target,
+      observation: FLOW_OBSERVATIONS[state.observation] ?? null,
+      history: FLOW_HISTORIES[state.history] ?? null,
+      linePoints: state.linePoints,
+      skipped: state.skipped.flatMap((j) => FLOW_JUDGEMENTS[j] ?? []),
+    },
+  ];
 }
 
 const FLOW_VERDICTS: Partial<Record<ProtoFlowVerdict, FlowVerdict>> = {
@@ -607,15 +627,11 @@ function toFlowCycle(cycle: ProtoFlowCycle | undefined): FlowCycle | null {
           {
             source,
             occurredAt: toISOString(e.occurredAt),
-            target:
-              e.target.case === "pointId"
-                ? { kind: "point", id: e.target.value }
-                : e.target.case === "routeId"
-                  ? { kind: "route", id: e.target.value }
-                  : null,
+            target: toFlowTarget(e.target),
             metricValue: e.metricValue ?? null,
             thresholdValue: e.thresholdValue ?? null,
             durationMin: e.durationMin ?? null,
+            queued: e.queued,
           },
         ];
       },
@@ -623,7 +639,20 @@ function toFlowCycle(cycle: ProtoFlowCycle | undefined): FlowCycle | null {
     fallbacks: cycle.fallbacks.flatMap((f): FlowFallback[] => {
       const kind = FLOW_FALLBACK_KINDS[f.kind];
       return kind
-        ? [{ kind, reason: f.reason, affectedTargets: f.affectedTargets }]
+        ? [
+            {
+              kind,
+              reason: f.reason,
+              affectedTargets: [
+                ...f.affectedPointIds.map(
+                  (id): FlowTarget => ({ kind: "point", id }),
+                ),
+                ...f.affectedRouteIds.map(
+                  (id): FlowTarget => ({ kind: "route", id }),
+                ),
+              ],
+            },
+          ]
         : [];
     }),
   };
@@ -1851,8 +1880,8 @@ export const router = {
           const res = await consoleStatusQueryClient.getEventOverview(input);
           const overview = res.overview;
           return {
-            flowElementStates: (overview?.flowElementStates ?? []).map(
-              toFlowElementState,
+            flowElementStates: (overview?.flowElementStates ?? []).flatMap(
+              toFlowElementStates,
             ),
             flowWarnings: (overview?.flowWarnings ?? []).flatMap(
               (w): FlowWarning[] => {

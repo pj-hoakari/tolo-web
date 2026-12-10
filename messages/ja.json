@@ -433,6 +433,7 @@
       },
       "duration": "{value} 分継続",
       "queued": "クールタイム中に保留、最後の発火 {time}",
+      "queuedReleased": "クールタイム中に保留し、この提案に反映、最後の発火 {time}",
       "withDetails": "{label}（{details}）",
       "onTarget": "{target}: {text}",
       "affecting": "{text}（対象: {targets}）",

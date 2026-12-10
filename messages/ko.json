@@ -433,6 +433,7 @@
       },
       "duration": "{value}분 지속",
       "queued": "쿨타임 중 보류, 마지막 발화 {time}",
+      "queuedReleased": "쿨타임 중 보류했던 트리거를 이번 제안에 반영, 마지막 발화 {time}",
       "withDetails": "{label} ({details})",
       "onTarget": "{target}: {text}",
       "affecting": "{text} (대상: {targets})",

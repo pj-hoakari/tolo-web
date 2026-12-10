@@ -464,14 +464,14 @@ test.describe("flow-control の判定できない状態", () => {
       graph: linkedGraph,
       flowElementStates: [
         {
-          targetKey: "node:ph_booth",
+          target: { kind: "point", id: "ph_booth" },
           observation: "ok",
           history: "none",
           linePoints: 5,
           skipped: ["surge", "highStagnation", "combined", "puncture"],
         },
         {
-          targetKey: "edge:ph_e2",
+          target: { kind: "route", id: "ph_e2" },
           observation: "hold",
           history: "established",
           linePoints: 1,
@@ -505,7 +505,7 @@ test.describe("flow-control の判定できない状態", () => {
       graph: linkedGraph,
       flowElementStates: [
         {
-          targetKey: "node:ph_booth",
+          target: { kind: "point", id: "ph_booth" },
           observation: "ok",
           history: "established",
           linePoints: 5,
@@ -557,12 +557,13 @@ test.describe("flow-control の判定の理由", () => {
         judgedAt: "2027-01-15T08:05:00.000Z",
         triggerEvidences: [
           {
-            source: "danger",
-            occurredAt: "2027-01-15T08:00:00.000Z",
-            target: { kind: "point", id: "ph_booth" },
+            source: "surge",
+            occurredAt: "2027-01-15T08:03:00.000Z",
+            target: { kind: "route", id: "ph_e2" },
             metricValue: null,
             thresholdValue: null,
             durationMin: null,
+            queued: true,
           },
         ],
         fallbacks: [],
@@ -578,13 +579,32 @@ test.describe("flow-control の判定の理由", () => {
             metricValue: 14.2,
             thresholdValue: 9.5,
             durationMin: 6,
+            queued: false,
+          },
+          {
+            source: "danger",
+            occurredAt: "2027-01-15T08:00:00.000Z",
+            target: { kind: "point", id: "ph_booth" },
+            metricValue: null,
+            thresholdValue: null,
+            durationMin: null,
+            queued: false,
+          },
+          {
+            source: "surge",
+            occurredAt: "2027-01-15T07:57:00.000Z",
+            target: { kind: "route", id: "ph_e2" },
+            metricValue: null,
+            thresholdValue: null,
+            durationMin: null,
+            queued: true,
           },
         ],
         fallbacks: [
           {
             kind: "infeasibleLpRelaxed",
             reason: "raised ph_e2",
-            affectedTargets: ["ph_e2"],
+            affectedTargets: [{ kind: "route", id: "ph_e2" }],
           },
         ],
       },
@@ -597,7 +617,7 @@ test.describe("flow-control の判定の理由", () => {
       "前の提案のクールタイム中のため、提案は出していません",
     );
     await expect(reasons).toContainText(
-      "ブースA: 危険フラグ（クールタイム中に保留、最後の発火 2027/01/15 17:00:00）",
+      "急増（クールタイム中に保留、最後の発火 2027/01/15 17:03:00）",
     );
     await expect(reasons).toContainText(
       "組合せ発火の条件が片方しか成り立たないため、発火しませんでした",
@@ -608,6 +628,11 @@ test.describe("flow-control の判定の理由", () => {
     await expect(reasons).toContainText("提案を出しました");
     await expect(reasons).toContainText(
       "停滞警戒（停滞量 14.2、基準の p90 9.5、6 分継続）",
+    );
+    await expect(reasons).toContainText("ブースA: 危険フラグ");
+    await expect(reasons).not.toContainText("ブースA: 危険フラグ（");
+    await expect(reasons).toContainText(
+      "急増（クールタイム中に保留し、この提案に反映、最後の発火 2027/01/15 16:57:00）",
     );
     await expect(reasons).toContainText(
       "容量の目安を引き上げて配分を解き直しました（対象: ",

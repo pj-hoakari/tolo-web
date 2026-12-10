@@ -52,9 +52,9 @@ describe("collectObservationPointIds", () => {
 });
 
 describe("flowStatesByObservationPoint", () => {
-  function state(targetKey: string): FlowElementState {
+  function state(kind: "point" | "route", id: string): FlowElementState {
     return {
-      targetKey,
+      target: { kind, id },
       observation: "ok",
       history: "none",
       linePoints: 5,
@@ -65,7 +65,11 @@ describe("flowStatesByObservationPoint", () => {
   it("観測点が紐づいたポイントとルートの状態を観測点 ID で引けるようにする", () => {
     const nodes = [node("n1", ["cam-1"]), node("n2", ["cam-2"])];
     const edges = [edge("n1", "n1", "n2", ["cam-e1"])];
-    const states = [state("node:n1"), state("edge:n1"), state("node:gone")];
+    const states = [
+      state("point", "n1"),
+      state("route", "n1"),
+      state("point", "gone"),
+    ];
 
     expect(flowStatesByObservationPoint(nodes, edges, states)).toEqual(
       new Map([

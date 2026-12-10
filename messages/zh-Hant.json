@@ -433,6 +433,7 @@
       },
       "duration": "持續 {value} 分鐘",
       "queued": "冷卻期內暫存，最後觸發 {time}",
+      "queuedReleased": "冷卻期內暫存，已納入本次建議，最後觸發 {time}",
       "withDetails": "{label}（{details}）",
       "onTarget": "{target}：{text}",
       "affecting": "{text}（對象：{targets}）",

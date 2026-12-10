@@ -13,8 +13,10 @@ export type FlowJudgement =
   | "combined"
   | "puncture";
 
+export type FlowTarget = { kind: "point" | "route"; id: string };
+
 export interface FlowElementState {
-  targetKey: string;
+  target: FlowTarget;
   observation: FlowObservation | null;
   history: FlowHistory | null;
   linePoints: number;
@@ -39,8 +41,6 @@ export type FlowTriggerSource =
   | "queueDiversity"
   | "queueExpired";
 
-export type FlowTarget = { kind: "point" | "route"; id: string };
-
 export interface FlowTriggerEvidence {
   source: FlowTriggerSource;
   occurredAt: string | null;
@@ -48,6 +48,7 @@ export interface FlowTriggerEvidence {
   metricValue: number | null;
   thresholdValue: number | null;
   durationMin: number | null;
+  queued: boolean;
 }
 
 export type FlowFallbackKind =
@@ -69,7 +70,7 @@ export type FlowFallbackKind =
 export interface FlowFallback {
   kind: FlowFallbackKind;
   reason: string;
-  affectedTargets: string[];
+  affectedTargets: FlowTarget[];
 }
 
 export interface FlowCycle {

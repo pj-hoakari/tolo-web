@@ -433,6 +433,7 @@
       },
       "duration": "for {value} min",
       "queued": "held during the cooldown, last fired {time}",
+      "queuedReleased": "held during the cooldown and included in this proposal, last fired {time}",
       "withDetails": "{label} ({details})",
       "onTarget": "{target}: {text}",
       "affecting": "{text} (on {targets})",

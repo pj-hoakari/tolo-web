@@ -1445,7 +1445,7 @@ describe("observation settings", () => {
 });
 
 describe("observation.getFlowDiagnostics", () => {
-  it("returns the flow element states of the latest cycle with the axes as names and unspecified values as null", async () => {
+  it("returns the flow element states of the latest cycle by point or route with the axes as names and unspecified values as null", async () => {
     const get = vi
       .spyOn(consoleStatusQueryClient, "getEventOverview")
       .mockResolvedValue(
@@ -1453,7 +1453,7 @@ describe("observation.getFlowDiagnostics", () => {
           overview: {
             flowElementStates: [
               {
-                targetKey: "node:gate",
+                target: { case: "pointId", value: "gate" },
                 observation: FlowObservationState.HOLD,
                 history: FlowHistoryTier.WINDOW_ONLY,
                 linePoints: 1,
@@ -1463,7 +1463,8 @@ describe("observation.getFlowDiagnostics", () => {
                   FlowJudgement.PUNCTURE,
                 ],
               },
-              { targetKey: "edge:hall" },
+              { target: { case: "routeId", value: "hall" } },
+              { observation: FlowObservationState.OK },
             ],
           },
         }),
@@ -1474,14 +1475,14 @@ describe("observation.getFlowDiagnostics", () => {
     ).resolves.toMatchObject({
       flowElementStates: [
         {
-          targetKey: "node:gate",
+          target: { kind: "point", id: "gate" },
           observation: "hold",
           history: "windowOnly",
           linePoints: 1,
           skipped: ["surge", "puncture"],
         },
         {
-          targetKey: "edge:hall",
+          target: { kind: "route", id: "hall" },
           observation: null,
           history: null,
           linePoints: 0,
@@ -1508,9 +1509,10 @@ describe("observation.getFlowDiagnostics", () => {
             judgedAt: { seconds: BigInt(1_800_000_060) },
             triggerEvidences: [
               {
-                source: FlowTriggerEvidenceSource.DANGER,
+                source: FlowTriggerEvidenceSource.SURGE,
                 occurredAt: { seconds: BigInt(1_800_000_000) },
-                target: { case: "pointId", value: "gate" },
+                target: { case: "routeId", value: "hall" },
+                queued: true,
               },
               { source: FlowTriggerEvidenceSource.UNSPECIFIED },
             ],
@@ -1526,12 +1528,18 @@ describe("observation.getFlowDiagnostics", () => {
                 metricValue: 12.5,
                 thresholdValue: 0,
               },
+              {
+                source: FlowTriggerEvidenceSource.DANGER,
+                occurredAt: { seconds: BigInt(1_800_000_000) },
+                target: { case: "pointId", value: "gate" },
+              },
             ],
             fallbacks: [
               {
                 kind: FlowFallbackKind.INFEASIBLE_LP_RELAXED,
                 reason: "raised hall",
-                affectedTargets: ["hall"],
+                affectedPointIds: ["gate"],
+                affectedRouteIds: ["hall"],
               },
             ],
           },
@@ -1554,12 +1562,13 @@ describe("observation.getFlowDiagnostics", () => {
         judgedAt: "2027-01-15T08:01:00.000Z",
         triggerEvidences: [
           {
-            source: "danger",
+            source: "surge",
             occurredAt: "2027-01-15T08:00:00.000Z",
-            target: { kind: "point", id: "gate" },
+            target: { kind: "route", id: "hall" },
             metricValue: null,
             thresholdValue: null,
             durationMin: null,
+            queued: true,
           },
         ],
         fallbacks: [],
@@ -1575,13 +1584,26 @@ describe("observation.getFlowDiagnostics", () => {
             metricValue: 12.5,
             thresholdValue: 0,
             durationMin: null,
+            queued: false,
+          },
+          {
+            source: "danger",
+            occurredAt: "2027-01-15T08:00:00.000Z",
+            target: { kind: "point", id: "gate" },
+            metricValue: null,
+            thresholdValue: null,
+            durationMin: null,
+            queued: false,
           },
         ],
         fallbacks: [
           {
             kind: "infeasibleLpRelaxed",
             reason: "raised hall",
-            affectedTargets: ["hall"],
+            affectedTargets: [
+              { kind: "point", id: "gate" },
+              { kind: "route", id: "hall" },
+            ],
           },
         ],
       },

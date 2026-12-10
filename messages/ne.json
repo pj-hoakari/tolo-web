@@ -433,6 +433,7 @@
       },
       "duration": "{value} मिनेटसम्म",
       "queued": "कूलडाउनमा रोकिएको, अन्तिम ट्रिगर {time}",
+      "queuedReleased": "कूलडाउनमा रोकिएको र यो प्रस्तावमा समावेश, अन्तिम ट्रिगर {time}",
       "withDetails": "{label} ({details})",
       "onTarget": "{target}: {text}",
       "affecting": "{text} (लक्ष्य: {targets})",
