@@ -24,6 +24,9 @@ export interface TenantEvent {
   eventId: string;
   name: string;
   status: EventStatus;
+  venueName?: string;
+  startsAt?: string;
+  endsAt?: string;
   assigned?: boolean;
 }
 

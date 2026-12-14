@@ -171,6 +171,25 @@
       "label": "Asignarme a «{name}»",
       "unavailable": "No puedes asignarte a este evento. Es posible que se haya archivado.",
       "failed": "No se pudo asignarte al evento."
+    },
+    "details": {
+      "venueName": "Nombre del lugar",
+      "startsAt": "Inicio",
+      "endsAt": "Fin",
+      "endBeforeStart": "La hora de fin no puede ser anterior a la hora de inicio.",
+      "invalid": "No se pudo guardar porque algunos valores no son válidos.",
+      "from": "Desde {start}",
+      "until": "Hasta {end}"
+    },
+    "edit": {
+      "open": "Editar",
+      "button": "Editar {name}",
+      "title": "Editar evento",
+      "submit": "Guardar",
+      "cancel": "Cancelar",
+      "failed": "No se pudo guardar el evento.",
+      "unavailable": "El evento o el inquilino se archivó, por lo que no se pudo editar. Vuelve a cargar la lista.",
+      "forbidden": "No tienes permiso para editar este evento."
     }
   },
   "Graph": {

@@ -682,7 +682,33 @@ function toTenantEvent(event: Event | undefined): TenantEvent {
       `unexpected event from tenant-management: ${event?.status}`,
     );
   }
-  return { eventId: event.eventId, name: event.name, status };
+  return {
+    eventId: event.eventId,
+    name: event.name,
+    status,
+    venueName: event.venueName || undefined,
+    startsAt: event.startsAt && timestampDate(event.startsAt).toISOString(),
+    endsAt: event.endsAt && timestampDate(event.endsAt).toISOString(),
+  };
+}
+
+const eventDetailsInput = z.object({
+  name: z.string().trim().min(1),
+  venueName: z.string().trim().default(""),
+  startsAt: z.date().optional(),
+  endsAt: z.date().optional(),
+});
+
+function toEventDetails<T extends z.infer<typeof eventDetailsInput>>({
+  startsAt,
+  endsAt,
+  ...rest
+}: T) {
+  return {
+    ...rest,
+    startsAt: startsAt && timestampFromDate(startsAt),
+    endsAt: endsAt && timestampFromDate(endsAt),
+  };
 }
 
 function transitionTenantEventStatus(
@@ -1204,11 +1230,25 @@ export const router = {
         },
       ),
     createEvent: os
-      .input(z.object({ tenantId: publicId, name: z.string().trim().min(1) }))
+      .input(eventDetailsInput.extend({ tenantId: publicId }))
       .handler(async ({ input }): Promise<TenantEvent> => {
         await requireCurrentTenant(input.tenantId);
         try {
-          const res = await tenantManagementClient.createEvent(input);
+          const res = await tenantManagementClient.createEvent(
+            toEventDetails(input),
+          );
+          return toTenantEvent(res.event);
+        } catch (err) {
+          throw toORPCError(err);
+        }
+      }),
+    updateEvent: os
+      .input(eventDetailsInput.extend({ eventId: publicId }))
+      .handler(async ({ input }): Promise<TenantEvent> => {
+        try {
+          const res = await tenantManagementClient.updateEvent(
+            toEventDetails(input),
+          );
           return toTenantEvent(res.event);
         } catch (err) {
           throw toORPCError(err);

@@ -171,6 +171,25 @@
       "label": "Assign myself to \"{name}\"",
       "unavailable": "You can't be assigned to this event. It may have been archived.",
       "failed": "Couldn't assign you to the event."
+    },
+    "details": {
+      "venueName": "Venue name",
+      "startsAt": "Starts at",
+      "endsAt": "Ends at",
+      "endBeforeStart": "The end time must not be earlier than the start time.",
+      "invalid": "Could not save because some of the values are invalid.",
+      "from": "From {start}",
+      "until": "Until {end}"
+    },
+    "edit": {
+      "open": "Edit",
+      "button": "Edit {name}",
+      "title": "Edit event",
+      "submit": "Save",
+      "cancel": "Cancel",
+      "failed": "Could not save the event.",
+      "unavailable": "The event or tenant has been archived, so it could not be edited. Please reload the list.",
+      "forbidden": "You don't have permission to edit this event."
     }
   },
   "Graph": {

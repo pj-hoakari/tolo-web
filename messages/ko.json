@@ -171,6 +171,25 @@
       "label": "\"{name}\"에 나를 할당",
       "unavailable": "이 이벤트에는 할당할 수 없습니다. 이벤트가 보관되었을 수 있습니다.",
       "failed": "나를 할당하지 못했습니다."
+    },
+    "details": {
+      "venueName": "장소명",
+      "startsAt": "시작 일시",
+      "endsAt": "종료 일시",
+      "endBeforeStart": "종료 일시는 시작 일시 이후로 지정해 주세요.",
+      "invalid": "입력 내용에 오류가 있어 저장하지 못했습니다.",
+      "from": "{start}부터",
+      "until": "{end}까지"
+    },
+    "edit": {
+      "open": "편집",
+      "button": "「{name}」 편집",
+      "title": "이벤트 편집",
+      "submit": "저장",
+      "cancel": "취소",
+      "failed": "이벤트를 저장하지 못했습니다.",
+      "unavailable": "이벤트 또는 테넌트가 보관되어 편집하지 못했습니다. 목록을 다시 불러와 주세요.",
+      "forbidden": "이 이벤트를 편집할 권한이 없습니다."
     }
   },
   "Graph": {

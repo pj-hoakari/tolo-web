@@ -171,6 +171,25 @@
       "label": "将自己分配到“{name}”",
       "unavailable": "无法将你分配到此活动。活动可能已归档。",
       "failed": "无法将你分配到此活动。"
+    },
+    "details": {
+      "venueName": "会场名称",
+      "startsAt": "开始时间",
+      "endsAt": "结束时间",
+      "endBeforeStart": "结束时间不能早于开始时间。",
+      "invalid": "部分输入内容无效，无法保存。",
+      "from": "{start} 起",
+      "until": "至 {end}"
+    },
+    "edit": {
+      "open": "编辑",
+      "button": "编辑“{name}”",
+      "title": "编辑活动",
+      "submit": "保存",
+      "cancel": "取消",
+      "failed": "无法保存活动。",
+      "unavailable": "活动或租户已归档，无法编辑。请重新加载列表。",
+      "forbidden": "您没有编辑此活动的权限。"
     }
   },
   "Graph": {
