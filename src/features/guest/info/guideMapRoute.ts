@@ -45,7 +45,15 @@ export type RouteOptions = {
   avoidDanger?: boolean;
 };
 
-type CrowdZone = { inside: (p: Pt) => boolean; cost: number; danger: boolean };
+type Bounds = { minX: number; minY: number; maxX: number; maxY: number };
+
+type CrowdZone = {
+  inside: (p: Pt) => boolean;
+  cost: number;
+  danger: boolean;
+  /** 範囲を塗る・判定するセルを絞るための外接矩形 */
+  bounds: Bounds;
+};
 
 /** 混雑したオブジェクトの「混んでいる範囲」。エリアはその中、線は線のまわり、場所はそのまわり */
 function buildCrowdZones(
@@ -54,23 +62,55 @@ function buildCrowdZones(
 ): CrowdZone[] {
   if (!crowd || crowd.size === 0) return [];
   const zones: CrowdZone[] = [];
+  const boundsOfPoints = (points: Pt[]): Bounds => {
+    let b = {
+      minX: Number.POSITIVE_INFINITY,
+      minY: Number.POSITIVE_INFINITY,
+      maxX: Number.NEGATIVE_INFINITY,
+      maxY: Number.NEGATIVE_INFINITY,
+    };
+    for (const p of points) {
+      b = {
+        minX: Math.min(b.minX, p.x),
+        minY: Math.min(b.minY, p.y),
+        maxX: Math.max(b.maxX, p.x),
+        maxY: Math.max(b.maxY, p.y),
+      };
+    }
+    return b;
+  };
+  const pad = (b: Bounds, x: number, y: number): Bounds => ({
+    minX: b.minX - x,
+    minY: b.minY - y,
+    maxX: b.maxX + x,
+    maxY: b.maxY + y,
+  });
   for (const o of objects) {
     const s = crowd.get(o.id);
     if (!s || (!s.danger && CROWD_COST[s.level] === 0)) continue;
     const cost = CROWD_COST[s.level];
     let inside: ((p: Pt) => boolean) | null = null;
-    if (o.kind === "area" && o.points.length >= 3)
+    let bounds: Bounds | null = null;
+    if (o.kind === "area" && o.points.length >= 3) {
       inside = (p) => pointInPolygon(p, o.points);
-    else if (o.kind === "line" && o.points.length >= 2) {
+      bounds = boundsOfPoints(o.points);
+    } else if (o.kind === "line" && o.points.length >= 2) {
       const reach = o.width / 2 + CROWD_PAD;
       inside = (p) =>
         o.points.some(
           (a, i) => i > 0 && distToSegment(p, o.points[i - 1], a) <= reach,
         );
+      bounds = pad(boundsOfPoints(o.points), reach, reach);
     } else if (o.kind === "place") {
-      if (o.shape === "pin" && !isConnector(o))
+      if (o.shape === "pin" && !isConnector(o)) {
         inside = (p) => Math.hypot(p.x - o.x, p.y - o.y) <= CROWD_PIN_RADIUS;
-      else {
+        bounds = {
+          minX: o.x - CROWD_PIN_RADIUS,
+          minY: o.y - CROWD_PIN_RADIUS,
+          maxX: o.x + CROWD_PIN_RADIUS,
+          maxY: o.y + CROWD_PIN_RADIUS,
+        };
+      } else {
         const { w, h } =
           isConnector(o) && o.shape === "pin"
             ? markBoxOf(o, MARKER_SIZE_DEFAULT)
@@ -78,9 +118,16 @@ function buildCrowdZones(
         inside = (p) =>
           Math.abs(p.x - o.x) <= w / 2 + CROWD_PAD &&
           Math.abs(p.y - o.y) <= h / 2 + CROWD_PAD;
+        bounds = {
+          minX: o.x - w / 2 - CROWD_PAD,
+          minY: o.y - h / 2 - CROWD_PAD,
+          maxX: o.x + w / 2 + CROWD_PAD,
+          maxY: o.y + h / 2 + CROWD_PAD,
+        };
       }
     }
-    if (inside) zones.push({ inside, cost, danger: s.danger });
+    if (inside && bounds)
+      zones.push({ inside, cost, danger: s.danger, bounds });
   }
   return zones;
 }
@@ -218,6 +265,18 @@ const DIRS = [
 
 const near = (a: number, b: number) => Math.abs(a - b) < 0.5;
 
+type GridBase = {
+  cols: number;
+  rows: number;
+  blocked: Uint8Array;
+  dist: Int32Array;
+};
+// 壁・囲いと「壁までの距離」は crowd に依存しないので再利用する。
+const gridCache = new Map<string, GridBase>();
+// objects 配列の内容をキーにするための署名（配列ごとに 1 回だけ作る）
+const geometrySignature = new WeakMap<MapObject[], string>();
+const GRID_CACHE_LIMIT = 512;
+
 /** 出発・目的地の点に、最初と最後の直線をそろえて（小さな段差を作らず）つなぐ */
 function alignEnd(pts: Pt[], p: Pt, fromStart: boolean) {
   if (pts.length < 2) return;
@@ -269,7 +328,8 @@ export function computeRoute(
       pointInPolygon(start, o.points) &&
       pointInPolygon(goal, o.points),
   );
-  const wall = makeBlocked(buildObstacles(objects, start, goal), INFLATE);
+  const obstacles = buildObstacles(objects, start, goal);
+  const wall = makeBlocked(obstacles, INFLATE);
   const confined =
     confine?.kind === "area"
       ? (p: Pt) => !pointInPolygon(p, confine.points) || wall(p)
@@ -291,47 +351,182 @@ export function computeRoute(
   const n = cols * rows;
   const key = (c: number, r: number) => r * cols + c;
   const toPt = (c: number, r: number): Pt => ({ x: c * CELL, y: r * CELL });
+  const cellRange = (b: Bounds) => ({
+    c0: Math.max(0, Math.ceil(b.minX / CELL)),
+    c1: Math.min(cols - 1, Math.floor(b.maxX / CELL)),
+    r0: Math.max(0, Math.ceil(b.minY / CELL)),
+    r1: Math.min(rows - 1, Math.floor(b.maxY / CELL)),
+  });
 
-  // セルごとの通行可否と「壁までの距離（セル）」を多ソース BFS で求める（中央寄せに使う）
-  const blockedCell = new Uint8Array(n);
-  const dist = new Int32Array(n).fill(-1);
-  const queue: number[] = [];
-  for (let r = 0; r < rows; r++) {
-    for (let c = 0; c < cols; c++) {
-      const idx = key(c, r);
-      const isBorder = c === 0 || r === 0 || c === cols - 1 || r === rows - 1;
-      const blk = hardBlocked(toPt(c, r));
-      if (blk) blockedCell[idx] = 1;
-      if (blk || isBorder) {
-        dist[idx] = 0;
-        queue.push(idx);
+  // 壁と囲いは crowd に依存しないので、同じ floor・同じ出発/目的地なら結果を使い回す。
+  // 混雑（crowd）は下で重ねるだけにして、セル判定と BFS のやり直しを避ける。
+  const geo =
+    geometrySignature.get(objects) ??
+    (() => {
+      const s = JSON.stringify(objects);
+      geometrySignature.set(objects, s);
+      return s;
+    })();
+  const gridKey = `${geo}|${start.x},${start.y}|${goal.x},${goal.y}`;
+  let base = gridCache.get(gridKey);
+  if (base && (base.cols !== cols || base.rows !== rows)) base = undefined;
+  if (!base) {
+    const blocked = new Uint8Array(n);
+    const dist = new Int32Array(n).fill(-1);
+    const queue: number[] = [];
+
+    // 囲い（建物の枠など）の外は通れない。先に全体を塞ぎ、囲いの内側だけ開ける。
+    if (confine?.kind === "area") {
+      blocked.fill(1);
+      let b: Bounds = {
+        minX: Number.POSITIVE_INFINITY,
+        minY: Number.POSITIVE_INFINITY,
+        maxX: Number.NEGATIVE_INFINITY,
+        maxY: Number.NEGATIVE_INFINITY,
+      };
+      for (const p of confine.points)
+        b = {
+          minX: Math.min(b.minX, p.x),
+          minY: Math.min(b.minY, p.y),
+          maxX: Math.max(b.maxX, p.x),
+          maxY: Math.max(b.maxY, p.y),
+        };
+      const { c0, c1, r0, r1 } = cellRange(b);
+      for (let r = r0; r <= r1; r++)
+        for (let c = c0; c <= c1; c++)
+          if (pointInPolygon(toPt(c, r), confine.points))
+            blocked[r * cols + c] = 0;
+    }
+
+    // 障害物はセルの範囲にまとめて塗る（全セル×全障害物の点判定を避ける）。
+    // 点判定の条件をそのままセルの範囲に置き換えているので、結果は変わらない。
+    const fillRange = (c0: number, c1: number, r0: number, r1: number) => {
+      for (let r = r0; r <= r1; r++) {
+        const row = r * cols;
+        for (let c = c0; c <= c1; c++) blocked[row + c] = 1;
+      }
+    };
+    for (const o of obstacles) {
+      if (o.kind === "rect") {
+        const reachX = o.hw + INFLATE;
+        const reachY = o.hh + INFLATE;
+        fillRange(
+          Math.max(0, Math.ceil((o.cx - reachX) / CELL)),
+          Math.min(cols - 1, Math.floor((o.cx + reachX) / CELL)),
+          Math.max(0, Math.ceil((o.cy - reachY) / CELL)),
+          Math.min(rows - 1, Math.floor((o.cy + reachY) / CELL)),
+        );
+      } else if (o.kind === "ellipse") {
+        const rx = o.rx + INFLATE;
+        const ry = o.ry + INFLATE;
+        const c0 = Math.max(0, Math.ceil((o.cx - rx) / CELL));
+        const c1 = Math.min(cols - 1, Math.floor((o.cx + rx) / CELL));
+        const r0 = Math.max(0, Math.ceil((o.cy - ry) / CELL));
+        const r1 = Math.min(rows - 1, Math.floor((o.cy + ry) / CELL));
+        for (let r = r0; r <= r1; r++)
+          for (let c = c0; c <= c1; c++) {
+            const nx = (c * CELL - o.cx) / rx;
+            const ny = (r * CELL - o.cy) / ry;
+            if (nx * nx + ny * ny <= 1) blocked[r * cols + c] = 1;
+          }
+      } else {
+        let b: Bounds = {
+          minX: Number.POSITIVE_INFINITY,
+          minY: Number.POSITIVE_INFINITY,
+          maxX: Number.NEGATIVE_INFINITY,
+          maxY: Number.NEGATIVE_INFINITY,
+        };
+        for (const p of o.points)
+          b = {
+            minX: Math.min(b.minX, p.x),
+            minY: Math.min(b.minY, p.y),
+            maxX: Math.max(b.maxX, p.x),
+            maxY: Math.max(b.maxY, p.y),
+          };
+        const { c0, c1, r0, r1 } = cellRange(b);
+        for (let r = r0; r <= r1; r++)
+          for (let c = c0; c <= c1; c++)
+            if (pointInPolygon(toPt(c, r), o.points)) blocked[r * cols + c] = 1;
+      }
+    }
+
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const idx = key(c, r);
+        const isBorder = c === 0 || r === 0 || c === cols - 1 || r === rows - 1;
+        if (blocked[idx] || isBorder) {
+          dist[idx] = 0;
+          queue.push(idx);
+        }
+      }
+    }
+    for (let qi = 0; qi < queue.length; qi++) {
+      const idx = queue[qi];
+      const c = idx % cols;
+      const r = (idx - c) / cols;
+      for (const [dc, dr] of DIRS) {
+        const nc = c + dc;
+        const nr = r + dr;
+        if (nc < 0 || nr < 0 || nc >= cols || nr >= rows) continue;
+        const ni = key(nc, nr);
+        if (dist[ni] === -1) {
+          dist[ni] = dist[idx] + 1;
+          queue.push(ni);
+        }
+      }
+    }
+    base = { cols, rows, blocked, dist };
+    if (gridCache.size >= GRID_CACHE_LIMIT) gridCache.clear();
+    gridCache.set(gridKey, base);
+  }
+
+  let blockedCell = base.blocked;
+  let dist = base.dist;
+  // 危険な混雑の範囲は通れない。壁のグリッドを写して、危険範囲を壁として足す。
+  if (blockZones.length > 0) {
+    blockedCell = new Uint8Array(base.blocked);
+    dist = new Int32Array(base.dist);
+    const queue: number[] = [];
+    for (const z of blockZones) {
+      const { c0, c1, r0, r1 } = cellRange(z.bounds);
+      for (let r = r0; r <= r1; r++)
+        for (let c = c0; c <= c1; c++) {
+          const idx = r * cols + c;
+          if (!blockedCell[idx] && z.inside(toPt(c, r))) {
+            blockedCell[idx] = 1;
+            dist[idx] = 0;
+            queue.push(idx);
+          }
+        }
+    }
+    // 足した壁から「壁までの距離」を引き直す（距離は縮む方向にしか変わらない）
+    for (let qi = 0; qi < queue.length; qi++) {
+      const idx = queue[qi];
+      const c = idx % cols;
+      const r = (idx - c) / cols;
+      for (const [dc, dr] of DIRS) {
+        const nc = c + dc;
+        const nr = r + dr;
+        if (nc < 0 || nr < 0 || nc >= cols || nr >= rows) continue;
+        const ni = key(nc, nr);
+        if (dist[ni] > dist[idx] + 1) {
+          dist[ni] = dist[idx] + 1;
+          queue.push(ni);
+        }
       }
     }
   }
-  for (let qi = 0; qi < queue.length; qi++) {
-    const idx = queue[qi];
-    const c = idx % cols;
-    const r = (idx - c) / cols;
-    for (const [dc, dr] of DIRS) {
-      const nc = c + dc;
-      const nr = r + dr;
-      if (nc < 0 || nr < 0 || nc >= cols || nr >= rows) continue;
-      const ni = key(nc, nr);
-      if (dist[ni] === -1) {
-        dist[ni] = dist[idx] + 1;
-        queue.push(ni);
-      }
-    }
-  }
-  // 混雑の通りにくさをセルごとに先に求めておく
+  // 混雑の通りにくさをセルごとに先に求めておく（混雑範囲の外接矩形だけを見る）
   const crowdCost = new Float32Array(n);
-  if (costZones.length > 0)
-    for (let idx = 0; idx < n; idx++) {
-      if (blockedCell[idx]) continue;
-      const p = toPt(idx % cols, Math.floor(idx / cols));
-      for (const z of costZones)
-        if (z.inside(p)) crowdCost[idx] += z.danger ? DANGER_COST : z.cost;
-    }
+  for (const z of costZones) {
+    const { c0, c1, r0, r1 } = cellRange(z.bounds);
+    const add = z.danger ? DANGER_COST : z.cost;
+    for (let r = r0; r <= r1; r++)
+      for (let c = c0; c <= c1; c++) {
+        const idx = r * cols + c;
+        if (!blockedCell[idx] && z.inside(toPt(c, r))) crowdCost[idx] += add;
+      }
+  }
   const penalty = (idx: number) =>
     (dist[idx] >= CLEAR_CELLS ? 0 : (CLEAR_CELLS - dist[idx]) * CLEAR_WEIGHT) +
     crowdCost[idx];
