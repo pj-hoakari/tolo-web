@@ -45,7 +45,9 @@ import { useCheck } from "./hooks/useCheck";
 import { useHistory } from "./hooks/useHistory";
 import { useRoutePreview } from "./hooks/useRoutePreview";
 import { useI18n } from "./i18n/i18n";
+import type { MapObject, PlaceObject } from "./type";
 import type { CheckIssue } from "./utils/guideMapCheck";
+import { isConnector } from "./utils/guideMapDoc";
 import { boxOf, unionBox } from "./utils/guideMapSnap";
 import { SVG_DARK, SVG_LIGHT } from "./utils/guideMapSvg";
 import { PAN_PAD } from "./utils/shared";
@@ -422,6 +424,14 @@ export function GuideMapStudio({ eventId, leading }: GuideMapStudioProps) {
     const t = window.setTimeout(() => setNotice(null), 2400);
     return () => window.clearTimeout(t);
   }, [notice, setNotice]);
+  // 右クリックの「案内から外す」の対象：選んでいる物のうち、部屋・区画・目印（右の設定の「案内から外す」と同じ）
+  const selectedSet = new Set(selectedIds);
+  const menuExcludable = menu
+    ? doc.objects.filter(
+        (o): o is PlaceObject =>
+          selectedSet.has(o.id) && o.kind === "place" && !isConnector(o),
+      )
+    : [];
 
   return (
     <div className="guide-map-studio flex h-full min-h-[560px] flex-col overflow-hidden bg-muted">
@@ -875,12 +885,21 @@ export function GuideMapStudio({ eventId, leading }: GuideMapStudioProps) {
           y={menu.y}
           count={selectedIds.length}
           allLocked={selectedIds.every((id) => lockedIds.has(id))}
+          excludable={menuExcludable.length}
+          allExcluded={menuExcludable.every((o) => o.closed)}
           otherFloors={doc.floors.filter((f) => f.id !== doc.activeFloorId)}
           selectedColor={selectedColor}
           onClose={() => setMenu(null)}
           onDuplicate={() => duplicateSelected(selectedIds)}
           onDelete={() => deleteSelected(selectedIds)}
           onLock={(locked) => lockSelected(selectedIds, locked)}
+          onExclude={(excluded) => {
+            patchSelected(
+              menuExcludable.map((o) => o.id),
+              { closed: excluded || undefined } as Partial<MapObject>,
+            );
+            setMenu(null);
+          }}
           onCopyToFloor={(floorId) => copyToFloor(selectedIds, floorId)}
           onColor={(k) => colorSelected(selectedIds, k)}
         />

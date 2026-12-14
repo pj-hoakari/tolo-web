@@ -16,7 +16,7 @@ import {
 } from "../../utils/guideMapDoc";
 import { ColorSwatch } from "../parts/ColorSwatch";
 import { StudioSelect } from "../parts/StudioSelect";
-import { Modal, ModalTitle } from "./Modal";
+import { Modal, ModalAbout, ModalTitle } from "./Modal";
 
 /** 一覧の絞り込み（floor＝階。空はすべての階） */
 export type PlacesFilter = { floor: string; query: string; unnamed: boolean };
@@ -70,15 +70,13 @@ export function PlacesListDialog({
       className="flex h-[calc(85vh-2.5rem)] flex-col"
       onClose={onClose}
     >
-      <div className="flex items-center gap-2">
-        <ModalTitle>
-          <Table2 className="size-4" />
-          {t("場所の一覧")}
-        </ModalTitle>
-        <span className="text-xs text-muted-foreground">
-          {t("名前・色はここで直せます。「表示」でその場所へ移動します。")}
-        </span>
-      </div>
+      <ModalTitle>
+        <Table2 className="size-4" />
+        {t("場所の一覧")}
+      </ModalTitle>
+      <ModalAbout>
+        {t("名前・色はここで直せます。「表示」でその場所へ移動します。")}
+      </ModalAbout>
       <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
         <StudioSelect
           label={t("階で絞り込む")}
@@ -105,7 +103,7 @@ export function PlacesListDialog({
         <CheckboxField
           isSelected={filter.unnamed}
           onChange={(unnamed) => onFilter({ ...filter, unnamed })}
-          className="gap-x-1"
+          className="w-auto gap-x-1"
           labelClassName="text-xs font-normal"
         >
           {t("名前がないものだけ")}
@@ -118,11 +116,11 @@ export function PlacesListDialog({
         <table className="w-full border-collapse text-xs">
           <thead className="sticky top-0 z-10 bg-card text-left text-muted-foreground">
             <tr className="border-b">
-              <th className="w-20 px-3 py-2 font-normal">{t("階")}</th>
-              <th className="w-24 px-3 py-2 font-normal">{t("種類")}</th>
-              <th className="px-3 py-2 font-normal">{t("名前")}</th>
-              <th className="w-52 px-3 py-2 font-normal">{t("色")}</th>
-              <th className="w-20 px-3 py-2 font-normal" />
+              <th className="w-16 px-3 py-2 font-normal">{t("階")}</th>
+              <th className="w-28 px-3 py-2 font-normal">{t("種類")}</th>
+              <th className="min-w-40 px-3 py-2 font-normal">{t("名前")}</th>
+              <th className="w-px px-3 py-2 font-normal">{t("色")}</th>
+              <th className="w-px px-3 py-2 font-normal" />
             </tr>
           </thead>
           <tbody>
@@ -141,8 +139,10 @@ export function PlacesListDialog({
                 key={o.id}
                 className="border-b last:border-b-0 hover:bg-accent/40"
               >
-                <td className="px-3 py-1.5 font-mono">{floorName(o.floor)}</td>
-                <td className="px-3 py-1.5 text-muted-foreground">
+                <td className="px-3 py-1.5 font-mono whitespace-nowrap">
+                  {floorName(o.floor)}
+                </td>
+                <td className="px-3 py-1.5 whitespace-nowrap text-muted-foreground">
                   {kindOf(o)}
                 </td>
                 <td className="px-2 py-1">
@@ -153,19 +153,20 @@ export function PlacesListDialog({
                   >
                     <Input
                       placeholder={t("（無題）")}
-                      className="h-7 rounded border-transparent bg-transparent px-1.5 hover:border-[var(--studio-divider)] focus:border-[var(--studio-divider)]"
+                      className="h-7 min-w-0 rounded border-transparent bg-transparent px-1.5 text-xs hover:border-[var(--studio-divider)] focus:border-[var(--studio-divider)] md:text-xs dark:bg-transparent"
                     />
                   </TextField>
                 </td>
                 <td className="px-3 py-1.5">
-                  <div className="flex gap-1">
+                  {/* 色は数が多いので、2 段に折り返して並べる（四角の大きさはそろえる） */}
+                  <div className="grid w-max grid-cols-[repeat(11,1.25rem)] gap-1">
                     {PALETTE_KEYS.map((k) => (
                       <ColorSwatch
                         key={k}
                         k={k}
                         selected={shownColorOf(o) === k}
                         onPick={() => onChange(o.id, { color: k })}
-                        className="size-4 rounded"
+                        className="size-5 min-w-0 rounded px-0"
                       />
                     ))}
                   </div>

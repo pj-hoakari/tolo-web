@@ -1,9 +1,16 @@
 "use client";
 
+import { Info } from "lucide-react";
 import type * as React from "react";
 import type { HeadingProps } from "react-aria-components";
+import {
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import { Dialog, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
+import { useI18n } from "../../i18n/i18n";
 
 // 画面の真ん中に出す小さな画面（tolo-web の Dialog。暗い背景つき）。
 //  - 背景を押す・Esc で閉じる（onEscape があれば、Esc ではそちらを呼ぶ。中の確認だけを閉じたいときなど）
@@ -11,12 +18,14 @@ import { cn } from "@/lib/utils";
 //  - 題は ModalTitle で付ける（読み上げで何の画面か分かるように、ダイアログと自動で結び付く）
 // width は画面の幅、className は中身の並べ方（高さ・縦に並べるなど）
 
+// tolo-web の Dialog は、広い画面で幅を sm:max-w-md（448px）に決めている。
+// sm: を付けて指定しないとそちらが勝ち、広い表がはみ出すので、sm: 付きで上書きする
 const WIDTH = {
-  sm: "max-w-sm",
-  lg: "max-w-lg",
-  xl: "max-w-xl",
-  "2xl": "max-w-2xl",
-  "4xl": "max-w-4xl",
+  sm: "sm:max-w-sm",
+  lg: "sm:max-w-lg",
+  xl: "sm:max-w-xl",
+  "2xl": "sm:max-w-2xl",
+  "4xl": "sm:max-w-4xl",
 } as const;
 
 type ModalProps = {
@@ -43,7 +52,7 @@ export function Modal({
       overlayClassName="z-[70] bg-black/30"
       showCloseButton={false}
       className={cn(
-        "w-[calc(100vw-2rem)] gap-0 rounded-lg bg-card p-5 sm:rounded-lg md:w-[calc(100vw-2rem)]",
+        "w-[calc(100vw-2rem)] gap-0 rounded-lg bg-card p-5 text-card-foreground sm:rounded-lg",
         WIDTH[width],
       )}
     >
@@ -64,6 +73,32 @@ export function Modal({
         {children}
       </div>
     </Dialog>
+  );
+}
+
+/**
+ * ダイアログの用途の説明。長い説明はいつも出しておくと場所を取るので、
+ * 「この画面について」を押したときだけ開く（見たい人だけが読めるように）
+ */
+export function ModalAbout({
+  className,
+  children,
+}: {
+  className?: string;
+  children: React.ReactNode;
+}) {
+  const { t } = useI18n();
+  return (
+    <AccordionItem className={cn("mt-1 not-last:border-b-0", className)}>
+      {/* w-fit：開け閉めの印（矢印）を文字のすぐ右に付ける */}
+      <AccordionTrigger className="w-fit flex-none items-center justify-start gap-1 py-1 text-xs font-normal text-muted-foreground hover:text-foreground hover:no-underline">
+        <Info className="size-3.5" />
+        {t("この画面について")}
+      </AccordionTrigger>
+      <AccordionContent className="pb-1 text-xs leading-relaxed text-muted-foreground">
+        {children}
+      </AccordionContent>
+    </AccordionItem>
   );
 }
 

@@ -12,7 +12,7 @@ import { useI18n } from "../../i18n/i18n";
 import { floorSvg, type SvgTheme } from "../../utils/guideMapSvg";
 import type { Snapshot } from "../../utils/snapshots";
 import { Hint } from "../parts/Hint";
-import { Modal, ModalTitle } from "./Modal";
+import { Modal, ModalAbout, ModalTitle } from "./Modal";
 
 /** 保存ポイントの日時（例：11/9 14:05） */
 export const snapshotClock = (at: number) => {
@@ -79,11 +79,11 @@ export function SnapshotsDialog({
         <BookmarkPlus className="size-4" />
         {t("保存ポイント")}
       </ModalTitle>
-      <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+      <ModalAbout>
         {t(
           "いまの地図に名前を付けて保存しておき、あとでその状態に戻せます（⌘S でも保存できます）。案を試す前などに作っておくと安心です。このブラウザの中だけに残り、ページを開き直しても使えます。",
         )}
-      </p>
+      </ModalAbout>
       {/* いまの状態を残す */}
       <form
         className="mt-3 flex items-center gap-2"
