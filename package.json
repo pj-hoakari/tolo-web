@@ -35,7 +35,7 @@
     "@pj-hoakari/tolo-tenant-management-connect-es": "0.9.1",
     "@pj-hoakari/web-crowd-detection-utils": "^0.7.0",
     "@xyflow/react": "^13.0.0",
-    "better-auth": "1.7.29",
+    "better-auth": "1.7.30",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "firebase": "^13.0.0",
