@@ -721,7 +721,21 @@
       "credentialUploadFailed": "The certificate or key transfer failed.",
       "credentialTooLarge": "The certificate or key exceeds the size limit.",
       "saveFailed": "The settings could not be saved on the device.",
-      "identityDescriptionTls": "Enter the client certificate identity"
+      "identityDescriptionTls": "Enter the client certificate identity",
+      "wizardProgressLabel": "Setup steps",
+      "wizardSteps": {
+        "network": "Connection",
+        "auth": "Authentication",
+        "server": "Server validation",
+        "credentials": "Certificates & keys",
+        "review": "Review"
+      },
+      "back": "Back",
+      "next": "Next",
+      "change": "Change",
+      "notSet": "Not set",
+      "reviewStoredCredentials": "Use credentials stored on the device",
+      "reviewConfigured": "Configured"
     }
   },
   "Detection": {

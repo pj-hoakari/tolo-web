@@ -103,6 +103,14 @@ export function needsCaCertificate(profile: EapProfile): boolean {
   return usesServerValidation(profile.method) && profile.serverTrust === "ca";
 }
 
+export function requiredCredentialKinds(profile: EapProfile): CredentialKind[] {
+  const kinds: CredentialKind[] = [];
+  if (needsCaCertificate(profile)) kinds.push("ca");
+  if (usesClientCertificate(profile.method)) kinds.push("client", "key");
+  if (usesPac(profile.method)) kinds.push("pac");
+  return kinds;
+}
+
 export function eapMethodDescriptionKey(
   method: EapMethod,
 ): EapMethodDescriptionKey {

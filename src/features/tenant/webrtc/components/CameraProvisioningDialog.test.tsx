@@ -593,16 +593,23 @@ function selectEap() {
   chooseOption("Wi-Fi 認証", "802.1X/EAP");
 }
 
-function fillEap(overrides: { username?: string; password?: string } = {}) {
+function fillEapNetwork(ssid = "CorpWiFi") {
   fireEvent.change(screen.getByRole("textbox", { name: "Wi-Fi SSID" }), {
-    target: { value: "CorpWiFi" },
+    target: { value: ssid },
   });
+}
+
+function fillEapAuth(overrides: { username?: string; password?: string } = {}) {
   fireEvent.change(screen.getByRole("textbox", { name: "ユーザー名" }), {
     target: { value: overrides.username ?? "user@example.com" },
   });
   fireEvent.change(screen.getByLabelText("EAP パスワード"), {
     target: { value: overrides.password ?? "eap-secret" },
   });
+}
+
+function nextWizardStep() {
+  fireEvent.click(screen.getByRole("button", { name: "次へ" }));
 }
 
 describe("CameraProvisioningDialog EAP", () => {
@@ -624,7 +631,11 @@ describe("CameraProvisioningDialog EAP", () => {
     renderDialog(transport);
     openDialog();
     selectEap();
-    fillEap();
+    fillEapNetwork();
+    nextWizardStep();
+    fillEapAuth();
+    nextWizardStep();
+    nextWizardStep();
     start();
 
     await screen.findByRole("button", { name: "承認する" });
@@ -666,7 +677,11 @@ describe("CameraProvisioningDialog EAP", () => {
     renderDialog(transport);
     openDialog();
     selectEap();
-    fillEap();
+    fillEapNetwork();
+    nextWizardStep();
+    fillEapAuth();
+    nextWizardStep();
+    nextWizardStep();
     start();
 
     expect(
@@ -686,7 +701,11 @@ describe("CameraProvisioningDialog EAP", () => {
     renderDialog(transport);
     openDialog();
     selectEap();
-    fillEap();
+    fillEapNetwork();
+    nextWizardStep();
+    fillEapAuth();
+    nextWizardStep();
+    nextWizardStep();
     start();
 
     expect(
@@ -711,7 +730,11 @@ describe("CameraProvisioningDialog EAP", () => {
     renderDialog(transport);
     openDialog();
     selectEap();
-    fillEap();
+    fillEapNetwork();
+    nextWizardStep();
+    fillEapAuth();
+    nextWizardStep();
+    nextWizardStep();
     start();
 
     expect(
@@ -764,15 +787,16 @@ describe("CameraProvisioningDialog EAP-TLS", () => {
     openDialog();
     selectEap();
     chooseOption("EAP 方式", "EAP-TLS（クライアント証明書）");
-    fireEvent.change(screen.getByRole("textbox", { name: "Wi-Fi SSID" }), {
-      target: { value: "CorpWiFi" },
-    });
+    fillEapNetwork();
+    nextWizardStep();
     fireEvent.change(screen.getByRole("textbox", { name: "外側 Identity" }), {
       target: { value: "client@example.com" },
     });
     fireEvent.change(screen.getByLabelText("秘密鍵のパスワード"), {
       target: { value: "key-secret" },
     });
+    nextWizardStep();
+    nextWizardStep();
     selectCredentialFile(
       0,
       "client.pem",
@@ -782,6 +806,7 @@ describe("CameraProvisioningDialog EAP-TLS", () => {
     await screen.findByText(/client\.pem/);
     await screen.findByText(/client\.key/);
 
+    nextWizardStep();
     start();
     await screen.findByRole("button", { name: "承認する" });
     fireEvent.click(screen.getByRole("button", { name: "承認する" }));
@@ -845,8 +870,12 @@ describe("CameraProvisioningDialog credential errors", () => {
     renderDialog(transport);
     openDialog();
     selectEap();
+    fillEapNetwork();
+    nextWizardStep();
+    fillEapAuth();
+    nextWizardStep();
     chooseOption("サーバー証明書の検証", "CA 証明書で検証");
-    fillEap();
+    nextWizardStep();
     selectCredentialFile(
       0,
       "ca.pem",
@@ -854,6 +883,7 @@ describe("CameraProvisioningDialog credential errors", () => {
     );
     await screen.findByText(/ca\.pem/);
 
+    nextWizardStep();
     start();
 
     expect(

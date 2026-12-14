@@ -721,7 +721,21 @@
       "credentialUploadFailed": "証明書・鍵の転送に失敗しました。",
       "credentialTooLarge": "証明書・鍵のサイズが上限を超えています。",
       "saveFailed": "端末に設定を保存できませんでした。",
-      "identityDescriptionTls": "クライアント証明書の Identity を入力してください"
+      "identityDescriptionTls": "クライアント証明書の Identity を入力してください",
+      "wizardProgressLabel": "設定ステップ",
+      "wizardSteps": {
+        "network": "接続先",
+        "auth": "認証",
+        "server": "サーバー検証",
+        "credentials": "証明書・鍵",
+        "review": "確認"
+      },
+      "back": "戻る",
+      "next": "次へ",
+      "change": "変更",
+      "notSet": "未設定",
+      "reviewStoredCredentials": "端末の保存済み資材を使用",
+      "reviewConfigured": "設定済み"
     }
   },
   "Detection": {
