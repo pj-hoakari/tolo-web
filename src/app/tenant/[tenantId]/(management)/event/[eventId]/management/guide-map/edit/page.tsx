@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { StaffStorageProvider } from "@/components/pwa/staff-storage-provider";
 import {
   GuideMapStudio,
@@ -24,17 +25,24 @@ export default async function TenantGuideMapEdit({
   return (
     <StaffStorageProvider scope={createStaffStorageScope(tenantId, viewer)}>
       <div data-management-canvas className="min-h-0">
-        <GuideMapStudio
-          eventId={eventId}
-          leading={
-            <>
-              {/* 見出しは画面には出さない（地図を広く使う）。読み上げでこのページが何かが分かるように残す */}
-              <h2 className="sr-only">
-                <GuideMapStudioTitle />
-              </h2>
-            </>
+        {/* スタジオはブラウザだけで描く（GuideMapStudio の use(browser())）。サーバーでは読み込み中の枠だけを返す */}
+        <Suspense
+          fallback={
+            <div aria-busy="true" className="min-h-dvh bg-background" />
           }
-        />
+        >
+          <GuideMapStudio
+            eventId={eventId}
+            leading={
+              <>
+                {/* 見出しは画面には出さない（地図を広く使う）。読み上げでこのページが何かが分かるように残す */}
+                <h2 className="sr-only">
+                  <GuideMapStudioTitle />
+                </h2>
+              </>
+            }
+          />
+        </Suspense>
       </div>
     </StaffStorageProvider>
   );

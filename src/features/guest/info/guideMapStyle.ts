@@ -8,12 +8,7 @@
  * - 種類が入っていない古いデータ（色の名前 "indigo" などのもの）は、名前から種類を推し量る
  */
 
-import {
-  type MapObject,
-  mapColorOf,
-  type Pt,
-  pointInPolygon,
-} from "./guideMapLayout";
+import { type MapObject, mapColorOf } from "./guideMapLayout";
 
 /**
  * 場所の種類（マーク）。案内マップエディタが色の項目にこの値を書く。
@@ -186,8 +181,30 @@ export function placePalette(
   return categoryPalette(category);
 }
 
-/** エリア（芝生広場など）の描画色。標準の色・部屋・建物の外枠なら中立色、種類なら種類の色 */
+/**
+ * 範囲（区域）だけの色。部屋・目印の色と見分けられるよう、色合いをずらし、縁の線を濃くしてある。
+ * 案内マップエディタの範囲の色えらびに並べる（色の値は globals.css の --guest-map-area-*）
+ */
+export const AREA_COLORS = [
+  "area-green",
+  "area-teal",
+  "area-blue",
+  "area-orange",
+  "area-pink",
+  "area-stone",
+] as const;
+export type AreaColor = (typeof AREA_COLORS)[number];
+export const isAreaColor = (color: string): color is AreaColor =>
+  (AREA_COLORS as readonly string[]).includes(color);
+
+/** エリア（芝生広場など）の描画色。範囲だけの色ならその色、標準の色・部屋・建物の外枠なら中立色、種類なら種類の色 */
 export function areaPalette(color: string): MapPalette {
+  if (isAreaColor(color))
+    return {
+      fill: `var(--guest-map-${color}-fill)`,
+      stroke: `var(--guest-map-${color}-stroke)`,
+      ink: `var(--guest-map-${color}-ink)`,
+    };
   if (NEUTRAL_KEYS.has(color) || color === "room" || color === BUILDING_KIND)
     return NEUTRAL;
   if (isKind(color) && color !== "room") return categoryPalette(color);
@@ -217,39 +234,17 @@ export function splitName(name: string): [string, string] {
   return [chars.slice(0, half).join(""), chars.slice(half).join("")];
 }
 
-/** 多角形の面積（建物の外枠を見つけるのに使う） */
-function polygonArea(points: Pt[]) {
-  let sum = 0;
-  for (let i = 0, j = points.length - 1; i < points.length; j = i++)
-    sum += (points[j].x + points[i].x) * (points[j].y - points[i].y);
-  return Math.abs(sum) / 2;
-}
-
 /**
- * そのフロアの建物の外枠（壁として描くエリア）。
- * 案内マップエディタで用途を「建物の外枠」にしたエリア（色キー building）があればそれ、
- * 無ければ場所の半分以上を含む、いちばん大きいエリアを外枠とみなす。
- * ただし色（種類）を選んだエリアは、その色で見せたいエリアなので外枠とみなさない
+ * そのフロアの建物の外枠（壁として描くエリア）。いくつでも持てる（棟が分かれた建物など）。
+ * 案内マップエディタで用途を「建物の外枠」にしたエリア（色キー building）だけを外枠にする。
+ * 区域（それ以外のエリア）は、いくつ置いても、大きくても外枠にしない（勝手に壁として描かれないように）
  */
-export function buildingAreaOf(objects: MapObject[]) {
-  const areas = objects.filter(
+export function buildingAreasOf(objects: MapObject[]) {
+  return objects.filter(
     (o): o is Extract<MapObject, { kind: "area" }> =>
-      o.kind === "area" && o.points.length >= 3 && !o.closed,
+      o.kind === "area" &&
+      o.points.length >= 3 &&
+      !o.closed &&
+      o.color === BUILDING_KIND,
   );
-  const marked = areas.find((a) => a.color === BUILDING_KIND);
-  if (marked) return marked;
-  const places = objects.filter((o) => o.kind === "place");
-  const candidates = areas
-    .filter((a) => NEUTRAL_KEYS.has(a.color) || a.color === "room")
-    .filter(
-      (a) =>
-        places.length > 0 &&
-        places.filter(
-          (p) =>
-            p.kind === "place" && pointInPolygon({ x: p.x, y: p.y }, a.points),
-        ).length >=
-          places.length / 2,
-    )
-    .sort((a, b) => polygonArea(b.points) - polygonArea(a.points));
-  return candidates[0];
 }

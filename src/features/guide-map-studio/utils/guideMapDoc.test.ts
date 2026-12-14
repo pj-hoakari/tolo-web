@@ -3,6 +3,7 @@ import { PLACE_KINDS as TOLO_KINDS } from "@/features/guest/info/guideMapStyle";
 import type { GuideMapDoc, MapObject } from "../type";
 import {
   BASE_COLORS,
+  buildingsOf,
   DEFAULT_COLOR,
   markOf,
   normalizeDoc,
@@ -50,10 +51,20 @@ describe("色と種類（マーク）", () => {
     expect(shownColorOf(place("男子トイレ", "room"))).toBe("room");
     expect(markOf(place("男子トイレ", "room"))).toBe("room");
   });
-  it("見本の地図は、範囲も含めてどの物も色えらびのどれかで選ばれて見える", async () => {
+  it("見本の地図は、範囲も含めてどの物も色えらびのどれかで選ばれて見える（建物の外枠は色でなく用途で決める）", async () => {
     const doc = await sampleGuideMapDoc();
-    for (const o of doc.objects)
+    for (const o of doc.objects) {
+      if (o.kind === "area" && o.color === "building") continue;
       expect(PALETTE_KEYS).toContain(shownColorOf(o));
+    }
+  });
+
+  it("見本の地図は、どの階の外枠も用途「建物の外枠」になっている（区域として描かれない）", async () => {
+    const doc = await sampleGuideMapDoc();
+    for (const floor of doc.floors) {
+      const onFloor = doc.objects.filter((o) => o.floor === floor.id);
+      expect(buildingsOf(onFloor)).toHaveLength(1);
+    }
   });
 });
 

@@ -4,7 +4,7 @@ import { useI18n } from "../i18n/i18n";
 import type { Floor, GuideMapDoc, MapObject } from "../type";
 import { twinOn } from "../utils/copyObjects";
 import { dropDanglingStart, uniqueName } from "../utils/editing";
-import { genId, isConnector } from "../utils/guideMapDoc";
+import { buildingsOf, genId, isConnector } from "../utils/guideMapDoc";
 import type { StudioState } from "./useStudioState";
 
 // 階（フロア）の操作：切り替え・追加・名前・複製・並べ替え・削除
@@ -30,7 +30,14 @@ export function useFloorOps(
     // 階ごとに中身の位置が違っても見えるよう、拡大率はそのままで中身を真ん中に寄せる
     fitView(d0, id, true);
   };
-  const addFloor = () => {
+  // 階を足す（いつもの「＋」。ダイアログを出さずに、すぐ足す）
+  const addFloor = () => createFloor();
+  // 外枠を引き継いで階を足す：from の階の建物の外枠だけを、新しい階の同じ位置に写す（元の階は変えない）
+  const addFloorWithOutline = (from: string) => createFloor(from);
+  const outlinesOf = (floorId: string) =>
+    buildingsOf(doc.objects.filter((o) => o.floor === floorId));
+  const createFloor = (outlineFrom?: string) => {
+    const outlines = outlineFrom ? outlinesOf(outlineFrom) : [];
     // いちばん上の「〇F」の次の番号にする（階の数から決めると、途中の階を消したあとで名前がかぶる）
     const top = Math.max(
       0,
@@ -55,14 +62,27 @@ export function useFloorOps(
         seen.add(o.link);
         twins.push(twinOn(o, f));
       }
+      // 引き継ぐ外枠は、用途「建物の外枠」として写す（前の書き出しの印 room で入っていた外枠も）
+      const copied: MapObject[] = outlines.map((o) => ({
+        ...structuredClone(o),
+        id: genId("a"),
+        floor: f.id,
+        color: "building",
+        graphRouteId: undefined,
+        graphPointId: undefined,
+        locked: undefined,
+      }));
       return {
         ...d,
         floors: [...d.floors, f],
         activeFloorId: f.id,
-        objects: [...d.objects, ...twins],
+        objects: [...d.objects, ...copied, ...twins],
       };
     });
     setSelectedIds([]);
+    setFloorMenu(null);
+    if (outlineFrom)
+      setNotice(t("外枠を引き継いで {name} を追加しました", { name: f.name }));
   };
   const renameFloor = (id: string, name: string) =>
     setDoc((d) => ({
@@ -163,6 +183,8 @@ export function useFloorOps(
   return {
     goFloor,
     addFloor,
+    addFloorWithOutline,
+    outlinesOf,
     renameFloor,
     duplicateFloor,
     moveFloor,

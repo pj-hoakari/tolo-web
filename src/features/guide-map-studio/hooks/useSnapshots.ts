@@ -61,11 +61,13 @@ export function useSnapshots(
     setHistoryList("loading");
     await refreshHistory();
   };
-  // いまの状態を保存ポイントにする（⌘S でも）
+  // いまの状態を保存ポイントにする
   // できたら true（名前の欄を空にするのに使う）
+  // quiet＝できたことを知らせない。できなかったことは、quiet でも知らせる（戻す前の保存は、戻す側が画面の中で知らせるので reportFailure=false）
   const saveManualSnapshot = async (
     label: string,
     quiet = false,
+    reportFailure = true,
   ): Promise<boolean> => {
     const i = pages.findIndex((p) => p.id === activePageId);
     const at = nowMs();
@@ -78,7 +80,7 @@ export function useSnapshots(
         label: label.trim(),
       });
     } catch {
-      void notify(t("保存ポイントを作れませんでした。"));
+      if (reportFailure) void notify(t("保存ポイントを作れませんでした。"));
       return false;
     }
     if (!quiet)
@@ -95,7 +97,7 @@ export function useSnapshots(
     }
     return true;
   };
-  // 保存ポイントの名前を変える（⌘S で名前なしのまま作ったものにも、あとから付けられる）
+  // 保存ポイントの名前を変える（名前を付けずに作ったものにも、あとから付けられる）
   const renameSnapshotTo = async (id: number, label: string) => {
     await renameSnapshot(id, label).catch(
       () => void notify(t("名前を変えられませんでした。")),
@@ -106,13 +108,22 @@ export function useSnapshots(
     await deleteSnapshot(id).catch(() => {});
     await refreshHistory();
   };
-  // 保存ポイントの状態に戻す（⌘Z で取り消せる）。saveFirst＝戻す前に、いまの地図も保存ポイントにしておく
-  const restoreSnapshot = async (snap: Snapshot, saveFirst: boolean) => {
-    if (saveFirst)
-      await saveManualSnapshot(
+  // 保存ポイントの状態に戻す（⌘Z で取り消せる）。saveFirst＝戻す前に、いまの地図も保存ポイントにしておく。
+  // 戻す前の保存に失敗したら戻さない（いまの地図と画面はそのまま。画面で「もう一度」か「保存せずに戻す」を選んでもらう）。
+  // 戻したら true
+  const restoreSnapshot = async (
+    snap: Snapshot,
+    saveFirst: boolean,
+  ): Promise<boolean> => {
+    if (
+      saveFirst &&
+      !(await saveManualSnapshot(
         t("「{name}」に戻す前", { name: snap.label || snapshotClock(snap.at) }),
         true,
-      );
+        false,
+      ))
+    )
+      return false;
     const d = {
       ...snap.doc,
       activeFloorId: snap.doc.floors.some((f) => f.id === doc.activeFloorId)
@@ -129,6 +140,7 @@ export function useSnapshots(
         time: snap.label || snapshotClock(snap.at),
       }),
     );
+    return true;
   };
   const openSnapshotInTab = (snap: Snapshot) => {
     const id = genId("p");

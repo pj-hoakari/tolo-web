@@ -11,7 +11,8 @@ export function useStudioKeys(
   x: {
     confirmOpen: boolean;
     check: unknown;
-    saveManualSnapshot: (label: string) => Promise<boolean>;
+    /** 右上の「保存」と同じ（tolo-web に保存する） */
+    saveToServer: () => Promise<void>;
     undo: () => void;
     redo: () => void;
     copySelected: (ids: string[]) => void;
@@ -40,11 +41,12 @@ export function useStudioKeys(
     setMetaDown,
     preview,
     objects,
+    serverSave,
   } = s;
   const {
     confirmOpen,
     check,
-    saveManualSnapshot,
+    saveToServer,
     undo,
     redo,
     copySelected,
@@ -58,6 +60,14 @@ export function useStudioKeys(
     const onKey = (e: KeyboardEvent) => {
       // タブ・メニュー・選択欄など、React Aria の部品がもう受け取ったキー（矢印キーで項目を移るなど）は、地図の操作にしない
       if (e.defaultPrevented) return;
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") {
+        // ⌘S＝右上の「保存」と同じく tolo-web に保存する（ブラウザの「ページを保存」は出さない）。
+        // 名前などを入力している途中でも保存できるよう、入力欄の判定より先に受け取る
+        e.preventDefault();
+        if (confirmOpen || serverSave === "saving") return;
+        void saveToServer();
+        return;
+      }
       const el = document.activeElement;
       if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) {
         // 右の設定で名前などを入力中でも、Esc で入力を終えて選択を外せる
@@ -84,12 +94,6 @@ export function useStudioKeys(
         linkOpen
       )
         return; // 使い方（Q&A）や書き出す選択などを開いている間は地図を操作しない
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") {
-        // ⌘S＝いまの状態を保存ポイントにする（ブラウザの「ページを保存」は出さない）
-        e.preventDefault();
-        void saveManualSnapshot("");
-        return;
-      }
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "f") {
         // ⌘F＝名前で探す
         e.preventDefault();

@@ -19,6 +19,7 @@ import "./studio-theme.css";
 import dynamic from "next/dynamic";
 import { useTheme } from "next-themes";
 import { FileTrigger } from "react-aria-components";
+import { browser } from "react-dom";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
@@ -34,6 +35,7 @@ import { useConfirm } from "./components/dialogs/ConfirmDialog";
 import { ExportPickerDialog } from "./components/dialogs/ExportPickerDialog";
 import { GraphLinkDialog } from "./components/dialogs/GraphLinkDialog";
 import { NewMapDialog } from "./components/dialogs/NewMapDialog";
+import { PagesManageDialog } from "./components/dialogs/PagesManageDialog";
 import { PlacesListDialog } from "./components/dialogs/PlacesListDialog";
 import { SnapshotsDialog } from "./components/dialogs/SnapshotsDialog";
 import { StudioHeader } from "./components/header/StudioHeader";
@@ -46,8 +48,8 @@ import { useHistory } from "./hooks/useHistory";
 import { useRoutePreview } from "./hooks/useRoutePreview";
 import { useI18n } from "./i18n/i18n";
 import type { MapObject, PlaceObject } from "./type";
-import type { CheckIssue } from "./utils/guideMapCheck";
-import { isConnector } from "./utils/guideMapDoc";
+import { type CheckIssue, graphLinkStatus } from "./utils/guideMapCheck";
+import { AREA_PALETTE_KEYS, isConnector } from "./utils/guideMapDoc";
 import { boxOf, unionBox } from "./utils/guideMapSnap";
 import { SVG_DARK, SVG_LIGHT } from "./utils/guideMapSvg";
 import { PAN_PAD } from "./utils/shared";
@@ -66,11 +68,20 @@ type GuideMapStudioProps = {
 };
 
 export function GuideMapStudio({ eventId, leading }: GuideMapStudioProps) {
+  // スタジオはブラウザだけで描く（ページ側の <Suspense> の中）。地図はブラウザの保存（localStorage・IndexedDB）から読むので、
+  // サーバーで描いても空の枠しか出ない。サーバーで描く途中に React Aria の TabPanel などで止まること（開発サーバーの起動直後の HTTP 500）も避ける
+  React.use(
+    browser(
+      "案内マップ・スタジオは、ブラウザに保存した地図を読むので、ブラウザだけで描く",
+    ),
+  );
   const storageScope = useStaffStorageScope();
   const storageId = scopeStaffStorageKey(eventId, storageScope);
   const { t } = useI18n();
   // 画面の状態（hooks/useStudioState.ts）。操作は役目ごとのフックに分けてある
   const s = useStudioState();
+  // マップのタブの整理（一覧で選んでまとめて削除）を開いているか
+  const [pagesManageOpen, setPagesManageOpen] = React.useState(false);
   const {
     showMini,
     setShowMini,
@@ -192,6 +203,7 @@ export function GuideMapStudio({ eventId, leading }: GuideMapStudioProps) {
     routeSteps,
     routeMarks,
     routeFloors,
+    titleOf,
   } = route;
   const setRouteStart = React.useCallback(
     (id: string) => setDoc((d) => ({ ...d, startId: id || undefined })),
@@ -227,6 +239,8 @@ export function GuideMapStudio({ eventId, leading }: GuideMapStudioProps) {
     addFloor,
     renameFloor,
     duplicateFloor,
+    addFloorWithOutline,
+    outlinesOf,
     moveFloor,
     deleteFloor,
   } = useFloorOps(s, { fitView, confirm });
@@ -246,6 +260,7 @@ export function GuideMapStudio({ eventId, leading }: GuideMapStudioProps) {
     renamePage,
     movePage,
     deletePage,
+    deletePages,
     restorePage,
   } = usePages(s, {
     fitView,
@@ -409,7 +424,7 @@ export function GuideMapStudio({ eventId, leading }: GuideMapStudioProps) {
   useStudioKeys(s, {
     confirmOpen,
     check,
-    saveManualSnapshot,
+    saveToServer: handleServerSave,
     undo,
     redo,
     copySelected,
@@ -432,6 +447,13 @@ export function GuideMapStudio({ eventId, leading }: GuideMapStudioProps) {
           selectedSet.has(o.id) && o.kind === "place" && !isConnector(o),
       )
     : [];
+  // 右クリックの「色を変える」：範囲（区域）だけを選んでいるときは、範囲だけの色を出す
+  const menuAreasOnly =
+    menu !== null &&
+    doc.objects.some((o) => selectedSet.has(o.id)) &&
+    doc.objects
+      .filter((o) => selectedSet.has(o.id))
+      .every((o) => o.kind === "area" && o.color !== "building");
 
   return (
     <div className="guide-map-studio flex h-full min-h-[560px] flex-col overflow-hidden bg-muted">
@@ -474,13 +496,15 @@ export function GuideMapStudio({ eventId, leading }: GuideMapStudioProps) {
           undo={undo}
           redo={redo}
           handleExport={handleExport}
+          onManagePages={() => setPagesManageOpen(true)}
           leading={leading}
         />
         {/* 作業場：道具・地図・右の設定。画面いっぱいに広げるが、大きな画面では広がりすぎないよう最大幅を決める */}
         <TabsContent
           // いま表示しているマップのタブの中身（id が選んでいるタブと同じときだけ描かれる）
           id={activePageId}
-          className="mx-auto mt-0 flex min-h-0 w-full max-w-[1760px] flex-1 gap-3 overflow-x-auto p-3 focus-visible:ring-0 focus-visible:ring-offset-0 lg:overflow-visible"
+          // relative：狭い画面では、右の設定をこの中で地図に重ねて出す
+          className="relative mx-auto mt-0 flex min-h-0 w-full max-w-[1760px] flex-1 gap-3 overflow-x-auto p-3 focus-visible:ring-0 focus-visible:ring-offset-0 lg:overflow-visible"
         >
           {/* 道具の列（細め：アイコン＋小さな名前。使い方とキーはマウスを置くと出る） */}
           <ToolRail
@@ -494,7 +518,8 @@ export function GuideMapStudio({ eventId, leading }: GuideMapStudioProps) {
             hasSelection={selectedIds.length > 0}
             disabled={preview}
           />
-          <ManagementMain className="flex min-w-72 flex-col overflow-hidden rounded-xl border bg-card shadow-[0_1px_2px_rgba(0,0,0,0.04),0_10px_30px_-18px_rgba(0,0,0,0.25)] lg:min-w-0">
+          {/* @container：地図の下の帯が、地図の枠の幅で並べ方を変える（MapStatusBar） */}
+          <ManagementMain className="@container flex min-w-64 flex-col overflow-hidden rounded-xl border bg-card shadow-[0_1px_2px_rgba(0,0,0,0.04),0_10px_30px_-18px_rgba(0,0,0,0.25)] lg:min-w-0">
             {/* 階のタブ：押す（矢印キーで移って Enter）とその階を表示する。切り替えは重いので、矢印キーで移っただけでは切り替えない */}
             <Tabs
               selectedKey={doc.activeFloorId}
@@ -511,6 +536,7 @@ export function GuideMapStudio({ eventId, leading }: GuideMapStudioProps) {
                 moveFloor={moveFloor}
                 floorName={floorName}
                 routeFloors={routeFloors}
+                titleOf={titleOf}
                 focusMark={focusMark}
                 switchPreview={switchPreview}
                 toggleSide={toggleSide}
@@ -707,6 +733,8 @@ export function GuideMapStudio({ eventId, leading }: GuideMapStudioProps) {
               goFloor={goFloor}
               renameFloor={renameFloor}
               duplicateFloor={duplicateFloor}
+              addFloorWithOutline={addFloorWithOutline}
+              outlinesOf={outlinesOf}
               deleteFloor={deleteFloor}
               setFloorGroup={setFloorGroup}
               previewCrowd={previewCrowd}
@@ -780,7 +808,7 @@ export function GuideMapStudio({ eventId, leading }: GuideMapStudioProps) {
           theme={resolvedTheme === "dark" ? SVG_DARK : SVG_LIGHT}
           onSave={(label) => saveManualSnapshot(label)}
           onRename={renameSnapshotTo}
-          onRestore={(snap, saveFirst) => void restoreSnapshot(snap, saveFirst)}
+          onRestore={restoreSnapshot}
           onRemove={(id) => void removeSnapshot(id)}
           onOpenInTab={openSnapshotInTab}
           onClose={() => setHistoryList(null)}
@@ -818,6 +846,13 @@ export function GuideMapStudio({ eventId, leading }: GuideMapStudioProps) {
               : ""
           }
           ignored={new Set(checkDoc?.checkIgnored ?? [])}
+          linkStatus={checkDoc ? graphLinkStatus(checkDoc) : null}
+          onOpenUnlinked={(tab) => {
+            closeCheck();
+            setLinkTab(tab);
+            setLinkUnlinkedOnly(true);
+            setLinkOpen(true);
+          }}
           messageOf={checkMessageOf}
           onOpenIssue={openIssue}
           onIgnore={(is) => setCheckIgnored(check.pageId, is, true)}
@@ -848,6 +883,15 @@ export function GuideMapStudio({ eventId, leading }: GuideMapStudioProps) {
       )}
 
       {/* 書き出すマップを選ぶ（タブが2つ以上のときだけ） */}
+      {pagesManageOpen && (
+        <PagesManageDialog
+          pages={livePages}
+          activePageId={activePageId}
+          pageName={pageName}
+          onDelete={deletePages}
+          onClose={() => setPagesManageOpen(false)}
+        />
+      )}
       {exportPicker && (
         <ExportPickerDialog
           pages={livePages}
@@ -874,6 +918,11 @@ export function GuideMapStudio({ eventId, leading }: GuideMapStudioProps) {
           }}
           onMove={(to) => moveFloor(floorMenu.id, to)}
           onDuplicate={() => duplicateFloor(floorMenu.id)}
+          onAddWithOutline={
+            outlinesOf(floorMenu.id).length > 0
+              ? () => addFloorWithOutline(floorMenu.id)
+              : undefined
+          }
           onDelete={() => deleteFloor(floorMenu.id)}
         />
       )}
@@ -889,6 +938,7 @@ export function GuideMapStudio({ eventId, leading }: GuideMapStudioProps) {
           allExcluded={menuExcludable.every((o) => o.closed)}
           otherFloors={doc.floors.filter((f) => f.id !== doc.activeFloorId)}
           selectedColor={selectedColor}
+          colorKeys={menuAreasOnly ? AREA_PALETTE_KEYS : undefined}
           onClose={() => setMenu(null)}
           onDuplicate={() => duplicateSelected(selectedIds)}
           onDelete={() => deleteSelected(selectedIds)}

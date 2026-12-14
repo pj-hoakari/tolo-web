@@ -26,9 +26,10 @@ import type {
 } from "../../type";
 import { GRID_SNAP } from "../../utils/editing";
 import {
+  AREA_PALETTE_KEYS,
   bboxOf,
   CONNECTOR_TYPES,
-  DEFAULT_COLOR,
+  DEFAULT_AREA_COLOR,
   hasInfo,
   isConnector,
   MARKER_SIZE_MAX,
@@ -311,7 +312,7 @@ export function PropertyPanel({
               if (next === "building" && !isBuildingArea)
                 onChange({ color: "building" });
               if (next === "zone" && isBuildingArea)
-                onChange({ color: DEFAULT_COLOR });
+                onChange({ color: DEFAULT_AREA_COLOR });
             }}
             className="mt-1 w-full gap-1 rounded-md bg-muted p-1"
           >
@@ -449,8 +450,30 @@ export function PropertyPanel({
           </div>
         );
       })()}
+      {/* 範囲（区域）の色：部屋・目印と見分けられるよう、範囲だけの色から選ぶ */}
+      {object.kind === "area" && !isBuildingArea && (
+        <div>
+          <span className="font-medium">{t("範囲の色")}</span>
+          <div className="mt-1 flex flex-wrap gap-1">
+            {AREA_PALETTE_KEYS.map((k) => (
+              <ColorSwatch
+                key={k}
+                k={k}
+                selected={shownColorOf(object) === k}
+                onPick={() => onChange({ color: k })}
+                className="size-6"
+              />
+            ))}
+          </div>
+          <p className="mt-1 leading-relaxed text-muted-foreground">
+            {t(
+              "部屋・目印の色とは別の、範囲だけの色です。中の部屋や目印と見分けやすくなります。",
+            )}
+          </p>
+        </div>
+      )}
       {/* 色：初めは「基本の色」だけ。トイレ・飲食などの種類の色は「種類を選ぶ」で開く（いま種類の色なら開いておく） */}
-      {!isBuildingArea && (
+      {object.kind !== "area" && (
         <>
           <div>
             <span className="font-medium">{t("色")}</span>

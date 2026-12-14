@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { MapObject } from "./guideMapLayout";
 import {
   areaPalette,
-  buildingAreaOf,
+  buildingAreasOf,
   displayName,
   placeCategory,
   placePalette,
@@ -87,6 +87,14 @@ describe("案内マップエディタで選んだ種類（色の項目）", () =
     );
   });
 
+  it("範囲だけの色はその色（部屋・目印の色とは別の変数）", () => {
+    expect(areaPalette("area-green")).toEqual({
+      fill: "var(--guest-map-area-green-fill)",
+      stroke: "var(--guest-map-area-green-stroke)",
+      ink: "var(--guest-map-area-green-ink)",
+    });
+  });
+
   it("エリアは種類の色、部屋と建物の外枠は中立色", () => {
     expect(areaPalette("rest").fill).toBe("var(--guest-map-amber-fill)");
     expect(areaPalette("building").fill).toBe("var(--guest-map-room-fill)");
@@ -143,39 +151,45 @@ describe("displayName / splitName", () => {
   });
 });
 
-describe("buildingAreaOf", () => {
+describe("buildingAreasOf", () => {
   it("用途を「建物の外枠」にしたエリア（色キー building）を外枠にする", () => {
     const outline = area("outline", 100, "building");
     expect(
-      buildingAreaOf([area("big", 1000), outline, room("r", 10, 10)]),
-    ).toBe(outline);
+      buildingAreasOf([area("big", 1000), outline, room("r", 10, 10)]),
+    ).toEqual([outline]);
   });
 
-  it("指定が無ければ、場所の半分以上を含むいちばん大きいエリアを外枠とみなす", () => {
-    const big = area("big", 500);
+  it("建物の外枠はいくつでも持てる（あとから足しても、先の外枠は区域にならない）", () => {
+    const east = area("east", 100, "building");
+    const west = area("west", 200, "building");
+    expect(buildingAreasOf([east, area("lawn", 300), west])).toEqual([
+      east,
+      west,
+    ]);
+  });
+
+  it("区域（基本の色・前の書き出しの room など）は、場所を全部含む大きさでも外枠にしない", () => {
     const objects = [
       area("small", 100),
-      big,
+      area("big", 500),
+      area("legacy", 600, "room"),
+      area("indigo", 600, "indigo"),
       room("a", 50, 50),
       room("b", 300, 300),
     ];
-    expect(buildingAreaOf(objects)).toBe(big);
+    expect(buildingAreasOf(objects)).toEqual([]);
   });
 
   it("色を選んだエリアは外枠とみなさない（選んだ色で見せる）", () => {
     const blue = area("blue", 500, "sky");
-    expect(buildingAreaOf([blue, room("a", 50, 50), room("b", 300, 300)])).toBe(
-      undefined,
-    );
-    const plain = area("plain", 500, "room");
     expect(
-      buildingAreaOf([plain, room("a", 50, 50), room("b", 300, 300)]),
-    ).toBe(plain);
+      buildingAreasOf([blue, room("a", 50, 50), room("b", 300, 300)]),
+    ).toEqual([]);
   });
 
-  it("場所を含まないエリアしか無ければ外枠は無い", () => {
-    expect(buildingAreaOf([area("lawn", 100), room("a", 900, 900)])).toBe(
-      undefined,
-    );
+  it("通行止めにした外枠は、外枠として描かない", () => {
+    expect(
+      buildingAreasOf([{ ...area("closed", 100, "building"), closed: true }]),
+    ).toEqual([]);
   });
 });

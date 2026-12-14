@@ -196,7 +196,7 @@ export function checkGuideMapDoc(
   }
 
   // 重なっている物（部屋・区画・丸い区画・階段・エレベーター）。通路がふさがったり、押しにくくなったりする。
-  // 意図して重ねていることもあるので「確認してください」にとどめ、チェックの「OK」で消せるようにする。
+  // 意図して重ねていることもあるので「確認してください」にとどめ、チェックの「指摘を非表示」で消せるようにする。
   // 部屋の中の目印（ピン）は部屋に印を付ける普通の使い方なので数えない。範囲（区域・建物の外枠）も中に部屋を置くものなので数えない
   const solids = doc.objects.flatMap((o) => {
     if (o.kind !== "place") return [];
@@ -255,7 +255,7 @@ export function checkGuideMapDoc(
 }
 
 /**
- * 項目を見分ける鍵。「OK」で消した項目を覚えておくのに使う。
+ * 項目を見分ける鍵。「指摘を非表示」で消した項目を覚えておくのに使う。
  * 名前などの差し込む値は入れない（名前を直しても、同じ物の同じ問題なら消したままにする）
  */
 export const checkIssueKey = (is: CheckIssue) =>
@@ -315,7 +315,7 @@ const ellipseEdgeHits = (a: OverlapShape, b: OverlapShape) => {
   return false;
 };
 
-// --- 重さの色・数・OK にした項目 ---
+// --- 重さの色・数・非表示にした項目 ---
 
 /** 重さごとの色（studio-theme.css）。チェックの一覧・地図の印・上の帯の数に使う */
 export const CHECK_LEVEL_COLOR: Record<CheckLevel, string> = {
@@ -352,7 +352,7 @@ export function needsLookOf(
   };
 }
 
-/** 項目を「OK」にした（on）／一覧に戻した地図。OK にした項目は地図に覚えておく（書き出しには入れない） */
+/** 項目を「指摘を非表示」にした（on）／表示に戻した地図。非表示にした項目は地図に覚えておく（書き出しには入れない） */
 export function withCheckIgnored(
   doc: GuideMapDoc,
   is: CheckIssue,
@@ -363,3 +363,27 @@ export function withCheckIgnored(
   else keys.delete(checkIssueKey(is));
   return { ...doc, checkIgnored: keys.size ? [...keys] : undefined };
 }
+
+/**
+ * 混雑とのつなぎの状況：グラフのポイント・ルートのうち、地図の物と結び付いている数。
+ * チェックの件数とは別に出す（結び付いていない所は混んでいても避けられないが、意図して結び付けない場合もあるので、指摘にはしない）。
+ * グラフが無ければ null。ポイントは外の点（EXTERNAL）を数えない（つなぎの画面と同じ）
+ */
+export function graphLinkStatus(doc: GuideMapDoc) {
+  const g = doc.graph;
+  if (!g) return null;
+  const points = g.points.filter((p) => p.nodeType !== "EXTERNAL");
+  const pointIds = new Set(doc.objects.map((o) => o.graphPointId));
+  const routeIds = new Set(doc.objects.map((o) => o.graphRouteId));
+  return {
+    points: {
+      linked: points.filter((p) => pointIds.has(p.id)).length,
+      total: points.length,
+    },
+    routes: {
+      linked: g.routes.filter((r) => routeIds.has(r.id)).length,
+      total: g.routes.length,
+    },
+  };
+}
+export type GraphLinkStatus = NonNullable<ReturnType<typeof graphLinkStatus>>;

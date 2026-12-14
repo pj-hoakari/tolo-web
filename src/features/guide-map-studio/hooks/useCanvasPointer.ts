@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { isAreaColor } from "@/features/guest/info/guideMapStyle";
 import { useI18n } from "../i18n/i18n";
 import type {
   AreaObject,
@@ -14,6 +15,7 @@ import { twinOn } from "../utils/copyObjects";
 import { GRID_SNAP, snap, syncLinkedPositions } from "../utils/editing";
 import {
   bboxOf,
+  DEFAULT_AREA_COLOR,
   genId,
   hasInfo,
   isConnector,
@@ -525,7 +527,8 @@ export function useCanvasPointer(
           id: genId("a"),
           kind: "area",
           floor: doc.activeFloorId,
-          color,
+          // 範囲は、部屋・目印と見分けられる範囲だけの色で描き始める（左の「色」が範囲の色ならそれ）
+          color: isAreaColor(color) ? color : DEFAULT_AREA_COLOR,
           points: [
             { x, y },
             { x: x + w, y },

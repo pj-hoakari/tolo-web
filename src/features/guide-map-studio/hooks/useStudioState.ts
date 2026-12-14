@@ -12,7 +12,7 @@ import type {
   StudioPage,
 } from "../type";
 import {
-  buildingOf,
+  buildingsOf,
   DEFAULT_COLOR,
   emptyDoc,
   floorSize,
@@ -156,8 +156,9 @@ export function useStudioState() {
     doc.floors.find((f) => f.id === doc.activeFloorId) ?? doc.floors[0];
   const { w: worldW, h: worldH } = floorSize(floor);
   const objects = doc.objects.filter((o) => o.floor === doc.activeFloorId);
-  // お客さんの画面で壁として描く建物の外枠（範囲の描き分けに使う）
-  const building = buildingOf(objects);
+  // お客さんの画面で壁として描く建物の外枠（いくつでも。範囲の描き分けに使う）
+  const buildings = buildingsOf(objects);
+  const buildingIds = new Set(buildings.map((b) => b.id));
   const lockedIds = new Set(objects.filter((o) => o.locked).map((o) => o.id));
   const selectedId = selectedIds.length === 1 ? selectedIds[0] : null;
   const selected = objects.find((o) => o.id === selectedId) ?? null;
@@ -281,7 +282,8 @@ export function useStudioState() {
     worldW,
     worldH,
     objects,
-    building,
+    buildings,
+    buildingIds,
     lockedIds,
     selectedId,
     selected,

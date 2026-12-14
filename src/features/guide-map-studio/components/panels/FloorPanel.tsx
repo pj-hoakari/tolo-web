@@ -1,6 +1,6 @@
 "use client";
 
-import { Copy, Trash2 } from "lucide-react";
+import { Copy, LayoutTemplate, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { useFloorOps } from "../../hooks/useFloorOps";
 import type { useGraphLink } from "../../hooks/useGraphLink";
@@ -17,6 +17,8 @@ export function FloorPanel({
   floor,
   renameFloor,
   duplicateFloor,
+  addFloorWithOutline,
+  outlinesOf,
   deleteFloor,
   setFloorGroup,
 }: {
@@ -25,6 +27,8 @@ export function FloorPanel({
   floor: Floor;
   renameFloor: ReturnType<typeof useFloorOps>["renameFloor"];
   duplicateFloor: ReturnType<typeof useFloorOps>["duplicateFloor"];
+  addFloorWithOutline: ReturnType<typeof useFloorOps>["addFloorWithOutline"];
+  outlinesOf: ReturnType<typeof useFloorOps>["outlinesOf"];
   deleteFloor: ReturnType<typeof useFloorOps>["deleteFloor"];
   setFloorGroup: ReturnType<typeof useGraphLink>["setFloorGroup"];
 }) {
@@ -61,6 +65,28 @@ export function FloorPanel({
           <Trash2 className="size-3.5" />
           {t("削除")}
         </Button>
+      </div>
+      {/* 外枠を引き継いで階を足す（いつもの「＋」は空の階を足す。元の階は変えない） */}
+      <div className="mt-3">
+        <Button
+          variant="outline"
+          size="sm"
+          onPress={() => addFloorWithOutline(floor.id)}
+          isDisabled={outlinesOf(floor.id).length === 0}
+          className="h-auto w-full justify-start gap-1.5 px-2 py-1.5 text-xs font-normal disabled:opacity-40"
+        >
+          <LayoutTemplate className="size-3.5" />
+          {t("この階の外枠を引き継いで、階を追加")}
+        </Button>
+        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+          {outlinesOf(floor.id).length === 0
+            ? t(
+                "この階には建物の外枠がありません。範囲を描いて、用途を「建物（外枠）」にすると使えます。",
+              )
+            : t(
+                "建物の外枠だけを写した階を足します。部屋などは写しません（階段・エレベーターは「＋」と同じく置かれます）。",
+              )}
+        </p>
       </div>
       {/* tolo-web のグラフのグループ（階）との結び付け。tolo-web はこの ID で階を見分ける */}
       {doc.graph && (
