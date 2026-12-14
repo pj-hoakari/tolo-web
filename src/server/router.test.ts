@@ -45,7 +45,15 @@ import {
 } from "@pj-hoakari/tolo-observation-client-es/tolo/observation/v1/observation_pb";
 import { Role } from "@pj-hoakari/tolo-tenant-management-connect-es/tolo/relation/v1/relation_pb";
 import { EventStatus as ProtoEventStatus } from "@pj-hoakari/tolo-tenant-management-connect-es/tolo/tenant/v1/tenant_pb";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterAll,
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import { PLACEHOLDER_GRAPH } from "@/features/graph/placeholderGraph";
 import type { GraphData } from "@/features/tenant/management/graph/type";
 import { sampleObservationDevicesWire } from "@/mocks/fixtures/edges";
@@ -90,8 +98,14 @@ import {
   tenantRegistrationClient,
 } from "./tenantManagement";
 
+const previousGatewayUrl = process.env.GATEWAY_URL;
 vi.hoisted(() => {
   process.env.GATEWAY_URL = "http://127.0.0.1:9";
+});
+// このファイルは import 時点で GATEWAY_URL が要るので、テスト後に元へ戻す
+afterAll(() => {
+  if (previousGatewayUrl === undefined) delete process.env.GATEWAY_URL;
+  else process.env.GATEWAY_URL = previousGatewayUrl;
 });
 vi.mock("server-only", () => ({}));
 vi.mock(
