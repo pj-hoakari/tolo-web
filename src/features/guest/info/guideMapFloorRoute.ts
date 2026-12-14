@@ -15,6 +15,7 @@ import {
   floorSize,
   type GuideMapLayout,
   isConnector,
+  type MapObject,
   type Pt,
 } from "./guideMapLayout";
 import { computeRoute } from "./guideMapRoute";
@@ -83,30 +84,70 @@ export function computeFloorRoute(
   goalId: string,
   opts: FloorRouteOptions = {},
 ): FloorRouteResult {
+  return computeFloorRoutes(doc, startId, [goalId], opts)[0];
+}
+
+/**
+ * 出発（startId）→複数の目的地の経路。同じ出発点からの探索を 1 回にまとめ、
+ * 同じ階の道なり計算を目的地どうしで共有する。結果は goalIds と同じ順番で返す。
+ */
+export function computeFloorRoutes(
+  doc: Pick<GuideMapLayout, "groups" | "objects">,
+  startId: string,
+  goalIds: readonly string[],
+  opts: FloorRouteOptions = {},
+): FloorRouteResult[] {
+  if (goalIds.length === 0) return [];
   if (!opts.crowd || opts.crowd.size === 0)
-    return routeOnce(doc, startId, goalId, opts, true);
-  const avoided = routeOnce(doc, startId, goalId, opts, true);
-  if ("steps" in avoided) return avoided;
-  const through = routeOnce(doc, startId, goalId, opts, false);
-  return "steps" in through ? { ...through, throughDanger: true } : avoided;
+    return routeOnce(doc, startId, goalIds, opts, true);
+  const avoided = routeOnce(doc, startId, goalIds, opts, true);
+  // 危険を避けると行けない目的地だけ、危険を通る道で引き直す
+  const pending = avoided.flatMap((r, i) => ("steps" in r ? [] : [i]));
+  if (pending.length === 0) return avoided;
+  const through = routeOnce(
+    doc,
+    startId,
+    pending.map((i) => goalIds[i]),
+    opts,
+    false,
+  );
+  return avoided.map((r, i) => {
+    if ("steps" in r) return r;
+    const t = through[pending.indexOf(i)];
+    return "steps" in t ? { ...t, throughDanger: true } : r;
+  });
 }
 
 function routeOnce(
   doc: Pick<GuideMapLayout, "groups" | "objects">,
   startId: string,
-  goalId: string,
+  goalIds: readonly string[],
   opts: FloorRouteOptions,
   avoidDanger: boolean,
-): FloorRouteResult {
+): FloorRouteResult[] {
+  const unreachable = (): FloorRouteResult => ({ error: "unreachable" });
   const start = doc.objects.find((o) => o.id === startId);
-  const goal = doc.objects.find((o) => o.id === goalId);
-  if (!start || !goal || start.kind !== "place" || goal.kind !== "place")
-    return { error: "unreachable" };
+  if (start?.kind !== "place") return goalIds.map(unreachable);
 
   const floorIndex = new Map(doc.groups.map((g, i) => [g.groupId, i]));
   const connectors = doc.objects
     .filter(isConnector)
     .filter((c) => floorIndex.has(c.groupId));
+
+  // 見つからない目的地は、その目的地だけ unreachable にする
+  const goals = goalIds.map((id) => {
+    const goal = doc.objects.find((o) => o.id === id);
+    return goal?.kind === "place" ? goal : null;
+  });
+  const results: (FloorRouteResult | null)[] = goals.map((g) =>
+    g ? null : unreachable(),
+  );
+  // 出発階から別の階へ行ける階移動手段が無ければ、階をまたげない
+  const canLeaveStartFloor = connectors.some(
+    (c) =>
+      c.groupId === start.groupId &&
+      connectors.some((d) => d.link === c.link && d.groupId !== c.groupId),
+  );
   const nodes: Node[] = [
     {
       id: start.id,
@@ -115,22 +156,44 @@ function routeOnce(
       y: start.y,
       role: "start",
     },
-    { id: goal.id, floor: goal.groupId, x: goal.x, y: goal.y, role: "goal" },
+  ];
+  const nodeGoalOf = new Map<number, number>();
+  goals.forEach((goal, resultIndex) => {
+    if (!goal) return;
+    if (goal.groupId !== start.groupId && !canLeaveStartFloor) {
+      results[resultIndex] = { error: "no-connector" };
+      return;
+    }
+    nodeGoalOf.set(nodes.length, resultIndex);
+    nodes.push({
+      id: goal.id,
+      floor: goal.groupId,
+      x: goal.x,
+      y: goal.y,
+      role: "goal",
+    });
+  });
+  if (nodeGoalOf.size === 0) return results as FloorRouteResult[];
+
+  nodes.push(
     ...connectors.flatMap((c): Node[] => [
       { id: c.id, floor: c.groupId, x: c.x, y: c.y, role: "in", connector: c },
       { id: c.id, floor: c.groupId, x: c.x, y: c.y, role: "out", connector: c },
     ]),
-  ];
+  );
 
-  // 出発階から別の階へ行ける階移動手段が無ければ、階をまたげない
-  if (start.groupId !== goal.groupId) {
-    const usable = connectors.some(
-      (c) =>
-        c.groupId === start.groupId &&
-        connectors.some((d) => d.link === c.link && d.groupId !== c.groupId),
-    );
-    if (!usable) return { error: "no-connector" };
-  }
+  const floorGroups = new Map<string, (typeof doc.groups)[number]>();
+  for (const group of doc.groups)
+    if (!floorGroups.has(group.groupId)) floorGroups.set(group.groupId, group);
+  const objectsByFloor = new Map<string, MapObject[]>();
+  const objectsOn = (floor: string) => {
+    let objects = objectsByFloor.get(floor);
+    if (!objects) {
+      objects = doc.objects.filter((o) => o.groupId === floor);
+      objectsByFloor.set(floor, objects);
+    }
+    return objects;
+  };
 
   // 同じ階の 2 点間は道なり（重いので必要になった時だけ計算してキャッシュ）
   const walkCache = new Map<string, Pt[] | null>();
@@ -140,10 +203,9 @@ function routeOnce(
     if (cached !== undefined) return cached;
     const rev = walkCache.get(`${b.id}>${a.id}`);
     if (rev !== undefined) return rev && [...rev].reverse();
-    const { w, h } = floorSize(doc.groups.find((g) => g.groupId === a.floor));
-    const objects = doc.objects.filter((o) => o.groupId === a.floor);
+    const { w, h } = floorSize(floorGroups.get(a.floor));
     const pts = computeRoute(
-      objects,
+      objectsOn(a.floor),
       { x: a.x, y: a.y },
       { x: b.x, y: b.y },
       w,
@@ -179,11 +241,13 @@ function routeOnce(
     return t.base + t.perFloor * Math.abs(to - from) + crowdCost;
   };
 
-  // ダイクストラ（頂点数は少ないので配列走査で十分）
+  // ダイクストラ（頂点数は少ないので配列走査で十分）。目的地は途中で広げない
   const n = nodes.length;
   const dist = new Array<number>(n).fill(Number.POSITIVE_INFINITY);
   const prev = new Array<number>(n).fill(-1);
   const done = new Array<boolean>(n).fill(false);
+  const goalNodes = new Set(nodeGoalOf.keys());
+  let settledGoals = 0;
   dist[0] = 0;
   for (;;) {
     let u = -1;
@@ -194,8 +258,13 @@ function routeOnce(
         (u < 0 || dist[i] < dist[u])
       )
         u = i;
-    if (u < 0 || u === 1) break;
+    if (u < 0) break;
     done[u] = true;
+    if (goalNodes.has(u)) {
+      settledGoals += 1;
+      if (settledGoals === goalNodes.size) break;
+      continue;
+    }
     for (let v = 0; v < n; v++) {
       if (done[v] || v === 0) continue;
       const a = nodes[u];
@@ -217,32 +286,39 @@ function routeOnce(
       }
     }
   }
-  if (dist[1] === Number.POSITIVE_INFINITY) return { error: "unreachable" };
 
-  const order: number[] = [];
-  for (let k = 1; k >= 0; k = prev[k]) order.unshift(k);
-  const steps: FloorRouteStep[] = [];
-  for (let i = 0; i < order.length - 1; i++) {
-    const a = nodes[order[i]];
-    const b = nodes[order[i + 1]];
-    if (!(a.role === "in" && b.role === "out")) {
-      steps.push({
-        kind: "walk",
-        floor: a.floor,
-        points: walk(a, b) ?? [],
-        fromId: a.id,
-        toId: b.id,
-      });
-    } else if (a.connector) {
-      steps.push({
-        kind: "ride",
-        via: a.connector.connector,
-        fromFloor: a.floor,
-        toFloor: b.floor,
-        fromId: a.id,
-        toId: b.id,
-      });
+  const routeOf = (goalIndex: number): FloorRouteResult => {
+    if (dist[goalIndex] === Number.POSITIVE_INFINITY)
+      return { error: "unreachable" };
+    const order: number[] = [];
+    for (let k = goalIndex; k >= 0; k = prev[k]) order.unshift(k);
+    const steps: FloorRouteStep[] = [];
+    for (let i = 0; i < order.length - 1; i++) {
+      const a = nodes[order[i]];
+      const b = nodes[order[i + 1]];
+      if (!(a.role === "in" && b.role === "out")) {
+        steps.push({
+          kind: "walk",
+          floor: a.floor,
+          points: walk(a, b) ?? [],
+          fromId: a.id,
+          toId: b.id,
+        });
+      } else if (a.connector) {
+        steps.push({
+          kind: "ride",
+          via: a.connector.connector,
+          fromFloor: a.floor,
+          toFloor: b.floor,
+          fromId: a.id,
+          toId: b.id,
+        });
+      }
     }
-  }
-  return { steps };
+    return { steps };
+  };
+
+  for (const [nodeIndex, resultIndex] of nodeGoalOf)
+    results[resultIndex] = routeOf(nodeIndex);
+  return results as FloorRouteResult[];
 }
