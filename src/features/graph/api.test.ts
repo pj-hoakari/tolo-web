@@ -3,9 +3,12 @@ import { describe, expect, it } from "vitest";
 import { createOrpcHandlers } from "@/mocks/handlers";
 import { MOCK_SERVER_MESSAGE } from "@/mocks/router";
 import { server } from "@/mocks/server";
+import { enableMsw } from "@/test/msw";
 import { fetchGraph, GraphValidationError, saveGraph } from "./api";
 import type { GraphViolation } from "./graphDataSchema";
 import { PLACEHOLDER_GRAPH } from "./placeholderGraph";
+
+enableMsw();
 
 const save = (eventId: string) =>
   saveGraph({ tenantId: "t", eventId }, PLACEHOLDER_GRAPH).catch(

@@ -16,7 +16,7 @@ describe("machine session revocation", () => {
   const deletedModels: { model: string; where: unknown }[] = [];
 
   beforeEach(() => {
-    process.env.AUTH_DATABASE_URL = "postgres://unused";
+    vi.stubEnv("AUTH_DATABASE_URL", "postgres://unused");
     deletedSessions.length = 0;
     deletedModels.length = 0;
     vi.mocked(getRealAuth).mockReturnValue({
@@ -42,7 +42,7 @@ describe("machine session revocation", () => {
   });
 
   afterEach(() => {
-    process.env.AUTH_DATABASE_URL = undefined;
+    vi.unstubAllEnvs();
     vi.clearAllMocks();
   });
 

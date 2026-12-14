@@ -5,7 +5,10 @@ import { sampleEdgeDevicesWire } from "@/mocks/fixtures/edges";
 import { edgesHandlers } from "@/mocks/handlers";
 import { server } from "@/mocks/server";
 import { IntlTestProvider } from "@/test/IntlTestProvider";
+import { enableMsw } from "@/test/msw";
 import { useEdgeDevices } from "./useEdgeDevices";
+
+enableMsw();
 
 const [entrance, booth, hall] = sampleEdgeDevicesWire;
 

@@ -29,9 +29,14 @@ export default defineConfig({
         test: {
           name: "unit",
           environment: "node",
+          // 1 ファイル 1 プロセス（forks）より、スレッドの起動が軽い。
+          // 計測では unit 全体で約 1 秒速い。
+          pool: "threads",
           include: ["src/**/*.{test,spec}.{ts,tsx}"],
-          // MSW のモック API（/rpc）を node 環境で有効化
-          setupFiles: ["./src/mocks/setup.ts"],
+          // MSW のモック API（/rpc）は、使うテストファイルが src/test/msw.ts の
+          // enableMsw() を呼んで有効化する。全ファイル共通の setupFiles にすると
+          // MSW を使わない 140 ファイルでも msw/node の読み込みと intercept の
+          // 起動が走り、unit 全体で 2 秒以上遅くなる。
           // storybook プロジェクトより先に、単独で走らせる（storybook 側の
           // groupOrder のコメントを参照）
           sequence: {

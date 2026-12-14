@@ -12,9 +12,12 @@ import { createOrpcHandlers } from "@/mocks/handlers";
 import { server } from "@/mocks/server";
 import type { CameraAuthorizationState } from "@/server/router";
 import { IntlTestProvider } from "@/test/IntlTestProvider";
+import { enableMsw } from "@/test/msw";
 import type { ConnectionStatus, EdgeDeviceItem } from "../type";
 import { cameraConnectionPath } from "../utils/cameraConnection";
 import { AliveEdgeList } from "./AliveEdgeList";
+
+enableMsw();
 
 afterEach(cleanup);
 

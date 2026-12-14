@@ -13,8 +13,11 @@ import { createOrpcHandlers } from "@/mocks/handlers";
 import type { MockRouterOverrides } from "@/mocks/router";
 import { server } from "@/mocks/server";
 import { IntlTestProvider } from "@/test/IntlTestProvider";
+import { enableMsw } from "@/test/msw";
 import { EditEventDialog } from "./EditEventDialog";
 import type { TenantEvent } from "./type";
+
+enableMsw();
 
 afterEach(cleanup);
 

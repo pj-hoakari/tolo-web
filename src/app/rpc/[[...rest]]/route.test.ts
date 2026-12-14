@@ -2,7 +2,10 @@ import { http } from "msw";
 import { describe, expect, it, vi } from "vitest";
 import { orpc } from "@/lib/orpc";
 import { server } from "@/mocks/server";
+import { enableMsw } from "@/test/msw";
 import { POST } from "./route";
+
+enableMsw();
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/server/auth", async (importOriginal) => ({

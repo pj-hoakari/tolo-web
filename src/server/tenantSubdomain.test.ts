@@ -1,16 +1,23 @@
 import { create } from "@bufbuild/protobuf";
 import { Code, ConnectError } from "@connectrpc/connect";
 import { ResolveTenantSubdomainResponseSchema } from "@pj-hoakari/tolo-tenant-management-connect-es/tolo/tenant/v1/tenant_pb";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import {
   createTenantSubdomainResolver,
   resolveTenantSubdomain,
 } from "./tenantSubdomain";
 
+const previousGatewayUrl = process.env.GATEWAY_URL;
 vi.hoisted(() => {
   process.env.GATEWAY_URL = "http://127.0.0.1:9";
 });
 vi.mock("server-only", () => ({}));
+
+// このファイルは import 時点で GATEWAY_URL が要るので、テスト後に元へ戻す
+afterAll(() => {
+  if (previousGatewayUrl === undefined) delete process.env.GATEWAY_URL;
+  else process.env.GATEWAY_URL = previousGatewayUrl;
+});
 
 const tenantId = "0123456789abcdef";
 

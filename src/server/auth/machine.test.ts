@@ -5,6 +5,9 @@ import { testUtils } from "better-auth/plugins";
 import { HttpResponse, http } from "msw";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { server } from "@/mocks/server";
+import { enableMsw } from "@/test/msw";
+
+enableMsw();
 
 vi.mock("server-only", () => ({}));
 
@@ -237,11 +240,11 @@ async function handoff(test: TestAuth, location: string, cookie: string) {
 }
 
 beforeEach(() => {
-  process.env.ROOT_DOMAIN = "tolo.test";
+  vi.stubEnv("ROOT_DOMAIN", "tolo.test");
 });
 
 afterEach(() => {
-  process.env.ROOT_DOMAIN = undefined;
+  vi.unstubAllEnvs();
 });
 
 describe("machine start", () => {

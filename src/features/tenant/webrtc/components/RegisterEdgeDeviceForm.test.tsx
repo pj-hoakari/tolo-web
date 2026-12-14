@@ -10,8 +10,11 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createOrpcHandlers } from "@/mocks/handlers";
 import { server } from "@/mocks/server";
 import { IntlTestProvider } from "@/test/IntlTestProvider";
+import { enableMsw } from "@/test/msw";
 import type { EdgeDeviceItem } from "../type";
 import { RegisterEdgeDeviceForm } from "./RegisterEdgeDeviceForm";
+
+enableMsw();
 
 afterEach(() => {
   cleanup();

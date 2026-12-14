@@ -20,6 +20,7 @@ import {
   vi,
 } from "vitest";
 import { server } from "@/mocks/server";
+import { enableMsw } from "@/test/msw";
 import {
   type AuthEnv,
   authOptions,
@@ -32,6 +33,8 @@ import { createLoginFlow, type RegistrationGrant } from "./login";
 import { MACHINE_BINDING_COOKIE } from "./machineSession";
 import { applyMigrations } from "./migrations";
 import { createSessionAuth } from "./session";
+
+enableMsw();
 
 const env: AuthEnv = {
   databaseUrl: "postgres://unused",

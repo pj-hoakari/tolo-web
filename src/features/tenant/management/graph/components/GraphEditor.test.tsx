@@ -14,8 +14,11 @@ import { createOrpcHandlers } from "@/mocks/handlers";
 import { MOCK_SERVER_MESSAGE } from "@/mocks/router";
 import { server } from "@/mocks/server";
 import { IntlTestProvider } from "@/test/IntlTestProvider";
+import { enableMsw } from "@/test/msw";
 import { isExternalNode, isPointNode } from "../type";
 import { GraphEditor } from "./GraphEditor";
+
+enableMsw();
 
 beforeAll(() => {
   globalThis.ResizeObserver ??= class {

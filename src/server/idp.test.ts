@@ -1,7 +1,10 @@
 import { HttpResponse, http } from "msw";
 import { afterEach, expect, it, vi } from "vitest";
 import { server } from "@/mocks/server";
+import { enableMsw } from "@/test/msw";
 import { issueEdgeAccessToken, issueRegistrationToken } from "./idp";
+
+enableMsw();
 
 vi.mock("server-only", () => ({}));
 
