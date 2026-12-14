@@ -7,6 +7,7 @@ import {
   fromGuideMapLayoutMessage,
   toGuideMapLayoutMessage,
 } from "@/server/guideMapLayout";
+import { enableMsw } from "@/test/msw";
 import type { GuideMapDoc } from "../type";
 import {
   GuideMapSaveError,
@@ -17,6 +18,8 @@ import {
 } from "./guideMapApi";
 import { emptyDoc } from "./guideMapDoc";
 import { fromGuideMapLayout, toGuideMapLayout } from "./guideMapIO";
+
+enableMsw();
 
 const doc: GuideMapDoc = {
   ...emptyDoc(),

@@ -3,8 +3,11 @@ import {
   isExternalNode,
   isGroupNode,
 } from "@/features/tenant/management/graph/type";
+import { enableMsw } from "@/test/msw";
 import { fetchGraph } from "./api";
 import { PLACEHOLDER_GRAPH } from "./placeholderGraph";
+
+enableMsw();
 
 const NODE_TYPES = ["GOAL", "GOAL_TRANSIT_MIXED", "TRANSIT_ONLY", "EXTERNAL"];
 

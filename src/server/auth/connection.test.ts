@@ -5,6 +5,7 @@ import { HttpResponse, http } from "msw";
 import type { Pool } from "pg";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { server } from "@/mocks/server";
+import { enableMsw } from "@/test/msw";
 import {
   type AuthEnv,
   advisoryLock,
@@ -17,6 +18,8 @@ import {
   type SessionLocksDynamic,
 } from "./betterAuth";
 import { createConnectionAuth } from "./connection";
+
+enableMsw();
 
 vi.mock("server-only", () => ({}));
 

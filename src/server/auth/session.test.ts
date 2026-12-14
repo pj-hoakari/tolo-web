@@ -5,6 +5,7 @@ import { delay, HttpResponse, http } from "msw";
 import { Pool } from "pg";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { server } from "@/mocks/server";
+import { enableMsw } from "@/test/msw";
 import {
   type AuthEnv,
   advisoryLock,
@@ -16,6 +17,8 @@ import {
 } from "./betterAuth";
 import { applyMigrations } from "./migrations";
 import { createSessionAuth } from "./session";
+
+enableMsw();
 
 const env: AuthEnv = {
   databaseUrl: "postgres://unused",

@@ -10,8 +10,11 @@ import { HttpResponse, http } from "msw";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { server } from "@/mocks/server";
 import { IntlTestProvider } from "@/test/IntlTestProvider";
+import { enableMsw } from "@/test/msw";
 import { challengeLogin, signupInputError } from "./idpLogin";
 import { SignupOrLogin } from "./SignupOrLogin";
+
+enableMsw();
 
 const login = challengeLogin(
   "https://idp.test",
