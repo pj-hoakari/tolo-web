@@ -163,4 +163,22 @@ describe("GraphNode", () => {
         ?.classList.contains("connectablestart"),
     ).toBe(false);
   });
+
+  it("ゲートに指定したポイントにだけゲートのバッジを表示する", () => {
+    const renderNode = (data: Partial<GraphNodeType["data"]>) =>
+      render(
+        <IntlTestProvider>
+          <ReactFlowProvider>
+            <GraphNode {...nodeProps} data={{ ...nodeProps.data, ...data }} />
+          </ReactFlowProvider>
+        </IntlTestProvider>,
+      );
+
+    renderNode({ gate: true });
+    expect(screen.getByText("ゲート")).toBeTruthy();
+    cleanup();
+
+    renderNode({});
+    expect(screen.queryByText("ゲート")).toBeNull();
+  });
 });

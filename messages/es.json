@@ -171,6 +171,25 @@
       "label": "Asignarme a «{name}»",
       "unavailable": "No puedes asignarte a este evento. Es posible que se haya archivado.",
       "failed": "No se pudo asignarte al evento."
+    },
+    "details": {
+      "venueName": "Nombre del lugar",
+      "startsAt": "Inicio",
+      "endsAt": "Fin",
+      "endBeforeStart": "La hora de fin no puede ser anterior a la hora de inicio.",
+      "invalid": "No se pudo guardar porque algunos valores no son válidos.",
+      "from": "Desde {start}",
+      "until": "Hasta {end}"
+    },
+    "edit": {
+      "open": "Editar",
+      "button": "Editar {name}",
+      "title": "Editar evento",
+      "submit": "Guardar",
+      "cancel": "Cancelar",
+      "failed": "No se pudo guardar el evento.",
+      "unavailable": "El evento o el inquilino se archivó, por lo que no se pudo editar. Vuelve a cargar la lista.",
+      "forbidden": "No tienes permiso para editar este evento."
     }
   },
   "Graph": {
@@ -260,7 +279,10 @@
         "SELF_LOOP_EDGE": "Hay una ruta que empieza y termina en el mismo punto.",
         "EXTERNAL_NODE_WITHOUT_EDGE": "Hay un punto exterior sin ninguna ruta.",
         "NODE_WITHOUT_ROUTE": "Hay un punto sin ninguna ruta hacia otro punto. Conecta los puntos entre sí mediante rutas.",
-        "GROUP_WITHOUT_MEMBERS": "Hay un grupo vacío."
+        "GROUP_WITHOUT_MEMBERS": "Hay un grupo vacío.",
+        "MISSING_GATE_NODE": "Hay una puerta designada en un punto que no existe.",
+        "EXTERNAL_NODE_AS_GATE": "Hay un punto exterior designado como puerta. Los puntos exteriores no pueden ser puertas.",
+        "DUPLICATE_GATE": "Hay un punto designado como puerta más de una vez."
       }
     },
     "easyConnect": {
@@ -334,19 +356,42 @@
         "parent": "Grupo superior",
         "routes": "Rutas conectadas",
         "children": "Contenido"
-      }
+      },
+      "gate": "Designar como puerta",
+      "gateDescription": "Un punto de atención que se abre y se cierra durante la operación (p. ej., recepción, entrada)"
     },
     "node": {
       "editLabel": "Editar la etiqueta de «{label}»",
       "labelField": "Etiqueta del punto",
       "labelFieldWithLanguage": "Etiqueta del punto ({language})",
       "groupLabelField": "Etiqueta del grupo",
-      "groupLabelFieldWithLanguage": "Etiqueta del grupo ({language})"
+      "groupLabelFieldWithLanguage": "Etiqueta del grupo ({language})",
+      "gate": "Puerta"
     },
     "load": {
       "loading": "Cargando el grafo…",
       "error": "No se pudo cargar el grafo",
       "retry": "Reintentar"
+    },
+    "creationGuide": {
+      "title": "Guía para crear el mapa de rutas",
+      "pointsDescription": "Enumere los puntos que usará para guiar. El mapa de rutas se crea solo con estos puntos.",
+      "pointLabel": "Punto {index}",
+      "removePoint": "Eliminar el punto {index}",
+      "addPoint": "Añadir punto",
+      "routesTitle": "Conexiones de «{label}»",
+      "routesDescription": "Punto {current} de {total}. Elija cómo se conecta con cada punto.",
+      "link": {
+        "none": "Sin conexión",
+        "both": "En ambos sentidos",
+        "outgoing": "Sentido único desde este punto",
+        "incoming": "Sentido único hacia este punto"
+      },
+      "skip": "No usar la guía",
+      "back": "Atrás",
+      "next": "Siguiente",
+      "finishNow": "Crear con lo configurado",
+      "finish": "Crear el mapa de rutas"
     }
   },
   "FlowState": {

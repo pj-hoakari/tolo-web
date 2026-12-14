@@ -47,6 +47,7 @@ import { Role } from "@pj-hoakari/tolo-tenant-management-connect-es/tolo/relatio
 import { EventStatus as ProtoEventStatus } from "@pj-hoakari/tolo-tenant-management-connect-es/tolo/tenant/v1/tenant_pb";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PLACEHOLDER_GRAPH } from "@/features/graph/placeholderGraph";
+import type { GraphData } from "@/features/tenant/management/graph/type";
 import { sampleObservationDevicesWire } from "@/mocks/fixtures/edges";
 import {
   authMockingEnabled,
@@ -109,6 +110,7 @@ vi.mock("./tenantManagement", () => ({
   tenantManagementClient: {
     listEvents: vi.fn(),
     createEvent: vi.fn(),
+    updateEvent: vi.fn(),
     transitionEventStatus: vi.fn(),
   },
   relationAdminClient: {
@@ -236,6 +238,120 @@ describe("tenant.transitionEventStatus", () => {
   });
 });
 
+describe("tenant.updateEvent", () => {
+  const updateEvent = vi.mocked(tenantManagementClient.updateEvent);
+  afterEach(() => updateEvent.mockReset());
+
+  it("replaces the name, venue and schedule and returns them as ISO strings", async () => {
+    const startsAt = new Date("2026-12-20T01:00:00Z");
+    const endsAt = new Date("2026-12-20T09:00:00Z");
+    updateEvent.mockResolvedValue({
+      event: {
+        eventId,
+        name: "Event A",
+        status: ProtoEventStatus.OPEN,
+        venueName: "Hall",
+        startsAt: timestampFromDate(startsAt),
+        endsAt: timestampFromDate(endsAt),
+      },
+    } as never);
+    const result = await call(router.tenant.updateEvent, {
+      eventId,
+      name: " Event A ",
+      venueName: "Hall",
+      startsAt,
+      endsAt,
+    });
+    expect(updateEvent).toHaveBeenCalledWith({
+      eventId,
+      name: "Event A",
+      venueName: "Hall",
+      startsAt: timestampFromDate(startsAt),
+      endsAt: timestampFromDate(endsAt),
+    });
+    expect(result).toEqual({
+      eventId,
+      name: "Event A",
+      status: "open",
+      venueName: "Hall",
+      startsAt: startsAt.toISOString(),
+      endsAt: endsAt.toISOString(),
+    });
+  });
+
+  it("sends an empty venue and no times when only the name is given, so the backend unsets them", async () => {
+    updateEvent.mockResolvedValue({
+      event: { eventId, name: "Event A", status: ProtoEventStatus.OPEN },
+    } as never);
+    const result = await call(router.tenant.updateEvent, {
+      eventId,
+      name: "Event A",
+    });
+    expect(updateEvent).toHaveBeenCalledWith({
+      eventId,
+      name: "Event A",
+      venueName: "",
+      startsAt: undefined,
+      endsAt: undefined,
+    });
+    expect(result).toEqual({ eventId, name: "Event A", status: "open" });
+  });
+
+  it.each([
+    [Code.FailedPrecondition, "PRECONDITION_FAILED"],
+    [Code.InvalidArgument, "BAD_REQUEST"],
+    [Code.PermissionDenied, "FORBIDDEN"],
+  ])("passes backend code %s back as %s", async (code, expected) => {
+    updateEvent.mockRejectedValue(new ConnectError("private", code));
+    await expect(
+      call(router.tenant.updateEvent, { eventId, name: "Event A" }),
+    ).rejects.toMatchObject({ code: expected });
+  });
+
+  it("rejects a blank name before calling the backend", async () => {
+    await expect(
+      call(router.tenant.updateEvent, { eventId, name: " " }),
+    ).rejects.toThrow();
+    expect(updateEvent).not.toHaveBeenCalled();
+  });
+});
+
+describe("tenant.createEvent", () => {
+  it("forwards the venue and start time with the name", async () => {
+    const createEvent = vi.mocked(tenantManagementClient.createEvent);
+    const startsAt = new Date("2026-12-20T01:00:00Z");
+    createEvent.mockResolvedValue({
+      event: {
+        eventId,
+        name: "Event A",
+        status: ProtoEventStatus.DRAFT,
+        venueName: "Hall",
+        startsAt: timestampFromDate(startsAt),
+      },
+    } as never);
+    const result = await call(router.tenant.createEvent, {
+      tenantId: "0123456789abcdef",
+      name: "Event A",
+      venueName: "Hall",
+      startsAt,
+    });
+    expect(createEvent).toHaveBeenCalledWith({
+      tenantId: "0123456789abcdef",
+      name: "Event A",
+      venueName: "Hall",
+      startsAt: timestampFromDate(startsAt),
+      endsAt: undefined,
+    });
+    expect(result).toEqual({
+      eventId,
+      name: "Event A",
+      status: "draft",
+      venueName: "Hall",
+      startsAt: startsAt.toISOString(),
+    });
+  });
+});
+
 describe("graph.saveGraph", () => {
   const save = () =>
     call(router.graph.saveGraph, { eventId, graph: PLACEHOLDER_GRAPH });
@@ -263,6 +379,11 @@ describe("graph.saveGraph", () => {
                 elementKind: ElementKind.EDGE,
                 elementId: "e1",
                 relatedIds: ["a", "b"],
+              },
+              {
+                kind: ViolationKind.DUPLICATE_GATE,
+                elementKind: ElementKind.GATE,
+                elementId: "p2",
               },
               {
                 kind: 99 as ViolationKind,
@@ -304,6 +425,12 @@ describe("graph.saveGraph", () => {
             relatedIds: ["a", "b"],
           },
           {
+            kind: "DUPLICATE_GATE",
+            elementKind: "gate",
+            elementId: "p2",
+            relatedIds: [],
+          },
+          {
             kind: "UNSPECIFIED",
             elementKind: null,
             elementId: "",
@@ -312,6 +439,35 @@ describe("graph.saveGraph", () => {
         ],
       },
     });
+  });
+
+  it("sends the gate designations in the graph to the backend", async () => {
+    const saveGraph = vi
+      .spyOn(graphAuthoringClient, "saveGraph")
+      .mockResolvedValue({} as never);
+    const graph: GraphData = {
+      nodes: [
+        {
+          id: "p1",
+          type: "graph",
+          position: { x: 0, y: 0 },
+          data: { labels: {}, nodeType: "GOAL", gate: true },
+        },
+        {
+          id: "p2",
+          type: "graph",
+          position: { x: 0, y: 0 },
+          data: { labels: {}, nodeType: "GOAL" },
+        },
+      ],
+      edges: [],
+    };
+
+    await call(router.graph.saveGraph, { eventId, graph });
+
+    expect(
+      saveGraph.mock.calls[0][0].document?.gates?.map((g) => g.nodeId),
+    ).toEqual(["p1"]);
   });
 
   it("passes no violations when the error has no details", async () => {

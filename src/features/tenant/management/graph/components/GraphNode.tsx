@@ -33,6 +33,7 @@ export function GraphNode({
   const handles = data.handles;
   const t = useTranslations("Graph.nodeType");
   const tNotice = useTranslations("Graph.notices");
+  const tNode = useTranslations("Graph.node");
   const updateNodeInternals = useUpdateNodeInternals();
   const labelEditing = useContext(GraphNodeLabelEditingContext);
   const easyConnectMode = useContext(GraphNodeEasyConnectContext);
@@ -88,6 +89,11 @@ export function GraphNode({
       {external ? null : (
         <NodeTypeBadge type={data.nodeType} label={t(data.nodeType)} />
       )}
+      {data.gate && !external ? (
+        <div className="graph-node-gate-badge pointer-events-none absolute -top-1 -right-1 z-10 rounded-full border border-primary bg-card px-2 py-1 text-[10px] font-medium text-primary">
+          {tNode("gate")}
+        </div>
+      ) : null}
       {/* 内容 */}
       <div className="relative min-w-0 px-4 py-5">
         <InlineNodeLabel

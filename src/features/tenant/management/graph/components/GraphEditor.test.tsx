@@ -34,7 +34,7 @@ afterEach(() => {
   cleanup();
 });
 
-async function renderEditor() {
+function mountEditor() {
   render(
     <IntlTestProvider>
       <div style={{ width: 1200, height: 800 }}>
@@ -42,6 +42,10 @@ async function renderEditor() {
       </div>
     </IntlTestProvider>,
   );
+}
+
+async function renderEditor() {
+  mountEditor();
   return screen.findByRole("button", { name: "保存" });
 }
 
@@ -189,5 +193,52 @@ describe("GraphEditor の保存", () => {
 
     expect(await screen.findByText("保存しました")).toBeTruthy();
     expect(screen.queryByRole("alert")).toBeNull();
+  });
+});
+
+describe("GraphEditor の作成ガイド", () => {
+  const EMPTY_GRAPH = { nodes: [], edges: [] };
+
+  it("グラフがあるイベントでは出さない", async () => {
+    await renderEditor();
+    expect(screen.queryByText("ルート図の作成ガイド")).toBeNull();
+  });
+
+  it("空のグラフで出し、挙げたポイントでエディタを始める", async () => {
+    server.use(...createOrpcHandlers({ graph: EMPTY_GRAPH }));
+    mountEditor();
+
+    const guide = await screen.findByRole("dialog");
+    fireEvent.change(within(guide).getByLabelText("ポイント 1"), {
+      target: { value: "入口" },
+    });
+    fireEvent.click(
+      within(guide).getByRole("button", { name: "ポイントを追加" }),
+    );
+    fireEvent.change(within(guide).getByLabelText("ポイント 2"), {
+      target: { value: "ホール" },
+    });
+    fireEvent.click(within(guide).getByRole("button", { name: "次へ" }));
+    fireEvent.click(
+      await screen.findByRole("button", { name: "ここまでの設定で作る" }),
+    );
+
+    expect(await screen.findAllByText("入口")).not.toHaveLength(0);
+    expect(screen.getAllByText("ホール")).not.toHaveLength(0);
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("ガイドを使わないと空のエディタを開く", async () => {
+    server.use(...createOrpcHandlers({ graph: EMPTY_GRAPH }));
+    mountEditor();
+
+    fireEvent.click(
+      within(await screen.findByRole("dialog")).getByRole("button", {
+        name: "ガイドを使わない",
+      }),
+    );
+
+    expect(await screen.findByRole("button", { name: "保存" })).toBeTruthy();
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 });

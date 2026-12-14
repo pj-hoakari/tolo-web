@@ -171,6 +171,25 @@
       "label": "「{name}」に自分を割り当てる",
       "unavailable": "このイベントには割り当てられません。イベントがアーカイブされた可能性があります。",
       "failed": "自分を割り当てられませんでした。"
+    },
+    "details": {
+      "venueName": "会場名",
+      "startsAt": "開始日時",
+      "endsAt": "終了日時",
+      "endBeforeStart": "終了日時は開始日時以降にしてください。",
+      "invalid": "入力内容に誤りがあるため保存できませんでした。",
+      "from": "{start} から",
+      "until": "{end} まで"
+    },
+    "edit": {
+      "open": "編集",
+      "button": "「{name}」を編集",
+      "title": "イベントを編集",
+      "submit": "保存",
+      "cancel": "キャンセル",
+      "failed": "イベントを保存できませんでした。",
+      "unavailable": "イベントまたはテナントがアーカイブされたため、編集できませんでした。一覧を再読み込みしてください。",
+      "forbidden": "このイベントを編集する権限がありません。"
     }
   },
   "Graph": {
@@ -260,7 +279,10 @@
         "SELF_LOOP_EDGE": "始点と終点が同じルートがあります。",
         "EXTERNAL_NODE_WITHOUT_EDGE": "ルートがつながっていない外部ポイントがあります。",
         "NODE_WITHOUT_ROUTE": "ほかのポイントとルートでつながっていないポイントがあります。ポイント同士をルートでつないでください。",
-        "GROUP_WITHOUT_MEMBERS": "中身が空のグループがあります。"
+        "GROUP_WITHOUT_MEMBERS": "中身が空のグループがあります。",
+        "MISSING_GATE_NODE": "存在しないポイントを指しているゲート指定があります。",
+        "EXTERNAL_NODE_AS_GATE": "ゲートに指定されている外部ポイントがあります。外部ポイントはゲートにできません。",
+        "DUPLICATE_GATE": "重複してゲートに指定されているポイントがあります。"
       }
     },
     "easyConnect": {
@@ -334,19 +356,42 @@
         "parent": "所属グループ",
         "routes": "接続しているルート",
         "children": "含まれる要素"
-      }
+      },
+      "gate": "ゲートに指定する",
+      "gateDescription": "運用中に開設と閉鎖を切り替える窓口です（例: 受付、入場口）"
     },
     "node": {
       "editLabel": "「{label}」のラベルを編集",
       "labelField": "ポイントのラベル",
       "labelFieldWithLanguage": "ポイントのラベル（{language}）",
       "groupLabelField": "グループのラベル",
-      "groupLabelFieldWithLanguage": "グループのラベル（{language}）"
+      "groupLabelFieldWithLanguage": "グループのラベル（{language}）",
+      "gate": "ゲート"
     },
     "load": {
       "loading": "グラフを読み込み中…",
       "error": "グラフの取得に失敗しました",
       "retry": "再試行"
+    },
+    "creationGuide": {
+      "title": "ルート図の作成ガイド",
+      "pointsDescription": "誘導に使うポイントを挙げてください。ルート図はここで挙げたポイントだけで作ります。",
+      "pointLabel": "ポイント {index}",
+      "removePoint": "ポイント {index} を削除",
+      "addPoint": "ポイントを追加",
+      "routesTitle": "「{label}」のつながり",
+      "routesDescription": "{current} / {total} ポイント目。各ポイントとのつながり方を選んでください。",
+      "link": {
+        "none": "つながらない",
+        "both": "両方向",
+        "outgoing": "このポイントから一方通行",
+        "incoming": "このポイントへ一方通行"
+      },
+      "skip": "ガイドを使わない",
+      "back": "戻る",
+      "next": "次へ",
+      "finishNow": "ここまでの設定で作る",
+      "finish": "ルート図を作る"
     }
   },
   "FlowState": {

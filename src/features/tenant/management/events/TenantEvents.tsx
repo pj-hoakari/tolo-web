@@ -33,6 +33,7 @@ import { ArchiveEventDialog } from "./ArchiveEventDialog";
 import { AssignSelfButton } from "./AssignSelfButton";
 import { CreateEventForm } from "./CreateEventForm";
 import { EventId } from "./EventId";
+import { EventSchedule } from "./EventSchedule";
 import { EventStatusControl } from "./EventStatusControl";
 import { RestoreEventButton } from "./RestoreEventButton";
 import {
@@ -449,6 +450,10 @@ export function TenantEvents({
                         </span>
                       </Link>
                     )}
+                    <EventSchedule
+                      event={event}
+                      className="truncate text-xs text-muted-foreground"
+                    />
                     <EventId id={event.eventId} name={event.name} />
                   </div>
                   <div className="min-w-0">

@@ -178,6 +178,8 @@ test("不正な状態の直接URLは既定値になり、戻り先は外部ホ�
     window.location.replace("/event/0000000000000001/management/settings"),
   );
   await expect(page).toHaveURL("/event/0000000000000001/management/settings");
+  // Wait for hydration before clicking a client-rendered back button.
+  await page.waitForLoadState("load");
   await page.getByRole("button", { name: "イベント管理へ戻る" }).click();
   await expect(page).toHaveURL("/event/0000000000000001/management");
   await page.getByRole("button", { name: "イベント一覧に戻る" }).click();
