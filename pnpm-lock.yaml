@@ -194,6 +194,9 @@ importers:
       '@connectrpc/connect-node':
         specifier: ^2.1.2
         version: 2.4.1(@bufbuild/protobuf@2.17.0)(@connectrpc/connect@2.4.1(@bufbuild/protobuf@2.17.0))
+      '@internationalized/date':
+        specifier: ^3.12.4
+        version: 3.12.4
       '@opentelemetry/exporter-trace-otlp-http':
         specifier: ^0.302.0
         version: 0.302.0(@opentelemetry/api@1.10.0)
