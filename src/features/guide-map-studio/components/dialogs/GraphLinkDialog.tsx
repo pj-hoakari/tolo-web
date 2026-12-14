@@ -14,7 +14,7 @@ import { bundleMembersOf, isConnector } from "../../utils/guideMapDoc";
 import { labelOf } from "../../utils/guideMapIO";
 import { Hint } from "../parts/Hint";
 import { StudioSelect } from "../parts/StudioSelect";
-import { Modal, ModalTitle } from "./Modal";
+import { Modal, ModalAbout, ModalTitle } from "./Modal";
 
 export type LinkTab = "floors" | "points" | "routes";
 
@@ -154,11 +154,11 @@ export function GraphLinkDialog({
           </Button>
         </FileTrigger>
       </div>
-      <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+      <ModalAbout>
         {t(
           "お客さんの画面は、混雑の情報をグラフのポイント・ルートごとに受け取り、結び付いた地図の場所・範囲を避けて案内します。階・階段・エレベーターなどは、名前の同じポイントに自動で結び付きます。自動で決まらなかった物だけ、地図の物を選んでからここで結び付けてください。",
         )}
-      </p>
+      </ModalAbout>
       {!g ? (
         <p className="mt-6 text-sm">
           {t(
@@ -199,13 +199,14 @@ export function GraphLinkDialog({
               <CheckboxField
                 isSelected={unlinkedOnly}
                 onChange={onUnlinkedOnly}
-                className="ml-2 gap-x-1"
+                className="ml-2 w-auto gap-x-1"
                 labelClassName="text-xs font-normal"
               >
                 {t("結び付いていないものだけ")}
               </CheckboxField>
             )}
-            <span className="ml-auto text-muted-foreground">
+            {/* 選んでいる物：長い名前でも 1 行に収め、表の上で行が崩れないようにする */}
+            <span className="ml-auto max-w-full min-w-0 truncate rounded-md bg-muted px-2 py-1 text-muted-foreground">
               {sel
                 ? t("選んでいる物：{name}", { name: objName(sel) })
                 : t("地図の物を選んでいません")}
@@ -249,11 +250,11 @@ export function GraphLinkDialog({
                     <th className="px-3 py-2 font-normal">
                       {tab === "points" ? t("ポイント") : t("ルート")}
                     </th>
-                    <th className="w-24 px-3 py-2 font-normal">{t("階")}</th>
+                    <th className="w-20 px-3 py-2 font-normal">{t("階")}</th>
                     <th className="px-3 py-2 font-normal">
                       {t("結び付いている地図の物")}
                     </th>
-                    <th className="w-44 px-3 py-2 font-normal" />
+                    <th className="w-px px-3 py-2 font-normal" />
                   </tr>
                 </thead>
                 <tbody>
@@ -272,13 +273,13 @@ export function GraphLinkDialog({
                       key={r.id}
                       className="border-b align-top last:border-b-0 hover:bg-accent/40"
                     >
-                      <td className="px-3 py-2">
+                      <td className="w-48 px-3 py-2">
                         <span className="block">{r.name}</span>
                         <span className="font-mono text-[10px] text-muted-foreground">
                           {r.id}
                         </span>
                       </td>
-                      <td className="px-3 py-2 text-muted-foreground">
+                      <td className="px-3 py-2 whitespace-nowrap text-muted-foreground">
                         {r.sub}
                       </td>
                       <td className="px-3 py-1.5">
@@ -322,7 +323,7 @@ export function GraphLinkDialog({
                           </div>
                         )}
                       </td>
-                      <td className="px-2 py-1.5 text-right">
+                      <td className="px-2 py-1.5 text-right whitespace-nowrap">
                         <Hint
                           text={
                             !sel
