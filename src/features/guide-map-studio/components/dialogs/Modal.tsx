@@ -59,7 +59,9 @@ export function Modal({
       {/* 中身を 1 つにまとめる（Dialog が子どもの間に入れるすき間を出さない） */}
       {/* biome-ignore lint/a11y/noStaticElementInteractions: Esc を先に受け取り、ダイアログを閉じる代わりに onEscape を呼ぶ（キーボードの操作そのものはダイアログが受け持つ） */}
       <div
-        className={cn("min-h-0", className)}
+        // min-w-0：tolo-web の Dialog の中身はグリッドで並べるので、長い文字（マップ名など）があると、そのぶん広がってはみ出す。
+        // ここで縮められるようにして、ダイアログの幅の中に収める
+        className={cn("min-h-0 min-w-0", className)}
         onKeyDown={
           onEscape
             ? (e) => {

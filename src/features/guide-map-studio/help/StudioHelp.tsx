@@ -53,10 +53,13 @@ export function StudioHelpDialog({ onClose }: { onClose: () => void }) {
       data-keep-selection
       overlayClassName="z-[70] bg-black/20"
       showCloseButton={false}
-      className="top-[10vh] flex max-h-[80vh] w-[calc(100vw-3rem)] max-w-2xl translate-y-0 flex-col gap-0 overflow-hidden rounded-md bg-card p-0 sm:rounded-md md:w-[calc(100vw-3rem)]"
+      // 画面の広さに合わせて広げる（広い画面では一度に多く読める。狭い画面でも閉じるボタンと本文が画面に収まる）。
+      // tolo-web の Dialog は広い画面で幅を sm:max-w-md に決めているので、sm: 以上の幅は sm: 付きで上書きする
+      className="top-4 flex max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] translate-y-0 flex-col gap-0 overflow-hidden rounded-md bg-card p-0 sm:top-[5dvh] sm:max-h-[90dvh] sm:max-w-3xl sm:rounded-md xl:max-w-5xl"
     >
-      <div className="flex max-h-[80vh] min-h-0 flex-col">
-        <div className="flex items-center gap-3 border-b px-8 py-6">
+      {/* 中身（ダイアログの中の section）は高さが決まらないので、ここにも同じ上限を付けて、本文だけをスクロールさせる */}
+      <div className="flex max-h-[calc(100dvh-2rem)] min-h-0 flex-1 flex-col sm:max-h-[90dvh]">
+        <div className="flex items-center gap-3 border-b px-4 py-4 sm:px-8 sm:py-6">
           <DialogTitle
             level={2}
             className="flex-1 text-2xl leading-normal font-normal tracking-[0.06em]"
@@ -76,7 +79,7 @@ export function StudioHelpDialog({ onClose }: { onClose: () => void }) {
             <X className="size-4" />
           </Button>
         </div>
-        <div className="border-b px-8 py-4">
+        <div className="border-b px-4 py-3 sm:px-8 sm:py-4">
           <TextField
             type="search"
             // 開いたときに、すぐ知りたいことを入力できるようにする
@@ -95,7 +98,7 @@ export function StudioHelpDialog({ onClose }: { onClose: () => void }) {
             />
           </TextField>
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto px-8 py-6">
+        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-8 sm:py-6">
           {sections.length === 0 ? (
             <p className="py-6 text-center text-sm text-muted-foreground">
               {t(

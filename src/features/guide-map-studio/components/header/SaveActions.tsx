@@ -2,6 +2,7 @@
 
 import { Check, Download, Redo2, Undo2, UploadCloud } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useShortcutLabel } from "../../hooks/useShortcutLabel";
 import { useI18n } from "../../i18n/i18n";
 import { Hint } from "../parts/Hint";
 
@@ -31,10 +32,12 @@ export function SaveActions({
   onExport: () => void;
 }) {
   const { t } = useI18n();
+  // ⌘ は Mac 以外では Ctrl と見せる
+  const key = useShortcutLabel();
   return (
     <>
       <div className="flex items-center">
-        <Hint text={t("元に戻す（⌘Z）")}>
+        <Hint text={key(t("元に戻す（⌘Z）"))}>
           <Button
             variant="ghost"
             size="icon"
@@ -46,7 +49,7 @@ export function SaveActions({
             <Undo2 className="size-4" />
           </Button>
         </Hint>
-        <Hint text={t("やり直し（⌘⇧Z）")}>
+        <Hint text={key(t("やり直し（⌘⇧Z）"))}>
           <Button
             variant="ghost"
             size="icon"
@@ -59,31 +62,40 @@ export function SaveActions({
           </Button>
         </Hint>
       </div>
-      <Button
-        variant="outline"
-        onPress={onServerSave}
-        isDisabled={serverSave === "saving"}
-        className="h-8 min-w-[6.5rem] shrink-0 gap-1.5 px-3.5 tracking-[0.04em]"
-      >
-        {serverSave === "done" ? (
-          <Check className="size-4" />
-        ) : (
-          <UploadCloud className="size-4" />
-        )}
-        {serverSave === "saving"
-          ? t("保存中…")
-          : serverSave === "done"
-            ? t("保存しました")
-            : t("保存")}
-        {serverSave === "idle" && unsavedToServer && (
-          <>
-            <span aria-hidden className="size-1.5 rounded-full bg-primary" />
-            <span className="sr-only">
-              {t("（tolo-web に保存していない変更があります）")}
-            </span>
-          </>
-        )}
-      </Button>
+      {/* ⌘S でも同じく保存できる（useStudioKeys） */}
+      <Hint text={key(t("tolo-web に保存（⌘S）"))}>
+        <Button
+          variant="outline"
+          onPress={onServerSave}
+          isDisabled={serverSave === "saving"}
+          className="h-8 min-w-[6.5rem] shrink-0 gap-1.5 px-3.5 tracking-[0.04em]"
+        >
+          {serverSave === "done" ? (
+            <Check className="size-4" />
+          ) : (
+            <UploadCloud className="size-4" />
+          )}
+          {serverSave === "saving"
+            ? t("保存中…")
+            : serverSave === "done"
+              ? t("保存しました")
+              : t("保存")}
+          {/* 保存していない変更があるときは、印だけでなく文字でも出す（読み上げでは、くわしい言い方にする） */}
+          {serverSave === "idle" && unsavedToServer && (
+            <>
+              <span
+                aria-hidden
+                className="rounded bg-primary/10 px-1 py-px text-[10px] leading-none font-medium tracking-normal text-primary"
+              >
+                {t("未保存")}
+              </span>
+              <span className="sr-only">
+                {t("（tolo-web に保存していない変更があります）")}
+              </span>
+            </>
+          )}
+        </Button>
+      </Hint>
       <Button
         onPress={onExport}
         className="h-8 min-w-[6.5rem] shrink-0 gap-1.5 px-3.5 tracking-[0.04em]"

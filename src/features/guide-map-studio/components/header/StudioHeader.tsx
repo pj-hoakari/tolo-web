@@ -53,6 +53,7 @@ export function StudioHeader({
   undo,
   redo,
   handleExport,
+  onManagePages,
   leading,
 }: {
   s: StudioState;
@@ -73,6 +74,8 @@ export function StudioHeader({
   undo: ReturnType<typeof useHistory>["undo"];
   redo: ReturnType<typeof useHistory>["redo"];
   handleExport: () => void;
+  /** マップのタブの整理を開く */
+  onManagePages: () => void;
   leading?: React.ReactNode;
 }) {
   const {
@@ -123,6 +126,7 @@ export function StudioHeader({
               setPageMenu({ x, y, id });
             }}
             onAdd={() => setNewMapOpen(true)}
+            onManage={onManagePages}
           />
 
           <span className="hidden flex-1 min-[1280px]:block" />
@@ -161,7 +165,7 @@ export function StudioHeader({
                 icon: BookmarkPlus,
                 label: t("保存ポイント"),
                 sub: t(
-                  "いまの地図を保存ポイントにしたり、保存ポイントの状態に戻したりします（⌘S で保存）",
+                  "いまの地図を保存ポイントにしたり、保存ポイントの状態に戻したりします",
                 ),
                 run: () => void openHistory(),
                 group: "",

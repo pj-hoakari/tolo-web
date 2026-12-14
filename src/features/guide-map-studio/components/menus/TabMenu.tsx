@@ -1,6 +1,13 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, Copy, Pencil, Trash2 } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Copy,
+  LayoutTemplate,
+  Pencil,
+  Trash2,
+} from "lucide-react";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { useI18n } from "../../i18n/i18n";
 import { PopupMenu } from "../parts/PopupMenu";
@@ -17,6 +24,7 @@ export function TabMenu({
   onRename,
   onMove,
   onDuplicate,
+  onAddWithOutline,
   onDelete,
 }: {
   x: number;
@@ -34,6 +42,8 @@ export function TabMenu({
   /** 指定した位置の前へ移す（右へ 1 つ動かすときは index + 2） */
   onMove: (to: number) => void;
   onDuplicate: () => void;
+  /** 階のタブだけ：この階の建物の外枠を引き継いで、新しい階を足す（外枠が無ければ undefined） */
+  onAddWithOutline?: () => void;
   onDelete: () => void;
 }) {
   const { t } = useI18n();
@@ -55,9 +65,10 @@ export function TabMenu({
         else if (key === "left") onMove(index - 1);
         else if (key === "right") onMove(index + 2);
         else if (key === "duplicate") onDuplicate();
+        else if (key === "outline") onAddWithOutline?.();
         else if (key === "delete") onDelete();
       }}
-      className="w-44"
+      className="w-52"
     >
       <DropdownMenuItem
         id="rename"
@@ -79,6 +90,16 @@ export function TabMenu({
         <Copy className="size-3.5" />
         {t("複製")}
       </DropdownMenuItem>
+      {onAddWithOutline && (
+        <DropdownMenuItem
+          id="outline"
+          textValue={t("外枠を引き継いで階を追加")}
+          className={ITEM}
+        >
+          <LayoutTemplate className="size-3.5" />
+          {t("外枠を引き継いで階を追加")}
+        </DropdownMenuItem>
+      )}
       <DropdownMenuItem id="delete" textValue={t("削除")} className={ITEM}>
         <Trash2 className="size-3.5" />
         <span className="min-w-0">

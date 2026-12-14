@@ -124,6 +124,25 @@
   --guest-map-slate-fill: oklch(0.91 0.012 70);
   --guest-map-slate-stroke: oklch(0.7 0.02 70);
   --guest-map-slate-ink: oklch(0.36 0.02 70);
+  /* 範囲（区域）だけの色。部屋・目印の色（rose・amber・emerald・sky・violet）と色合いをずらし、縁の線を濃くして見分けやすくする */
+  --guest-map-area-green-fill: oklch(0.92 0.05 130);
+  --guest-map-area-green-stroke: oklch(0.58 0.12 130);
+  --guest-map-area-green-ink: oklch(0.38 0.09 130);
+  --guest-map-area-teal-fill: oklch(0.92 0.05 195);
+  --guest-map-area-teal-stroke: oklch(0.58 0.12 195);
+  --guest-map-area-teal-ink: oklch(0.38 0.09 195);
+  --guest-map-area-blue-fill: oklch(0.92 0.05 265);
+  --guest-map-area-blue-stroke: oklch(0.58 0.12 265);
+  --guest-map-area-blue-ink: oklch(0.38 0.09 265);
+  --guest-map-area-orange-fill: oklch(0.92 0.05 45);
+  --guest-map-area-orange-stroke: oklch(0.58 0.12 45);
+  --guest-map-area-orange-ink: oklch(0.38 0.09 45);
+  --guest-map-area-pink-fill: oklch(0.92 0.05 345);
+  --guest-map-area-pink-stroke: oklch(0.58 0.12 345);
+  --guest-map-area-pink-ink: oklch(0.38 0.09 345);
+  --guest-map-area-stone-fill: oklch(0.92 0.02 60);
+  --guest-map-area-stone-stroke: oklch(0.58 0.05 60);
+  --guest-map-area-stone-ink: oklch(0.38 0.04 60);
   /* 案内マップの混雑の重ね表示（中・高） */
   --guest-map-crowd-mid: oklch(0.78 0.13 80);
   --guest-map-crowd-high: oklch(0.6 0.19 28);
@@ -179,6 +198,25 @@
   --guest-map-slate-fill: oklch(0.36 0.012 70);
   --guest-map-slate-stroke: oklch(0.52 0.016 70);
   --guest-map-slate-ink: oklch(0.92 0.01 70);
+  /* 範囲（区域）だけの色（ダーク） */
+  --guest-map-area-green-fill: oklch(0.36 0.06 130);
+  --guest-map-area-green-stroke: oklch(0.72 0.12 130);
+  --guest-map-area-green-ink: oklch(0.9 0.05 130);
+  --guest-map-area-teal-fill: oklch(0.36 0.06 195);
+  --guest-map-area-teal-stroke: oklch(0.72 0.12 195);
+  --guest-map-area-teal-ink: oklch(0.9 0.05 195);
+  --guest-map-area-blue-fill: oklch(0.36 0.06 265);
+  --guest-map-area-blue-stroke: oklch(0.72 0.12 265);
+  --guest-map-area-blue-ink: oklch(0.9 0.05 265);
+  --guest-map-area-orange-fill: oklch(0.36 0.06 45);
+  --guest-map-area-orange-stroke: oklch(0.72 0.12 45);
+  --guest-map-area-orange-ink: oklch(0.9 0.05 45);
+  --guest-map-area-pink-fill: oklch(0.36 0.06 345);
+  --guest-map-area-pink-stroke: oklch(0.72 0.12 345);
+  --guest-map-area-pink-ink: oklch(0.9 0.05 345);
+  --guest-map-area-stone-fill: oklch(0.36 0.02 60);
+  --guest-map-area-stone-stroke: oklch(0.72 0.04 60);
+  --guest-map-area-stone-ink: oklch(0.9 0.02 60);
   --guest-map-crowd-mid: oklch(0.75 0.12 80);
   --guest-map-crowd-high: oklch(0.65 0.18 28);
 }

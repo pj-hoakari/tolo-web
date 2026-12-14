@@ -12,7 +12,7 @@ import type {
 import type { LocalizedLabel } from "@/features/tenant/management/graph/type";
 import { resolveLabel } from "@/features/tenant/management/graph/utils/labels";
 import type { GuidanceGraph, GuideMapDoc, MapObject } from "../type";
-import { DEFAULT_COLOR, genId, normalizeDoc } from "./guideMapDoc";
+import { genId, normalizeDoc } from "./guideMapDoc";
 
 const loc = (text: string | undefined): LocalizedLabel | undefined =>
   text?.trim() ? { ja: text } : undefined;
@@ -222,7 +222,8 @@ export function toRouteLayout(
 
 // 見本（テンプレート）のマップ。tolo-web のモック（src/mocks/fixtures/ の案内マップとグラフ。KCG本館 1F〜6F）を、スタジオの形にする。
 // 使うときだけ読み込む（最初に読む量を減らすため）
-// 見本の範囲は「建物の外枠」（濃い線）で入っているので、自分で囲んで色を選んだ範囲と同じ「基本の色」にする
+// 見本の範囲は本館の外枠。前の書き出しの印（色 room）で入っている階もあるので、用途「建物の外枠」（色 building）にそろえる。
+// 外枠は用途で決める（基本の色の範囲は区域）ので、こうしておかないと区域として描かれる
 // 見本の地図はスタジオ専用のファイル（sampleGuideMapLayout.json）。ゲスト画面のモック・テストが使う
 // src/mocks/fixtures/guideMapLayout.json とは別にして、見本を差し替えてもほかを壊さないようにしている
 export async function sampleGuideMapDoc(): Promise<GuideMapDoc> {
@@ -239,8 +240,8 @@ export async function sampleGuideMapDoc(): Promise<GuideMapDoc> {
   return {
     ...d,
     objects: d.objects.map((o) =>
-      o.kind === "area" && o.color === "building"
-        ? { ...o, color: DEFAULT_COLOR }
+      o.kind === "area" && (o.color === "room" || o.color === "building")
+        ? { ...o, color: "building" }
         : o,
     ),
   };

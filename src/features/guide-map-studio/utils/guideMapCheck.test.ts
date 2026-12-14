@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   checkGuideMapDoc,
   checkIssueKey,
+  graphLinkStatus,
   shapesOverlap,
 } from "./guideMapCheck";
 import { isConnector } from "./guideMapDoc";
@@ -188,5 +189,38 @@ describe("結び付け先がグラフに無い物", () => {
       .map((is) => is.objectId);
     expect(badPoints).toContain(connector.id);
     expect(badPoints).not.toContain(room.id);
+  });
+});
+
+describe("混雑とのつなぎの状況", () => {
+  it("グラフのポイント（外の点を除く）・ルートのうち、地図と結び付いている数を数える", async () => {
+    const doc = await sampleGuideMapDoc();
+    if (!doc.graph) throw new Error("見本にグラフがありません");
+    const status = graphLinkStatus(doc);
+    const points = doc.graph.points.filter((p) => p.nodeType !== "EXTERNAL");
+    expect(status?.points.total).toBe(points.length);
+    expect(status?.routes.total).toBe(doc.graph.routes.length);
+    // 結び付きを全部外すと、どれも 0
+    const none = graphLinkStatus({
+      ...doc,
+      objects: doc.objects.map((o) => ({
+        ...o,
+        graphPointId: undefined,
+        graphRouteId: undefined,
+      })),
+    });
+    expect(none?.points.linked).toBe(0);
+    expect(none?.routes.linked).toBe(0);
+    // 1 つ結び付けると 1
+    const one = graphLinkStatus({
+      ...doc,
+      objects: [{ ...doc.objects[0], graphPointId: points[0].id }],
+    });
+    expect(one?.points.linked).toBe(1);
+  });
+
+  it("グラフが無ければ出さない（null）", async () => {
+    const doc = await sampleGuideMapDoc();
+    expect(graphLinkStatus({ ...doc, graph: undefined })).toBeNull();
   });
 });

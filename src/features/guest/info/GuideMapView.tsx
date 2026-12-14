@@ -50,7 +50,7 @@ import {
 } from "./guideMapLayout";
 import {
   areaPalette,
-  buildingAreaOf,
+  buildingAreasOf,
   displayName,
   type PlaceCategory,
   placeCategory,
@@ -521,8 +521,9 @@ function GuideMapCanvas({
   const softId = `${uid}-soft`;
   const insideId = `${uid}-inside`;
 
-  // 建物の外枠。床（通路）として明るく塗り、縁を壁として描く。名前は出さない
-  const building = buildingAreaOf(objects);
+  // 建物の外枠（いくつでも）。床（通路）として明るく塗り、縁を壁として描く。名前は出さない
+  const buildings = buildingAreasOf(objects);
+  const buildingIds = new Set(buildings.map((b) => b.id));
 
   // 部屋（四角・丸）。経路線はその縁で止める
   const rooms = objects.filter(
@@ -730,9 +731,11 @@ function GuideMapCanvas({
               <filter id={softId} x="-20%" y="-20%" width="140%" height="140%">
                 <feGaussianBlur stdDeviation={10 * u} />
               </filter>
-              {building && (
+              {buildings.length > 0 && (
                 <clipPath id={insideId}>
-                  <polygon points={toPointsAttr(building.points)} />
+                  {buildings.map((b) => (
+                    <polygon key={b.id} points={toPointsAttr(b.points)} />
+                  ))}
                 </clipPath>
               )}
             </defs>
@@ -750,16 +753,21 @@ function GuideMapCanvas({
             )}
 
             {/* 建物の床（歩ける通路） */}
-            {building && (
+            {buildings.map((b) => (
               <polygon
-                points={toPointsAttr(building.points)}
+                key={b.id}
+                points={toPointsAttr(b.points)}
                 style={{ fill: FLOOR }}
               />
-            )}
+            ))}
 
             {/* エリア（芝生広場など。建物の外枠は除く） */}
             {objects.map((o) => {
-              if (o.kind !== "area" || o.points.length < 3 || o === building)
+              if (
+                o.kind !== "area" ||
+                o.points.length < 3 ||
+                buildingIds.has(o.id)
+              )
                 return null;
               const pal = areaPalette(o.color);
               const box = bboxOf(o.points);
@@ -794,15 +802,16 @@ function GuideMapCanvas({
             })}
 
             {/* 建物の外枠の壁（場所の名前より下に描き、名前に線がかからないようにする） */}
-            {building && (
+            {buildings.map((b) => (
               <polygon
-                points={toPointsAttr(building.points)}
+                key={b.id}
+                points={toPointsAttr(b.points)}
                 fill="none"
                 style={{ stroke: WALL }}
                 strokeWidth={3 * u}
                 strokeLinejoin="round"
               />
-            )}
+            ))}
 
             {/* 混雑（段階ごとに 1 枚にまとめてにじませ、重なっても濃くならないようにする。建物の外へははみ出さない） */}
             {(["mid", "high"] as const).map((level) => {
@@ -811,7 +820,9 @@ function GuideMapCanvas({
               return (
                 <g
                   key={level}
-                  clipPath={building ? `url(#${insideId})` : undefined}
+                  clipPath={
+                    buildings.length > 0 ? `url(#${insideId})` : undefined
+                  }
                 >
                   <g
                     opacity={level === "high" ? 0.3 : 0.36}
@@ -1213,12 +1224,14 @@ function GuideMapCanvas({
               );
             })}
 
-            {/* 文字（建物の中にあるものだけ。外に置いたフロアの見出しは階の切り替えと重なるので出さない） */}
+            {/* 文字（どれかの建物の中にあるものだけ。外に置いたフロアの見出しは階の切り替えと重なるので出さない） */}
             {objects.map((o) =>
               o.kind === "text" &&
               o.title &&
-              (!building ||
-                pointInPolygon({ x: o.x, y: o.y }, building.points)) ? (
+              (buildings.length === 0 ||
+                buildings.some((b) =>
+                  pointInPolygon({ x: o.x, y: o.y }, b.points),
+                )) ? (
                 <text
                   key={o.id}
                   x={o.x}

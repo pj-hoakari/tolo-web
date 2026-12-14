@@ -56,7 +56,7 @@ export function checkMessageOf(is: CheckIssue, t: Translate): CheckMessage {
       return {
         title: t("「{a}」と「{b}」が重なっています（{floor}）", v),
         hint: t(
-          "重なっていると、その間を通る道が作れなかったり、押しにくくなったりします。わざと重ねているときは「OK」で消せます。",
+          "重なっていると、その間を通る道が作れなかったり、押しにくくなったりします。わざと重ねているときは「指摘を非表示」で消せます。",
         ),
         go: t("2つを選んで表示"),
       };
