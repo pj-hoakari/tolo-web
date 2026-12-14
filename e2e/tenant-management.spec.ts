@@ -146,6 +146,41 @@ test("イベントを作成すると、イベント種別が未設定である�
   ).toHaveAttribute("href", "/event/0000000000000006/management/settings");
 });
 
+test("開始日時と終了日時をキーボードとカレンダーで入力してイベントを作成すると、一覧に日程が表示される", async ({
+  page,
+}) => {
+  await open(page);
+  await page.getByRole("button", { name: "イベントを作成" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("textbox", { name: "イベント名" }).fill("Event F");
+  const startsAt = dialog.getByRole("group", { name: "開始日時" });
+  const endsAt = dialog.getByRole("group", { name: "終了日時" });
+  await startsAt.getByRole("spinbutton").first().click();
+  await page.keyboard.type("202612201000");
+  await endsAt.getByRole("spinbutton").first().click();
+  await page.keyboard.type("202612200959");
+  await expect(
+    dialog.getByText("終了日時は開始日時以降にしてください。"),
+  ).toBeVisible();
+  const create = dialog.getByRole("button", { name: "作成", exact: true });
+  await expect(create).toBeDisabled();
+
+  await endsAt.getByRole("button").click();
+  await page.getByRole("button", { name: /12月21日/ }).click();
+  await expect(endsAt.getByRole("spinbutton")).toHaveText([
+    "2026",
+    "12",
+    "21",
+    "9",
+    "59",
+  ]);
+  await create.click();
+
+  await expect(eventRow(page, "Event F")).toContainText(
+    "2026/12/20 10:00～2026/12/21 9:59",
+  );
+});
+
 test("イベント名から同じイベントのイベント管理を開き、一覧に戻れる", async ({
   page,
 }) => {

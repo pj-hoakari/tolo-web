@@ -1,10 +1,12 @@
 // @vitest-environment jsdom
 import {
+  act,
   cleanup,
   fireEvent,
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createOrpcHandlers } from "@/mocks/handlers";
@@ -32,23 +34,57 @@ function setup(overrides: MockRouterOverrides = {}) {
   });
   fireEvent.click(screen.getByRole("button", { name: "「Event B」を編集" }));
   const input = (label: string) =>
-    screen.getByLabelText(label) as HTMLInputElement;
+    screen.getByRole("textbox", { name: label }) as HTMLInputElement;
+  const dateTime = (label: string) =>
+    within(screen.getByRole("group", { name: label })).getAllByRole(
+      "spinbutton",
+    );
+  const beforeInput = (segment: HTMLElement, init: InputEventInit) =>
+    fireEvent(
+      segment,
+      new InputEvent("beforeinput", {
+        ...init,
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+  const typeDateTime = (label: string, parts: string[]) => {
+    dateTime(label).forEach((segment, i) => {
+      for (const data of parts[i]) {
+        beforeInput(segment, { data, inputType: "insertText" });
+      }
+    });
+  };
+  const clearDateTime = (label: string) => {
+    for (const segment of dateTime(label)) {
+      while (segment.getAttribute("aria-valuenow") !== null) {
+        beforeInput(segment, { inputType: "deleteContentBackward" });
+      }
+    }
+  };
   return {
     onUpdated,
     input,
+    dateTime,
+    typeDateTime,
+    clearDateTime,
     save: screen.getByRole("button", { name: "保存" }),
   };
 }
 
 describe("EditEventDialog", () => {
   it("今の値を入力欄に入れて開き、会場名と終了日時を変えて保存する", async () => {
-    const { onUpdated, input, save } = setup();
+    const { onUpdated, input, dateTime, typeDateTime, save } = setup();
     expect(input("会場名").value).toBe("Hall A");
-    expect(input("開始日時").value).toBe("2026-12-20T10:00");
+    expect(dateTime("開始日時").map((segment) => segment.textContent)).toEqual([
+      "2026",
+      "12",
+      "20",
+      "10",
+      "00",
+    ]);
     fireEvent.change(input("会場名"), { target: { value: "Hall B" } });
-    fireEvent.change(input("終了日時"), {
-      target: { value: "2026-12-20T18:00" },
-    });
+    typeDateTime("終了日時", ["2026", "12", "20", "18", "00"]);
     fireEvent.click(save);
     await waitFor(() => expect(onUpdated).toHaveBeenCalled());
     expect(onUpdated.mock.calls[0][0]).toEqual({
@@ -58,11 +94,48 @@ describe("EditEventDialog", () => {
     });
   });
 
-  it("終了日時が開始日時より前なら、理由を示して保存させない", () => {
-    const { input, save } = setup();
-    fireEvent.change(input("終了日時"), {
-      target: { value: "2026-12-20T09:59" },
+  it("開始日時を空にすると、開始日時を外して保存する", async () => {
+    const { onUpdated, clearDateTime, save } = setup();
+    clearDateTime("開始日時");
+    fireEvent.click(save);
+    await waitFor(() => expect(onUpdated).toHaveBeenCalled());
+    expect(onUpdated.mock.calls[0][0]).toEqual({
+      ...event,
+      startsAt: undefined,
     });
+  });
+
+  it("開始日時の一部だけを消して離れると、元の日時に戻して保存する", async () => {
+    const { onUpdated, dateTime, save } = setup();
+    const minute = dateTime("開始日時")[4];
+    act(() => minute.focus());
+    while (minute.getAttribute("aria-valuenow") !== null) {
+      fireEvent(
+        minute,
+        new InputEvent("beforeinput", {
+          inputType: "deleteContentBackward",
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+    }
+    expect(dateTime("開始日時")[4].getAttribute("aria-valuenow")).toBeNull();
+    act(() => save.focus());
+    expect(dateTime("開始日時").map((segment) => segment.textContent)).toEqual([
+      "2026",
+      "12",
+      "20",
+      "10",
+      "00",
+    ]);
+    fireEvent.click(save);
+    await waitFor(() => expect(onUpdated).toHaveBeenCalled());
+    expect(onUpdated.mock.calls[0][0]).toEqual(event);
+  });
+
+  it("終了日時が開始日時より前なら、理由を示して保存させない", () => {
+    const { typeDateTime, save } = setup();
+    typeDateTime("終了日時", ["2026", "12", "20", "09", "59"]);
     expect(
       screen.getByText("終了日時は開始日時以降にしてください。"),
     ).toBeTruthy();
