@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -102,6 +103,34 @@ describe("EditEventDialog", () => {
       ...event,
       startsAt: undefined,
     });
+  });
+
+  it("開始日時の一部だけを消して離れると、元の日時に戻して保存する", async () => {
+    const { onUpdated, dateTime, save } = setup();
+    const minute = dateTime("開始日時")[4];
+    act(() => minute.focus());
+    while (minute.getAttribute("aria-valuenow") !== null) {
+      fireEvent(
+        minute,
+        new InputEvent("beforeinput", {
+          inputType: "deleteContentBackward",
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+    }
+    expect(dateTime("開始日時")[4].getAttribute("aria-valuenow")).toBeNull();
+    act(() => save.focus());
+    expect(dateTime("開始日時").map((segment) => segment.textContent)).toEqual([
+      "2026",
+      "12",
+      "20",
+      "10",
+      "00",
+    ]);
+    fireEvent.click(save);
+    await waitFor(() => expect(onUpdated).toHaveBeenCalled());
+    expect(onUpdated.mock.calls[0][0]).toEqual(event);
   });
 
   it("終了日時が開始日時より前なら、理由を示して保存させない", () => {
