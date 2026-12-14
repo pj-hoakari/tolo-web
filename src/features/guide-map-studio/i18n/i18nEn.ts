@@ -583,4 +583,7 @@ export const EN: Record<string, string> = {
   "グループにする（設定をまとめる）": "Group (edit settings together)",
   "並んだエレベーターなどをまとめて、名前・種類・大きさなどを一緒に変えられるようにします。保存してもお客さんの画面には出ません。":
     "Group side-by-side elevators and the like so you can change their name, type, size and so on together. Not shown on the guest screen, even after saving.",
+  // --- ダイアログの説明・右クリックメニュー ---
+  この画面について: "About this screen",
+  案内に戻す: "Include in guidance",
 };

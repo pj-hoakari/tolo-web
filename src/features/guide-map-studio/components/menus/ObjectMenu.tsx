@@ -1,6 +1,6 @@
 "use client";
 
-import { Copy, Lock, LockOpen, Trash2 } from "lucide-react";
+import { Copy, Eye, EyeOff, Lock, LockOpen, Trash2 } from "lucide-react";
 import {
   DropdownMenuGroup,
   DropdownMenuItem,
@@ -13,18 +13,21 @@ import { PALETTE, PALETTE_KEYS } from "../../utils/guideMapDoc";
 import { PopupMenu } from "../parts/PopupMenu";
 import { KindIcon } from "../parts/StudioIcons";
 
-// 地図の物の右クリックメニュー：複製・削除・固定・別の階へコピー・色を変える
+// 地図の物の右クリックメニュー：複製・削除・案内から外す・固定・別の階へコピー・色を変える
 export function ObjectMenu({
   x,
   y,
   count,
   allLocked,
+  excludable,
+  allExcluded,
   otherFloors,
   selectedColor,
   onClose,
   onDuplicate,
   onDelete,
   onLock,
+  onExclude,
   onCopyToFloor,
   onColor,
 }: {
@@ -34,6 +37,10 @@ export function ObjectMenu({
   count: number;
   /** 選んでいる物が全部固定されているか */
   allLocked: boolean;
+  /** 選んでいる物のうち、案内から外せる場所（部屋・区画・目印。階段・エレベーターは目的地ではないので除く）の数 */
+  excludable: number;
+  /** 外せる場所が全部、案内から外されているか */
+  allExcluded: boolean;
   /** コピー先にできる、ほかの階 */
   otherFloors: Floor[];
   selectedColor: PaletteKey | null | undefined;
@@ -41,6 +48,7 @@ export function ObjectMenu({
   onDuplicate: () => void;
   onDelete: () => void;
   onLock: (locked: boolean) => void;
+  onExclude: (excluded: boolean) => void;
   onCopyToFloor: (floorId: string) => void;
   onColor: (color: PaletteKey) => void;
 }) {
@@ -59,6 +67,7 @@ export function ObjectMenu({
         if (k === "duplicate") onDuplicate();
         else if (k === "delete") onDelete();
         else if (k === "lock") onLock(!allLocked);
+        else if (k === "exclude") onExclude(!allExcluded);
         else if (k.startsWith("floor:")) onCopyToFloor(k.slice(6));
         else if (k.startsWith("color:")) onColor(k.slice(6) as PaletteKey);
       }}
@@ -75,6 +84,22 @@ export function ObjectMenu({
           {t("削除")}
           {countLabel}
         </DropdownMenuItem>
+        {/* 案内から外す（全部外していれば、案内に戻す）。外せる場所を選んでいるときだけ出す */}
+        {excludable > 0 && (
+          <DropdownMenuItem
+            id="exclude"
+            textValue={allExcluded ? t("案内に戻す") : t("案内から外す")}
+            className={ITEM}
+          >
+            {allExcluded ? (
+              <Eye className="size-3.5" />
+            ) : (
+              <EyeOff className="size-3.5" />
+            )}
+            {allExcluded ? t("案内に戻す") : t("案内から外す")}
+            {excludable > 1 ? t("（{n}件）", { n: excludable }) : ""}
+          </DropdownMenuItem>
+        )}
         {allLocked ? (
           <DropdownMenuItem
             id="lock"
