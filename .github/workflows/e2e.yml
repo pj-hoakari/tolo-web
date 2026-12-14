@@ -3,6 +3,10 @@ name: e2e
 on:
   pull_request:
     branches: [develop, main]
+  # Keep the full suite green after merge and warm the build cache that pull
+  # requests restore.
+  push:
+    branches: [develop, main]
 
 concurrency:
   group: e2e-${{ github.workflow }}-${{ github.ref }}
@@ -10,12 +14,15 @@ concurrency:
 
 jobs:
   e2e:
-    name: e2e (${{ matrix.shard }}/2)
+    # Tests are distributed by scripts/e2e-shard.mjs (round-robin inside each
+    # file) instead of Playwright's --shard, which keeps whole files together.
+    name: e2e (${{ matrix.shard }}/8)
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
     container:
       image: mcr.microsoft.com/playwright:v1.65.2-noble@sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5
       options: --user 1001 --add-host test.localhost:127.0.0.1
@@ -45,6 +52,7 @@ jobs:
             postcss.config.mjs
             components.json
             e2e/
+            scripts/e2e-shard.mjs
             playwright.config.ts
             .github/workflows/e2e.yml
 
@@ -64,9 +72,35 @@ jobs:
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+      # Turbopack's persistent cache makes an incremental production build
+      # several times faster than a cold one. It is safe to share between
+      # commits; only the first shard writes it back to avoid duplicate saves.
+      - name: Restore Next.js build cache
+        if: steps.changes.outputs.changed == 'true'
+        uses: actions/cache/restore@0400d5f644dc74513175e3cd8d07132dd4860809 # v4.2.4
+        with:
+          path: .next/cache
+          key: next-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
+          restore-keys: |
+            next-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
+            next-${{ runner.os }}-
+
       - name: Run e2e tests
         if: steps.changes.outputs.changed == 'true'
-        run: pnpm test:e2e --shard=${{ matrix.shard }}/2
+        run: pnpm test:e2e --shard=${{ matrix.shard }}/8
+        env:
+          CI: true
+          NEXT_TELEMETRY_DISABLED: "1"
+          # Add the `e2e-trace` label to a PR to record traces for failures.
+          PLAYWRIGHT_TRACE: ${{ contains(github.event.pull_request.labels.*.name, 'e2e-trace') && 'retain-on-failure' || 'off' }}
+
+      - name: Save Next.js build cache
+        if: always() && matrix.shard == 1 && steps.changes.outputs.changed == 'true'
+        continue-on-error: true
+        uses: actions/cache/save@0400d5f644dc74513175e3cd8d07132dd4860809 # v4.2.4
+        with:
+          path: .next/cache
+          key: next-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()

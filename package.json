@@ -16,7 +16,7 @@
     "test": "vitest --project unit",
     "test:unit": "vitest --project unit",
     "test:all": "vitest",
-    "test:e2e": "playwright test",
+    "test:e2e": "node scripts/e2e-shard.mjs",
     "test:e2e:demo": "playwright test -c playwright.demo.config.ts",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build"
