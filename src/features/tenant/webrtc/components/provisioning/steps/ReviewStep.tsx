@@ -2,7 +2,10 @@
 
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
-import { usesServerDomain } from "../../../provisioning/eap";
+import {
+  usesServerDomain,
+  usesServerValidation,
+} from "../../../provisioning/eap";
 import type { ProvisioningForm } from "../../../provisioning/useProvisioningForm";
 import type { ProvisioningInputStepId } from "../../../provisioning/wizard";
 
@@ -68,7 +71,7 @@ export function ReviewStep({ form }: Props) {
                 form.eap.keyPassword ? t("reviewConfigured") : t("notSet"),
                 "auth",
               )}
-            {usesServerDomain(form.eap) && (
+            {usesServerValidation(form.eap.method) && (
               <>
                 {row(
                   t("enterpriseLinkLabel"),
@@ -80,11 +83,12 @@ export function ReviewStep({ form }: Props) {
                   t(`serverTrusts.${form.eap.serverTrust}`),
                   "server",
                 )}
-                {row(
-                  t("serverDomainLabel"),
-                  form.eap.serverDomain || t("notSet"),
-                  "server",
-                )}
+                {usesServerDomain(form.eap) &&
+                  row(
+                    t("serverDomainLabel"),
+                    form.eap.serverDomain || t("notSet"),
+                    "server",
+                  )}
               </>
             )}
             {form.requiredKinds.length > 0 &&
