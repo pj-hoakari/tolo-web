@@ -73,7 +73,7 @@ export function useCheck({
     pageId === activePageId ? doc : pages.find((p) => p.id === pageId)?.doc;
 
   // 重い（道案内を全部の場所で試す）ので、「確認中」を出してから少し後で計算する。
-  // 書き出すときは、「直してください」「確認してください」が無ければ（OK にしたものは除く）そのまま書き出す
+  // 書き出すときは、「直してください」「確認してください」が無ければ（非表示にしたものは除く）そのまま書き出す
   const runCheck = (pageId: string, forExport: boolean) => {
     const d = docOf(pageId);
     if (!d) return;
@@ -90,7 +90,7 @@ export function useCheck({
     }, 30);
   };
 
-  // 項目を「OK」にする（on）／一覧に戻す。そのタブの地図に覚えておく
+  // 項目を「指摘を非表示」にする（on）／表示に戻す。そのタブの地図に覚えておく
   const setIgnored = (pageId: string, is: CheckIssue, on: boolean) => {
     const edit = (d: GuideMapDoc) => withCheckIgnored(d, is, on);
     if (pageId === activePageId) setDoc(edit);

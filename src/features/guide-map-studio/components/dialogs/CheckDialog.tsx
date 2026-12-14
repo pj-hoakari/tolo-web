@@ -1,13 +1,15 @@
 "use client";
 
-// チェック（書き出す前にも出す）：行けない場所などの気になる所を、重さ（3 段階・色分け）の順に並べる。
-// 「その場所を表示」で直す場所へ移り、地図の上でその場所を光らせる。
-// 意図してそうしている項目は「OK」で消せる（消した項目は下にまとめ、「戻す」で元に戻せる）
+// チェック（書き出す前にも出す）：行けない場所などの気になる所を、同じ種類ごとにまとめて並べる（階の結び付けを先に）。
+// 「その場所を表示」で直す場所へ移り、地図の上でその場所に印を付ける。
+// 意図してそうしている項目は「指摘を非表示」で消せる（消した項目は下にまとめ、「表示に戻す」で元に戻せる）。
+// チェックの件数とは別に、混雑とのつなぎの状況（地図と結び付いているポイント・ルートの数）も出す
 
 import {
   ArrowRight,
-  Check,
   Download,
+  EyeOff,
+  Link2,
   ListChecks,
   RotateCcw,
 } from "lucide-react";
@@ -26,14 +28,20 @@ import {
   type CheckIssue,
   type CheckLevel,
   checkIssueKey,
+  type GraphLinkStatus,
 } from "../../utils/guideMapCheck";
+import type { LinkTab } from "./GraphLinkDialog";
 import { Modal, ModalTitle } from "./Modal";
 
 type CheckDialogProps = {
   check: { issues: CheckIssue[] | null; forExport: boolean };
   pageLabel: string;
-  /** 「OK」で消した項目の鍵 */
+  /** 「指摘を非表示」で消した項目の鍵 */
   ignored: ReadonlySet<string>;
+  /** 混雑とのつなぎの状況（グラフが無ければ null） */
+  linkStatus: GraphLinkStatus | null;
+  /** 結び付いていないものだけを、つなぎの画面で見る */
+  onOpenUnlinked: (tab: LinkTab) => void;
   messageOf: (is: CheckIssue) => CheckMessage;
   onOpenIssue: (is: CheckIssue) => void;
   onIgnore: (is: CheckIssue) => void;
@@ -46,6 +54,8 @@ export function CheckDialog({
   check,
   pageLabel,
   ignored,
+  linkStatus,
+  onOpenUnlinked,
   messageOf,
   onOpenIssue,
   onIgnore,
@@ -64,6 +74,54 @@ export function CheckDialog({
   const hidden = all.filter((is) => ignored.has(checkIssueKey(is)));
   const countOf = (lv: CheckLevel) =>
     shown.filter((is) => is.level === lv).length;
+  // 同じ種類の指摘をまとめる。並びは KIND_ORDER（階の結び付けを先に）、同じ順なら重い方を先に
+  const groupLabel: Record<CheckIssue["kind"], string> = {
+    "no-graph": t("グラフ"),
+    "floor-no-group": t("グラフの階との結び付け"),
+    "floor-isolated": t("ほかの階とつながっていない階"),
+    "empty-floor": t("何も無い階"),
+    "connector-unlinked": t("ほかの階とつながっていない階段・エレベーター"),
+    "connector-no-point": t("グラフに無い階段・エレベーター"),
+    "bad-point": t("結び付け先がグラフに無い物"),
+    "bad-route": t("結び付け先がグラフに無い通路"),
+    unreachable: t("行けない場所"),
+    "no-start": t("現在地"),
+    unnamed: t("名前のない場所"),
+    overlap: t("重なっている部屋・区画"),
+  };
+  const groups = KIND_ORDER.map((kind) => ({
+    kind,
+    issues: shown.filter((is) => is.kind === kind),
+  }))
+    .filter((g) => g.issues.length > 0)
+    .map((g) => ({
+      ...g,
+      level: CHECK_LEVELS.find((lv) => g.issues.some((is) => is.level === lv)),
+    }));
+  const card = (is: CheckIssue) => (
+    <li key={checkIssueKey(is)}>
+      <IssueCard
+        issue={is}
+        levelName={levelName[is.level]}
+        message={messageOf(is)}
+        onOpen={() => onOpenIssue(is)}
+        action={
+          <Button
+            variant="outline"
+            size="sm"
+            onPress={() => onIgnore(is)}
+            aria-label={t("「{title}」の指摘を非表示にする", {
+              title: messageOf(is).title,
+            })}
+            className="h-7 gap-1 px-2 text-xs"
+          >
+            <EyeOff className="size-3.5" />
+            {t("指摘を非表示")}
+          </Button>
+        }
+      />
+    </li>
+  );
   return (
     <Modal
       width="lg"
@@ -89,7 +147,7 @@ export function CheckDialog({
             <>
               <p className="mt-1 text-xs text-muted-foreground">
                 {t(
-                  "気になる所が{n}件あります。「その場所を表示」で、地図の上の場所が光ります。意図してそうしている所は「OK」で消せます。",
+                  "気になる所が{n}件あります。「その場所を表示」で、地図の上の場所に印が付きます。意図してそうしている所は「指摘を非表示」で消せます。",
                   { n: shown.length },
                 )}
               </p>
@@ -111,40 +169,49 @@ export function CheckDialog({
               </ul>
             </>
           )}
+          {/* 混雑とのつなぎ：チェックの件数とは別に、地図と結び付いている数を出す */}
+          {linkStatus && (
+            <LinkStatusCard status={linkStatus} onOpen={onOpenUnlinked} />
+          )}
           <div className="studio-thin-scroll mt-3 flex min-h-0 flex-col gap-3 overflow-auto">
-            {shown.length > 0 && (
-              <ul className="flex flex-col gap-1.5">
-                {shown.map((is) => (
-                  <li key={checkIssueKey(is)}>
-                    <IssueCard
-                      issue={is}
-                      levelName={levelName[is.level]}
-                      message={messageOf(is)}
-                      onOpen={() => onOpenIssue(is)}
-                      action={
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onPress={() => onIgnore(is)}
-                          aria-label={t("「{title}」を OK にして消す", {
-                            title: messageOf(is).title,
-                          })}
-                          className="h-7 gap-1 px-2 text-xs"
-                        >
-                          <Check className="size-3.5" />
-                          {t("OK")}
-                        </Button>
-                      }
-                    />
-                  </li>
-                ))}
-              </ul>
+            {groups.map((g) =>
+              g.issues.length === 1 ? (
+                <ul key={g.kind} className="flex flex-col gap-1.5">
+                  {card(g.issues[0])}
+                </ul>
+              ) : (
+                // 同じ種類が 2 件以上なら見出しでまとめる。多いとき（4 件以上）はたたんでおく
+                <AccordionItem
+                  key={g.kind}
+                  defaultExpanded={g.issues.length <= 3}
+                  className="min-w-0 rounded-md border border-l-4 px-2"
+                  style={{
+                    borderLeftColor: g.level
+                      ? CHECK_LEVEL_COLOR[g.level]
+                      : undefined,
+                  }}
+                >
+                  <AccordionTrigger className="py-2 text-xs">
+                    <span className="flex min-w-0 items-center gap-2">
+                      <span className="font-medium">{groupLabel[g.kind]}</span>
+                      <span className="font-mono text-muted-foreground tabular-nums">
+                        {t("{n}件", { n: g.issues.length })}
+                      </span>
+                    </span>
+                  </AccordionTrigger>
+                  <AccordionContent className="text-xs">
+                    <ul className="flex flex-col gap-1.5 pb-1">
+                      {g.issues.map(card)}
+                    </ul>
+                  </AccordionContent>
+                </AccordionItem>
+              ),
             )}
-            {/* OK で消した項目。開くと見られて、「戻す」で一覧に戻せる */}
+            {/* 非表示にした指摘。開くと見られて、「表示に戻す」で一覧に戻せる */}
             {hidden.length > 0 && (
               <AccordionItem className="min-w-0 rounded-md border px-2">
                 <AccordionTrigger className="py-2 text-xs text-muted-foreground">
-                  {t("OK にした項目（{n}件）", { n: hidden.length })}
+                  {t("非表示にした指摘（{n}件）", { n: hidden.length })}
                 </AccordionTrigger>
                 <AccordionContent className="text-xs">
                   <ul className="flex flex-col gap-1.5 pb-1">
@@ -161,13 +228,13 @@ export function CheckDialog({
                               variant="ghost"
                               size="sm"
                               onPress={() => onRestore(is)}
-                              aria-label={t("「{title}」を一覧に戻す", {
+                              aria-label={t("「{title}」の指摘を表示に戻す", {
                                 title: messageOf(is).title,
                               })}
                               className="h-7 gap-1 px-2 text-xs"
                             >
                               <RotateCcw className="size-3.5" />
-                              {t("戻す")}
+                              {t("表示に戻す")}
                             </Button>
                           }
                         />
@@ -206,7 +273,62 @@ export function CheckDialog({
   );
 }
 
-// チェックの 1 項目：左に重さの色の帯、題名・重さ・直し方、下に「その場所を表示」と、右に OK（戻す）
+// 指摘の種類のまとまりの並び。階とグラフの結び付けを先に（ほかの指摘の多くは、これを直すと消える）
+const KIND_ORDER: CheckIssue["kind"][] = [
+  "no-graph",
+  "floor-no-group",
+  "floor-isolated",
+  "empty-floor",
+  "connector-unlinked",
+  "connector-no-point",
+  "bad-point",
+  "bad-route",
+  "unreachable",
+  "no-start",
+  "unnamed",
+  "overlap",
+];
+
+// 混雑とのつなぎの状況（ポイント・ルートのうち地図と結び付いている数）。結び付いていないものの一覧へ移れる
+function LinkStatusCard({
+  status,
+  onOpen,
+}: {
+  status: GraphLinkStatus;
+  onOpen: (tab: LinkTab) => void;
+}) {
+  const { t } = useI18n();
+  const missingPoints = status.points.total - status.points.linked;
+  const missingRoutes = status.routes.total - status.routes.linked;
+  const missing = missingPoints + missingRoutes;
+  return (
+    <div className="mt-3 flex flex-wrap items-center gap-2 rounded-md border bg-muted/40 px-3 py-2 text-xs leading-relaxed">
+      <Link2 className="size-3.5 shrink-0 text-muted-foreground" />
+      <span className="min-w-0 flex-1">
+        <span className="font-medium">{t("混雑とのつなぎ")}</span>{" "}
+        {missing === 0
+          ? t("ポイント・ルートは全部、地図と結び付いています。")
+          : t(
+              "地図と結び付いていないもの：ポイント {p}件・ルート {r}件（ここが混んでも避けられません。意図して結び付けないものもあります）",
+              { p: missingPoints, r: missingRoutes },
+            )}
+      </span>
+      {missing > 0 && (
+        <Button
+          variant="outline"
+          size="sm"
+          onPress={() => onOpen(missingPoints > 0 ? "points" : "routes")}
+          className="h-7 gap-1 px-2 text-xs"
+        >
+          {t("結び付いていないものを見る")}
+          <ArrowRight className="size-3.5" />
+        </Button>
+      )}
+    </div>
+  );
+}
+
+// チェックの 1 項目：左に重さの色の帯、題名・重さ・直し方、下に「その場所を表示」と、右に「指摘を非表示」（「表示に戻す」）
 function IssueCard({
   issue,
   levelName,

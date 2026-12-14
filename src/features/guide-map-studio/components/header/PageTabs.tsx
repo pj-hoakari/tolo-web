@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus } from "lucide-react";
+import { Layers, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "../../i18n/i18n";
 import type { StudioPage } from "../../type";
@@ -19,6 +19,7 @@ export function PageTabs({
   onMove,
   onMenu,
   onAdd,
+  onManage,
 }: {
   pages: StudioPage[];
   pageName: (page: StudioPage, index: number) => string;
@@ -31,6 +32,8 @@ export function PageTabs({
   onMove: (id: string, to: number) => void;
   onMenu: (x: number, y: number, id: string) => void;
   onAdd: () => void;
+  /** タブの整理（一覧で選んでまとめて削除）を開く */
+  onManage: () => void;
 }) {
   const { t } = useI18n();
   return (
@@ -63,6 +66,20 @@ export function PageTabs({
           <Plus className="size-3.5" />
         </Button>
       </Hint>
+      {/* タブが 2 つ以上あるときだけ（1 つは消せないので） */}
+      {pages.length > 1 && (
+        <Hint text={t("マップのタブを整理")}>
+          <Button
+            variant="ghost"
+            size="icon"
+            onPress={onManage}
+            aria-label={t("マップのタブを整理")}
+            className="size-7 shrink-0 text-muted-foreground"
+          >
+            <Layers className="size-3.5" />
+          </Button>
+        </Hint>
+      )}
     </div>
   );
 }

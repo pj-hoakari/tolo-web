@@ -63,7 +63,7 @@ export function MapObjectLayer({
     worldW,
     worldH,
     objects,
-    building,
+    buildingIds,
     selectedId,
     selected,
   } = s;
@@ -436,7 +436,7 @@ export function MapObjectLayer({
       >
         {objects.map((o) => {
           if (o.kind !== "area" || o.points.length < 3) return null;
-          const isBuilding = o === building;
+          const isBuilding = buildingIds.has(o.id);
           const sel = !preview && selectedIds.includes(o.id);
           // 通行止めだけ点線で区別する
           return (
@@ -454,13 +454,13 @@ export function MapObjectLayer({
           );
         })}
       </svg>
-      {/* チェックで移った場所の印：重さの色の太い輪を、ふくらませて知らせてから残す */}
+      {/* チェックで移った場所の印：重さの色の太い輪で、動かさずに示す（次の項目を押すと、その場所の印に替わる） */}
       {focusMark?.boxes.map((b, i) => (
         <div
           // biome-ignore lint/suspicious/noArrayIndexKey: 1 つの項目の場所（多くて 2 つ）を並べるだけで、並びは変わらない
           key={i}
           aria-hidden
-          className="studio-check-pulse pointer-events-none absolute z-[27] rounded-lg"
+          className="pointer-events-none absolute z-[27] rounded-lg"
           style={{
             left: b.l - 10 / zoom,
             top: b.t - 10 / zoom,

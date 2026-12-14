@@ -11,6 +11,7 @@ import { useI18n } from "../../i18n/i18n";
 import type { ConnectorObject, PlaceObject } from "../../type";
 import { GRID_SNAP } from "../../utils/editing";
 import {
+  AREA_PALETTE_KEYS,
   bundleLinksOf,
   isConnector,
   PALETTE_KEYS,
@@ -238,7 +239,11 @@ export function MultiSelectPanel({
       <div>
         <span className="text-muted-foreground">{t("色をまとめて変更")}</span>
         <div className="mt-1 flex flex-wrap gap-1">
-          {PALETTE_KEYS.map((k) => (
+          {/* 範囲（区域）だけを選んでいるときは、範囲だけの色を出す */}
+          {(sel.every((o) => o.kind === "area" && o.color !== "building")
+            ? AREA_PALETTE_KEYS
+            : PALETTE_KEYS
+          ).map((k) => (
             <ColorSwatch
               key={k}
               k={k}

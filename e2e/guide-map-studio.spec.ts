@@ -273,6 +273,38 @@ test("保存すると、保存した地図をブラウザのモックに残す",
   ).toHaveLength(6);
 });
 
+test("⌘S（Ctrl+S）で、右上の保存と同じく保存する（名前を入力している途中でも）", async ({
+  page,
+}) => {
+  await open(page);
+  await expect(floorTab(page, "6Fホール")).toBeVisible();
+  await page.keyboard.press("r");
+  await drawRoom(page, [178, 151], [382, 241]);
+  const name = page.getByRole("textbox", { name: "名前", exact: true });
+  await tabTo(page, name);
+  await page.keyboard.insertText("会議室");
+  await expect(saveButton(page)).toHaveAccessibleName(
+    /保存していない変更があります/,
+  );
+
+  await page.keyboard.press("ControlOrMeta+s");
+
+  await expect(saveButton(page)).toHaveAccessibleName("保存しました");
+  const stored = await page.evaluate(
+    (key) => localStorage.getItem(key),
+    SAVED_GUIDE_MAP_KEY,
+  );
+  expect(
+    (JSON.parse(stored ?? "{}") as SavedGuideMap).layout.objects,
+  ).toContainEqual(expect.objectContaining({ title: { ja: "会議室" } }));
+  // 保存ポイントは作らない（保存ポイントは「ファイル」の「保存ポイント」から作る）
+  await page.getByRole("button", { name: "ファイル" }).click();
+  await page.getByRole("menuitem", { name: /^保存ポイント/ }).click();
+  await expect(
+    page.getByRole("dialog", { name: "保存ポイント" }),
+  ).toContainText("まだ保存ポイントがありません");
+});
+
 test("保存を断られると、地図の中身を確かめるよう案内する", async ({ page }) => {
   await open(page, { overrides: { saveGuideMapLayoutError: "BAD_REQUEST" } });
   await expect(floorTab(page, "6Fホール")).toBeVisible();
@@ -329,3 +361,395 @@ test("保存した地図を読み込めないと知らせ、もう一度読み�
   await expect(alert).toHaveCount(0);
   await expect(floorTab(page, "6Fホール")).toBeVisible();
 });
+
+test("プレビュー中は階を足す「＋」が出ず、編集に戻すと一度押すだけで階を足せる", async ({
+  page,
+}) => {
+  await open(page);
+  await expect(floorTab(page, "6Fホール")).toBeVisible();
+  const addFloor = page.getByRole("button", { name: "フロアを追加" });
+  const viewMode = page.getByRole("radiogroup", { name: "表示の切り替え" });
+  const floors = page
+    .getByRole("tablist", { name: "階のタブ" })
+    .getByRole("tab");
+  await expect(floors).toHaveCount(6);
+
+  await selectRadio(page, viewMode, "プレビュー");
+  await expect(addFloor).toHaveCount(0);
+  // 階の切り替えはできる
+  await floorTab(page, "2F").click();
+  await expect(floorTab(page, "2F")).toHaveAttribute("aria-selected", "true");
+
+  await selectRadio(page, viewMode, "編集", "ArrowLeft");
+  await expect(floors).toHaveCount(6);
+  await addFloor.click();
+  await expect(floors).toHaveCount(7);
+});
+
+test("階の外枠を引き継いで階を足すと、外枠だけが写り、元の階は変わらない", async ({
+  page,
+}) => {
+  await open(page);
+  await expect(floorTab(page, "6Fホール")).toBeVisible();
+
+  await page
+    .getByRole("button", { name: "この階の外枠を引き継いで、階を追加" })
+    .click();
+
+  const added = floorTab(page, "7F");
+  await expect(added).toHaveAttribute("aria-selected", "true");
+  const saved = await saveEditedMap(page);
+  const group = saved.layout.groups.at(-1)?.groupId;
+  const onAdded = saved.layout.objects.filter((o) => o.groupId === group);
+  // 外枠（建物）が 1 つ。部屋や目印は写らない（階段・エレベーターは「＋」と同じく置かれる）
+  expect(onAdded.filter((o) => o.kind === "area")).toEqual([
+    expect.objectContaining({ color: "building" }),
+  ]);
+  expect(
+    onAdded.filter(
+      (o) => o.kind === "place" && !("connector" in o && o.connector),
+    ),
+  ).toEqual([]);
+});
+
+test("マップのタブを整理：選んだタブだけを、名前と件数を確かめてから削除する", async ({
+  page,
+}) => {
+  await open(page);
+  await expect(floorTab(page, "6Fホール")).toBeVisible();
+  const mapTabs = page
+    .getByRole("tablist", { name: "マップのタブ" })
+    .getByRole("tab");
+  for (let i = 0; i < 3; i++) {
+    await page.getByRole("button", { name: "ファイル", exact: true }).click();
+    await page.getByRole("menuitem", { name: /^新規作成/ }).click();
+    await page.getByRole("button", { name: /^建物（階あり）/ }).click();
+  }
+  await expect(mapTabs).toHaveCount(4);
+
+  const openManager = async () => {
+    await page.getByRole("button", { name: "マップのタブを整理" }).click();
+    return page.getByRole("dialog", { name: "マップのタブを整理" });
+  };
+  // チェックボックスは見た目だけの部品で、本体の入力欄は隠れているので、人と同じく名前を押す
+  let manager = await openManager();
+  await manager.getByText("マップ2", { exact: true }).click();
+  await manager.getByText("マップ3", { exact: true }).click();
+  await manager
+    .getByRole("button", { name: "選んだタブを削除（2件）" })
+    .click();
+  const confirm = page.getByRole("dialog", {
+    name: "次の 2件のタブを削除しますか？",
+  });
+  await expect(confirm).toContainText("マップ2");
+  await expect(confirm).toContainText("マップ3");
+  // キャンセルすると何も消さない
+  await confirm.getByRole("button", { name: "キャンセル" }).click();
+  await expect(
+    manager.getByRole("button", { name: "選んだタブを削除（2件）" }),
+  ).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(manager).toHaveCount(0);
+  await expect(mapTabs).toHaveCount(4);
+
+  manager = await openManager();
+  await manager.getByText("マップ2", { exact: true }).click();
+  await manager.getByText("マップ3", { exact: true }).click();
+  await manager
+    .getByRole("button", { name: "選んだタブを削除（2件）" })
+    .click();
+  await page.getByRole("button", { name: "削除する（2件）" }).click();
+  await expect(mapTabs).toHaveText(["マップ1", "マップ4"]);
+});
+
+test("マップが多くても、書き出すマップを選ぶ画面は画面に収まり、一覧だけがスクロールする", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 640 });
+  await open(page);
+  await expect(floorTab(page, "6Fホール")).toBeVisible();
+  for (let i = 0; i < 10; i++) {
+    await page.getByRole("button", { name: "ファイル", exact: true }).click();
+    await page.getByRole("menuitem", { name: /^新規作成/ }).click();
+    await page.getByRole("button", { name: /^建物（階あり）/ }).click();
+  }
+  await page.getByRole("button", { name: "書き出す", exact: true }).click();
+
+  const picker = page.getByRole("dialog", {
+    name: "どのマップを書き出しますか？",
+  });
+  const inView = async (name: string | RegExp) =>
+    picker.getByRole("button", { name }).evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      return r.top >= 0 && r.bottom <= window.innerHeight;
+    });
+  expect(await inView("キャンセル")).toBe(true);
+  const last = picker.getByRole("button", { name: /^マップ11/ });
+  await last.scrollIntoViewIfNeeded();
+  expect(await inView(/^マップ11/)).toBe(true);
+  expect(await inView("キャンセル")).toBe(true);
+});
+
+test("範囲は、部屋・目印とは別の範囲だけの色で描き始め、範囲の色から選べる", async ({
+  page,
+}) => {
+  await open(page);
+  await expect(floorTab(page, "6Fホール")).toBeVisible();
+  await page.keyboard.press("a");
+  await drawRoom(page, [178, 151], [382, 241]);
+
+  await expect(page.getByText("範囲の色", { exact: true })).toBeVisible();
+  const stone = page.getByRole("button", {
+    name: "石色（そのほかの区域）",
+    exact: true,
+  });
+  await expect(stone).toHaveAttribute("aria-pressed", "true");
+  // 部屋の色（トイレなどの種類）は範囲には出さない
+  await expect(
+    page.getByRole("button", { name: "トイレ（男性）", exact: true }),
+  ).toHaveCount(0);
+  await page
+    .getByRole("button", { name: "緑（芝生・広場）", exact: true })
+    .click();
+
+  const saved = await saveEditedMap(page);
+  expect(saved.layout.objects).toContainEqual(
+    expect.objectContaining({ kind: "area", color: "area-green" }),
+  );
+});
+
+test("名前で探す：候補を全部出し、矢印キーで選んで Enter でその階のその場所へ移り、Esc で一覧を閉じる", async ({
+  page,
+}) => {
+  await open(page);
+  await expect(floorTab(page, "6Fホール")).toBeVisible();
+  const search = page.getByRole("combobox", { name: "名前で探す" });
+  await page.keyboard.press("ControlOrMeta+f");
+  await expect(search).toBeFocused();
+  await page.keyboard.type("エレベーター");
+
+  const options = page.getByRole("option");
+  // 1〜6F の各 3 台、全部で 18 件（12 件で切らない）。同じ名前は番号と階で見分ける
+  await expect(options).toHaveCount(18);
+  await expect(page.getByText("18件", { exact: true })).toBeVisible();
+  await expect(options.last()).toContainText("エレベーター 3");
+  await expect(options.last()).toContainText("6Fホール");
+
+  // 13 件目（5F の 1 台目）まで矢印キーで移って Enter
+  for (let i = 0; i < 13; i++) await page.keyboard.press("ArrowDown");
+  await expect(options.nth(12)).toContainText("5F");
+  await page.keyboard.press("Enter");
+  await expect(floorTab(page, "5F")).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("listbox")).toHaveCount(0);
+  // フォーカスは地図へ移り、探した言葉は残る（続けて探せる）
+  await expect(search).not.toBeFocused();
+  await expect(search).toHaveValue("エレベーター");
+
+  await search.focus();
+  await page.keyboard.press("Backspace");
+  await expect(page.getByRole("listbox")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("listbox")).toHaveCount(0);
+  await expect(search).toBeFocused();
+});
+
+test("保存してから戻すとき、いまの地図を保存ポイントにできなければ戻さず、もう一度か保存せずに戻すかを選べる", async ({
+  page,
+}) => {
+  await open(page);
+  await expect(floorTab(page, "6Fホール")).toBeVisible();
+  await page.getByRole("button", { name: "ファイル", exact: true }).click();
+  await page.getByRole("menuitem", { name: /^保存ポイント/ }).click();
+  const dialog = page.getByRole("dialog", { name: "保存ポイント" });
+  await dialog.getByRole("textbox", { name: "保存ポイントの名前" }).fill("案A");
+  await dialog.getByRole("button", { name: "いまの状態を保存" }).click();
+  await expect(dialog.getByText("案A")).toBeVisible();
+  await dialog.getByRole("button", { name: "閉じる", exact: true }).click();
+
+  // 保存ポイントのあとで地図を変える（階を足す）
+  await page.getByRole("button", { name: "フロアを追加" }).click();
+  const floors = page
+    .getByRole("tablist", { name: "階のタブ" })
+    .getByRole("tab");
+  await expect(floors).toHaveCount(7);
+
+  // ここから、保存ポイントを作れない（ブラウザの保存に失敗する）
+  await page.evaluate(() => {
+    IDBObjectStore.prototype.add = () => {
+      throw new DOMException("quota", "QuotaExceededError");
+    };
+  });
+  await page.getByRole("button", { name: "ファイル", exact: true }).click();
+  await page.getByRole("menuitem", { name: /^保存ポイント/ }).click();
+  await dialog.getByRole("button", { name: "この状態に戻す" }).first().click();
+  await dialog.getByRole("button", { name: "保存してから戻す" }).click();
+
+  await expect(dialog.getByRole("alert")).toContainText("戻していません");
+  await expect(floors).toHaveCount(7);
+  await expect(
+    dialog.getByRole("button", { name: "もう一度、保存してから戻す" }),
+  ).toBeVisible();
+
+  await dialog.getByRole("button", { name: "保存せずに戻す" }).click();
+  await expect(floors).toHaveCount(6);
+});
+
+test("チェック：指摘が 0 件でも、混雑とのつなぎの状況を件数とは別に出し、結び付いていないものの一覧へ移れる", async ({
+  page,
+}) => {
+  await open(page, { search: "?layoutFixture=guide-map" });
+  await expect(floorTab(page, "1F")).toBeVisible();
+  await page.getByRole("button", { name: /^チェック/ }).click();
+  const check = page.getByRole("dialog", { name: /チェック/ });
+  await expect(check).toContainText("問題は見つかりませんでした。");
+  await expect(check).toContainText(
+    "地図と結び付いていないもの：ポイント 6件・ルート 28件",
+  );
+
+  await check
+    .getByRole("button", { name: "結び付いていないものを見る" })
+    .click();
+  const links = page.getByRole("dialog", { name: "混雑とのつなぎ" });
+  await expect(links).toBeVisible();
+  await expect(
+    links.getByRole("checkbox", { name: "結び付いていないものだけ" }),
+  ).toBeChecked();
+});
+
+test("チェック：同じ種類の指摘をまとめ（階の結び付けを先に）、指摘は非表示にして表示に戻せる", async ({
+  page,
+}) => {
+  await open(page);
+  await expect(floorTab(page, "6Fホール")).toBeVisible();
+  await page.getByRole("button", { name: /^チェック/ }).click();
+  const check = page.getByRole("dialog", { name: /チェック/ });
+  // まとまりの見出し（件数付き）。いちばん上は階とグラフの階の結び付け
+  const groups = check.getByRole("button", { name: /件$/ });
+  await expect(groups.first()).toContainText("グラフの階との結び付け");
+  await expect(groups.first()).toContainText("6件");
+
+  // 4 件以上のまとまりはたたんであるので、開いてから 1 つを非表示にする
+  await groups.first().click();
+  const hide = check.getByRole("button", { name: "指摘を非表示" });
+  await expect(hide).toHaveCount(6);
+  await hide.first().click();
+  await expect(hide).toHaveCount(5);
+  await check.getByRole("button", { name: "非表示にした指摘（1件）" }).click();
+  await check.getByRole("button", { name: "表示に戻す" }).click();
+  await expect(hide).toHaveCount(6);
+});
+
+test("狭い画面でも、地図の全体表示・拡大縮小のボタンは地図の枠の中で押せる（右の設定は地図に重ねて出す）", async ({
+  page,
+}) => {
+  for (const width of [390, 768]) {
+    await page.setViewportSize({ width, height: 800 });
+    await open(page);
+    await expect(floorTab(page, "6Fホール")).toBeVisible();
+    for (const name of ["全体を表示", "拡大"]) {
+      const button = page.getByRole("button", { name, exact: true });
+      // ほかの物（重ねた右の設定など）に隠れず、そのボタン自身が押せる位置にある
+      expect(
+        await button.evaluate((el) => {
+          const r = el.getBoundingClientRect();
+          const hit = document.elementFromPoint(
+            r.x + r.width / 2,
+            r.y + r.height / 2,
+          );
+          return (
+            r.right <= window.innerWidth && Boolean(hit && el.contains(hit))
+          );
+        }),
+      ).toBe(true);
+    }
+  }
+});
+
+test("名前で探す：ひらがなで打っても見つかり、候補が開いているときは Tab・Shift+Tab でも候補を移れる", async ({
+  page,
+}) => {
+  await open(page);
+  await expect(floorTab(page, "6Fホール")).toBeVisible();
+  const search = page.getByRole("combobox", { name: "名前で探す" });
+  await search.click();
+  await page.keyboard.insertText("だんしといれ");
+  const options = page.getByRole("option");
+  await expect(options.first()).toContainText("男子トイレ");
+  for (const text of await options.allTextContents())
+    expect(text).toContain("男子トイレ");
+
+  await search.fill("");
+  await page.keyboard.insertText("かいだん");
+  await expect(options.first()).toContainText("階段");
+  const active = () =>
+    search.evaluate((el) => {
+      const id = el.getAttribute("aria-activedescendant");
+      return id ? document.getElementById(id)?.textContent : null;
+    });
+  await page.keyboard.press("Tab");
+  await expect(search).toBeFocused();
+  expect(await active()).toBe(await options.nth(0).textContent());
+  await page.keyboard.press("Tab");
+  expect(await active()).toBe(await options.nth(1).textContent());
+  await page.keyboard.press("Shift+Tab");
+  expect(await active()).toBe(await options.nth(0).textContent());
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("listbox")).toHaveCount(0);
+});
+
+for (const width of [1280, 390]) {
+  test(`書き出すマップを選ぶ画面：長いマップ名は折り返して全部出し、画面からはみ出さない（幅 ${width}px）`, async ({
+    page,
+  }) => {
+    const longNames = [
+      "KyotoComputerGakuinFestivalMap",
+      "京都コンピュータ学院本館学園祭2026当日用案内マップ",
+    ];
+    {
+      await page.setViewportSize({ width, height: 800 });
+      await open(page);
+      await expect(floorTab(page, "6Fホール")).toBeVisible();
+      const mapTabs = page
+        .getByRole("tablist", { name: "マップのタブ" })
+        .getByRole("tab");
+      for (const name of longNames) {
+        await page
+          .getByRole("button", { name: "ファイル", exact: true })
+          .click();
+        await page.getByRole("menuitem", { name: /^新規作成/ }).click();
+        await page.getByRole("button", { name: /^建物（階あり）/ }).click();
+        // 足したタブ（表示中）の名前を変える
+        const added = mapTabs.and(page.locator("[aria-selected=true]"));
+        await added.dblclick();
+        const input = page.getByRole("textbox", { name: "マップ名" });
+        await input.fill(name);
+        await input.press("Enter");
+        await expect(mapTabs.filter({ hasText: name.slice(0, 8) })).toHaveCount(
+          1,
+        );
+      }
+      await page.getByRole("button", { name: "書き出す", exact: true }).click();
+      const picker = page.getByRole("dialog", {
+        name: "どのマップを書き出しますか？",
+      });
+      for (const name of longNames) {
+        const item = picker.getByRole("button", { name: new RegExp(name) });
+        await expect(item).toBeVisible();
+        // 名前は省かずに全部出し、ボタンもダイアログも画面の中に収まる
+        expect(
+          await item.evaluate((el) => {
+            const r = el.getBoundingClientRect();
+            const box = el.closest("[role=dialog]")?.getBoundingClientRect();
+            return (
+              el.scrollWidth <= el.clientWidth &&
+              !!box &&
+              r.right <= box.right + 0.5 &&
+              box.right <= window.innerWidth
+            );
+          }),
+        ).toBe(true);
+      }
+      await picker.getByRole("button", { name: "キャンセル" }).click();
+    }
+  });
+}

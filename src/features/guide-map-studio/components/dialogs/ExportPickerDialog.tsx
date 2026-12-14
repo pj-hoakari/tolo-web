@@ -25,12 +25,17 @@ export function ExportPickerDialog({
 }: ExportPickerDialogProps) {
   const { t } = useI18n();
   return (
-    <Modal width="sm" onClose={onClose}>
+    // マップが多くても画面に収め、一覧だけを縦にスクロールする（題と「キャンセル」はいつも見える）
+    <Modal
+      width="lg"
+      className="flex max-h-[calc(100dvh-5rem)] flex-col"
+      onClose={onClose}
+    >
       <ModalTitle>{t("どのマップを書き出しますか？")}</ModalTitle>
       <p className="mt-1 text-xs text-muted-foreground">
         {t("選んだタブのマップを1つのファイルとして保存します。")}
       </p>
-      <ul className="mt-4 flex flex-col gap-1.5">
+      <ul className="studio-thin-scroll -mx-1 mt-4 flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto px-1 py-1">
         {pages.map((p, i) => {
           const d = p.doc;
           return (
@@ -40,11 +45,12 @@ export function ExportPickerDialog({
                 // 表示中のマップから選べるように、そこへフォーカスを置く
                 autoFocus={p.id === activePageId}
                 onPress={() => onPick(p.id)}
-                className="h-auto w-full justify-start gap-3 px-3 py-2.5 text-left font-normal whitespace-normal"
+                className="h-auto w-full min-w-0 justify-start gap-3 px-3 py-2.5 text-left font-normal whitespace-normal"
               >
                 <Download className="size-4 shrink-0 text-muted-foreground" />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-medium">
+                  {/* 長い名前は省かずに折り返す（どのマップか全部読めるように。区切りの無い英字の長い名前も途中で折る） */}
+                  <span className="block text-sm font-medium [overflow-wrap:anywhere]">
                     {pageName(p, i)}
                   </span>
                   <span className="block font-mono text-[11px] text-muted-foreground">
@@ -64,7 +70,7 @@ export function ExportPickerDialog({
           );
         })}
       </ul>
-      <div className="mt-4 flex justify-end">
+      <div className="mt-4 flex shrink-0 justify-end">
         <Button
           variant="outline"
           size="sm"

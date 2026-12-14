@@ -42,7 +42,8 @@ export function MapZoneLayer({
     worldW,
     worldH,
     objects,
-    building,
+    buildings,
+    buildingIds,
     selected,
   } = s;
   return (
@@ -67,12 +68,16 @@ export function MapZoneLayer({
         height={worldH}
       >
         {/* 色と描き方はお客さんの案内マップと同じ（guideMapDoc.ts の buildingOf・areaPalette） */}
-        {building && (
-          <polygon points={toPointsAttr(building.points)} fill={MAP_FLOOR} />
-        )}
+        {buildings.map((b) => (
+          <polygon
+            key={`floor-${b.id}`}
+            points={toPointsAttr(b.points)}
+            fill={MAP_FLOOR}
+          />
+        ))}
         {objects.map((o) => {
           if (o.kind !== "area" || o.points.length < 3) return null;
-          const isBuilding = o === building;
+          const isBuilding = buildingIds.has(o.id);
           const pal = areaPalette(o.color);
           return (
             <g key={o.id}>

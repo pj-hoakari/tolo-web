@@ -41,6 +41,8 @@ export function SidePanel({
   goFloor,
   renameFloor,
   duplicateFloor,
+  addFloorWithOutline,
+  outlinesOf,
   deleteFloor,
   setFloorGroup,
   previewCrowd,
@@ -71,6 +73,8 @@ export function SidePanel({
   goFloor: ReturnType<typeof useFloorOps>["goFloor"];
   renameFloor: ReturnType<typeof useFloorOps>["renameFloor"];
   duplicateFloor: ReturnType<typeof useFloorOps>["duplicateFloor"];
+  addFloorWithOutline: ReturnType<typeof useFloorOps>["addFloorWithOutline"];
+  outlinesOf: ReturnType<typeof useFloorOps>["outlinesOf"];
   deleteFloor: ReturnType<typeof useFloorOps>["deleteFloor"];
   setFloorGroup: ReturnType<typeof useGraphLink>["setFloorGroup"];
   previewCrowd: RoutePreview["previewCrowd"];
@@ -96,7 +100,8 @@ export function SidePanel({
   return (
     <aside
       data-keep-selection
-      className="flex w-[320px] shrink-0 flex-col overflow-hidden rounded-xl border bg-card shadow-[0_1px_2px_rgba(0,0,0,0.04),0_10px_30px_-18px_rgba(0,0,0,0.25)]"
+      // 狭い画面（lg 未満）では地図の幅を削らないよう、地図の上に重ねて出す（右上の「右の設定をしまう」で閉じられる）。下端は地図の下の帯（拡大縮小）の上で止める
+      className="flex w-[320px] shrink-0 flex-col overflow-hidden rounded-xl border bg-card shadow-[0_1px_2px_rgba(0,0,0,0.04),0_10px_30px_-18px_rgba(0,0,0,0.25)] max-lg:absolute max-lg:top-3 max-lg:right-3 max-lg:bottom-14 max-lg:z-40 max-lg:max-w-[calc(100%-1.5rem)] max-lg:shadow-xl"
     >
       <Tabs
         selectedKey={sideTab}
@@ -258,6 +263,8 @@ export function SidePanel({
                 floor={floor}
                 renameFloor={renameFloor}
                 duplicateFloor={duplicateFloor}
+                addFloorWithOutline={addFloorWithOutline}
+                outlinesOf={outlinesOf}
                 deleteFloor={deleteFloor}
                 setFloorGroup={setFloorGroup}
               />

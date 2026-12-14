@@ -27,7 +27,8 @@ type SnapshotsDialogProps = {
   theme: SvgTheme;
   onSave: (label: string) => Promise<boolean>;
   onRename: (id: number, label: string) => Promise<void>;
-  onRestore: (snap: Snapshot, saveFirst: boolean) => void;
+  /** 戻したら true。戻す前の保存に失敗して戻さなかったら false */
+  onRestore: (snap: Snapshot, saveFirst: boolean) => Promise<boolean>;
   onRemove: (id: number) => void;
   onOpenInTab: (snap: Snapshot) => void;
   onClose: () => void;
@@ -53,8 +54,16 @@ export function SnapshotsDialog({
   } | null>(null); // 名前を変えている保存ポイント
   const [histConfirm, setHistConfirm] = React.useState<{
     id: number;
-    kind: "restore" | "delete";
-  } | null>(null); // 「戻す」「削除」の確認
+    kind: "restore" | "delete" | "save-failed";
+  } | null>(null); // 「戻す」「削除」の確認（save-failed＝戻す前の保存に失敗して、まだ戻していない）
+  const [restoring, setRestoring] = React.useState(false);
+  const restore = async (snap: Snapshot, saveFirst: boolean) => {
+    setRestoring(true);
+    const done = await onRestore(snap, saveFirst);
+    setRestoring(false);
+    if (!done && snap.id !== undefined)
+      setHistConfirm({ id: snap.id, kind: "save-failed" });
+  };
   const commitSnapEdit = async () => {
     if (!snapEdit) return;
     setSnapEdit(null);
@@ -81,7 +90,7 @@ export function SnapshotsDialog({
       </ModalTitle>
       <ModalAbout>
         {t(
-          "いまの地図に名前を付けて保存しておき、あとでその状態に戻せます（⌘S でも保存できます）。案を試す前などに作っておくと安心です。このブラウザの中だけに残り、ページを開き直しても使えます。",
+          "いまの地図に名前を付けて保存しておき、あとでその状態に戻せます。案を試す前などに作っておくと安心です。このブラウザの中だけに残り、ページを開き直しても使えます。",
         )}
       </ModalAbout>
       {/* いまの状態を残す */}
@@ -260,13 +269,17 @@ export function SnapshotsDialog({
                     className="mt-2 flex flex-wrap items-center gap-2 rounded-md bg-background px-3 py-2 text-xs"
                   >
                     <span className="min-w-0 flex-1 leading-relaxed">
-                      {confirming === "restore"
+                      {confirming === "save-failed"
                         ? t(
-                            "いまの地図が、この状態に置き換わります。いまの地図を残しておきたいときは「保存してから戻す」を選んでください（戻した直後なら ⌘Z でも取り消せます）。",
+                            "いまの地図を保存ポイントにできなかったため、戻していません（いまの地図はそのままです）。もう一度試すか、保存せずに戻すかを選んでください。",
                           )
-                        : t(
-                            "この保存ポイントを削除します。削除すると元に戻せません。",
-                          )}
+                        : confirming === "restore"
+                          ? t(
+                              "いまの地図が、この状態に置き換わります。いまの地図を残しておきたいときは「保存してから戻す」を選んでください（戻した直後なら ⌘Z でも取り消せます）。",
+                            )
+                          : t(
+                              "この保存ポイントを削除します。削除すると元に戻せません。",
+                            )}
                     </span>
                     <Button
                       variant="outline"
@@ -278,22 +291,27 @@ export function SnapshotsDialog({
                     >
                       {t("キャンセル")}
                     </Button>
-                    {confirming === "restore" ? (
+                    {confirming === "restore" ||
+                    confirming === "save-failed" ? (
                       <>
                         <Button
                           variant="outline"
                           size="sm"
-                          onPress={() => onRestore(snap, false)}
+                          isDisabled={restoring}
+                          onPress={() => void restore(snap, false)}
                           className="h-7 px-2.5 text-xs font-normal"
                         >
                           {t("保存せずに戻す")}
                         </Button>
                         <Button
                           size="sm"
-                          onPress={() => onRestore(snap, true)}
+                          isDisabled={restoring}
+                          onPress={() => void restore(snap, true)}
                           className="h-7 px-2.5 text-xs"
                         >
-                          {t("保存してから戻す")}
+                          {confirming === "save-failed"
+                            ? t("もう一度、保存してから戻す")
+                            : t("保存してから戻す")}
                         </Button>
                       </>
                     ) : (

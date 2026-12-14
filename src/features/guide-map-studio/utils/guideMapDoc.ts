@@ -7,8 +7,9 @@ import {
   MARKER_SIZE_DEFAULT,
 } from "@/features/guest/info/guideMapLayout";
 import {
+  AREA_COLORS,
   areaPalette,
-  buildingAreaOf,
+  buildingAreasOf,
   PLACE_KINDS,
   placeCategory,
 } from "@/features/guest/info/guideMapStyle";
@@ -239,6 +240,43 @@ export const PALETTE: Record<
     fill: "#646bbd",
     on: "#ffffff",
   },
+  // 範囲（区域）だけの色。部屋・目印の色と見分けられるよう、色合いをずらしてある（ゲスト画面は --guest-map-area-*）
+  "area-green": {
+    label: "緑（芝生・広場）",
+    stroke: "#4e8a2c",
+    fill: "#86bd5f",
+    on: "#ffffff",
+  },
+  "area-teal": {
+    label: "青緑（水辺・休憩）",
+    stroke: "#24807c",
+    fill: "#55b6b0",
+    on: "#ffffff",
+  },
+  "area-blue": {
+    label: "青（会場・ゾーン）",
+    stroke: "#4c51a6",
+    fill: "#8489d8",
+    on: "#ffffff",
+  },
+  "area-orange": {
+    label: "だいだい（待機列）",
+    stroke: "#a55a1f",
+    fill: "#e2915a",
+    on: "#ffffff",
+  },
+  "area-pink": {
+    label: "桃（催し・ステージ）",
+    stroke: "#a3437a",
+    fill: "#d77fae",
+    on: "#ffffff",
+  },
+  "area-stone": {
+    label: "石色（そのほかの区域）",
+    stroke: "#6e665b",
+    fill: "#a79f93",
+    on: "#ffffff",
+  },
   // エリアの用途「建物の外枠」。tolo-web は壁として描く。色えらびには出さず、エリアの設定で選ぶ
   building: {
     label: "建物の外枠",
@@ -282,6 +320,10 @@ export const PALETTE_GROUPS: { label: string; keys: PaletteKey[] }[] = [
 ];
 /** 新しく置く場所の既定の種類 */
 export const DEFAULT_COLOR: PaletteKey = "room";
+/** 範囲（区域）の色えらびに並べる色。部屋・目印の色えらびとは別にする */
+export const AREA_PALETTE_KEYS: PaletteKey[] = [...AREA_COLORS];
+/** 新しく描いた範囲（区域）の色 */
+export const DEFAULT_AREA_COLOR: PaletteKey = "area-stone";
 export function paletteOf(key: string) {
   return PALETTE[
     (key as PaletteKey) in PALETTE ? (key as PaletteKey) : DEFAULT_COLOR
@@ -377,15 +419,15 @@ export function emptyDoc(floorId = genId("f")): GuideMapDoc {
 }
 
 // 地図の範囲は、お客さんの案内マップと同じ色・同じ描き方にする（guest の guideMapStyle をそのまま使う）
-//  - 建物の外枠（用途を「建物の外枠」にした範囲。無ければ場所の半分以上を含むいちばん大きい範囲）は、通路の床の色で塗り、縁を壁にする
+//  - 建物の外枠（用途を「建物の外枠」にした範囲。いくつでも）は、通路の床の色で塗り、縁を壁にする
 //  - それ以外の範囲は、選んだ色の淡い塗りと線
 export const MAP_FLOOR = "var(--guest-map-floor)";
 export const MAP_WALL = "var(--guest-map-wall)";
-// buildingAreaOf は使う項目（kind・points・closed・color・x・y）しか見ず、渡した物をそのまま返すので、スタジオの形でも使える
-export const buildingOf = (objects: MapObject[]) =>
-  buildingAreaOf(
-    objects as unknown as Parameters<typeof buildingAreaOf>[0],
-  ) as unknown as AreaObject | undefined;
+// buildingAreasOf は使う項目（kind・points・closed・color・x・y）しか見ず、渡した物をそのまま返すので、スタジオの形でも使える
+export const buildingsOf = (objects: MapObject[]) =>
+  buildingAreasOf(
+    objects as unknown as Parameters<typeof buildingAreasOf>[0],
+  ) as unknown as AreaObject[];
 export { areaPalette };
 
 // 説明を持つか。持つものだけタップで情報カードを出す。

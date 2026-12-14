@@ -290,8 +290,8 @@ export const EN: Record<string, string> = {
   リセット: "Reset",
   // --- 保存ポイント ---
   保存ポイント: "Save points",
-  "いまの地図を保存ポイントにしたり、保存ポイントの状態に戻したりします（⌘S で保存）":
-    "Save the current map as a save point, or go back to one (⌘S to save)",
+  "いまの地図を保存ポイントにしたり、保存ポイントの状態に戻したりします":
+    "Save the current map as a save point, or go back to one",
   "保存ポイントを作れませんでした。": "Couldn't create the save point.",
   "保存ポイント「{name}」を作りました": "Created save point “{name}”",
   "保存ポイントを作りました（名前は「保存ポイント」の一覧で付けられます）":
@@ -300,8 +300,8 @@ export const EN: Record<string, string> = {
   "マスを押すと「{level}」で混ませます": "Click a cell to make it “{level}”",
   名前を変える: "Rename",
   "「{name}」に戻す前": "Before restoring “{name}”",
-  "いまの地図に名前を付けて保存しておき、あとでその状態に戻せます（⌘S でも保存できます）。案を試す前などに作っておくと安心です。このブラウザの中だけに残り、ページを開き直しても使えます。":
-    "Save the current map with a name and go back to that state later (⌘S also saves). Handy before trying out an idea. Save points stay in this browser only and remain after reopening the page.",
+  "いまの地図に名前を付けて保存しておき、あとでその状態に戻せます。案を試す前などに作っておくと安心です。このブラウザの中だけに残り、ページを開き直しても使えます。":
+    "Save the current map with a name and go back to that state later. Handy before trying out an idea. Save points stay in this browser only and remain after reopening the page.",
   保存ポイントの名前: "Save point name",
   いまの状態を保存: "Save current state",
   "まだ保存ポイントがありません。名前を入れて「いまの状態を保存」を押すと作れます。":
@@ -508,18 +508,18 @@ export const EN: Record<string, string> = {
   "まだグラフがありません。グラフ編集で作ったグラフ（.json）を読み込んでください。":
     "No graph yet. Load a graph (.json) made in the graph editor.",
   直してください: "Fix this",
-  // --- チェック（3 段階・OK で消す・場所を光らせる）・右の設定のたたみ・グリッド線・マークの大きさ ---
+  // --- チェック（3 段階・指摘を非表示・場所に印を付ける）・右の設定のたたみ・グリッド線・マークの大きさ ---
   チェックに戻る: "Back to Check",
   "OK（このままでよい）": "OK (leave it as is)",
   "階段・EVとして使う": "Use as stairs / elevator",
   グリッド線: "Grid lines",
   "拡大率を100%に戻す（いまは {n}%）": "Reset zoom to 100% (now {n}%)",
   確認してください: "Please check",
-  "「{title}」を OK にして消す": "Mark “{title}” OK and hide it",
-  OK: "OK",
-  "OK にした項目（{n}件）": "Items marked OK ({n})",
-  "「{title}」を一覧に戻す": "Put “{title}” back in the list",
-  戻す: "Restore",
+  "「{title}」の指摘を非表示にする": "Hide the note “{title}”",
+  指摘を非表示: "Hide this",
+  "非表示にした指摘（{n}件）": "Hidden notes ({n})",
+  "「{title}」の指摘を表示に戻す": "Show the note “{title}” again",
+  表示に戻す: "Show again",
   マークの大きさ: "Mark size",
   "ふつう（100%）": "Normal (100%)",
   "選んだ階の同じ位置にコピーします。":
@@ -530,10 +530,10 @@ export const EN: Record<string, string> = {
     "The graph may have been rebuilt. Choose the point again in Links at the top.",
   "グラフが作り直された可能性があります。上の「つなぎ」で、ルートを選び直してください。":
     "The graph may have been rebuilt. Choose the route again in Links at the top.",
-  "重なっていると、その間を通る道が作れなかったり、押しにくくなったりします。わざと重ねているときは「OK」で消せます。":
-    "When items overlap, no route can pass between them and they are harder to click. If you overlapped them on purpose, press “OK” to hide this.",
-  "気になる所が{n}件あります。「その場所を表示」で、地図の上の場所が光ります。意図してそうしている所は「OK」で消せます。":
-    "{n} things to look at. “Show the place” highlights the spot on the map. Press “OK” for anything you did on purpose.",
+  "重なっていると、その間を通る道が作れなかったり、押しにくくなったりします。わざと重ねているときは「指摘を非表示」で消せます。":
+    "When items overlap, no route can pass between them and they are harder to click. If you overlapped them on purpose, press “Hide this” to hide it.",
+  "気になる所が{n}件あります。「その場所を表示」で、地図の上の場所に印が付きます。意図してそうしている所は「指摘を非表示」で消せます。":
+    "{n} things to look at. “Show the place” marks the spot on the map. Press “Hide this” for anything you did on purpose.",
   // --- グラフへの自動の結び付け ---
   "グラフを読み込みました（グループ {g}・ポイント {p}・ルート {r}）。名前の同じ {n} か所を自動で結び付けました":
     "Graph loaded ({g} groups, {p} points, {r} routes). Linked {n} places with matching names automatically.",
@@ -586,4 +586,64 @@ export const EN: Record<string, string> = {
   // --- ダイアログの説明・右クリックメニュー ---
   この画面について: "About this screen",
   案内に戻す: "Include in guidance",
+  "tolo-web に保存（⌘S）": "Save to tolo-web (⌘S)",
+  // --- 階を外枠ごと足す ---
+  外枠を引き継いで階を追加: "Add a floor with this outline",
+  "外枠を引き継いで {name} を追加しました":
+    "Added {name} with the building outline",
+  "この階の外枠を引き継いで、階を追加": "Add a floor with this floor’s outline",
+  "この階には建物の外枠がありません。範囲を描いて、用途を「建物（外枠）」にすると使えます。":
+    "This floor has no building outline. Draw a zone and set its use to “Building (outline)” to use this.",
+  "建物の外枠だけを写した階を足します。部屋などは写しません（階段・エレベーターは「＋」と同じく置かれます）。":
+    "Adds a floor with only the building outline copied. Rooms are not copied (stairs and elevators are placed just like with “+”).",
+  // --- マップのタブの整理 ---
+  マップのタブを整理: "Organize map tabs",
+  "いらないタブを選んで、まとめて削除できます。全部は削除できません（1 つは残します）。":
+    "Select the tabs you don’t need and delete them together. You can’t delete all of them (one stays).",
+  すべて選ぶ: "Select all",
+  "{n}件を選択中（全{total}件）": "{n} selected (of {total})",
+  "全部のタブは削除できません。1 つは残してください。":
+    "You can’t delete every tab. Keep at least one.",
+  "選んだタブを削除（{n}件）": "Delete selected tabs ({n})",
+  "次の {n}件のタブを削除しますか？": "Delete these {n} tabs?",
+  "削除したタブは元に戻せません。必要なら、先に「書き出す」でファイルに残してください。":
+    "Deleted tabs can’t be restored. If needed, save them to a file with “Export” first.",
+  "削除する（{n}件）": "Delete ({n})",
+  "{n}件のタブを削除しました": "Deleted {n} tabs",
+  // --- 範囲だけの色 ---
+  範囲の色: "Zone color",
+  "部屋・目印の色とは別の、範囲だけの色です。中の部屋や目印と見分けやすくなります。":
+    "Colors just for zones, separate from room and marker colors, so the rooms and markers inside stay easy to tell apart.",
+  "緑（芝生・広場）": "Green (lawn, plaza)",
+  "青緑（水辺・休憩）": "Teal (waterside, rest)",
+  "青（会場・ゾーン）": "Blue (venue, zone)",
+  "だいだい（待機列）": "Orange (queue)",
+  "桃（催し・ステージ）": "Pink (event, stage)",
+  "石色（そのほかの区域）": "Stone (other zones)",
+  // --- チェックのまとまり・混雑とのつなぎ ---
+  グラフ: "Graph",
+  グラフの階との結び付け: "Links to graph floors",
+  ほかの階とつながっていない階: "Floors not connected to other floors",
+  何も無い階: "Empty floors",
+  "ほかの階とつながっていない階段・エレベーター":
+    "Stairs and elevators not connected to other floors",
+  "グラフに無い階段・エレベーター": "Stairs and elevators not in the graph",
+  結び付け先がグラフに無い物: "Items linked to something not in the graph",
+  結び付け先がグラフに無い通路: "Paths linked to something not in the graph",
+  行けない場所: "Places that can’t be reached",
+  現在地: "Current location",
+  名前のない場所: "Places without a name",
+  "重なっている部屋・区画": "Overlapping rooms",
+  "ポイント・ルートは全部、地図と結び付いています。":
+    "All points and routes are linked to the map.",
+  "地図と結び付いていないもの：ポイント {p}件・ルート {r}件（ここが混んでも避けられません。意図して結び付けないものもあります）":
+    "Not linked to the map: {p} points, {r} routes (guidance can’t avoid crowds there; some may be left unlinked on purpose)",
+  結び付いていないものを見る: "See unlinked items",
+  // --- 保存ポイントに戻す・保存の状態・表示の切り替え ---
+  "いまの地図を保存ポイントにできなかったため、戻していません（いまの地図はそのままです）。もう一度試すか、保存せずに戻すかを選んでください。":
+    "The current map couldn’t be saved as a save point, so nothing was restored (your current map is unchanged). Try again, or restore without saving.",
+  "もう一度、保存してから戻す": "Try again: save, then restore",
+  未保存: "Unsaved",
+  "表示の切り替え（グリッド線・定規・全体図）":
+    "Display options (grid, rulers, overview)",
 };

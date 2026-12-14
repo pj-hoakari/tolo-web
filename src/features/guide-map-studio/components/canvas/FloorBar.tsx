@@ -30,6 +30,7 @@ export function FloorBar({
   goFloor,
   floorName,
   routeFloors,
+  titleOf,
   focusMark,
   switchPreview,
   toggleSide,
@@ -42,6 +43,7 @@ export function FloorBar({
   goFloor: ReturnType<typeof useFloorOps>["goFloor"];
   floorName: RoutePreview["floorName"];
   routeFloors: RoutePreview["routeFloors"];
+  titleOf: RoutePreview["titleOf"];
   focusMark: ReturnType<typeof useCheck>["focusMark"];
   switchPreview: (on: boolean) => void;
   toggleSide: (open?: boolean) => void;
@@ -76,9 +78,7 @@ export function FloorBar({
             ),
             // チェックで移った階の項目：その階のタブを光らせる
             className:
-              focusMark?.floorId === f.id
-                ? "studio-check-pulse ring-2 ring-offset-1"
-                : undefined,
+              focusMark?.floorId === f.id ? "ring-2 ring-offset-1" : undefined,
             style:
               focusMark?.floorId === f.id
                 ? ({
@@ -102,17 +102,20 @@ export function FloorBar({
           tabClassName="h-7 rounded-md border font-mono text-xs hover:bg-accent selected:border-primary selected:bg-primary selected:text-primary-foreground selected:hover:bg-primary"
           inputClassName="h-7 w-24 rounded-md border-2 border-primary bg-transparent px-3 text-xs font-medium"
         />
-        <Hint text={t("フロアを追加")}>
-          <Button
-            variant="outline"
-            size="icon"
-            onPress={addFloor}
-            aria-label={t("フロアを追加")}
-            className="size-7 shrink-0"
-          >
-            <Plus className="size-3.5" />
-          </Button>
-        </Hint>
+        {/* プレビュー中は地図の形を変えないよう、階を足す「＋」は出さない（階の切り替えはできる） */}
+        {!preview && (
+          <Hint text={t("フロアを追加")}>
+            <Button
+              variant="outline"
+              size="icon"
+              onPress={addFloor}
+              aria-label={t("フロアを追加")}
+              className="size-7 shrink-0"
+            >
+              <Plus className="size-3.5" />
+            </Button>
+          </Hint>
+        )}
       </div>
       {!preview && tool === "connector" && (
         <>
@@ -153,6 +156,7 @@ export function FloorBar({
         doc={doc}
         inputRef={searchRef}
         floorName={floorName}
+        nameOf={titleOf}
         onFocusObject={focusObject}
       />
       {/* 編集 ⇄ プレビュー 切り替え */}

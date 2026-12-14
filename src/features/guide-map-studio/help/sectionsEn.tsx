@@ -495,17 +495,19 @@ export const SECTIONS_EN: Section[] = [
             <B>stairs not linked to other floors</B>,{" "}
             <B>floors with no stairs or elevator</B>,{" "}
             <B>places without names</B>,{" "}
-            <B>overlapping rooms, stairs and elevators</B> and more. Items come
-            in three levels, each with its own color (red = <B>Fix this</B>,
-            yellow = <B>Please check</B>, blue = <B>FYI</B>). Press{" "}
-            <B>Show the place</B> to highlight the spot on the map, with a note
+            <B>overlapping rooms, stairs and elevators</B> and more. Items of
+            the same kind are grouped, with links to graph floors first. Items
+            come in three levels, each with its own color (red = <B>Fix this</B>
+            , yellow = <B>Please check</B>, blue = <B>FYI</B>). Press{" "}
+            <B>Show the place</B> to mark the spot on the map, with a note
             saying what’s wrong. If something is on purpose (rooms you
-            overlapped, for example), press <B>OK</B> to hide it; restore it
-            later from “Items marked OK” at the bottom of the list.{" "}
-            <B>Export</B> also checks automatically and shows the list only when
-            something is red or yellow (you can still choose “Export anyway”).
-            While anything is red or yellow, the <B>Check</B> button shows how
-            many.
+            overlapped, for example), press <B>Hide this</B>; show it again
+            later from “Hidden notes” at the bottom of the list. How many graph
+            points and routes are not linked to the map is shown above the list,
+            separately from the check count. <B>Export</B> also checks
+            automatically and shows the list only when something is red or
+            yellow (you can still choose “Export anyway”). While anything is red
+            or yellow, the <B>Check</B> button shows how many.
           </>
         ),
         keywords:
@@ -635,13 +637,12 @@ export const SECTIONS_EN: Section[] = [
           <>
             Choose <B>Save points</B> under <B>File</B> at the top, enter a name
             (e.g. “Plan A”, “before widening the entrance”) and press{" "}
-            <B>Save current state</B>. <K>⌘</K>+<K>S</K> saves right away
-            without a name; you can name it later by clicking its name (pencil
-            icon) in the list. Save points are kept per tab and remain after
-            reopening the page (in this browser only).
+            <B>Save current state</B>. You can rename it later by clicking its
+            name (pencil icon) in the list. Save points are kept per tab and
+            remain after reopening the page (in this browser only).
           </>
         ),
-        keywords: "save point snapshot history keep ⌘S version",
+        keywords: "save point snapshot history keep version",
       },
       {
         q: "I want to go back to a save point / delete save points",
@@ -676,8 +677,8 @@ export const SECTIONS_EN: Section[] = [
           <>
             While you’re typing in a name or description field, it undoes your
             typing instead. Click an empty spot on the map first. After
-            reloading the page ⌘Z can’t go back, so create a <B>save point</B> (
-            <K>⌘</K>+<K>S</K>) at important moments to return to later.
+            reloading the page ⌘Z can’t go back, so create a <B>save point</B>{" "}
+            at important moments to return to later.
           </>
         ),
         keywords: "undo not working",
@@ -759,8 +760,8 @@ export const SECTIONS_EN: Section[] = [
               )+drag, draw or place: no snapping / <K>Alt</K>+arrows: move 1px
             </li>
             <li>
-              <K>⌘</K>+<K>F</K> Find by name / <K>⌘</K>+<K>S</K> Create a save
-              point
+              <K>⌘</K>+<K>F</K> Find by name / <K>⌘</K>+<K>S</K> Save (same as
+              Save at the top right: saves to tolo-web)
             </li>
             <li>
               <K>V</K> Select / <K>R</K> Room / <K>C</K> Round room / <K>P</K>{" "}

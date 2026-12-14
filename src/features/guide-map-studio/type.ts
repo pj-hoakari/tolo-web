@@ -10,7 +10,10 @@ import type {
   PlaceShape,
   Pt,
 } from "@/features/guest/info/guideMapLayout";
-import type { PLACE_KINDS } from "@/features/guest/info/guideMapStyle";
+import type {
+  AreaColor,
+  PLACE_KINDS,
+} from "@/features/guest/info/guideMapStyle";
 // 言語 → 名前（例：{ ja: "受付", en: "Reception" }）。グラフ編集と同じ型
 import type { LocalizedLabel } from "@/features/tenant/management/graph/type";
 
@@ -105,7 +108,7 @@ export type GuideMapDoc = {
   scale: number; // 1px あたりのメートル（0=未設定）
   startId?: string; // 現在地（tolo-web の案内の出発点）にする場所の id。誘導プレビューの「出発」で選ぶ
   graph?: GuidanceGraph; // 結び付ける tolo-web のグラフ（スタジオの中だけで使う。tolo-web 用の書き出しには入れない）
-  checkIgnored?: string[]; // チェックで「OK」を押して消した項目の鍵（checkIssueKey）。スタジオの中だけで使い、書き出しには入れない
+  checkIgnored?: string[]; // チェックで「指摘を非表示」を押して消した項目の鍵（checkIssueKey）。スタジオの中だけで使い、書き出しには入れない
 };
 
 // tolo-web のグラフ（グラフ編集の nodes / edges）から、スタジオで使う分だけ取り出したもの
@@ -136,7 +139,13 @@ type LegacyColor =
   | "sky"
   | "violet"
   | "slate";
-export type PaletteKey = PlaceKind | LegacyColor | "navy" | "building";
+// AreaColor＝範囲（区域）だけの色（部屋・目印の色えらびには出さない）
+export type PaletteKey =
+  | PlaceKind
+  | LegacyColor
+  | AreaColor
+  | "navy"
+  | "building";
 
 // スタジオのタブ1枚分。タブはスタジオの中だけのもので、書き出すのは doc（GuideMapDoc）だけ。
 export type StudioPage = { id: string; name: string; doc: GuideMapDoc };

@@ -63,11 +63,26 @@ export function SheetTabList({
     id: string;
     to: number | null;
   } | null>(null);
+  // マウスのホイール（縦）でも、横に並んだタブを左右に送れるようにする（横に動かせるときだけ受け取る）
+  const listRef = React.useRef<HTMLDivElement>(null);
+  React.useEffect(() => {
+    const el = listRef.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      if (e.deltaX !== 0 || el.scrollWidth <= el.clientWidth) return;
+      e.preventDefault();
+      el.scrollLeft += e.deltaY;
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, []);
   return (
     <TabsList
+      ref={listRef}
       aria-label={label}
       className={cn(
-        "studio-thin-scroll h-auto items-center justify-start gap-1 overflow-x-auto rounded-none bg-transparent p-0 text-inherit",
+        // 横一列のタブなので、横にだけスクロールする（縦のスクロールバーは出さない）
+        "studio-thin-scroll h-auto items-center justify-start gap-1 overflow-x-auto overflow-y-hidden rounded-none bg-transparent p-0 text-inherit",
         className,
       )}
     >

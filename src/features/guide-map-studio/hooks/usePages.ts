@@ -186,6 +186,31 @@ export function usePages(
       fitView(target.doc);
     } else setPages(rest);
   };
+  // タブをまとめて消す（タブの整理から。確かめてから呼ぶので、元に戻すは出さない）。
+  // 全部は消せない（1 つは残す）。表示中のタブを消すときは、残ったタブのうち近いものを表示する
+  const deletePages = (ids: string[]) => {
+    const drop = new Set(ids);
+    const named = withNames(pages);
+    const rest = named.filter((p) => !drop.has(p.id));
+    if (rest.length === 0 || rest.length === pages.length) return;
+    setPageMenu(null);
+    setDeletedPage(null);
+    for (const id of drop) forgetPageHistory(id);
+    if (drop.has(activePageId)) {
+      const i = pages.findIndex((p) => p.id === activePageId);
+      const target =
+        named.slice(i + 1).find((p) => !drop.has(p.id)) ??
+        [...named.slice(0, i)].reverse().find((p) => !drop.has(p.id)) ??
+        rest[0];
+      switchPageHistory(target.id);
+      setPages(rest);
+      setActivePageId(target.id);
+      setDoc(target.doc);
+      resetWork();
+      fitView(target.doc);
+    } else setPages(rest);
+    setNotice(t("{n}件のタブを削除しました", { n: drop.size }));
+  };
   // 消したタブを元の位置に戻す
   const restorePage = () => {
     if (!deletedPage) return;
@@ -215,6 +240,7 @@ export function usePages(
     renamePage,
     movePage,
     deletePage,
+    deletePages,
     restorePage,
   };
 }

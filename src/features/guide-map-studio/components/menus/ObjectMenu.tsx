@@ -23,6 +23,7 @@ export function ObjectMenu({
   allExcluded,
   otherFloors,
   selectedColor,
+  colorKeys = PALETTE_KEYS,
   onClose,
   onDuplicate,
   onDelete,
@@ -44,6 +45,8 @@ export function ObjectMenu({
   /** コピー先にできる、ほかの階 */
   otherFloors: Floor[];
   selectedColor: PaletteKey | null | undefined;
+  /** 「色を変える」に並べる色（範囲だけを選んでいるときは、範囲だけの色） */
+  colorKeys?: PaletteKey[];
   onClose: () => void;
   onDuplicate: () => void;
   onDelete: () => void;
@@ -143,7 +146,7 @@ export function ObjectMenu({
         <DropdownMenuLabel className={cn(HEADER, "w-full px-0")}>
           {t("色を変える")}
         </DropdownMenuLabel>
-        {PALETTE_KEYS.map((k) => (
+        {colorKeys.map((k) => (
           <DropdownMenuItem
             key={k}
             id={`color:${k}`}
