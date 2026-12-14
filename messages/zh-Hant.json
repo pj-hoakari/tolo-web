@@ -347,6 +347,26 @@
       "loading": "正在載入圖…",
       "error": "載入圖失敗",
       "retry": "重試"
+    },
+    "creationGuide": {
+      "title": "路線圖建立指南",
+      "pointsDescription": "請列出用於引導的點位。路線圖僅由這裡列出的點位構成。",
+      "pointLabel": "點位 {index}",
+      "removePoint": "刪除點位 {index}",
+      "addPoint": "新增點位",
+      "routesTitle": "「{label}」的連接",
+      "routesDescription": "第 {current} / {total} 個點位。請選擇它與各點位的連接方式。",
+      "link": {
+        "none": "不連接",
+        "both": "雙向",
+        "outgoing": "從此點位單向通行",
+        "incoming": "往此點位單向通行"
+      },
+      "skip": "不使用指南",
+      "back": "返回",
+      "next": "下一步",
+      "finishNow": "依目前設定建立",
+      "finish": "建立路線圖"
     }
   },
   "FlowState": {

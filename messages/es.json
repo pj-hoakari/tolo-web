@@ -347,6 +347,26 @@
       "loading": "Cargando el grafo…",
       "error": "No se pudo cargar el grafo",
       "retry": "Reintentar"
+    },
+    "creationGuide": {
+      "title": "Guía para crear el mapa de rutas",
+      "pointsDescription": "Enumere los puntos que usará para guiar. El mapa de rutas se crea solo con estos puntos.",
+      "pointLabel": "Punto {index}",
+      "removePoint": "Eliminar el punto {index}",
+      "addPoint": "Añadir punto",
+      "routesTitle": "Conexiones de «{label}»",
+      "routesDescription": "Punto {current} de {total}. Elija cómo se conecta con cada punto.",
+      "link": {
+        "none": "Sin conexión",
+        "both": "En ambos sentidos",
+        "outgoing": "Sentido único desde este punto",
+        "incoming": "Sentido único hacia este punto"
+      },
+      "skip": "No usar la guía",
+      "back": "Atrás",
+      "next": "Siguiente",
+      "finishNow": "Crear con lo configurado",
+      "finish": "Crear el mapa de rutas"
     }
   },
   "FlowState": {

@@ -347,6 +347,26 @@
       "loading": "正在加载图…",
       "error": "加载图失败",
       "retry": "重试"
+    },
+    "creationGuide": {
+      "title": "路线图创建向导",
+      "pointsDescription": "请列出用于引导的点位。路线图仅由这里列出的点位构成。",
+      "pointLabel": "点位 {index}",
+      "removePoint": "删除点位 {index}",
+      "addPoint": "添加点位",
+      "routesTitle": "“{label}”的连接",
+      "routesDescription": "第 {current} / {total} 个点位。请选择它与各点位的连接方式。",
+      "link": {
+        "none": "不连接",
+        "both": "双向",
+        "outgoing": "从此点位单向通行",
+        "incoming": "向此点位单向通行"
+      },
+      "skip": "不使用向导",
+      "back": "返回",
+      "next": "下一步",
+      "finishNow": "按当前设置创建",
+      "finish": "创建路线图"
     }
   },
   "FlowState": {
