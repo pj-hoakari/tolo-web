@@ -207,20 +207,20 @@ importers:
         specifier: ^1.14.6
         version: 1.17.3(@opentelemetry/api@1.10.0)(ws@8.23.2)
       '@pj-hoakari/tolo-edge-bridge-client-es':
-        specifier: 0.6.2
-        version: 0.6.2(@connectrpc/connect@2.4.1(@bufbuild/protobuf@2.17.0))
-      '@pj-hoakari/tolo-graph-authoring-client-es':
         specifier: 0.6.3
         version: 0.6.3(@connectrpc/connect@2.4.1(@bufbuild/protobuf@2.17.0))
+      '@pj-hoakari/tolo-graph-authoring-client-es':
+        specifier: 0.6.4
+        version: 0.6.4(@connectrpc/connect@2.4.1(@bufbuild/protobuf@2.17.0))
       '@pj-hoakari/tolo-guest-client-es':
-        specifier: 0.2.4
-        version: 0.2.4(@connectrpc/connect@2.4.1(@bufbuild/protobuf@2.17.0))
+        specifier: 0.2.5
+        version: 0.2.5(@connectrpc/connect@2.4.1(@bufbuild/protobuf@2.17.0))
       '@pj-hoakari/tolo-observation-client-es':
-        specifier: 0.15.0
-        version: 0.15.0(@connectrpc/connect@2.4.1(@bufbuild/protobuf@2.17.0))
+        specifier: 0.15.1
+        version: 0.15.1(@connectrpc/connect@2.4.1(@bufbuild/protobuf@2.17.0))
       '@pj-hoakari/tolo-tenant-management-connect-es':
-        specifier: 0.9.1
-        version: 0.9.1(@connectrpc/connect@2.4.1(@bufbuild/protobuf@2.17.0))
+        specifier: 0.10.0
+        version: 0.10.0(@connectrpc/connect@2.4.1(@bufbuild/protobuf@2.17.0))
       '@pj-hoakari/web-crowd-detection-utils':
         specifier: ^0.7.0
         version: 0.7.0
@@ -2199,28 +2199,28 @@ packages:
     resolution: {integrity: sha512-7FNeNl8NCE7aINx7WXiKQrPYZWC/hvrTsmk6zmxbI7LTXE7hVek/n8AfVgpe2y82zl3w0HvCHN0bVKMBoJcC0w==}
     engines: {node: '>= 10.0.0'}
 
-  '@pj-hoakari/tolo-edge-bridge-client-es@0.6.2':
-    resolution: {integrity: sha512-IP6Cywj7eaKHOwOzzWQB1pdDcQQmrHPPMKvztqwQqAAq5aK/yQBa13HG2Sx9gbbdvArP2LUVfQF4wzFBZZA+og==, tarball: https://npm.pkg.github.com/download/@pj-hoakari/tolo-edge-bridge-client-es/0.6.2/b81d87c463323f67cc1e5c744f34d3ccf7a7a2c4}
+  '@pj-hoakari/tolo-edge-bridge-client-es@0.6.3':
+    resolution: {integrity: sha512-5aQ3HvykQLH+d5y7W7TVE7faLHUiG7Ewqi0cNEjyfK2wqu0hxfA8s/75HTuACLZqzlZiUjawUQvsET4ksHfJfQ==, tarball: https://npm.pkg.github.com/download/@pj-hoakari/tolo-edge-bridge-client-es/0.6.3/7bf79bcf6d7aed8145e57b77743c532223592111}
     peerDependencies:
       '@connectrpc/connect': ^2.1.1
 
-  '@pj-hoakari/tolo-graph-authoring-client-es@0.6.3':
-    resolution: {integrity: sha512-TScFaNgagaQRfcaHToU2/Z+w35Qoe1e3XmxF6avq36ZthPxvZ6EzT3YjsO5w/fqNhvgf3Ra9OHYuySZNKnf6UQ==, tarball: https://npm.pkg.github.com/download/@pj-hoakari/tolo-graph-authoring-client-es/0.6.3/c84dfe8b0a6938dbf47c5090bb1ccb992b93f971}
+  '@pj-hoakari/tolo-graph-authoring-client-es@0.6.4':
+    resolution: {integrity: sha512-Fb6HlLgv0gJ7Dd/QFh32sDngOY9gVDVOZ9acWqPdj+ezDCFMJ5QemxArEO1vybIGTahdbCKyjxZE8YYZqUJOyw==, tarball: https://npm.pkg.github.com/download/@pj-hoakari/tolo-graph-authoring-client-es/0.6.4/4a21338256c6ff7dd47d916135accb4c7b131f05}
     peerDependencies:
       '@connectrpc/connect': ^2.1.1
 
-  '@pj-hoakari/tolo-guest-client-es@0.2.4':
-    resolution: {integrity: sha512-NjLOOBcKsSAFNqhGJcJyc8ou497bfHqJNpphYzpBBGghtto5UvCEAsII21AZBZTTP9Y94EhjVbBAQ+tPeRroYw==, tarball: https://npm.pkg.github.com/download/@pj-hoakari/tolo-guest-client-es/0.2.4/58624bd04da3b462c25b84a4cd9e3c78d60bc721}
+  '@pj-hoakari/tolo-guest-client-es@0.2.5':
+    resolution: {integrity: sha512-/jJmBEr0PTAeiDBSwYAqJbNzFChVNaPPY071gAU+4oQnP1LD3LTqe+PSEOm3Yx3fExawHNQ8oErV0gsngVhq3A==, tarball: https://npm.pkg.github.com/download/@pj-hoakari/tolo-guest-client-es/0.2.5/bb77c6114dd11185190bed7b2df7aadda1a63bc5}
     peerDependencies:
       '@connectrpc/connect': ^2.1.1
 
-  '@pj-hoakari/tolo-observation-client-es@0.15.0':
-    resolution: {integrity: sha512-B4zAJL8qal0sMnI//j4tAekWeG4waiTGHyKFrZcJ7+0RNdMd7uUSMhSMe8tz1YZIVt7OaYEGsD0QYFOoG03k7g==, tarball: https://npm.pkg.github.com/download/@pj-hoakari/tolo-observation-client-es/0.15.0/0be6de72e23107594e76216c5114827a330c5760}
+  '@pj-hoakari/tolo-observation-client-es@0.15.1':
+    resolution: {integrity: sha512-f7hZKmNkB7BPOfajiAHtFfgz/DXICnx8s5m28jnT3geOZJzLPxTWZyirLanNb62RQe/u6o9bBW3ZyIYXw23SWA==, tarball: https://npm.pkg.github.com/download/@pj-hoakari/tolo-observation-client-es/0.15.1/b4879d3a102195df2d2b44fdf386ec809315f8f7}
     peerDependencies:
       '@connectrpc/connect': ^2.1.1
 
-  '@pj-hoakari/tolo-tenant-management-connect-es@0.9.1':
-    resolution: {integrity: sha512-Mu2XW3RhfVfoFK88reWGeAHuNwJk42VcRN2vLwrsIppSoe15iVkd7XtESf8Dc3/sZTYDH++Pt8XQMbG3v1poHQ==, tarball: https://npm.pkg.github.com/download/@pj-hoakari/tolo-tenant-management-connect-es/0.9.1/04e65841b71ffea0b9d216111dab4e3edb346e9e}
+  '@pj-hoakari/tolo-tenant-management-connect-es@0.10.0':
+    resolution: {integrity: sha512-Nh193lrhLiHgKAHWVqJimE9KMXYF/8OOwe8XNgAf34e9Ss3dUnyA4Ap07tkCWS//rUzSyem/BJN8TSgbZu5JVA==, tarball: https://npm.pkg.github.com/download/@pj-hoakari/tolo-tenant-management-connect-es/0.10.0/2deb0415bcd06656576d2726d3a69ae45c47816f}
     peerDependencies:
       '@connectrpc/connect': ^2.1.1
 
@@ -6870,27 +6870,27 @@ snapshots:
       '@parcel/watcher-win32-arm64': 2.6.0
       '@parcel/watcher-win32-x64': 2.6.0
 
-  '@pj-hoakari/tolo-edge-bridge-client-es@0.6.2(@connectrpc/connect@2.4.1(@bufbuild/protobuf@2.17.0))':
+  '@pj-hoakari/tolo-edge-bridge-client-es@0.6.3(@connectrpc/connect@2.4.1(@bufbuild/protobuf@2.17.0))':
     dependencies:
       '@bufbuild/protobuf': 2.17.0
       '@connectrpc/connect': 2.4.1(@bufbuild/protobuf@2.17.0)
 
-  '@pj-hoakari/tolo-graph-authoring-client-es@0.6.3(@connectrpc/connect@2.4.1(@bufbuild/protobuf@2.17.0))':
+  '@pj-hoakari/tolo-graph-authoring-client-es@0.6.4(@connectrpc/connect@2.4.1(@bufbuild/protobuf@2.17.0))':
     dependencies:
       '@bufbuild/protobuf': 2.17.0
       '@connectrpc/connect': 2.4.1(@bufbuild/protobuf@2.17.0)
 
-  '@pj-hoakari/tolo-guest-client-es@0.2.4(@connectrpc/connect@2.4.1(@bufbuild/protobuf@2.17.0))':
+  '@pj-hoakari/tolo-guest-client-es@0.2.5(@connectrpc/connect@2.4.1(@bufbuild/protobuf@2.17.0))':
     dependencies:
       '@bufbuild/protobuf': 2.17.0
       '@connectrpc/connect': 2.4.1(@bufbuild/protobuf@2.17.0)
 
-  '@pj-hoakari/tolo-observation-client-es@0.15.0(@connectrpc/connect@2.4.1(@bufbuild/protobuf@2.17.0))':
+  '@pj-hoakari/tolo-observation-client-es@0.15.1(@connectrpc/connect@2.4.1(@bufbuild/protobuf@2.17.0))':
     dependencies:
       '@bufbuild/protobuf': 2.17.0
       '@connectrpc/connect': 2.4.1(@bufbuild/protobuf@2.17.0)
 
-  '@pj-hoakari/tolo-tenant-management-connect-es@0.9.1(@connectrpc/connect@2.4.1(@bufbuild/protobuf@2.17.0))':
+  '@pj-hoakari/tolo-tenant-management-connect-es@0.10.0(@connectrpc/connect@2.4.1(@bufbuild/protobuf@2.17.0))':
     dependencies:
       '@bufbuild/protobuf': 2.17.0
       '@connectrpc/connect': 2.4.1(@bufbuild/protobuf@2.17.0)
