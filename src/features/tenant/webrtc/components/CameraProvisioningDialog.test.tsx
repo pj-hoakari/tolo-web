@@ -566,3 +566,335 @@ describe("CameraProvisioningDialog", () => {
     expect(transport.isOpen()).toBe(false);
   });
 });
+
+function chooseOption(triggerLabel: string, optionLabel: string) {
+  fireEvent.click(
+    screen.getByRole("button", { name: new RegExp(triggerLabel) }),
+  );
+  fireEvent.click(screen.getByRole("option", { name: optionLabel }));
+}
+
+function capabilitiesMessage(patch: object = {}) {
+  return message({
+    type: "capabilities",
+    eap_methods: ["tls", "peap", "ttls-eap", "fast"],
+    links: ["wpa", "wpa2", "wpa3", "suiteb"],
+    trusts: ["ca", "bundle", "none"],
+    server_name: true,
+    credential_pem_max: 4095,
+    credential_pac_min: 512,
+    credential_pac_max: 4096,
+    credential_chunk_max: 512,
+    ...patch,
+  });
+}
+
+function selectEap() {
+  chooseOption("Wi-Fi 認証", "802.1X/EAP");
+}
+
+function fillEapNetwork(ssid = "CorpWiFi") {
+  fireEvent.change(screen.getByRole("textbox", { name: "Wi-Fi SSID" }), {
+    target: { value: ssid },
+  });
+}
+
+function fillEapAuth(overrides: { username?: string; password?: string } = {}) {
+  fireEvent.change(screen.getByRole("textbox", { name: "ユーザー名" }), {
+    target: { value: overrides.username ?? "user@example.com" },
+  });
+  fireEvent.change(screen.getByLabelText("EAP パスワード"), {
+    target: { value: overrides.password ?? "eap-secret" },
+  });
+}
+
+function nextWizardStep() {
+  fireEvent.click(screen.getByRole("button", { name: "次へ" }));
+}
+
+describe("CameraProvisioningDialog EAP", () => {
+  it("provisions PEAP with capabilities, config v2 and an explicit reboot", async () => {
+    const transport = new FakeTransport();
+    const approvals = recordApprovals();
+    transport.push(capabilitiesMessage());
+    transport.push(message({ type: "config_result", ok: true }));
+    transport.push(
+      message({
+        type: "device_authorization",
+        user_code: "ABCD-EFGH",
+        verification_uri: "https://idp.example/device",
+        expires_in: 600,
+      }),
+    );
+    transport.push(message({ type: "authorization_result", ok: true }));
+
+    renderDialog(transport);
+    openDialog();
+    selectEap();
+    fillEapNetwork();
+    nextWizardStep();
+    fillEapAuth();
+    nextWizardStep();
+    nextWizardStep();
+    start();
+
+    await screen.findByRole("button", { name: "承認する" });
+    expect(approvals).toEqual([]);
+    fireEvent.click(screen.getByRole("button", { name: "承認する" }));
+
+    expect(
+      await screen.findByText(/初期設定が完了しました/, {}, { timeout: 3_000 }),
+    ).toBeTruthy();
+    const written = transport.written.map((line) => JSON.parse(line));
+    expect(written.map((value) => value.type)).toEqual([
+      "capabilities",
+      "config",
+      "reboot",
+    ]);
+    expect(written[1]).toMatchObject({
+      type: "config",
+      version: 2,
+      wifi_ssid: "CorpWiFi",
+      wifi_password: "",
+      eap_method: "peap",
+      username: "user@example.com",
+      eap_password: "eap-secret",
+      identity: "",
+      enterprise_link: "wpa2",
+      server_trust: "bundle",
+      check_cert_time: false,
+      edge_device_id: edgeDeviceId,
+    });
+    expect(approvals).toEqual([
+      { eventId: "e", edgeDeviceId, userCode: "ABCD-EFGH" },
+    ]);
+  });
+
+  it("reports unsupported firmware when capabilities is unknown", async () => {
+    const transport = new FakeTransport();
+    transport.push(message({ type: "error", error: "unknown_command" }));
+
+    renderDialog(transport);
+    openDialog();
+    selectEap();
+    fillEapNetwork();
+    nextWizardStep();
+    fillEapAuth();
+    nextWizardStep();
+    nextWizardStep();
+    start();
+
+    expect(
+      await screen.findByText(
+        "この端末のファームウェアは 802.1X 設定に対応していません。ファームウェアを更新してください。",
+      ),
+    ).toBeTruthy();
+    expect(transport.written.map((line) => JSON.parse(line).type)).toEqual([
+      "capabilities",
+    ]);
+  });
+
+  it("rejects an EAP method the device does not support before writing config", async () => {
+    const transport = new FakeTransport();
+    transport.push(capabilitiesMessage({ eap_methods: ["tls"] }));
+
+    renderDialog(transport);
+    openDialog();
+    selectEap();
+    fillEapNetwork();
+    nextWizardStep();
+    fillEapAuth();
+    nextWizardStep();
+    nextWizardStep();
+    start();
+
+    expect(
+      await screen.findByText("選択した EAP 方式はこの端末では使えません。"),
+    ).toBeTruthy();
+    expect(transport.written.map((line) => JSON.parse(line).type)).toEqual([
+      "capabilities",
+    ]);
+  });
+
+  it("shows the mapped missing-credential error from config v2", async () => {
+    const transport = new FakeTransport();
+    transport.push(capabilitiesMessage());
+    transport.push(
+      message({
+        type: "config_result",
+        ok: false,
+        error: "missing_credential",
+      }),
+    );
+
+    renderDialog(transport);
+    openDialog();
+    selectEap();
+    fillEapNetwork();
+    nextWizardStep();
+    fillEapAuth();
+    nextWizardStep();
+    nextWizardStep();
+    start();
+
+    expect(
+      await screen.findByText(
+        "必要な証明書・鍵が端末に保存されていません。ファイルを選択してください。",
+      ),
+    ).toBeTruthy();
+    expect(transport.written.map((line) => JSON.parse(line).type)).toEqual([
+      "capabilities",
+      "config",
+    ]);
+  });
+});
+
+function privateKeyPem(body: string): string {
+  return `-----BEGIN ${"PRIVATE"} KEY-----\n${body}\n-----END ${"PRIVATE"} KEY-----\n`;
+}
+
+function selectCredentialFile(index: number, name: string, content: string) {
+  const input =
+    document.querySelectorAll<HTMLInputElement>('input[type="file"]')[index];
+  expect(input).toBeTruthy();
+  fireEvent.change(input, {
+    target: {
+      files: [new File([content], name, { type: "application/x-pem-file" })],
+    },
+  });
+}
+
+describe("CameraProvisioningDialog EAP-TLS", () => {
+  it("uploads the client certificate and key before config v2", async () => {
+    const transport = new FakeTransport();
+    const approvals = recordApprovals();
+    transport.push(capabilitiesMessage());
+    for (let index = 0; index < 6; index++) {
+      transport.push(message({ type: "credential_result", ok: true }));
+    }
+    transport.push(message({ type: "config_result", ok: true }));
+    transport.push(
+      message({
+        type: "device_authorization",
+        user_code: "ABCD-EFGH",
+        verification_uri: "https://idp.example/device",
+        expires_in: 600,
+      }),
+    );
+    transport.push(message({ type: "authorization_result", ok: true }));
+
+    renderDialog(transport);
+    openDialog();
+    selectEap();
+    chooseOption("EAP 方式", "EAP-TLS（クライアント証明書）");
+    fillEapNetwork();
+    nextWizardStep();
+    fireEvent.change(screen.getByRole("textbox", { name: "外側 Identity" }), {
+      target: { value: "client@example.com" },
+    });
+    fireEvent.change(screen.getByLabelText("秘密鍵のパスワード"), {
+      target: { value: "key-secret" },
+    });
+    nextWizardStep();
+    nextWizardStep();
+    selectCredentialFile(
+      0,
+      "client.pem",
+      "-----BEGIN CERTIFICATE-----\nAAAA\n-----END CERTIFICATE-----\n",
+    );
+    selectCredentialFile(1, "client.key", privateKeyPem("BBBB"));
+    await screen.findByText(/client\.pem/);
+    await screen.findByText(/client\.key/);
+
+    nextWizardStep();
+    start();
+    await screen.findByRole("button", { name: "承認する" });
+    fireEvent.click(screen.getByRole("button", { name: "承認する" }));
+
+    expect(
+      await screen.findByText(/初期設定が完了しました/, {}, { timeout: 3_000 }),
+    ).toBeTruthy();
+    const written = transport.written.map((line) => JSON.parse(line));
+    expect(written.map((value) => value.type)).toEqual([
+      "capabilities",
+      "credential_begin",
+      "credential_chunk",
+      "credential_end",
+      "credential_begin",
+      "credential_chunk",
+      "credential_end",
+      "config",
+      "reboot",
+    ]);
+    expect(written[1]).toMatchObject({ kind: "client", size: 59 });
+    expect(written[4]).toMatchObject({
+      kind: "key",
+      size: 59,
+      key_password: "key-secret",
+    });
+    expect(Buffer.from(written[2].data, "base64").toString("utf8")).toBe(
+      "-----BEGIN CERTIFICATE-----\nAAAA\n-----END CERTIFICATE-----\n",
+    );
+    expect(Buffer.from(written[5].data, "base64").toString("utf8")).toBe(
+      privateKeyPem("BBBB"),
+    );
+    expect(written[7]).toMatchObject({
+      type: "config",
+      version: 2,
+      eap_method: "tls",
+      identity: "client@example.com",
+      username: "",
+      eap_password: "",
+      key_password: "key-secret",
+      server_trust: "bundle",
+    });
+    expect(approvals).toEqual([
+      { eventId: "e", edgeDeviceId, userCode: "ABCD-EFGH" },
+    ]);
+  });
+});
+
+describe("CameraProvisioningDialog credential errors", () => {
+  it("stops before config when a credential upload is rejected", async () => {
+    const transport = new FakeTransport();
+    transport.push(capabilitiesMessage());
+    transport.push(message({ type: "credential_result", ok: true }));
+    transport.push(
+      message({
+        type: "credential_result",
+        ok: false,
+        error: "invalid_credential",
+      }),
+    );
+
+    renderDialog(transport);
+    openDialog();
+    selectEap();
+    fillEapNetwork();
+    nextWizardStep();
+    fillEapAuth();
+    nextWizardStep();
+    chooseOption("サーバー証明書の検証", "CA 証明書で検証");
+    nextWizardStep();
+    selectCredentialFile(
+      0,
+      "ca.pem",
+      "-----BEGIN CERTIFICATE-----\nAAAA\n-----END CERTIFICATE-----\n",
+    );
+    await screen.findByText(/ca\.pem/);
+
+    nextWizardStep();
+    start();
+
+    expect(
+      await screen.findByText(
+        "証明書・鍵を保存できませんでした。ファイルとパスワードを確認してください。",
+      ),
+    ).toBeTruthy();
+    expect(transport.written.map((line) => JSON.parse(line).type)).toEqual([
+      "capabilities",
+      "credential_begin",
+      "credential_chunk",
+    ]);
+  });
+});
