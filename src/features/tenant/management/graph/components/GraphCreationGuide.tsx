@@ -124,6 +124,7 @@ export function GraphCreationGuide({
   return (
     <Dialog
       key={current.id}
+      className="sm:max-w-lg"
       isOpen
       isDismissable={false}
       showCloseButton={false}
