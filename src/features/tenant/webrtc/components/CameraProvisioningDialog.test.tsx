@@ -122,6 +122,7 @@ function renderDialog(
       edgeName="監視カメラ"
       transport={transport}
       timeoutMs={timeoutMs}
+      reconnectDelayMs={0}
       triggerLabel="設定を開く"
       reapproval={options.reapproval}
     />,
@@ -415,7 +416,7 @@ describe("CameraProvisioningDialog", () => {
     transport.reopenSucceeds = false;
     transport.push(message({ type: "config_result", ok: true }));
 
-    renderDialog(transport, 500);
+    renderDialog(transport, 20);
     openDialog();
     fillWifi();
     start();

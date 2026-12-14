@@ -58,6 +58,8 @@ type Options = {
   reapproval: boolean;
   transport?: SerialTransport;
   timeoutMs?: number;
+  /** 切断後にポートを開き直すまでの待ち時間（テストで 0 にする） */
+  reconnectDelayMs?: number;
   /** Redacts secrets that a device error might echo back. */
   redact?: (message: string) => string;
 };
@@ -70,6 +72,7 @@ export function useCameraProvisioning({
   reapproval,
   transport: transportProp,
   timeoutMs = DEFAULT_TIMEOUT_MS,
+  reconnectDelayMs = RECONNECT_DELAY_MS,
   redact = (message) => message,
 }: Options) {
   const t = useTranslations("Webrtc.cameraProvision");
@@ -182,7 +185,7 @@ export function useCameraProvisioning({
     }
 
     setState({ kind: "running", step: "reconnecting" });
-    await delay(RECONNECT_DELAY_MS);
+    await delay(reconnectDelayMs);
     if (runId !== runIdRef.current) return null;
 
     try {

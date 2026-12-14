@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { computeFloorRoute, type FloorRouteStep } from "./guideMapFloorRoute";
+import {
+  computeFloorRoute,
+  computeFloorRoutes,
+  type FloorRouteStep,
+} from "./guideMapFloorRoute";
 import {
   type CrowdState,
   crowdByObject,
@@ -307,6 +311,30 @@ describe("混雑回避ルート", () => {
 
     expect(steps(result).at(-1)).toMatchObject({ toId: "r2-hall" });
     expect("throughDanger" in result && result.throughDanger).toBe(true);
+  });
+
+  it("複数の目的地をまとめて求めても、1 つずつ求めた道と同じになる", () => {
+    const goals = [
+      "r-goods",
+      "r-cafe",
+      "r2-hall",
+      "r2-rest",
+      "c-ev-f-2",
+      "p-gate",
+      "r-cafe",
+      "nope",
+    ];
+    expect(computeFloorRoutes(doc, "p-gate", goals)).toEqual(
+      goals.map((goal) => computeFloorRoute(doc, "p-gate", goal)),
+    );
+
+    const crowd = new Map<string, CrowdState>([
+      ["c-ev-f-1", danger],
+      ["r-cafe", { level: "high", danger: false }],
+    ]);
+    expect(computeFloorRoutes(doc, "p-gate", goals, { crowd })).toEqual(
+      goals.map((goal) => computeFloorRoute(doc, "p-gate", goal, { crowd })),
+    );
   });
 
   it("危険なエリアの中は通らず、混雑が無ければその中を通る", () => {

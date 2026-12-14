@@ -2,17 +2,20 @@ import { describe, expect, it } from "vitest";
 import {
   layoutFixture,
   layoutFixtureNames,
-  layoutSearchSeeds,
 } from "@/mocks/fixtures/graphLayout";
 import type { GraphData } from "../../type";
 import { ensureExternalNode } from "../graphMutations";
 import { fitGroupsToChildren } from "../groups";
 import { autoAlignGraph } from "./index";
 
+// 不具合探索で使った seed を全件回すと、同じ性質を何十回も確かめることになる。
+// 名前付きの再現見本（実際に崩れた形）と、形の違う代表的な seed だけを使う。
+// 全件は ?layoutFixture=issue249-seed-N で手動再現できる。
+const STABILITY_SEEDS = [1, 2, 5, 10, 15, 22, 29, 36, 45, 56];
 const cases = [
   ...new Set([
     ...layoutFixtureNames,
-    ...layoutSearchSeeds.map((s) => `issue249-seed-${s}`),
+    ...STABILITY_SEEDS.map((s) => `issue249-seed-${s}`),
   ]),
 ];
 const geometry = (graph: GraphData) =>

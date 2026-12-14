@@ -2,7 +2,7 @@
 // 文言は画面側で訳すので、ここでは種類と差し込む値だけを返す。
 
 // 行けるかどうかは、お客さんの画面の案内マップと同じ計算（src/features/guest/info/guideMapFloorRoute.ts）で確かめる
-import { computeFloorRoute } from "@/features/guest/info/guideMapFloorRoute";
+import { computeFloorRoutes } from "@/features/guest/info/guideMapFloorRoute";
 import type { GuideMapDoc } from "../type";
 import {
   isConnector,
@@ -171,16 +171,21 @@ export function checkGuideMapDoc(
     }
   }
 
-  // 行けない場所（出発＝現在地から、それぞれの場所まで道案内できるか）
+  // 行けない場所（出発＝現在地から、それぞれの場所まで道案内できるか）。
+  // 目的地ごとに 1 回ずつ探索すると同じ階の道なり計算が重複するので、まとめて求める
   const start = places.find((p) => p.id === doc.startId) ?? null;
   if (places.length >= 2) {
     if (!start) issues.push({ kind: "no-start", level: "warn" });
     const from = start ?? places[0];
+    const targets = places.filter((p) => p.id !== from.id);
     const routeDoc = toRouteLayout(doc);
-    for (const p of places) {
-      if (p.id === from.id) continue;
-      const r = computeFloorRoute(routeDoc, from.id, p.id);
-      if (!("steps" in r))
+    const routes = computeFloorRoutes(
+      routeDoc,
+      from.id,
+      targets.map((p) => p.id),
+    );
+    targets.forEach((p, i) => {
+      if (!("steps" in routes[i]))
         issues.push({
           kind: "unreachable",
           level: "error",
@@ -192,7 +197,7 @@ export function checkGuideMapDoc(
             from: from.title || pointName(from.graphPointId) || untitled,
           },
         });
-    }
+    });
   }
 
   // 重なっている物（部屋・区画・丸い区画・階段・エレベーター）。通路がふさがったり、押しにくくなったりする。
