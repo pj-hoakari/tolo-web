@@ -16,6 +16,8 @@ import { guideMapEditPath } from "@/features/guide-map-studio/routes";
 import { observationPath } from "@/features/tenant/observation/routes";
 import { eventMembersPath, eventSettingsPath } from "../routes";
 import { ArchiveEventDialog } from "./ArchiveEventDialog";
+import { EditEventDialog } from "./EditEventDialog";
+import { EventSchedule } from "./EventSchedule";
 import { EventStatusControl } from "./EventStatusControl";
 import { RestoreEventButton } from "./RestoreEventButton";
 import { ARCHIVABLE_STATUSES, RESTORABLE_STATUSES } from "./type";
@@ -106,6 +108,9 @@ export function EventWorkspace({
         {canEdit ? (
           <div className="flex flex-wrap items-center gap-2">
             <EventStatusControl event={event} onChanged={list.refresh} />
+            {event.status !== "archived" && (
+              <EditEventDialog event={event} onUpdated={list.refresh} />
+            )}
             {ARCHIVABLE_STATUSES.has(event.status) && (
               <ArchiveEventDialog
                 event={event}
@@ -123,6 +128,10 @@ export function EventWorkspace({
           </span>
         )}
       </div>
+      <EventSchedule
+        event={event}
+        className="mt-1 text-sm wrap-anywhere text-muted-foreground"
+      />
       <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {cards.map(({ href, label, icon: Icon, newTab }) => (
           <li key={href} className="min-w-0">

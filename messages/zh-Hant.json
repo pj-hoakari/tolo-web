@@ -171,6 +171,25 @@
       "label": "將自己指派到「{name}」",
       "unavailable": "無法將你指派到此活動。活動可能已封存。",
       "failed": "無法將你指派到此活動。"
+    },
+    "details": {
+      "venueName": "會場名稱",
+      "startsAt": "開始時間",
+      "endsAt": "結束時間",
+      "endBeforeStart": "結束時間不能早於開始時間。",
+      "invalid": "部分輸入內容無效，無法儲存。",
+      "from": "{start} 起",
+      "until": "至 {end}"
+    },
+    "edit": {
+      "open": "編輯",
+      "button": "編輯「{name}」",
+      "title": "編輯活動",
+      "submit": "儲存",
+      "cancel": "取消",
+      "failed": "無法儲存活動。",
+      "unavailable": "活動或租戶已封存，無法編輯。請重新載入列表。",
+      "forbidden": "您沒有編輯此活動的權限。"
     }
   },
   "Graph": {

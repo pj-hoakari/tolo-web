@@ -10,11 +10,16 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { FormTextField } from "@/components/ui/textfield";
 import { errorMessageKey } from "@/lib/errorMessageKey";
 import { orpc } from "@/lib/orpc";
 import { cn } from "@/lib/utils";
+import { EventDetailsFields } from "./EventDetailsFields";
 import { EVENT_ERROR_MESSAGES } from "./errorMessages";
+import {
+  canSubmitEventDetails,
+  EMPTY_EVENT_DETAILS,
+  toEventDetailsInput,
+} from "./eventDetails";
 import type { TenantEvent } from "./type";
 
 type Props = {
@@ -30,19 +35,22 @@ export function CreateEventForm({
 }: Props) {
   const t = useTranslations("TenantManagement.create");
   const tError = useTranslations("TenantManagement");
-  const [name, setName] = useState("");
+  const [values, setValues] = useState(EMPTY_EVENT_DETAILS);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (submitting || !name.trim()) return;
+    if (submitting || !canSubmitEventDetails(values)) return;
     setSubmitting(true);
     setError(null);
     try {
-      const created = await orpc.tenant.createEvent({ tenantId, name });
-      setName("");
+      const created = await orpc.tenant.createEvent({
+        tenantId,
+        ...toEventDetailsInput(values),
+      });
+      setValues(EMPTY_EVENT_DETAILS);
       setOpen(false);
       onCreated(created);
     } catch (err) {
@@ -59,7 +67,7 @@ export function CreateEventForm({
         if (submitting) return;
         setOpen(value);
         if (value) {
-          setName("");
+          setValues(EMPTY_EVENT_DETAILS);
           setError(null);
         }
       }}
@@ -77,10 +85,9 @@ export function CreateEventForm({
           <DialogTitle>{t("open")}</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          <FormTextField
-            label={t("label")}
-            value={name}
-            onChange={setName}
+          <EventDetailsFields
+            values={values}
+            onChange={setValues}
             isDisabled={submitting}
           />
           {error && (
@@ -96,7 +103,10 @@ export function CreateEventForm({
             >
               {t("cancel")}
             </Button>
-            <Button type="submit" isDisabled={submitting || !name.trim()}>
+            <Button
+              type="submit"
+              isDisabled={submitting || !canSubmitEventDetails(values)}
+            >
               {t("submit")}
             </Button>
           </div>

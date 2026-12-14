@@ -109,6 +109,7 @@ vi.mock("./tenantManagement", () => ({
   tenantManagementClient: {
     listEvents: vi.fn(),
     createEvent: vi.fn(),
+    updateEvent: vi.fn(),
     transitionEventStatus: vi.fn(),
   },
   relationAdminClient: {
@@ -233,6 +234,120 @@ describe("tenant.transitionEventStatus", () => {
       }),
     ).rejects.toThrow();
     expect(transitionEventStatus).not.toHaveBeenCalled();
+  });
+});
+
+describe("tenant.updateEvent", () => {
+  const updateEvent = vi.mocked(tenantManagementClient.updateEvent);
+  afterEach(() => updateEvent.mockReset());
+
+  it("replaces the name, venue and schedule and returns them as ISO strings", async () => {
+    const startsAt = new Date("2026-12-20T01:00:00Z");
+    const endsAt = new Date("2026-12-20T09:00:00Z");
+    updateEvent.mockResolvedValue({
+      event: {
+        eventId,
+        name: "Event A",
+        status: ProtoEventStatus.OPEN,
+        venueName: "Hall",
+        startsAt: timestampFromDate(startsAt),
+        endsAt: timestampFromDate(endsAt),
+      },
+    } as never);
+    const result = await call(router.tenant.updateEvent, {
+      eventId,
+      name: " Event A ",
+      venueName: "Hall",
+      startsAt,
+      endsAt,
+    });
+    expect(updateEvent).toHaveBeenCalledWith({
+      eventId,
+      name: "Event A",
+      venueName: "Hall",
+      startsAt: timestampFromDate(startsAt),
+      endsAt: timestampFromDate(endsAt),
+    });
+    expect(result).toEqual({
+      eventId,
+      name: "Event A",
+      status: "open",
+      venueName: "Hall",
+      startsAt: startsAt.toISOString(),
+      endsAt: endsAt.toISOString(),
+    });
+  });
+
+  it("sends an empty venue and no times when only the name is given, so the backend unsets them", async () => {
+    updateEvent.mockResolvedValue({
+      event: { eventId, name: "Event A", status: ProtoEventStatus.OPEN },
+    } as never);
+    const result = await call(router.tenant.updateEvent, {
+      eventId,
+      name: "Event A",
+    });
+    expect(updateEvent).toHaveBeenCalledWith({
+      eventId,
+      name: "Event A",
+      venueName: "",
+      startsAt: undefined,
+      endsAt: undefined,
+    });
+    expect(result).toEqual({ eventId, name: "Event A", status: "open" });
+  });
+
+  it.each([
+    [Code.FailedPrecondition, "PRECONDITION_FAILED"],
+    [Code.InvalidArgument, "BAD_REQUEST"],
+    [Code.PermissionDenied, "FORBIDDEN"],
+  ])("passes backend code %s back as %s", async (code, expected) => {
+    updateEvent.mockRejectedValue(new ConnectError("private", code));
+    await expect(
+      call(router.tenant.updateEvent, { eventId, name: "Event A" }),
+    ).rejects.toMatchObject({ code: expected });
+  });
+
+  it("rejects a blank name before calling the backend", async () => {
+    await expect(
+      call(router.tenant.updateEvent, { eventId, name: " " }),
+    ).rejects.toThrow();
+    expect(updateEvent).not.toHaveBeenCalled();
+  });
+});
+
+describe("tenant.createEvent", () => {
+  it("forwards the venue and start time with the name", async () => {
+    const createEvent = vi.mocked(tenantManagementClient.createEvent);
+    const startsAt = new Date("2026-12-20T01:00:00Z");
+    createEvent.mockResolvedValue({
+      event: {
+        eventId,
+        name: "Event A",
+        status: ProtoEventStatus.DRAFT,
+        venueName: "Hall",
+        startsAt: timestampFromDate(startsAt),
+      },
+    } as never);
+    const result = await call(router.tenant.createEvent, {
+      tenantId: "0123456789abcdef",
+      name: "Event A",
+      venueName: "Hall",
+      startsAt,
+    });
+    expect(createEvent).toHaveBeenCalledWith({
+      tenantId: "0123456789abcdef",
+      name: "Event A",
+      venueName: "Hall",
+      startsAt: timestampFromDate(startsAt),
+      endsAt: undefined,
+    });
+    expect(result).toEqual({
+      eventId,
+      name: "Event A",
+      status: "draft",
+      venueName: "Hall",
+      startsAt: startsAt.toISOString(),
+    });
   });
 });
 
