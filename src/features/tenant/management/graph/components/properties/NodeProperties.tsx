@@ -1,5 +1,6 @@
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
+import { CheckboxField } from "@/components/ui/checkbox-field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { TextField } from "@/components/ui/textfield";
@@ -63,6 +64,21 @@ export function NodeProperties({
         notices={node.data.notices}
         onChange={(nodeType) => onChange({ nodeType })}
       />
+
+      <CheckboxField
+        isSelected={node.data.gate ?? false}
+        onChange={(gate) => onChange({ gate })}
+        className="items-start"
+      >
+        <span className="flex flex-col gap-0.5">
+          <span className="text-xs font-medium text-foreground">
+            {t("gate")}
+          </span>
+          <span className="text-[10px] font-normal text-muted-foreground">
+            {t("gateDescription")}
+          </span>
+        </span>
+      </CheckboxField>
 
       {children}
     </div>

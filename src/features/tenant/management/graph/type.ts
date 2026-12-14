@@ -64,6 +64,7 @@ export type GraphNodeData = {
    */
   labelIsFallback?: boolean;
   nodeType: NodeType;
+  gate?: boolean;
   /**
    * 紐づけた観測点の ID 一覧。
    * ID は Observation の observation_point_id に対応

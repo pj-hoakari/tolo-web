@@ -53,6 +53,7 @@ export function toGraphData(
         data: {
           labels: compactLabels(n.data.labels),
           nodeType: n.data.nodeType,
+          ...(n.data.gate ? { gate: true } : {}),
           ...(n.data.observationPointIds &&
           n.data.observationPointIds.length > 0
             ? { observationPointIds: n.data.observationPointIds }

@@ -112,4 +112,45 @@ describe("graphDocument", () => {
     expect(roundTripped.edges[1].data).not.toHaveProperty("label");
     expect(roundTripped.nodes[2]).not.toHaveProperty("parentId");
   });
+
+  it("文書を往復させてもゲート指定を保ち、指定のないポイントには gate を付けない", () => {
+    const document = create(GraphDocumentSchema, {
+      nodes: [
+        { nodeId: "g1", nodeType: NodeType.GOAL, layout: {} },
+        { nodeId: "p1", nodeType: NodeType.TRANSIT_ONLY, layout: {} },
+        { nodeId: "g2", nodeType: NodeType.GOAL_TRANSIT_MIXED, layout: {} },
+      ],
+      gates: [{ nodeId: "g2" }, { nodeId: "g1" }],
+    });
+
+    const graph = fromGraphDocument(document);
+    expect(graph.nodes.map((n) => [n.id, "gate" in n.data])).toEqual([
+      ["g1", true],
+      ["p1", false],
+      ["g2", true],
+    ]);
+    expect(
+      toGraphDocument(graph)
+        .gates.map((g) => g.nodeId)
+        .sort(),
+    ).toEqual(["g1", "g2"]);
+  });
+
+  it("削除したポイントを指すゲート指定は文書に残らない", () => {
+    const graph = fromGraphDocument(
+      create(GraphDocumentSchema, {
+        nodes: [
+          { nodeId: "g1", nodeType: NodeType.GOAL, layout: {} },
+          { nodeId: "g2", nodeType: NodeType.GOAL, layout: {} },
+        ],
+        gates: [{ nodeId: "g1" }, { nodeId: "g2" }],
+      }),
+    );
+
+    const document = toGraphDocument({
+      ...graph,
+      nodes: graph.nodes.filter((n) => n.id !== "g1"),
+    });
+    expect(document.gates.map((g) => g.nodeId)).toEqual(["g2"]);
+  });
 });

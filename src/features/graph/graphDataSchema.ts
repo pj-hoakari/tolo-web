@@ -19,6 +19,7 @@ const pointNode = z.object({
       "TRANSIT_ONLY",
       "EXTERNAL",
     ]),
+    gate: z.boolean().optional(),
     observationPointIds,
   }),
 });
@@ -58,7 +59,7 @@ export const graphViolationsSchema = z.object({
   violations: z.array(
     z.object({
       kind: z.string(),
-      elementKind: z.enum(["node", "group", "edge"]).nullable(),
+      elementKind: z.enum(["node", "group", "edge", "gate"]).nullable(),
       elementId: z.string(),
       relatedIds: z.array(z.string()),
     }),

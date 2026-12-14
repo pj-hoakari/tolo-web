@@ -260,7 +260,10 @@
         "SELF_LOOP_EDGE": "始点と終点が同じルートがあります。",
         "EXTERNAL_NODE_WITHOUT_EDGE": "ルートがつながっていない外部ポイントがあります。",
         "NODE_WITHOUT_ROUTE": "ほかのポイントとルートでつながっていないポイントがあります。ポイント同士をルートでつないでください。",
-        "GROUP_WITHOUT_MEMBERS": "中身が空のグループがあります。"
+        "GROUP_WITHOUT_MEMBERS": "中身が空のグループがあります。",
+        "MISSING_GATE_NODE": "存在しないポイントを指しているゲート指定があります。",
+        "EXTERNAL_NODE_AS_GATE": "ゲートに指定されている外部ポイントがあります。外部ポイントはゲートにできません。",
+        "DUPLICATE_GATE": "重複してゲートに指定されているポイントがあります。"
       }
     },
     "easyConnect": {
@@ -334,14 +337,17 @@
         "parent": "所属グループ",
         "routes": "接続しているルート",
         "children": "含まれる要素"
-      }
+      },
+      "gate": "ゲートに指定する",
+      "gateDescription": "運用中に開設と閉鎖を切り替える窓口です（例: 受付、入場口）"
     },
     "node": {
       "editLabel": "「{label}」のラベルを編集",
       "labelField": "ポイントのラベル",
       "labelFieldWithLanguage": "ポイントのラベル（{language}）",
       "groupLabelField": "グループのラベル",
-      "groupLabelFieldWithLanguage": "グループのラベル（{language}）"
+      "groupLabelFieldWithLanguage": "グループのラベル（{language}）",
+      "gate": "ゲート"
     },
     "load": {
       "loading": "グラフを読み込み中…",
