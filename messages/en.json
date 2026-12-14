@@ -372,6 +372,26 @@
       "loading": "Loading graph…",
       "error": "Failed to load the graph",
       "retry": "Retry"
+    },
+    "creationGuide": {
+      "title": "Route map creation guide",
+      "pointsDescription": "List the points you will guide visitors through. The route map is built from these points only.",
+      "pointLabel": "Point {index}",
+      "removePoint": "Remove point {index}",
+      "addPoint": "Add point",
+      "routesTitle": "Connections of “{label}”",
+      "routesDescription": "Point {current} of {total}. Choose how it connects to each point.",
+      "link": {
+        "none": "Not connected",
+        "both": "Both ways",
+        "outgoing": "One way from this point",
+        "incoming": "One way to this point"
+      },
+      "skip": "Don't use the guide",
+      "back": "Back",
+      "next": "Next",
+      "finishNow": "Build with what's set",
+      "finish": "Build route map"
     }
   },
   "FlowState": {

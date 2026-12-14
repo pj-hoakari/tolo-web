@@ -27,7 +27,7 @@ export default async function TenantGraphEdit({
       />
       <ManagementMain className="flex min-h-0 w-full flex-1 flex-col items-start gap-1 px-2 pb-2">
         <div className="w-full grow overflow-hidden rounded-lg border border-border bg-background">
-          <GraphEditor tenantId={tenantId} eventId={eventId} />
+          <GraphEditor key={eventId} tenantId={tenantId} eventId={eventId} />
         </div>
       </ManagementMain>
     </div>
