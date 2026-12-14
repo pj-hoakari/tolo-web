@@ -54,19 +54,19 @@ if (!shard) {
   process.exit(result.status ?? 1);
 }
 
-const listArgs = [
-  "--list",
-  "--reporter=json",
-  // The caller's reporter/output options must not be forwarded twice: the
-  // listing has to stay machine-readable JSON.
-  ...argv.filter(
-    (arg) =>
-      arg !== "--reporter" &&
-      !arg.startsWith("--reporter=") &&
-      arg !== "--output" &&
-      !arg.startsWith("--output="),
-  ),
-];
+const listArgs = ["--list", "--reporter=json"];
+// The caller's reporter/output options must not be forwarded twice: the
+// listing has to stay machine-readable JSON. Handle both `--flag=value` and
+// `--flag value`.
+for (let index = 0; index < argv.length; index++) {
+  const arg = argv[index];
+  if (arg === "--reporter" || arg === "--output") {
+    index++;
+    continue;
+  }
+  if (arg.startsWith("--reporter=") || arg.startsWith("--output=")) continue;
+  listArgs.push(arg);
+}
 const listEnv = { ...process.env };
 // When this is set, --list writes JSON to the file and prints a text list to
 // stdout instead. The shard planner needs the JSON on stdout.
