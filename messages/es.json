@@ -279,7 +279,10 @@
         "SELF_LOOP_EDGE": "Hay una ruta que empieza y termina en el mismo punto.",
         "EXTERNAL_NODE_WITHOUT_EDGE": "Hay un punto exterior sin ninguna ruta.",
         "NODE_WITHOUT_ROUTE": "Hay un punto sin ninguna ruta hacia otro punto. Conecta los puntos entre sí mediante rutas.",
-        "GROUP_WITHOUT_MEMBERS": "Hay un grupo vacío."
+        "GROUP_WITHOUT_MEMBERS": "Hay un grupo vacío.",
+        "MISSING_GATE_NODE": "Hay una puerta designada en un punto que no existe.",
+        "EXTERNAL_NODE_AS_GATE": "Hay un punto exterior designado como puerta. Los puntos exteriores no pueden ser puertas.",
+        "DUPLICATE_GATE": "Hay un punto designado como puerta más de una vez."
       }
     },
     "easyConnect": {
@@ -353,14 +356,17 @@
         "parent": "Grupo superior",
         "routes": "Rutas conectadas",
         "children": "Contenido"
-      }
+      },
+      "gate": "Designar como puerta",
+      "gateDescription": "Un punto de atención que se abre y se cierra durante la operación (p. ej., recepción, entrada)"
     },
     "node": {
       "editLabel": "Editar la etiqueta de «{label}»",
       "labelField": "Etiqueta del punto",
       "labelFieldWithLanguage": "Etiqueta del punto ({language})",
       "groupLabelField": "Etiqueta del grupo",
-      "groupLabelFieldWithLanguage": "Etiqueta del grupo ({language})"
+      "groupLabelFieldWithLanguage": "Etiqueta del grupo ({language})",
+      "gate": "Puerta"
     },
     "load": {
       "loading": "Cargando el grafo…",

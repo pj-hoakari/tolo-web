@@ -48,6 +48,7 @@ const nodeTypeOf = invert(NODE_TYPES);
 const directionOf = invert(EDGE_DIRECTIONS);
 
 export function toGraphDocument(graph: GraphData): GraphDocument {
+  const points = graph.nodes.filter(isPointNode);
   return create(GraphDocumentSchema, {
     groups: graph.nodes.filter(isGroupNode).map((g) => ({
       groupId: g.id,
@@ -62,7 +63,7 @@ export function toGraphDocument(graph: GraphData): GraphDocument {
       minWidth: g.data.minWidth,
       minHeight: g.data.minHeight,
     })),
-    nodes: graph.nodes.filter(isPointNode).map((n) => ({
+    nodes: points.map((n) => ({
       nodeId: n.id,
       nodeType: NODE_TYPES[n.data.nodeType],
       labels: n.data.labels,
@@ -76,6 +77,7 @@ export function toGraphDocument(graph: GraphData): GraphDocument {
       direction: EDGE_DIRECTIONS[e.data?.direction ?? "both"],
       label: e.data?.label,
     })),
+    gates: points.filter((n) => n.data.gate).map((n) => ({ nodeId: n.id })),
   });
 }
 
@@ -110,12 +112,17 @@ export function fromGraphDocument(document: GraphDocument): GraphData {
       ...(g.minHeight !== undefined ? { minHeight: g.minHeight } : {}),
     },
   }));
+  const gates = new Set(document.gates.map((g) => g.nodeId));
   const points: GraphCanvasNode[] = document.nodes.map((n) => ({
     id: n.nodeId,
     type: "graph",
     position: { x: n.layout?.x ?? 0, y: n.layout?.y ?? 0 },
     ...parentOf(n.groupId),
-    data: { labels: { ...n.labels }, nodeType: nodeTypeOf(n.nodeType) },
+    data: {
+      labels: { ...n.labels },
+      nodeType: nodeTypeOf(n.nodeType),
+      ...(gates.has(n.nodeId) ? { gate: true } : {}),
+    },
   }));
   return {
     nodes: [...groups, ...points],

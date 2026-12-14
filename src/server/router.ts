@@ -803,6 +803,7 @@ const ELEMENT_KINDS: Partial<
   [ElementKind.NODE]: "node",
   [ElementKind.GROUP]: "group",
   [ElementKind.EDGE]: "edge",
+  [ElementKind.GATE]: "gate",
 };
 
 function toGraphViolations({ violations }: GraphViolations): GraphViolation[] {

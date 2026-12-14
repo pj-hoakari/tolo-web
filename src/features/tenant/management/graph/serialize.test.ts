@@ -130,6 +130,26 @@ describe("toGraphData", () => {
     expect(pointDataOf(result.nodes[0])?.observationPointIds).toBeUndefined();
   });
 
+  it("ゲートに指定したポイントだけ gate を出力する", () => {
+    const nodes: GraphNodeType[] = [
+      {
+        id: "n1",
+        type: "graph",
+        position: { x: 0, y: 0 },
+        data: { labels: {}, nodeType: "GOAL", gate: true },
+      },
+      {
+        id: "n2",
+        type: "graph",
+        position: { x: 0, y: 0 },
+        data: { labels: {}, nodeType: "GOAL", gate: false },
+      },
+    ];
+    const result = toGraphData(nodes, []);
+    expect(pointDataOf(result.nodes[0])?.gate).toBe(true);
+    expect(pointDataOf(result.nodes[1])).not.toHaveProperty("gate");
+  });
+
   it("グループは parentId・サイズ・多言語ラベル（空文字は除く）を送信用データに含める", () => {
     const nodes: GraphCanvasNode[] = [
       {
