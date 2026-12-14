@@ -132,7 +132,32 @@ export type MockRouterOverrides = {
   guideMap?: GuestGuideMap;
   getGuideMapError?: boolean;
   transitionEventStatusError?: CommonORPCErrorCode;
+  updateEventError?: CommonORPCErrorCode;
 };
+
+const eventDetailsInput = z.object({
+  name: z.string().trim().min(1),
+  venueName: z.string().trim().default(""),
+  startsAt: z.date().optional(),
+  endsAt: z.date().optional(),
+});
+
+function toEventDetails({
+  name,
+  venueName,
+  startsAt,
+  endsAt,
+}: z.infer<typeof eventDetailsInput>) {
+  if (startsAt && endsAt && endsAt < startsAt) {
+    throw new ORPCError("BAD_REQUEST");
+  }
+  return {
+    name,
+    venueName: venueName || undefined,
+    startsAt: startsAt?.toISOString(),
+    endsAt: endsAt?.toISOString(),
+  };
+}
 
 export const MOCK_SERVER_MESSAGE = "message from the mock server";
 
@@ -202,6 +227,7 @@ export function createMockRouter(overrides: MockRouterOverrides = {}) {
     guideMap,
     getGuideMapError = false,
     transitionEventStatusError,
+    updateEventError,
   } = overrides;
 
   const events: TenantEvent[] = structuredClone(
@@ -581,12 +607,7 @@ export function createMockRouter(overrides: MockRouterOverrides = {}) {
           };
         }),
       createEvent: os
-        .input(
-          z.object({
-            tenantId: z.string().min(1),
-            name: z.string().trim().min(1),
-          }),
-        )
+        .input(eventDetailsInput.extend({ tenantId: z.string().min(1) }))
         .handler(async ({ input }): Promise<TenantEvent> => {
           if (createEventError !== undefined) {
             throw new ORPCError(createEventError, {
@@ -595,8 +616,8 @@ export function createMockRouter(overrides: MockRouterOverrides = {}) {
           }
           const event: TenantEvent = {
             eventId: (nextEventNumber++).toString(16).padStart(16, "0"),
-            name: input.name,
             status: "draft",
+            ...toEventDetails(input),
           };
           events.push(event);
           return event;
@@ -617,6 +638,22 @@ export function createMockRouter(overrides: MockRouterOverrides = {}) {
             throw new ORPCError("PRECONDITION_FAILED");
           }
           event.status = input.to;
+          return event;
+        }),
+      updateEvent: os
+        .input(eventDetailsInput.extend({ eventId: z.string().min(1) }))
+        .handler(async ({ input }): Promise<TenantEvent> => {
+          if (updateEventError !== undefined) {
+            throw new ORPCError(updateEventError, {
+              message: MOCK_SERVER_MESSAGE,
+            });
+          }
+          const event = events.find((item) => item.eventId === input.eventId);
+          if (!event) throw new ORPCError("NOT_FOUND");
+          if (event.status === "archived") {
+            throw new ORPCError("PRECONDITION_FAILED");
+          }
+          Object.assign(event, toEventDetails(input));
           return event;
         }),
       archiveEvent: os

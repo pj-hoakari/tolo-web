@@ -171,6 +171,25 @@
       "label": "将自己分配到“{name}”",
       "unavailable": "无法将你分配到此活动。活动可能已归档。",
       "failed": "无法将你分配到此活动。"
+    },
+    "details": {
+      "venueName": "会场名称",
+      "startsAt": "开始时间",
+      "endsAt": "结束时间",
+      "endBeforeStart": "结束时间不能早于开始时间。",
+      "invalid": "部分输入内容无效，无法保存。",
+      "from": "{start} 起",
+      "until": "至 {end}"
+    },
+    "edit": {
+      "open": "编辑",
+      "button": "编辑“{name}”",
+      "title": "编辑活动",
+      "submit": "保存",
+      "cancel": "取消",
+      "failed": "无法保存活动。",
+      "unavailable": "活动或租户已归档，无法编辑。请重新加载列表。",
+      "forbidden": "您没有编辑此活动的权限。"
     }
   },
   "Graph": {
@@ -260,7 +279,10 @@
         "SELF_LOOP_EDGE": "有起点和终点相同的路径。",
         "EXTERNAL_NODE_WITHOUT_EDGE": "有未连接路径的外部节点。",
         "NODE_WITHOUT_ROUTE": "有未通过路径连接到其他节点的节点。请用路径将节点彼此连接。",
-        "GROUP_WITHOUT_MEMBERS": "有空的分组。"
+        "GROUP_WITHOUT_MEMBERS": "有空的分组。",
+        "MISSING_GATE_NODE": "有闸口指定指向不存在的节点。",
+        "EXTERNAL_NODE_AS_GATE": "有外部节点被指定为闸口。外部节点不能作为闸口。",
+        "DUPLICATE_GATE": "有节点被重复指定为闸口。"
       }
     },
     "easyConnect": {
@@ -334,14 +356,17 @@
         "parent": "所属分组",
         "routes": "相连的路径",
         "children": "包含的元素"
-      }
+      },
+      "gate": "指定为闸口",
+      "gateDescription": "运营期间开放或关闭的窗口（例如：接待处、入口）"
     },
     "node": {
       "editLabel": "编辑“{label}”的标签",
       "labelField": "节点标签",
       "labelFieldWithLanguage": "节点标签（{language}）",
       "groupLabelField": "分组标签",
-      "groupLabelFieldWithLanguage": "分组标签（{language}）"
+      "groupLabelFieldWithLanguage": "分组标签（{language}）",
+      "gate": "闸口"
     },
     "load": {
       "loading": "正在加载图…",

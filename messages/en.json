@@ -171,6 +171,25 @@
       "label": "Assign myself to \"{name}\"",
       "unavailable": "You can't be assigned to this event. It may have been archived.",
       "failed": "Couldn't assign you to the event."
+    },
+    "details": {
+      "venueName": "Venue name",
+      "startsAt": "Starts at",
+      "endsAt": "Ends at",
+      "endBeforeStart": "The end time must not be earlier than the start time.",
+      "invalid": "Could not save because some of the values are invalid.",
+      "from": "From {start}",
+      "until": "Until {end}"
+    },
+    "edit": {
+      "open": "Edit",
+      "button": "Edit {name}",
+      "title": "Edit event",
+      "submit": "Save",
+      "cancel": "Cancel",
+      "failed": "Could not save the event.",
+      "unavailable": "The event or tenant has been archived, so it could not be edited. Please reload the list.",
+      "forbidden": "You don't have permission to edit this event."
     }
   },
   "Graph": {
@@ -260,7 +279,10 @@
         "SELF_LOOP_EDGE": "A route starts and ends at the same point.",
         "EXTERNAL_NODE_WITHOUT_EDGE": "An outside point has no route.",
         "NODE_WITHOUT_ROUTE": "A point has no route to another point. Connect points to each other with routes.",
-        "GROUP_WITHOUT_MEMBERS": "A group is empty."
+        "GROUP_WITHOUT_MEMBERS": "A group is empty.",
+        "MISSING_GATE_NODE": "A gate designation refers to a point that doesn't exist.",
+        "EXTERNAL_NODE_AS_GATE": "An outside point is designated as a gate. Outside points can't be gates.",
+        "DUPLICATE_GATE": "A point is designated as a gate more than once."
       }
     },
     "easyConnect": {
@@ -334,14 +356,17 @@
         "parent": "Parent group",
         "routes": "Connected routes",
         "children": "Contents"
-      }
+      },
+      "gate": "Designate as a gate",
+      "gateDescription": "A counter you open and close during operation (e.g. reception, entrance)"
     },
     "node": {
       "editLabel": "Edit the label of “{label}”",
       "labelField": "Point label",
       "labelFieldWithLanguage": "Point label ({language})",
       "groupLabelField": "Group label",
-      "groupLabelFieldWithLanguage": "Group label ({language})"
+      "groupLabelFieldWithLanguage": "Group label ({language})",
+      "gate": "Gate"
     },
     "load": {
       "loading": "Loading graph…",
