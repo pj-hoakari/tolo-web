@@ -47,6 +47,7 @@ import { Role } from "@pj-hoakari/tolo-tenant-management-connect-es/tolo/relatio
 import { EventStatus as ProtoEventStatus } from "@pj-hoakari/tolo-tenant-management-connect-es/tolo/tenant/v1/tenant_pb";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PLACEHOLDER_GRAPH } from "@/features/graph/placeholderGraph";
+import type { GraphData } from "@/features/tenant/management/graph/type";
 import { sampleObservationDevicesWire } from "@/mocks/fixtures/edges";
 import {
   authMockingEnabled,
@@ -265,6 +266,11 @@ describe("graph.saveGraph", () => {
                 relatedIds: ["a", "b"],
               },
               {
+                kind: ViolationKind.DUPLICATE_GATE,
+                elementKind: ElementKind.GATE,
+                elementId: "p2",
+              },
+              {
                 kind: 99 as ViolationKind,
                 elementKind: 99 as ElementKind,
                 elementId: "",
@@ -304,6 +310,12 @@ describe("graph.saveGraph", () => {
             relatedIds: ["a", "b"],
           },
           {
+            kind: "DUPLICATE_GATE",
+            elementKind: "gate",
+            elementId: "p2",
+            relatedIds: [],
+          },
+          {
             kind: "UNSPECIFIED",
             elementKind: null,
             elementId: "",
@@ -312,6 +324,35 @@ describe("graph.saveGraph", () => {
         ],
       },
     });
+  });
+
+  it("sends the gate designations in the graph to the backend", async () => {
+    const saveGraph = vi
+      .spyOn(graphAuthoringClient, "saveGraph")
+      .mockResolvedValue({} as never);
+    const graph: GraphData = {
+      nodes: [
+        {
+          id: "p1",
+          type: "graph",
+          position: { x: 0, y: 0 },
+          data: { labels: {}, nodeType: "GOAL", gate: true },
+        },
+        {
+          id: "p2",
+          type: "graph",
+          position: { x: 0, y: 0 },
+          data: { labels: {}, nodeType: "GOAL" },
+        },
+      ],
+      edges: [],
+    };
+
+    await call(router.graph.saveGraph, { eventId, graph });
+
+    expect(
+      saveGraph.mock.calls[0][0].document?.gates?.map((g) => g.nodeId),
+    ).toEqual(["p1"]);
   });
 
   it("passes no violations when the error has no details", async () => {
