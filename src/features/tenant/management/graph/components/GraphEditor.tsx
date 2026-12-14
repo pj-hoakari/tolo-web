@@ -23,6 +23,7 @@ import { useEasyConnect } from "../hooks/useEasyConnect";
 import { useGraphEditor } from "../hooks/useGraphEditor";
 import { type GraphData, isExternalNode, isPointNode } from "../type";
 import { FIT_VIEW_OPTIONS, GraphCanvas } from "./GraphCanvas";
+import { GraphCreationGuide } from "./GraphCreationGuide";
 import { GraphEditorToolbar } from "./GraphEditorToolbar";
 import { GraphLoadState } from "./GraphLoadState";
 import { SidePanel, type SidePanelHandle } from "./sidePanel/SidePanel";
@@ -220,17 +221,28 @@ export function GraphEditor({
   ref,
 }: GraphEditorProps & { ref?: Ref<GraphEditorHandle> }) {
   const loaded = useGraph({ tenantId, eventId });
+  const [guide, setGuide] = useState<
+    | { status: "open" }
+    | { status: "skipped" }
+    | { status: "built"; graph: GraphData }
+  >({ status: "open" });
   if (loaded.status !== "ready") {
     return <GraphLoadState status={loaded.status} onRetry={loaded.refresh} />;
   }
   return (
-    <ReactFlowProvider>
+    <ReactFlowProvider key={guide.status}>
       <GraphEditorInner
         tenantId={tenantId}
         eventId={eventId}
-        initialGraph={loaded.graph}
+        initialGraph={guide.status === "built" ? guide.graph : loaded.graph}
         handleRef={ref}
       />
+      {guide.status === "open" && loaded.graph.nodes.length === 0 && (
+        <GraphCreationGuide
+          onFinish={(graph) => setGuide({ status: "built", graph })}
+          onSkip={() => setGuide({ status: "skipped" })}
+        />
+      )}
     </ReactFlowProvider>
   );
 }

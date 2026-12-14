@@ -372,6 +372,26 @@
       "loading": "グラフを読み込み中…",
       "error": "グラフの取得に失敗しました",
       "retry": "再試行"
+    },
+    "creationGuide": {
+      "title": "ルート図の作成ガイド",
+      "pointsDescription": "誘導に使うポイントを挙げてください。ルート図はここで挙げたポイントだけで作ります。",
+      "pointLabel": "ポイント {index}",
+      "removePoint": "ポイント {index} を削除",
+      "addPoint": "ポイントを追加",
+      "routesTitle": "「{label}」のつながり",
+      "routesDescription": "{current} / {total} ポイント目。各ポイントとのつながり方を選んでください。",
+      "link": {
+        "none": "つながらない",
+        "both": "両方向",
+        "outgoing": "このポイントから一方通行",
+        "incoming": "このポイントへ一方通行"
+      },
+      "skip": "ガイドを使わない",
+      "back": "戻る",
+      "next": "次へ",
+      "finishNow": "ここまでの設定で作る",
+      "finish": "ルート図を作る"
     }
   },
   "FlowState": {

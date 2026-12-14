@@ -372,6 +372,26 @@
       "loading": "그래프를 불러오는 중…",
       "error": "그래프를 불러오지 못했습니다",
       "retry": "다시 시도"
+    },
+    "creationGuide": {
+      "title": "경로도 작성 가이드",
+      "pointsDescription": "안내에 사용할 포인트를 입력하세요. 경로도는 여기에 입력한 포인트로만 만듭니다.",
+      "pointLabel": "포인트 {index}",
+      "removePoint": "포인트 {index} 삭제",
+      "addPoint": "포인트 추가",
+      "routesTitle": "「{label}」의 연결",
+      "routesDescription": "{total}개 중 {current}번째 포인트입니다. 각 포인트와의 연결 방식을 선택하세요.",
+      "link": {
+        "none": "연결 안 함",
+        "both": "양방향",
+        "outgoing": "이 포인트에서 일방통행",
+        "incoming": "이 포인트로 일방통행"
+      },
+      "skip": "가이드 사용 안 함",
+      "back": "뒤로",
+      "next": "다음",
+      "finishNow": "지금까지 설정으로 만들기",
+      "finish": "경로도 만들기"
     }
   },
   "FlowState": {
