@@ -106,8 +106,16 @@ describe("getRootDomain", () => {
     vi.stubEnv("ROOT_DOMAIN", "Runtime.Example");
     expect(getRootDomain()).toBe("runtime.example");
   });
+  test("trims whitespace around ROOT_DOMAIN", () => {
+    vi.stubEnv("ROOT_DOMAIN", " Runtime.Example ");
+    expect(getRootDomain()).toBe("runtime.example");
+  });
   test("falls back to localhost when ROOT_DOMAIN is unset", () => {
     vi.stubEnv("ROOT_DOMAIN", "");
+    expect(getRootDomain()).toBe("localhost");
+  });
+  test("falls back to localhost when ROOT_DOMAIN is only whitespace", () => {
+    vi.stubEnv("ROOT_DOMAIN", "   ");
     expect(getRootDomain()).toBe("localhost");
   });
 });

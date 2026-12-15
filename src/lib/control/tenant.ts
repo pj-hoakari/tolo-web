@@ -3,7 +3,8 @@ export const TENANT_CONTEXT_TENANT = "tenant";
 export const TENANT_CONTEXT_ROOT = "root";
 
 export function getRootDomain(): string {
-  return (process.env.ROOT_DOMAIN || "localhost").toLowerCase();
+  const rootDomain = process.env.ROOT_DOMAIN?.trim().toLowerCase();
+  return rootDomain || "localhost";
 }
 
 export function getSingleOriginTenantSubdomain(): string | undefined {
