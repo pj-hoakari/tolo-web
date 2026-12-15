@@ -161,6 +161,10 @@ export OBSERVATION_ACCESS_TOKEN=$(curl -sf http://localhost:8082/token \
 docker compose up -d --build
 ```
 
+ソースを編集しながら開発するときは `docker compose watch` を使います。変更したファイルは `web` のコンテナへ同期され、`package.json` や `pnpm-lock.yaml` を変更したときはイメージを再ビルドして依存関係を更新します。
+
+`web` の依存関係（`node_modules`）と pnpm のキャッシュ、Next.js のビルドキャッシュは、名前付きボリューム（`web-node-modules`、`web-pnpm-store`、`web-pnpm-cache`、`web-next`）に保存します。コンテナやイメージを作り直しても再利用されるので、初回起動のあとは依存関係のインストールとビルドをやり直しません。ボリュームを消して初期状態から作り直すときは `docker compose down -v` を実行します。
+
 トークンを発行し直したときは、`docker compose up -d web` で `web` を作り直します。
 
 ### 開く URL

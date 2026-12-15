@@ -8,15 +8,16 @@ WORKDIR /app
 FROM base AS deps
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 RUN --mount=type=secret,id=npm_token \
+    --mount=type=cache,id=pnpm-store,target=/pnpm/store \
     printf '//npm.pkg.github.com/:_authToken=%s\n' "$(cat /run/secrets/npm_token)" > /tmp/npmrc && \
     NPM_CONFIG_USERCONFIG=/tmp/npmrc pnpm install --frozen-lockfile && \
     rm /tmp/npmrc
 
 FROM base AS dev
 ENV NODE_ENV=development
-COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 EXPOSE 3000
+ENTRYPOINT ["/app/scripts/docker-dev-entrypoint.sh"]
 CMD ["pnpm", "exec", "next", "dev", "-H", "0.0.0.0", "-p", "3000"]
 
 FROM mcr.microsoft.com/playwright:v1.65.2-noble@sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5 AS e2e
@@ -29,11 +30,10 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 CMD ["pnpm", "test:e2e"]
 
-FROM base AS build
+FROM deps AS build
 ENV NODE_ENV=production
-COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-RUN pnpm build
+RUN --mount=type=cache,id=next-build-cache,target=/app/.next/cache pnpm build
 
 FROM node:26-slim@sha256:e6bedef217677b276c591795e169840edd9096dbf13f29df8ef8d1856b8820bc AS runner
 ENV NODE_ENV=production
