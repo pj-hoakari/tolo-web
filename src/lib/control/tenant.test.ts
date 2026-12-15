@@ -183,6 +183,16 @@ describe("single-origin tenant mode", () => {
     expect(tenantOrigin("test.example.com")).toBe("https://example.com");
   });
 
+  test("preserves the port of the public host", () => {
+    vi.stubEnv("ROOT_DOMAIN", "localhost");
+    vi.stubEnv("SINGLE_ORIGIN_TENANT_SUBDOMAIN", "test");
+    expect(tenantOrigin("localhost:3000")).toBe("http://localhost:3000");
+    expect(tenantOrigin("test.localhost:3000")).toBe("http://localhost:3000");
+
+    vi.stubEnv("ROOT_DOMAIN", "example.com");
+    expect(tenantOrigin("example.com:8443")).toBe("https://example.com:8443");
+  });
+
   test("rejects hosts outside the root domain and nested subdomains", () => {
     stubSingleOrigin();
     expect(tenantOrigin("evil.test")).toBeUndefined();
@@ -207,6 +217,15 @@ describe("single-origin tenant mode", () => {
       headers: { host: "test.example.com" },
     });
     expect(requestOrigin(request)).toBe("https://example.com");
+  });
+
+  test("keeps the public host port in generated origins", () => {
+    vi.stubEnv("ROOT_DOMAIN", "localhost");
+    vi.stubEnv("SINGLE_ORIGIN_TENANT_SUBDOMAIN", "test");
+    const request = new Request("http://0.0.0.0:3000/api/auth/machine/start", {
+      headers: { host: "localhost:3000" },
+    });
+    expect(requestOrigin(request)).toBe("http://localhost:3000");
   });
 
   test("classifies root-only paths", () => {

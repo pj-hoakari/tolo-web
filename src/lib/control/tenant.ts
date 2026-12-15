@@ -38,7 +38,8 @@ export function tenantOrigin(host: string): string | undefined {
     if (hostname !== getRootDomain() && resolveTenant(host).type !== "tenant") {
       return undefined;
     }
-    return rootOrigin();
+    const port = host.match(/:(\d+)$/)?.[0] ?? "";
+    return `${rootOrigin()}${port}`;
   }
   if (resolveTenant(host).type !== "tenant") {
     return undefined;
