@@ -34,6 +34,21 @@ describe("proxy matcher", () => {
     expect(matcher.test("/mockServiceWorker.js")).toBe(false);
     expect(matcher.test("/event/test/observation")).toBe(true);
   });
+
+  test("internal tenant paths with asset extensions still go through the proxy", () => {
+    const matcher = new RegExp(`^${config.matcher[0]}$`);
+
+    expect(
+      matcher.test(
+        "/tenant/0123456789abcdef/event/test/observation/device.png",
+      ),
+    ).toBe(true);
+    expect(
+      matcher.test(
+        "/tenant/0123456789abcdef/event/test/observation/device.onnx",
+      ),
+    ).toBe(true);
+  });
 });
 
 describe("internal tenant path routing detection", () => {
@@ -194,6 +209,34 @@ describe("tenant routing proxy", () => {
     const response = await tenantProxy(request);
     expect(response.headers.get("x-middleware-rewrite")).toBeNull();
   });
+
+  test("strips a client-supplied tenant context header on root requests", async () => {
+    const request = new NextRequest("http://localhost/", {
+      headers: { host: "localhost", "tolo-tenant-context": "tenant" },
+    });
+    const response = await tenantProxy(request);
+    expect(response.headers.get("x-middleware-rewrite")).toBeNull();
+    expect(
+      response.headers.get("x-middleware-request-tolo-tenant-context"),
+    ).toBeNull();
+    expect(response.headers.get("x-middleware-override-headers")).not.toContain(
+      "tolo-tenant-context",
+    );
+  });
+
+  test("strips a client-supplied tenant context header when rewriting a tenant host", async () => {
+    const host = "tenant1.localhost";
+    const request = new NextRequest(`http://${host}/management`, {
+      headers: { host, "tolo-tenant-context": "root" },
+    });
+    const response = await tenantProxy(request);
+    expect(response.headers.get("x-middleware-rewrite")).toBe(
+      `http://${host}/tenant/0123456789abcdef/management`,
+    );
+    expect(
+      response.headers.get("x-middleware-request-tolo-tenant-context"),
+    ).toBeNull();
+  });
 });
 
 describe("single-origin tenant routing", () => {
@@ -225,6 +268,16 @@ describe("single-origin tenant routing", () => {
     expect(response.headers.get("x-middleware-rewrite")).toBe(
       "https://example.com/tenant/0123456789abcdef/management",
     );
+    expect(
+      response.headers.get("x-middleware-request-tolo-tenant-context"),
+    ).toBe("tenant");
+  });
+
+  test("overwrites a client-supplied root context when rewriting a tenant page", async () => {
+    const request = new NextRequest("https://example.com/management", {
+      headers: { host: "example.com", "tolo-tenant-context": "root" },
+    });
+    const response = await tenantProxy(request);
     expect(
       response.headers.get("x-middleware-request-tolo-tenant-context"),
     ).toBe("tenant");

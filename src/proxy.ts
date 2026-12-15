@@ -99,8 +99,16 @@ export async function tenantProxy(
     return singleOriginProxy(request, pathname, rewriteToken);
   }
 
+  const hasClientTenantContext = request.headers.has(TENANT_CONTEXT_HEADER);
+  const headersWithoutTenantContext = new Headers(request.headers);
+  headersWithoutTenantContext.delete(TENANT_CONTEXT_HEADER);
+  const proceed = () =>
+    hasClientTenantContext
+      ? NextResponse.next({ request: { headers: headersWithoutTenantContext } })
+      : NextResponse.next();
+
   if (isApiPath(pathname)) {
-    return NextResponse.next();
+    return proceed();
   }
 
   const resolution = resolveTenant(request.headers.get("host") ?? "");
@@ -109,7 +117,7 @@ export async function tenantProxy(
     case "invalid":
       return NextResponse.rewrite(new URL("/not-found", request.url));
     case "root":
-      return NextResponse.next();
+      return proceed();
     case "tenant": {
       let tenantId: string | undefined;
       try {
@@ -123,7 +131,7 @@ export async function tenantProxy(
       }
       const url = request.nextUrl.clone();
       url.pathname = `${TENANT_PATH_BASE}/${tenantId}${pathname === "/" ? "" : pathname}`;
-      const headers = new Headers(request.headers);
+      const headers = headersWithoutTenantContext;
       headers.set(REWRITE_MARKER_HEADER, rewriteToken);
       return NextResponse.rewrite(url, { request: { headers } });
     }
@@ -140,7 +148,7 @@ export const proxy: NextProxy = createTenantProxy();
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|manifest\\.webmanifest$|mockServiceWorker.js|api(?:/|$)|rpc(?:/|$)|.*\\.(?:svg|png|ico|onnx|wasm|mjs)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|manifest\\.webmanifest$|mockServiceWorker.js|api(?:/|$)|rpc(?:/|$)|(?!tenant(?:/|$)).*\\.(?:svg|png|ico|onnx|wasm|mjs)$).*)",
   ],
 };
 
