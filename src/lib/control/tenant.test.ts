@@ -1,6 +1,11 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import {
   getRootDomain,
+  getSingleOriginTenantSubdomain,
+  isApiPath,
+  isRootOnlyPath,
+  isSingleOriginRootHost,
+  isTenantApiPath,
   requestOrigin,
   resolveTenant,
   tenantOrigin,
@@ -101,8 +106,16 @@ describe("getRootDomain", () => {
     vi.stubEnv("ROOT_DOMAIN", "Runtime.Example");
     expect(getRootDomain()).toBe("runtime.example");
   });
+  test("trims whitespace around ROOT_DOMAIN", () => {
+    vi.stubEnv("ROOT_DOMAIN", " Runtime.Example ");
+    expect(getRootDomain()).toBe("runtime.example");
+  });
   test("falls back to localhost when ROOT_DOMAIN is unset", () => {
     vi.stubEnv("ROOT_DOMAIN", "");
+    expect(getRootDomain()).toBe("localhost");
+  });
+  test("falls back to localhost when ROOT_DOMAIN is only whitespace", () => {
+    vi.stubEnv("ROOT_DOMAIN", "   ");
     expect(getRootDomain()).toBe("localhost");
   });
 });
@@ -152,5 +165,107 @@ describe("requestOrigin", () => {
       headers: { host: "evil.test" },
     });
     expect(requestOrigin(request)).toBe("https://example.com");
+  });
+});
+
+describe("single-origin tenant mode", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  function stubSingleOrigin() {
+    vi.stubEnv("ROOT_DOMAIN", "example.com");
+    vi.stubEnv("SINGLE_ORIGIN_TENANT_SUBDOMAIN", "test");
+  }
+
+  test("reads the fixed tenant subdomain from the environment", () => {
+    vi.stubEnv("SINGLE_ORIGIN_TENANT_SUBDOMAIN", " Test ");
+    expect(getSingleOriginTenantSubdomain()).toBe("test");
+    vi.stubEnv("SINGLE_ORIGIN_TENANT_SUBDOMAIN", "");
+    expect(getSingleOriginTenantSubdomain()).toBeUndefined();
+  });
+
+  test("uses the root origin for the root host and tenant hosts", () => {
+    stubSingleOrigin();
+    expect(tenantOrigin("example.com")).toBe("https://example.com");
+    expect(tenantOrigin("test.example.com")).toBe("https://example.com");
+  });
+
+  test("preserves the port of the public host", () => {
+    vi.stubEnv("ROOT_DOMAIN", "localhost");
+    vi.stubEnv("SINGLE_ORIGIN_TENANT_SUBDOMAIN", "test");
+    expect(tenantOrigin("localhost:3000")).toBe("http://localhost:3000");
+    expect(tenantOrigin("test.localhost:3000")).toBe("http://localhost:3000");
+
+    vi.stubEnv("ROOT_DOMAIN", "example.com");
+    expect(tenantOrigin("example.com:8443")).toBe("https://example.com:8443");
+  });
+
+  test("rejects hosts outside the root domain and nested subdomains", () => {
+    stubSingleOrigin();
+    expect(tenantOrigin("evil.test")).toBeUndefined();
+    expect(tenantOrigin("a.test.example.com")).toBeUndefined();
+    expect(tenantOrigin("www.example.com")).toBeUndefined();
+    expect(tenantOrigin("example.com:@evil.test")).toBeUndefined();
+  });
+
+  test("accepts only the public root host as the single-origin root host", () => {
+    stubSingleOrigin();
+    expect(isSingleOriginRootHost("example.com")).toBe(true);
+    expect(isSingleOriginRootHost("EXAMPLE.COM:8443")).toBe(true);
+    expect(isSingleOriginRootHost("test.example.com")).toBe(false);
+    expect(isSingleOriginRootHost("evil.test")).toBe(false);
+    expect(isSingleOriginRootHost("example.com:@evil.test")).toBe(false);
+    expect(isSingleOriginRootHost("")).toBe(false);
+  });
+
+  test("keeps all generated origins on the public root host", () => {
+    stubSingleOrigin();
+    const request = new Request("http://0.0.0.0:3000/api/auth/machine/start", {
+      headers: { host: "test.example.com" },
+    });
+    expect(requestOrigin(request)).toBe("https://example.com");
+  });
+
+  test("keeps the public host port in generated origins", () => {
+    vi.stubEnv("ROOT_DOMAIN", "localhost");
+    vi.stubEnv("SINGLE_ORIGIN_TENANT_SUBDOMAIN", "test");
+    const request = new Request("http://0.0.0.0:3000/api/auth/machine/start", {
+      headers: { host: "localhost:3000" },
+    });
+    expect(requestOrigin(request)).toBe("http://localhost:3000");
+  });
+
+  test("classifies root-only paths", () => {
+    for (const path of [
+      "/login",
+      "/auth/begin",
+      "/auth/error",
+      "/auth/logged-out",
+      "/onboarding",
+      "/onboarding/start",
+    ]) {
+      expect(isRootOnlyPath(path)).toBe(true);
+    }
+    for (const path of [
+      "/",
+      "/management",
+      "/event/e1/management",
+      "/auth/login",
+      "/auth/handoff",
+      "/invitation/accept",
+    ]) {
+      expect(isRootOnlyPath(path)).toBe(false);
+    }
+  });
+
+  test("classifies API and tenant API paths", () => {
+    expect(isApiPath("/api/auth/connection/start")).toBe(true);
+    expect(isApiPath("/rpc/observation.listEdgeDevices")).toBe(true);
+    expect(isApiPath("/management")).toBe(false);
+    expect(isTenantApiPath("/rpc/observation.listEdgeDevices")).toBe(true);
+    expect(isTenantApiPath("/api/auth/connection/start")).toBe(true);
+    expect(isTenantApiPath("/api/auth/machine/handoff")).toBe(true);
+    expect(isTenantApiPath("/api/auth/callback/tolo-idp")).toBe(false);
   });
 });

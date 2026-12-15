@@ -1418,6 +1418,28 @@ describe("logout", () => {
     );
   });
 
+  it("accepts a logout from the single-origin public host and preserves its port", async () => {
+    vi.stubEnv("SINGLE_ORIGIN_TENANT_SUBDOMAIN", "acme");
+    const provider = idp();
+    const testAuth = await createTestAuth();
+    const jar = await logInOn(testAuth, provider);
+
+    const loggedOut = await logOut(testAuth, jar, {
+      host: "tolo.test:3000",
+      origin: "https://tolo.test:3000",
+    });
+
+    expect(loggedOut.status).toBe(303);
+    const location = new URL(loggedOut.headers.get("location") ?? "");
+    expect(`${location.origin}${location.pathname}`).toBe(
+      "https://idp.test/connect/logout",
+    );
+    expect(location.searchParams.get("post_logout_redirect_uri")).toBe(
+      "https://tolo.test:3000/auth/logged-out",
+    );
+    expect(location.searchParams.get("state")).toBe("tolo.test:3000");
+  });
+
   it.each([
     ["no origin", null],
     ["another site", "https://evil.example"],

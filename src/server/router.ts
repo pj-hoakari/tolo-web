@@ -92,6 +92,7 @@ import {
   type EventType,
   type ObservationSettings,
 } from "@/features/tenant/management/settings/type";
+import { isSingleOrigin } from "@/lib/control/tenant";
 import {
   mockObservationPoint,
   registeredEdgeDeviceWire,
@@ -1154,6 +1155,9 @@ export const router = {
         }),
       )
       .handler(async ({ input }): Promise<RegisterTenantResult> => {
+        if (isSingleOrigin()) {
+          throw new ORPCError("NOT_FOUND");
+        }
         const start = async () => {
           const started =
             await tenantRegistrationClient.startTenantRegistration({

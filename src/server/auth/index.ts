@@ -2,8 +2,17 @@ import "server-only";
 
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { resolveTenant, rootOrigin } from "@/lib/control/tenant";
+import {
+  getSingleOriginTenantSubdomain,
+  isSingleOrigin,
+  isSingleOriginRootHost,
+  resolveTenant,
+  rootOrigin,
+  TENANT_CONTEXT_HEADER,
+  TENANT_CONTEXT_TENANT,
+} from "@/lib/control/tenant";
 import { issueEdgeAccessToken, issueRegistrationToken } from "../idp";
+import { currentTenantContext } from "../tenantContext";
 import { resolveTenantSubdomain } from "../tenantSubdomain";
 import { getRealAuth } from "./betterAuth";
 import { createLoginFlow } from "./login";
@@ -87,9 +96,25 @@ export async function prepareOnboarding(
 }
 
 export async function requestTenantId(): Promise<string | undefined> {
-  const resolution = resolveTenant((await headers()).get("host") ?? "");
-  if (resolution.type !== "tenant") return undefined;
-  return resolveTenantSubdomain(resolution.subdomain);
+  const headerList = await headers();
+  const host = headerList.get("host") ?? "";
+  if (isSingleOrigin()) {
+    if (!isSingleOriginRootHost(host)) {
+      return undefined;
+    }
+    const singleOriginTenant = getSingleOriginTenantSubdomain();
+    const tenantContext =
+      currentTenantContext() ?? headerList.get(TENANT_CONTEXT_HEADER);
+    if (singleOriginTenant && tenantContext === TENANT_CONTEXT_TENANT) {
+      return resolveTenantSubdomain(singleOriginTenant);
+    }
+    return undefined;
+  }
+  const resolution = resolveTenant(host);
+  if (resolution.type === "tenant") {
+    return resolveTenantSubdomain(resolution.subdomain);
+  }
+  return undefined;
 }
 
 export async function getViewer(): Promise<Viewer> {

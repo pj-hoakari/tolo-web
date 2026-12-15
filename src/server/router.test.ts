@@ -564,6 +564,26 @@ describe("tenant.register", () => {
     });
   });
 
+  it("refuses onboarding in single-origin mode before starting a registration", async () => {
+    vi.stubEnv("ROOT_DOMAIN", "example.com");
+    vi.stubEnv("SINGLE_ORIGIN_TENANT_SUBDOMAIN", "test");
+    vi.mocked(tenantRegistrationClient.startTenantRegistration).mockReset();
+    vi.mocked(tenantRegistrationClient.claimTenantOwnership).mockReset();
+    vi.mocked(prepareOnboarding).mockReset();
+
+    const error = await register().catch((e: unknown) => e);
+
+    expect(error).toBeInstanceOf(ORPCError);
+    expect(error).toMatchObject({ code: "NOT_FOUND" });
+    expect(
+      tenantRegistrationClient.startTenantRegistration,
+    ).not.toHaveBeenCalled();
+    expect(
+      tenantRegistrationClient.claimTenantOwnership,
+    ).not.toHaveBeenCalled();
+    expect(prepareOnboarding).not.toHaveBeenCalled();
+  });
+
   describe("with AUTH_MOCKING", () => {
     it("starts a registration with the standard plan, then claims it at once with the mock user's registration token and the owner's trimmed display name", async () => {
       vi.mocked(authMockingEnabled).mockReturnValue(true);
