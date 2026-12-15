@@ -10,6 +10,7 @@ import { sameHostPath } from "@/server/auth/login";
 import { authMockingEnabled } from "@/server/auth/mocking";
 import { delegatedPageCameras } from "@/server/cameraDelegation";
 import { requireApprovableEvent } from "@/server/eventStatus";
+import { runWithTenantContext } from "@/server/tenantContext";
 
 export const dynamic = "force-dynamic";
 
@@ -19,7 +20,7 @@ function backTo(request: Request, path: string): NextResponse {
   return NextResponse.redirect(new URL(path, requestOrigin(request)), 302);
 }
 
-export async function GET(request: Request) {
+async function handleRequest(request: Request) {
   if (authMockingEnabled()) return new Response(null, { status: 404 });
   const url = new URL(request.url);
   const eventId = url.searchParams.get("eventId") ?? "";
@@ -66,4 +67,8 @@ export async function GET(request: Request) {
     console.error("failed to start the camera connection authorization", error);
     return backTo(request, connectionResultPath(returnPath, "failed"));
   }
+}
+
+export function GET(request: Request) {
+  return runWithTenantContext("tenant", () => handleRequest(request));
 }

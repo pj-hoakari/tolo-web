@@ -210,11 +210,11 @@ describe("single-origin tenant routing", () => {
     vi.unstubAllEnvs();
   });
 
-  test("the matcher now includes API and RPC paths", () => {
+  test("the matcher excludes API and RPC paths so the proxy does not buffer request bodies", () => {
     const matcher = new RegExp(`^${config.matcher[0]}$`);
-    expect(matcher.test("/rpc/tenant.listEvents")).toBe(true);
-    expect(matcher.test("/api/auth/connection/start")).toBe(true);
-    expect(matcher.test("/api/auth/callback/tolo-idp")).toBe(true);
+    expect(matcher.test("/rpc/tenant.listEvents")).toBe(false);
+    expect(matcher.test("/api/auth/connection/start")).toBe(false);
+    expect(matcher.test("/api/auth/callback/tolo-idp")).toBe(false);
   });
 
   test("rewrites tenant pages to the internal path of the fixed tenant on the public host", async () => {

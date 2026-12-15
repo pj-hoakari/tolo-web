@@ -4,10 +4,11 @@ import { withEventLifecycle } from "@/server/auth/eventLifecycle";
 import { pendingMachineHandoffEvent } from "@/server/auth/machineHandoffLookup";
 import { authMockingEnabled } from "@/server/auth/mocking";
 import { requireApprovableEvent } from "@/server/eventStatus";
+import { runWithTenantContext } from "@/server/tenantContext";
 
 export const dynamic = "force-dynamic";
 
-export async function GET(request: Request) {
+async function handleRequest(request: Request) {
   if (authMockingEnabled()) return new Response(null, { status: 404 });
   const url = new URL(request.url);
   const code = url.searchParams.get("code") ?? "";
@@ -40,4 +41,8 @@ export async function GET(request: Request) {
       302,
     );
   }
+}
+
+export function GET(request: Request) {
+  return runWithTenantContext("tenant", () => handleRequest(request));
 }

@@ -1,6 +1,7 @@
 import { headers } from "next/headers";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { issueEdgeAccessToken, issueRegistrationToken } from "../idp";
+import { runWithTenantContext } from "../tenantContext";
 import {
   getAccessToken,
   getRegistrationToken,
@@ -174,6 +175,32 @@ describe("requestTenantId in single-origin mode", () => {
       }),
     );
     await expect(requestTenantId()).resolves.toBe("0123456789abcdef");
+  });
+
+  it("trusts a route-handler tenant context over a spoofed root header", async () => {
+    vi.mocked(headers).mockResolvedValue(
+      new Headers({
+        host: "example.com",
+        "tolo-tenant-context": "root",
+      }),
+    );
+    const tenantId = await runWithTenantContext("tenant", async () => {
+      await Promise.resolve();
+      return requestTenantId();
+    });
+    expect(tenantId).toBe("0123456789abcdef");
+  });
+
+  it("rejects the tenant context for a non-root host", async () => {
+    vi.mocked(headers).mockResolvedValue(
+      new Headers({
+        host: "other.example.com",
+        "tolo-tenant-context": "tenant",
+      }),
+    );
+    await expect(
+      runWithTenantContext("tenant", () => requestTenantId()),
+    ).resolves.toBeUndefined();
   });
 });
 

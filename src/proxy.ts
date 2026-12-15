@@ -135,7 +135,7 @@ export const proxy: NextProxy = createTenantProxy();
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|manifest\\.webmanifest$|mockServiceWorker.js|.*\\.(?:svg|png|ico|onnx|wasm|mjs)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|manifest\\.webmanifest$|mockServiceWorker.js|api(?:/|$)|rpc(?:/|$)|.*\\.(?:svg|png|ico|onnx|wasm|mjs)$).*)",
   ],
 };
 

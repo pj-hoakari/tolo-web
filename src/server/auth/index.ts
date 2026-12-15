@@ -12,6 +12,7 @@ import {
   TENANT_CONTEXT_TENANT,
 } from "@/lib/control/tenant";
 import { issueEdgeAccessToken, issueRegistrationToken } from "../idp";
+import { currentTenantContext } from "../tenantContext";
 import { resolveTenantSubdomain } from "../tenantSubdomain";
 import { getRealAuth } from "./betterAuth";
 import { createLoginFlow } from "./login";
@@ -102,10 +103,9 @@ export async function requestTenantId(): Promise<string | undefined> {
       return undefined;
     }
     const singleOriginTenant = getSingleOriginTenantSubdomain();
-    if (
-      singleOriginTenant &&
-      headerList.get(TENANT_CONTEXT_HEADER) === TENANT_CONTEXT_TENANT
-    ) {
+    const tenantContext =
+      currentTenantContext() ?? headerList.get(TENANT_CONTEXT_HEADER);
+    if (singleOriginTenant && tenantContext === TENANT_CONTEXT_TENANT) {
       return resolveTenantSubdomain(singleOriginTenant);
     }
     return undefined;
