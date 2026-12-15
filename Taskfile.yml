@@ -51,10 +51,18 @@ tasks:
         gh release create "$TAG" "${ARGS[@]}"
 
   tunnel:
-    desc: Quick Tunnel で開発環境を公開し、URL を表示する
+    desc: Quick Tunnel で単一オリジンの開発環境を公開し、URL を表示する
+    silent: true
     cmds:
-      - "{{.TUNNEL_COMPOSE}} up -d --build"
-      - task: tunnel:url
+      - |
+        set -euo pipefail
+        {{.TUNNEL_COMPOSE}} up -d --build web tunnel-proxy tunnel
+        url=$(task tunnel:url)
+        host="${url#https://}"
+        # The Quick Tunnel host is only known after cloudflared connects, so
+        # restart web with the public host as the single-origin root.
+        ROOT_DOMAIN="$host" {{.TUNNEL_COMPOSE}} up -d web
+        echo "$url"
 
   tunnel:stop:
     desc: Quick Tunnel を止めて公開を終える
