@@ -237,6 +237,21 @@ describe("tenant routing proxy", () => {
       response.headers.get("x-middleware-request-tolo-tenant-context"),
     ).toBeNull();
   });
+
+  test("strips a client-supplied tenant context header on API paths", async () => {
+    const host = "tenant1.localhost";
+    const request = new NextRequest(`http://${host}/rpc/tenant.listEvents`, {
+      headers: { host, "tolo-tenant-context": "root" },
+    });
+    const response = await tenantProxy(request);
+    expect(response.headers.get("x-middleware-rewrite")).toBeNull();
+    expect(
+      response.headers.get("x-middleware-request-tolo-tenant-context"),
+    ).toBeNull();
+    expect(response.headers.get("x-middleware-override-headers")).not.toContain(
+      "tolo-tenant-context",
+    );
+  });
 });
 
 describe("single-origin tenant routing", () => {
@@ -334,6 +349,17 @@ describe("single-origin tenant routing", () => {
     expect(response.headers.get("x-middleware-rewrite")).toBe(
       "https://example.com/not-found",
     );
+  });
+
+  test("answers 503 when the fixed tenant lookup fails", async () => {
+    vi.mocked(resolveTenantSubdomain).mockRejectedValue(new Error("down"));
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const request = new NextRequest("https://example.com/management", {
+      headers: { host: "example.com" },
+    });
+    const response = await tenantProxy(request);
+    expect(response.status).toBe(503);
+    expect(response.headers.get("x-middleware-rewrite")).toBeNull();
   });
 
   test.each(["test.example.com", "evil.test"])(

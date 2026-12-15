@@ -177,6 +177,27 @@ describe("requestTenantId in single-origin mode", () => {
     await expect(requestTenantId()).resolves.toBe("0123456789abcdef");
   });
 
+  it("resolves tenants from the host header without a context header when single-origin mode is off", async () => {
+    vi.stubEnv("SINGLE_ORIGIN_TENANT_SUBDOMAIN", "");
+    vi.mocked(headers).mockResolvedValue(
+      new Headers({
+        host: "test.example.com",
+      }),
+    );
+    await expect(requestTenantId()).resolves.toBe("0123456789abcdef");
+  });
+
+  it("does not trust a tenant context header on the root host when single-origin mode is off", async () => {
+    vi.stubEnv("SINGLE_ORIGIN_TENANT_SUBDOMAIN", "");
+    vi.mocked(headers).mockResolvedValue(
+      new Headers({
+        host: "example.com",
+        "tolo-tenant-context": "tenant",
+      }),
+    );
+    await expect(requestTenantId()).resolves.toBeUndefined();
+  });
+
   it("trusts a route-handler tenant context over a spoofed root header", async () => {
     vi.mocked(headers).mockResolvedValue(
       new Headers({
