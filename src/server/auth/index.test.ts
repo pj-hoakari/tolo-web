@@ -1,7 +1,13 @@
 import { headers } from "next/headers";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { issueEdgeAccessToken, issueRegistrationToken } from "../idp";
-import { getAccessToken, getRegistrationToken, requireStaff } from ".";
+import { runWithTenantContext } from "../tenantContext";
+import {
+  getAccessToken,
+  getRegistrationToken,
+  requestTenantId,
+  requireStaff,
+} from ".";
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/headers", () => ({ headers: vi.fn() }));
@@ -100,6 +106,122 @@ describe("requireStaff with AUTH_MOCKING", () => {
     );
 
     await expect(requireStaff("/management")).resolves.toBeUndefined();
+  });
+});
+
+describe("requestTenantId in single-origin mode", () => {
+  beforeEach(() => {
+    vi.stubEnv("ROOT_DOMAIN", "example.com");
+    vi.stubEnv("SINGLE_ORIGIN_TENANT_SUBDOMAIN", "test");
+    vi.stubEnv("TENANT_SUBDOMAIN_MOCKING", "enabled");
+  });
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("resolves the fixed tenant from the proxy context header on the public host", async () => {
+    vi.mocked(headers).mockResolvedValue(
+      new Headers({
+        host: "example.com",
+        "tolo-tenant-context": "tenant",
+      }),
+    );
+    await expect(requestTenantId()).resolves.toBe("0123456789abcdef");
+  });
+
+  it("returns undefined for a root context on the public host", async () => {
+    vi.mocked(headers).mockResolvedValue(
+      new Headers({
+        host: "example.com",
+        "tolo-tenant-context": "root",
+      }),
+    );
+    await expect(requestTenantId()).resolves.toBeUndefined();
+  });
+
+  it("returns undefined for a tenant subdomain host even with a tenant context header", async () => {
+    vi.mocked(headers).mockResolvedValue(
+      new Headers({
+        host: "other.example.com",
+        "tolo-tenant-context": "tenant",
+      }),
+    );
+    await expect(requestTenantId()).resolves.toBeUndefined();
+  });
+
+  it("returns undefined for a foreign host even with a tenant context header", async () => {
+    vi.mocked(headers).mockResolvedValue(
+      new Headers({
+        host: "evil.test",
+        "tolo-tenant-context": "tenant",
+      }),
+    );
+    await expect(requestTenantId()).resolves.toBeUndefined();
+  });
+
+  it("returns undefined on the public host without a tenant context header", async () => {
+    vi.mocked(headers).mockResolvedValue(
+      new Headers({
+        host: "example.com",
+      }),
+    );
+    await expect(requestTenantId()).resolves.toBeUndefined();
+  });
+
+  it("keeps resolving tenants from the host header when single-origin mode is off", async () => {
+    vi.stubEnv("SINGLE_ORIGIN_TENANT_SUBDOMAIN", "");
+    vi.mocked(headers).mockResolvedValue(
+      new Headers({
+        host: "test.example.com",
+        "tolo-tenant-context": "tenant",
+      }),
+    );
+    await expect(requestTenantId()).resolves.toBe("0123456789abcdef");
+  });
+
+  it("resolves tenants from the host header without a context header when single-origin mode is off", async () => {
+    vi.stubEnv("SINGLE_ORIGIN_TENANT_SUBDOMAIN", "");
+    vi.mocked(headers).mockResolvedValue(
+      new Headers({
+        host: "test.example.com",
+      }),
+    );
+    await expect(requestTenantId()).resolves.toBe("0123456789abcdef");
+  });
+
+  it("does not trust a tenant context header on the root host when single-origin mode is off", async () => {
+    vi.stubEnv("SINGLE_ORIGIN_TENANT_SUBDOMAIN", "");
+    vi.mocked(headers).mockResolvedValue(
+      new Headers({
+        host: "example.com",
+        "tolo-tenant-context": "tenant",
+      }),
+    );
+    await expect(requestTenantId()).resolves.toBeUndefined();
+  });
+
+  it("trusts a route-handler tenant context over a spoofed root header", async () => {
+    vi.mocked(headers).mockResolvedValue(
+      new Headers({
+        host: "example.com",
+        "tolo-tenant-context": "root",
+      }),
+    );
+    const tenantId = await runWithTenantContext("tenant", async () => {
+      await Promise.resolve();
+      return requestTenantId();
+    });
+    expect(tenantId).toBe("0123456789abcdef");
+  });
+
+  it("rejects the tenant context for a non-root host", async () => {
+    vi.mocked(headers).mockResolvedValue(
+      new Headers({
+        host: "other.example.com",
+        "tolo-tenant-context": "tenant",
+      }),
+    );
+    await expect(
+      runWithTenantContext("tenant", () => requestTenantId()),
+    ).resolves.toBeUndefined();
   });
 });
 

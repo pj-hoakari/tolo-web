@@ -14,8 +14,6 @@
 	}
 
 	handle {
-		reverse_proxy web:3000 {
-			header_up Host {$TUNNEL_SUBDOMAIN}.localhost:3000
-		}
+		reverse_proxy web:3000
 	}
 }

@@ -228,13 +228,15 @@ Quick Tunnel はローカルの環境をインターネットに公開します�
 TUNNEL_ALLOWED_MAIL=alice@example.com,bob@example.com
 ```
 
-トンネルの URL にはテナントのサブドメイン名を付けられないので、トンネルで開くテナントを 1 つに固定します。そのテナントのサブドメイン名を `TUNNEL_SUBDOMAIN` に指定します。既定は `test` で、上のトークンのテナントに対応します。`TUNNEL_ALLOWED_MAIL` には、許可するアドレスをカンマで区切って並べます。`*@example.com` と書くと、そのドメインのアドレスをすべて許可します。
+トンネルの URL にはテナントのサブドメイン名を付けられないので、単一オリジン・固定テナントモードで動かします。トンネルで開くテナントのサブドメイン名を `SINGLE_ORIGIN_TENANT_SUBDOMAIN` に指定します。既定は `test` です。`ROOT_DOMAIN` は公開ホストですが、Quick Tunnel のホストは起動するまで分からないため、`task tunnel` が接続後に自動で設定し直します。`TUNNEL_ALLOWED_MAIL` には、許可するアドレスをカンマで区切って並べます。`*@example.com` と書くと、そのドメインのアドレスをすべて許可します。
 
-`task tunnel` で、`compose.tunnel.yaml` を重ねて起動します。トンネルがつながると、URL を表示します。起動したあとで URL を確かめるときは、`task tunnel:url` を実行します。`task` は mise で入ります。
+`task tunnel` で、`compose.tunnel.yaml` を重ねて起動します。トンネルがつながると、公開 URL を表示します。起動したあとで URL を確かめるときは、`task tunnel:url` を実行します。`task` は mise で入ります。
 
 ```bash
 task tunnel
 ```
+
+`ROOT_DOMAIN` を自分で指定して Next.js を起動する場合（`task tunnel` を使わない場合）は、公開 URL のホスト名を `ROOT_DOMAIN` に、固定テナントを `SINGLE_ORIGIN_TENANT_SUBDOMAIN` に設定してください。`task tunnel` は 1 ホストの下でパスだけを使って `web` と Firebase エミュレータを振り分けます。
 
 観測ページは `https://{発行された URL}/event/fedcba9876543210/observation/{edgeDeviceId}` で開きます。URL は起動のたびに変わります。トンネルを止めると、全員がアクセスできなくなります。
 

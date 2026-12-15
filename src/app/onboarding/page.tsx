@@ -1,8 +1,10 @@
+import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { LocaleSelect } from "@/components/locale-select";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { CreateTenantForm } from "@/features/onboarding/CreateTenantForm";
 import { ONBOARDING_ERRORS } from "@/features/onboarding/errorMessages";
+import { isSingleOrigin } from "@/lib/control/tenant";
 import { boundOnboarding } from "@/server/auth";
 import { authMockingEnabled } from "@/server/auth/mocking";
 
@@ -11,6 +13,7 @@ export default async function Onboarding({
 }: {
   searchParams: Promise<{ error?: string | string[] }>;
 }) {
+  if (isSingleOrigin()) notFound();
   const t = await getTranslations("Onboarding");
   const { error } = await searchParams;
   const pending = authMockingEnabled() ? undefined : await boundOnboarding();

@@ -14,7 +14,7 @@ import {
 import { encodeBasicCredentials } from "better-auth/oauth2";
 import { z } from "zod";
 import { challengeLogin } from "@/features/auth/idpLogin";
-import { rootOrigin, tenantOrigin } from "@/lib/control/tenant";
+import { isSingleOrigin, rootOrigin, tenantOrigin } from "@/lib/control/tenant";
 import type { RealAuth, SessionLock } from "./betterAuth";
 import { idpDiscovery } from "./discovery";
 import { hostLockKey } from "./locks";
@@ -680,7 +680,7 @@ export function createLoginFlow({ auth, env }: RealAuth) {
         returnHeaders: true,
       });
       const { idToken } = response;
-      const loggedOut = `${rootOrigin()}/auth/logged-out`;
+      const loggedOut = `${isSingleOrigin() ? origin : rootOrigin()}/auth/logged-out`;
       const target = new URL(
         idToken ? await endSessionEndpoint().catch(() => loggedOut) : loggedOut,
       );

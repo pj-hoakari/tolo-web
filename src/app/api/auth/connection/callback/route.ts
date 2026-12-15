@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
 import { rootOrigin } from "@/lib/control/tenant";
 import { getConnectionAuth } from "@/server/auth/connection";
+import { runWithTenantContext } from "@/server/tenantContext";
 
 export const dynamic = "force-dynamic";
 
-export async function GET(request: Request) {
+async function handleRequest(request: Request) {
   const url = new URL(request.url);
   try {
     const location = await getConnectionAuth().callback({
@@ -23,4 +24,8 @@ export async function GET(request: Request) {
       302,
     );
   }
+}
+
+export function GET(request: Request) {
+  return runWithTenantContext("tenant", () => handleRequest(request));
 }
