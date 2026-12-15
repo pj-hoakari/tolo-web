@@ -53,6 +53,8 @@ services:
     image: tolo-web-dev
     ports:
       - "3000:3000"
+    secrets:
+      - npm_token
     environment:
       NODE_ENV: development
       NEXT_TELEMETRY_DISABLED: "1"
@@ -76,6 +78,18 @@ services:
         source: ./public/models
         target: /app/public/models
         read_only: true
+      - type: volume
+        source: web-node-modules
+        target: /app/node_modules
+      - type: volume
+        source: web-pnpm-store
+        target: /pnpm/store
+      - type: volume
+        source: web-pnpm-cache
+        target: /root/.cache
+      - type: volume
+        source: web-next
+        target: /app/.next
     develop:
       watch:
         - action: sync
@@ -107,6 +121,12 @@ services:
       - type: bind
         source: ./test-results
         target: /app/test-results
+
+volumes:
+  web-node-modules:
+  web-pnpm-store:
+  web-pnpm-cache:
+  web-next:
 
 secrets:
   npm_token:
