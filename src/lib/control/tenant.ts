@@ -1,5 +1,19 @@
+export const TENANT_CONTEXT_HEADER = "tolo-tenant-context";
+export const TENANT_CONTEXT_TENANT = "tenant";
+export const TENANT_CONTEXT_ROOT = "root";
+
 export function getRootDomain(): string {
   return (process.env.ROOT_DOMAIN || "localhost").toLowerCase();
+}
+
+export function getSingleOriginTenantSubdomain(): string | undefined {
+  const subdomain =
+    process.env.SINGLE_ORIGIN_TENANT_SUBDOMAIN?.trim().toLowerCase();
+  return subdomain || undefined;
+}
+
+export function isSingleOrigin(): boolean {
+  return getSingleOriginTenantSubdomain() !== undefined;
 }
 
 export function rootOrigin(rootDomain = getRootDomain()): string {
@@ -8,13 +22,53 @@ export function rootOrigin(rootDomain = getRootDomain()): string {
 }
 
 export function tenantOrigin(host: string): string | undefined {
-  if (
-    !/^[a-z0-9.-]+(:\d+)?$/i.test(host) ||
-    resolveTenant(host).type !== "tenant"
-  ) {
+  if (!/^[a-z0-9.-]+(:\d+)?$/i.test(host)) {
+    return undefined;
+  }
+  if (isSingleOrigin()) {
+    const hostname = host.split(":")[0].toLowerCase();
+    if (hostname !== getRootDomain() && resolveTenant(host).type !== "tenant") {
+      return undefined;
+    }
+    return rootOrigin();
+  }
+  if (resolveTenant(host).type !== "tenant") {
     return undefined;
   }
   return `${new URL(rootOrigin()).protocol}//${host}`;
+}
+
+export function isApiPath(pathname: string): boolean {
+  return (
+    pathname === "/api" ||
+    pathname.startsWith("/api/") ||
+    pathname === "/rpc" ||
+    pathname.startsWith("/rpc/")
+  );
+}
+
+export function isTenantApiPath(pathname: string): boolean {
+  return (
+    pathname === "/rpc" ||
+    pathname.startsWith("/rpc/") ||
+    pathname.startsWith("/api/auth/connection/") ||
+    pathname.startsWith("/api/auth/machine/")
+  );
+}
+
+const ROOT_ONLY_PATHS = new Set([
+  "/login",
+  "/auth/begin",
+  "/auth/error",
+  "/auth/logged-out",
+]);
+
+export function isRootOnlyPath(pathname: string): boolean {
+  return (
+    ROOT_ONLY_PATHS.has(pathname) ||
+    pathname === "/onboarding" ||
+    pathname.startsWith("/onboarding/")
+  );
 }
 
 export function requestOrigin(request: Request): string {

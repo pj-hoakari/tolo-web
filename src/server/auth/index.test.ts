@@ -1,7 +1,12 @@
 import { headers } from "next/headers";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { issueEdgeAccessToken, issueRegistrationToken } from "../idp";
-import { getAccessToken, getRegistrationToken, requireStaff } from ".";
+import {
+  getAccessToken,
+  getRegistrationToken,
+  requestTenantId,
+  requireStaff,
+} from ".";
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/headers", () => ({ headers: vi.fn() }));
@@ -100,6 +105,46 @@ describe("requireStaff with AUTH_MOCKING", () => {
     );
 
     await expect(requireStaff("/management")).resolves.toBeUndefined();
+  });
+});
+
+describe("requestTenantId in single-origin mode", () => {
+  beforeEach(() => {
+    vi.stubEnv("ROOT_DOMAIN", "example.com");
+    vi.stubEnv("SINGLE_ORIGIN_TENANT_SUBDOMAIN", "test");
+    vi.stubEnv("TENANT_SUBDOMAIN_MOCKING", "enabled");
+  });
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("resolves the fixed tenant from the proxy context header on the public host", async () => {
+    vi.mocked(headers).mockResolvedValue(
+      new Headers({
+        host: "example.com",
+        "tolo-tenant-context": "tenant",
+      }),
+    );
+    await expect(requestTenantId()).resolves.toBe("0123456789abcdef");
+  });
+
+  it("returns undefined for a root context on the public host", async () => {
+    vi.mocked(headers).mockResolvedValue(
+      new Headers({
+        host: "example.com",
+        "tolo-tenant-context": "root",
+      }),
+    );
+    await expect(requestTenantId()).resolves.toBeUndefined();
+  });
+
+  it("keeps resolving tenants from the host header when single-origin mode is off", async () => {
+    vi.stubEnv("SINGLE_ORIGIN_TENANT_SUBDOMAIN", "");
+    vi.mocked(headers).mockResolvedValue(
+      new Headers({
+        host: "test.example.com",
+        "tolo-tenant-context": "tenant",
+      }),
+    );
+    await expect(requestTenantId()).resolves.toBe("0123456789abcdef");
   });
 });
 

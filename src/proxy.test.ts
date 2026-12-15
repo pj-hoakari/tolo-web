@@ -186,4 +186,102 @@ describe("tenant routing proxy", () => {
     const response = await tenantProxy(request);
     expect(response).toEqual(NextResponse.next());
   });
+  test("API paths on a tenant host are not rewritten to the tenant page prefix", async () => {
+    const host = "tenant1.localhost";
+    const request = new NextRequest(`http://${host}/rpc/tenant.listEvents`, {
+      headers: { host },
+    });
+    const response = await tenantProxy(request);
+    expect(response.headers.get("x-middleware-rewrite")).toBeNull();
+  });
+});
+
+describe("single-origin tenant routing", () => {
+  beforeEach(() => {
+    vi.mocked(resolveTenantSubdomain).mockReset();
+    vi.mocked(resolveTenantSubdomain).mockImplementation(
+      async (subdomain) => tenantIds[subdomain],
+    );
+    vi.stubEnv("ROOT_DOMAIN", "example.com");
+    vi.stubEnv("SINGLE_ORIGIN_TENANT_SUBDOMAIN", "tenant1");
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllEnvs();
+  });
+
+  test("the matcher now includes API and RPC paths", () => {
+    const matcher = new RegExp(`^${config.matcher[0]}$`);
+    expect(matcher.test("/rpc/tenant.listEvents")).toBe(true);
+    expect(matcher.test("/api/auth/connection/start")).toBe(true);
+    expect(matcher.test("/api/auth/callback/tolo-idp")).toBe(true);
+  });
+
+  test("rewrites tenant pages to the internal path of the fixed tenant on the public host", async () => {
+    const request = new NextRequest("https://example.com/management", {
+      headers: { host: "example.com" },
+    });
+    const response = await tenantProxy(request);
+    expect(response.headers.get("x-middleware-rewrite")).toBe(
+      "https://example.com/tenant/0123456789abcdef/management",
+    );
+    expect(
+      response.headers.get("x-middleware-request-tolo-tenant-context"),
+    ).toBe("tenant");
+  });
+
+  test("rewrites the tenant root to the fixed tenant", async () => {
+    const request = new NextRequest("https://example.com/", {
+      headers: { host: "example.com" },
+    });
+    const response = await tenantProxy(request);
+    expect(response.headers.get("x-middleware-rewrite")).toBe(
+      "https://example.com/tenant/0123456789abcdef",
+    );
+  });
+
+  test.each([
+    ["/login", "root"],
+    ["/onboarding", "root"],
+    ["/onboarding/start", "root"],
+    ["/auth/error", "root"],
+    ["/auth/logged-out", "root"],
+    ["/api/auth/callback/tolo-idp", "root"],
+  ])("does not rewrite %s and marks it as root", async (path, context) => {
+    const request = new NextRequest(`https://example.com${path}`, {
+      headers: { host: "example.com", "tolo-tenant-context": "tenant" },
+    });
+    const response = await tenantProxy(request);
+    expect(response.headers.get("x-middleware-rewrite")).toBeNull();
+    expect(
+      response.headers.get("x-middleware-request-tolo-tenant-context"),
+    ).toBe(context);
+  });
+
+  test.each([
+    "/rpc/observation.listEdgeDevices",
+    "/api/auth/connection/start",
+    "/api/auth/machine/start",
+    "/api/auth/machine/handoff",
+  ])("leaves %s unrewritten with a tenant context", async (path) => {
+    const request = new NextRequest(`https://example.com${path}`, {
+      headers: { host: "example.com" },
+    });
+    const response = await tenantProxy(request);
+    expect(response.headers.get("x-middleware-rewrite")).toBeNull();
+    expect(
+      response.headers.get("x-middleware-request-tolo-tenant-context"),
+    ).toBe("tenant");
+  });
+
+  test("denies access when the fixed tenant cannot be resolved", async () => {
+    vi.mocked(resolveTenantSubdomain).mockResolvedValue(undefined);
+    const request = new NextRequest("https://example.com/management", {
+      headers: { host: "example.com" },
+    });
+    const response = await tenantProxy(request);
+    expect(response.headers.get("x-middleware-rewrite")).toBe(
+      "https://example.com/not-found",
+    );
+  });
 });
