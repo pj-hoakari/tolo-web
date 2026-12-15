@@ -136,6 +136,35 @@ describe("requestTenantId in single-origin mode", () => {
     await expect(requestTenantId()).resolves.toBeUndefined();
   });
 
+  it("returns undefined for a tenant subdomain host even with a tenant context header", async () => {
+    vi.mocked(headers).mockResolvedValue(
+      new Headers({
+        host: "other.example.com",
+        "tolo-tenant-context": "tenant",
+      }),
+    );
+    await expect(requestTenantId()).resolves.toBeUndefined();
+  });
+
+  it("returns undefined for a foreign host even with a tenant context header", async () => {
+    vi.mocked(headers).mockResolvedValue(
+      new Headers({
+        host: "evil.test",
+        "tolo-tenant-context": "tenant",
+      }),
+    );
+    await expect(requestTenantId()).resolves.toBeUndefined();
+  });
+
+  it("returns undefined on the public host without a tenant context header", async () => {
+    vi.mocked(headers).mockResolvedValue(
+      new Headers({
+        host: "example.com",
+      }),
+    );
+    await expect(requestTenantId()).resolves.toBeUndefined();
+  });
+
   it("keeps resolving tenants from the host header when single-origin mode is off", async () => {
     vi.stubEnv("SINGLE_ORIGIN_TENANT_SUBDOMAIN", "");
     vi.mocked(headers).mockResolvedValue(

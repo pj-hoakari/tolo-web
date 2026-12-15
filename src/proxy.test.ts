@@ -284,4 +284,16 @@ describe("single-origin tenant routing", () => {
       "https://example.com/not-found",
     );
   });
+
+  test.each(["test.example.com", "evil.test"])(
+    "denies requests whose host is not the public root host: %s",
+    async (host) => {
+      const request = new NextRequest(`https://${host}/management`, {
+        headers: { host },
+      });
+      const response = await tenantProxy(request);
+      expect(response.status).toBe(404);
+      expect(response.headers.get("x-middleware-rewrite")).toBeNull();
+    },
+  );
 });

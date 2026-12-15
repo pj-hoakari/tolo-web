@@ -10,6 +10,7 @@ import {
   isApiPath,
   isRootOnlyPath,
   isSingleOrigin,
+  isSingleOriginRootHost,
   isTenantApiPath,
   resolveTenant,
   TENANT_CONTEXT_HEADER,
@@ -34,6 +35,10 @@ async function singleOriginProxy(
   pathname: string,
   rewriteToken: string,
 ): Promise<NextResponse> {
+  if (!isSingleOriginRootHost(request.headers.get("host") ?? "")) {
+    return new NextResponse(null, { status: 404 });
+  }
+
   const headers = new Headers(request.headers);
   headers.delete(TENANT_CONTEXT_HEADER);
 

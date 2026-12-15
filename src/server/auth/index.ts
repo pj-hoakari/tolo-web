@@ -4,6 +4,8 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import {
   getSingleOriginTenantSubdomain,
+  isSingleOrigin,
+  isSingleOriginRootHost,
   resolveTenant,
   rootOrigin,
   TENANT_CONTEXT_HEADER,
@@ -94,16 +96,23 @@ export async function prepareOnboarding(
 
 export async function requestTenantId(): Promise<string | undefined> {
   const headerList = await headers();
-  const resolution = resolveTenant(headerList.get("host") ?? "");
+  const host = headerList.get("host") ?? "";
+  if (isSingleOrigin()) {
+    if (!isSingleOriginRootHost(host)) {
+      return undefined;
+    }
+    const singleOriginTenant = getSingleOriginTenantSubdomain();
+    if (
+      singleOriginTenant &&
+      headerList.get(TENANT_CONTEXT_HEADER) === TENANT_CONTEXT_TENANT
+    ) {
+      return resolveTenantSubdomain(singleOriginTenant);
+    }
+    return undefined;
+  }
+  const resolution = resolveTenant(host);
   if (resolution.type === "tenant") {
     return resolveTenantSubdomain(resolution.subdomain);
-  }
-  const singleOriginTenant = getSingleOriginTenantSubdomain();
-  if (
-    singleOriginTenant &&
-    headerList.get(TENANT_CONTEXT_HEADER) === TENANT_CONTEXT_TENANT
-  ) {
-    return resolveTenantSubdomain(singleOriginTenant);
   }
   return undefined;
 }

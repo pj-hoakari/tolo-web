@@ -4,6 +4,7 @@ import {
   getSingleOriginTenantSubdomain,
   isApiPath,
   isRootOnlyPath,
+  isSingleOriginRootHost,
   isTenantApiPath,
   requestOrigin,
   resolveTenant,
@@ -188,6 +189,16 @@ describe("single-origin tenant mode", () => {
     expect(tenantOrigin("a.test.example.com")).toBeUndefined();
     expect(tenantOrigin("www.example.com")).toBeUndefined();
     expect(tenantOrigin("example.com:@evil.test")).toBeUndefined();
+  });
+
+  test("accepts only the public root host as the single-origin root host", () => {
+    stubSingleOrigin();
+    expect(isSingleOriginRootHost("example.com")).toBe(true);
+    expect(isSingleOriginRootHost("EXAMPLE.COM:8443")).toBe(true);
+    expect(isSingleOriginRootHost("test.example.com")).toBe(false);
+    expect(isSingleOriginRootHost("evil.test")).toBe(false);
+    expect(isSingleOriginRootHost("example.com:@evil.test")).toBe(false);
+    expect(isSingleOriginRootHost("")).toBe(false);
   });
 
   test("keeps all generated origins on the public root host", () => {

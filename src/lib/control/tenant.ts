@@ -16,6 +16,14 @@ export function isSingleOrigin(): boolean {
   return getSingleOriginTenantSubdomain() !== undefined;
 }
 
+export function isSingleOriginRootHost(hostHeader: string): boolean {
+  if (!/^[a-z0-9.-]+(:\d+)?$/i.test(hostHeader)) {
+    return false;
+  }
+  const hostname = hostHeader.split(":")[0].toLowerCase();
+  return hostname === getRootDomain();
+}
+
 export function rootOrigin(rootDomain = getRootDomain()): string {
   const local = rootDomain === "localhost" || rootDomain.endsWith(".localhost");
   return `${local ? "http" : "https"}://${rootDomain}`;
