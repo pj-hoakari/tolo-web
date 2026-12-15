@@ -72,12 +72,12 @@ const ROOT_ONLY_PATHS = new Set([
   "/auth/logged-out",
 ]);
 
+export function isOnboardingPath(pathname: string): boolean {
+  return pathname === "/onboarding" || pathname.startsWith("/onboarding/");
+}
+
 export function isRootOnlyPath(pathname: string): boolean {
-  return (
-    ROOT_ONLY_PATHS.has(pathname) ||
-    pathname === "/onboarding" ||
-    pathname.startsWith("/onboarding/")
-  );
+  return ROOT_ONLY_PATHS.has(pathname) || isOnboardingPath(pathname);
 }
 
 export function requestOrigin(request: Request): string {

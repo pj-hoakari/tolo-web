@@ -242,8 +242,6 @@ describe("single-origin tenant routing", () => {
 
   test.each([
     ["/login", "root"],
-    ["/onboarding", "root"],
-    ["/onboarding/start", "root"],
     ["/auth/error", "root"],
     ["/auth/logged-out", "root"],
     ["/api/auth/callback/tolo-idp", "root"],
@@ -294,6 +292,22 @@ describe("single-origin tenant routing", () => {
       const response = await tenantProxy(request);
       expect(response.status).toBe(404);
       expect(response.headers.get("x-middleware-rewrite")).toBeNull();
+    },
+  );
+
+  test.each(["/onboarding", "/onboarding/start", "/onboarding/claim"])(
+    "denies onboarding path %s in single-origin mode",
+    async (path) => {
+      const request = new NextRequest(`https://example.com${path}`, {
+        headers: { host: "example.com" },
+      });
+      const response = await tenantProxy(request);
+      expect(response.headers.get("x-middleware-rewrite")).toBe(
+        "https://example.com/not-found",
+      );
+      expect(
+        response.headers.get("x-middleware-request-tolo-tenant-context"),
+      ).toBeNull();
     },
   );
 });

@@ -8,6 +8,7 @@ import {
 import {
   getSingleOriginTenantSubdomain,
   isApiPath,
+  isOnboardingPath,
   isRootOnlyPath,
   isSingleOrigin,
   isSingleOriginRootHost,
@@ -37,6 +38,10 @@ async function singleOriginProxy(
 ): Promise<NextResponse> {
   if (!isSingleOriginRootHost(request.headers.get("host") ?? "")) {
     return new NextResponse(null, { status: 404 });
+  }
+
+  if (isOnboardingPath(pathname)) {
+    return NextResponse.rewrite(new URL("/not-found", request.url));
   }
 
   const headers = new Headers(request.headers);
