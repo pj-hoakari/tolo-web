@@ -152,9 +152,9 @@ export function StudioHeader({
               {
                 id: "sample",
                 icon: Sparkles,
-                label: t("見本を開く"),
+                label: t("作り方の見本を見る"),
                 sub: t(
-                  "できあがった地図（KCG本館）を開きます（いまのマップはそのまま残ります）",
+                  "案内マップの作り方の例（KCG本館）を、新しいタブで開きます。部屋・階段・エレベーターの置き方や、名前・色の付け方の参考にしてください。いまのマップはそのまま残ります",
                 ),
                 run: () => void loadSample(),
               },

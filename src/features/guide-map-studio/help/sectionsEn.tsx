@@ -33,10 +33,12 @@ export const SECTIONS_EN: Section[] = [
               </li>
             </ol>
             <span className="mt-2 block">
-              To see a finished example, press <B>Open the sample</B> under{" "}
-              <B>File</B> at the top to show the KCG main building (1F–6F). If
-              you have a map in progress, it opens in a new tab, so your map
-              isn’t lost.
+              To see how a map is made, press <B>See how-to sample</B> under{" "}
+              <B>File</B> at the top. The KCG main building (1F–6F) opens in a
+              new tab. Point at anything on the sample map to see how it was
+              made (which tool, and what to choose in the settings on the
+              right). The sample is for reference: make your own map from a
+              blank one (saving or exporting the sample tab asks first).
             </span>
           </>
         ),
@@ -540,12 +542,13 @@ export const SECTIONS_EN: Section[] = [
         keywords: "disappeared lost save another computer backup export",
       },
       {
-        q: "“Open the sample” or “Import” added a tab",
+        q: "“See how-to sample” or “Import” added a tab",
         a: (
           <>
-            <B>Open the sample</B> and <B>Import</B> open in a <B>new tab</B> if
-            the current tab has anything on it, so your work isn’t lost (a blank
-            tab is used as is). Remove tabs you don’t need with{" "}
+            <B>See how-to sample</B> always opens in a <B>new tab</B>, apart
+            from your own maps. <B>Import</B> opens in a <B>new tab</B> if the
+            current tab has anything on it, so your work isn’t lost (a blank tab
+            is used as is). Remove tabs you don’t need with{" "}
             <B>right-click → Delete</B>.
           </>
         ),

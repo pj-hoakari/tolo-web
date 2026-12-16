@@ -106,9 +106,14 @@ export function usePages(
     const id = genId("p");
     goPage(id, [...pages, { id, name: nextPageName(), doc: emptyDoc() }]);
   };
-  // 見本・読み込んだファイルを開く。いまのタブが白紙ならそこへ入れ、何かあれば新しいタブにする
-  const openDoc = (d: GuideMapDoc, name: string) => {
-    if (isBlank(doc)) {
+  // 見本・読み込んだファイルを開く。いまのタブが白紙ならそこへ入れ、何かあれば新しいタブにする。
+  // 作り方の見本（sample）は、自分のマップと分けるため、いつも新しいタブで開く
+  const openDoc = (
+    d: GuideMapDoc,
+    name: string,
+    { sample = false }: { sample?: boolean } = {},
+  ) => {
+    if (!sample && isBlank(doc)) {
       setDoc(d); // 白紙からの置き換えは ⌘Z で戻せる
       resetWork();
       fitView(d);
@@ -120,7 +125,10 @@ export function usePages(
       pages.map((p, k) => pageName(p, k)),
       (n) => `${name} (${n})`,
     );
-    goPage(id, [...pages, { id, name: unique, doc: d }]);
+    goPage(id, [
+      ...pages,
+      { id, name: unique, doc: d, ...(sample ? { sample: true } : {}) },
+    ]);
     setNotice(t("新しいタブ「{name}」で開きました", { name: unique }));
   };
   const duplicatePage = (id: string) => {

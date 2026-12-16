@@ -138,6 +138,8 @@ export function SheetTabList({
               "after:absolute after:top-0 after:-right-1 after:h-full after:w-0.5 after:rounded after:bg-primary",
           )}
           style={tab.style}
+          // × の読み上げ名がタブの名前に混ざらないよう、× を出すタブは名前だけで呼ぶ
+          aria-label={closable ? tab.name : undefined}
         >
           {editingId === tab.id ? (
             <FloorNameInput
