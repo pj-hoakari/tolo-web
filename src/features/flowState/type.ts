@@ -74,12 +74,57 @@ export interface FlowFallback {
   affectedTargets: FlowTarget[];
 }
 
+export type RouteDirection = "bothWays" | "fromTo" | "toFrom";
+
+export type FlowDirectionChange =
+  | "convertOneWay"
+  | "releaseOneWay"
+  | "flipOneWay";
+
+export interface FlowDirectionProposal {
+  routeId: string;
+  proposedDirection: RouteDirection;
+  change: FlowDirectionChange;
+  confidence: number;
+}
+
+export type FlowRestrictionAction = "close" | "limit" | "resume";
+
+export type FlowRestrictionReason =
+  | "undrainableStagnation"
+  | "residualStagnation"
+  | "puncture"
+  | "dangerUpstream"
+  | "overload";
+
+export interface FlowRestrictionProposal {
+  routeId: string;
+  action: FlowRestrictionAction;
+  limitValue: number | null;
+  limitRatio: number | null;
+  reason: FlowRestrictionReason | null;
+  confidence: number;
+}
+
+export interface FlowDetourProposal {
+  originRouteId: string;
+  routeIds: string[];
+  confidence: number;
+}
+
+export interface FlowProposals {
+  direction: FlowDirectionProposal[];
+  restriction: FlowRestrictionProposal[];
+  detour: FlowDetourProposal[];
+}
+
 export interface FlowCycle {
   verdict: FlowVerdict | null;
   judgedAt: string | null;
   triggerEvidences: FlowTriggerEvidence[];
   fallbacks: FlowFallback[];
   reproductionError: number | null;
+  proposals: FlowProposals | null;
 }
 
 export type FlowWarningCode =
@@ -101,9 +146,27 @@ export interface FlowWarning {
   context: Record<string, string>;
 }
 
+export type RouteCapacitySource = "entered" | "dangerFlag" | "history";
+
+export interface RouteControl {
+  routeId: string;
+  authoredDirection: "oneWay" | "bothWays" | null;
+  directionChangeable: boolean;
+  currentDirection: RouteDirection | null;
+  capacity: { value: number; source: RouteCapacitySource } | null;
+}
+
+export interface DangerFlag {
+  target: FlowTarget;
+  operatedBy: string;
+  operatedAt: string | null;
+}
+
 export interface FlowDiagnostics {
   flowElementStates: FlowElementState[];
   flowWarnings: FlowWarning[];
   latestCycle: FlowCycle | null;
   lastOptimizedCycle: FlowCycle | null;
+  routeControls: RouteControl[];
+  dangerFlags: DangerFlag[];
 }

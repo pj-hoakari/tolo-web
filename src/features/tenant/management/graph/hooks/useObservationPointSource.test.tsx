@@ -42,6 +42,8 @@ vi.mock("@/lib/orpc", () => ({
           flowWarnings: [],
           latestCycle: null,
           lastOptimizedCycle: null,
+          routeControls: [],
+          dangerFlags: [],
         }),
     },
   },

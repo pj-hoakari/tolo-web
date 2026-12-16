@@ -4,6 +4,7 @@ import { createClient, type Transport } from "@connectrpc/connect";
 import { createConnectTransport } from "@connectrpc/connect-node";
 import {
   EdgeDeviceService,
+  ManualInterventionService,
   MeasurementIngestService,
   ObservationSettingsService,
   StatusQueryService,
@@ -28,6 +29,11 @@ export const consoleEdgeDeviceClient = createClient(
 
 export const consoleObservationSettingsClient = createClient(
   ObservationSettingsService,
+  consoleTransport,
+);
+
+export const consoleManualInterventionClient = createClient(
+  ManualInterventionService,
   consoleTransport,
 );
 

@@ -11,6 +11,8 @@ const EMPTY: FlowDiagnostics = {
   flowWarnings: [],
   latestCycle: null,
   lastOptimizedCycle: null,
+  routeControls: [],
+  dangerFlags: [],
 };
 
 export function useFlowDiagnostics(eventId: string) {
