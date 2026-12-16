@@ -154,6 +154,12 @@ export interface RouteControl {
   directionChangeable: boolean;
   currentDirection: RouteDirection | null;
   capacity: { value: number; source: RouteCapacitySource } | null;
+  closure: RouteClosure | null;
+}
+
+export interface RouteClosure {
+  operatedBy: string;
+  operatedAt: string | null;
 }
 
 export interface DangerFlag {

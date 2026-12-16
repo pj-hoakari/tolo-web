@@ -744,6 +744,12 @@ function toRouteControl(state: ProtoRouteControlState): RouteControl {
     currentDirection: toRouteDirection(state.currentDirection) ?? null,
     capacity:
       state.capacity && source ? { value: state.capacity.value, source } : null,
+    closure: state.restriction?.closed
+      ? {
+          operatedBy: state.restriction.operatedBy,
+          operatedAt: toISOString(state.restriction.operatedAt),
+        }
+      : null,
   };
 }
 
@@ -2158,6 +2164,22 @@ export const router = {
             routeId: input.routeId,
             direction: PROTO_ROUTE_DIRECTIONS[input.direction],
           });
+        } catch (err) {
+          throw toORPCError(err);
+        }
+      }),
+    setRouteRestriction: os
+      .input(
+        z.object({
+          eventId: z.string().min(1),
+          routeId: z.string().min(1),
+          closed: z.boolean(),
+        }),
+      )
+      .handler(async ({ input }): Promise<void> => {
+        if (observationMocking()) return;
+        try {
+          await consoleManualInterventionClient.setRouteRestriction(input);
         } catch (err) {
           throw toORPCError(err);
         }

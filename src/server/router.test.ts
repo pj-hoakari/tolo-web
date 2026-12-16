@@ -2125,7 +2125,7 @@ describe("observation.getFlowDiagnostics", () => {
     });
   });
 
-  it("returns each route's direction and capacity with its source, and only the raised danger flags", async () => {
+  it("returns each route's direction, capacity with its source and closure, and only the raised danger flags", async () => {
     vi.spyOn(consoleStatusQueryClient, "getEventOverview").mockResolvedValue(
       create(GetEventOverviewResponseSchema, {
         overview: {
@@ -2136,12 +2136,18 @@ describe("observation.getFlowDiagnostics", () => {
               directionChangeable: true,
               currentDirection: RouteDirection.FROM_TO,
               capacity: { value: 42, source: RouteCapacitySource.HISTORY },
+              restriction: {
+                closed: true,
+                operatedBy: "staff-1",
+                operatedAt: { seconds: BigInt(1_800_000_000) },
+              },
             },
             {
               routeId: "aisle",
               directionAttribute: DirectionAttribute.BOTH_WAYS,
               directionChangeable: true,
               currentDirection: RouteDirection.BOTH_WAYS,
+              restriction: { closed: false, operatedBy: "staff-2" },
             },
             {
               routeId: "stairs",
@@ -2173,6 +2179,10 @@ describe("observation.getFlowDiagnostics", () => {
         directionChangeable: true,
         currentDirection: "fromTo",
         capacity: { value: 42, source: "history" },
+        closure: {
+          operatedBy: "staff-1",
+          operatedAt: "2027-01-15T08:00:00.000Z",
+        },
       },
       {
         routeId: "aisle",
@@ -2180,6 +2190,7 @@ describe("observation.getFlowDiagnostics", () => {
         directionChangeable: true,
         currentDirection: "bothWays",
         capacity: null,
+        closure: null,
       },
       {
         routeId: "stairs",
@@ -2187,6 +2198,7 @@ describe("observation.getFlowDiagnostics", () => {
         directionChangeable: false,
         currentDirection: "fromTo",
         capacity: null,
+        closure: null,
       },
     ]);
     expect(result.dangerFlags).toEqual([
@@ -3475,6 +3487,43 @@ describe("observation manual interventions", () => {
     ]);
   });
 
+  it("closes and reopens a route without naming the operator", async () => {
+    const set = vi
+      .spyOn(consoleManualInterventionClient, "setRouteRestriction")
+      .mockResolvedValue({} as never);
+
+    await call(router.observation.setRouteRestriction, {
+      eventId,
+      routeId: "hall",
+      closed: true,
+    });
+    await call(router.observation.setRouteRestriction, {
+      eventId,
+      routeId: "hall",
+      closed: false,
+    });
+
+    expect(set.mock.calls.map(([req]) => req)).toEqual([
+      { eventId, routeId: "hall", closed: true },
+      { eventId, routeId: "hall", closed: false },
+    ]);
+  });
+
+  it("passes closing a route outside the published graph to the browser as not found", async () => {
+    vi.spyOn(
+      consoleManualInterventionClient,
+      "setRouteRestriction",
+    ).mockRejectedValue(new ConnectError("route not found", Code.NotFound));
+
+    await expect(
+      call(router.observation.setRouteRestriction, {
+        eventId,
+        routeId: "gone",
+        closed: true,
+      }),
+    ).rejects.toMatchObject({ code: "NOT_FOUND" });
+  });
+
   it("raises and lowers a danger flag on a route or a point without naming the operator", async () => {
     const toggle = vi
       .spyOn(consoleManualInterventionClient, "toggleDangerFlag")
@@ -3633,6 +3682,13 @@ describe("observation procedures with OBSERVATION_API_MOCKING", () => {
         eventId,
         target: { kind: "route", id: "hall" },
         active: true,
+      }),
+    ).resolves.toBeUndefined();
+    await expect(
+      call(router.observation.setRouteRestriction, {
+        eventId,
+        routeId: "hall",
+        closed: true,
       }),
     ).resolves.toBeUndefined();
   });

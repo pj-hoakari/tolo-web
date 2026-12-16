@@ -612,6 +612,34 @@ export function createMockRouter(overrides: MockRouterOverrides = {}) {
               : r,
           );
         }),
+      setRouteRestriction: os
+        .input(
+          z.object({
+            eventId: z.string().min(1),
+            routeId: z.string().min(1),
+            closed: z.boolean(),
+          }),
+        )
+        .handler(async ({ input }): Promise<void> => {
+          if (manualInterventionError !== undefined) {
+            throw new ORPCError(manualInterventionError, {
+              message: MOCK_SERVER_MESSAGE,
+            });
+          }
+          routeControls = routeControls.map((r) =>
+            r.routeId === input.routeId
+              ? {
+                  ...r,
+                  closure: input.closed
+                    ? {
+                        operatedBy: "mock-staff",
+                        operatedAt: new Date().toISOString(),
+                      }
+                    : null,
+                }
+              : r,
+          );
+        }),
       toggleDangerFlag: os
         .input(
           z.object({

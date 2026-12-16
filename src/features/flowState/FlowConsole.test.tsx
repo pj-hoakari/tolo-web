@@ -89,6 +89,7 @@ const diagnostics = (over: Partial<FlowDiagnostics> = {}): FlowDiagnostics => ({
       directionChangeable: true,
       currentDirection: "bothWays",
       capacity: { value: 42, source: "history" },
+      closure: null,
     },
     {
       routeId: "side",
@@ -96,6 +97,7 @@ const diagnostics = (over: Partial<FlowDiagnostics> = {}): FlowDiagnostics => ({
       directionChangeable: true,
       currentDirection: "fromTo",
       capacity: null,
+      closure: null,
     },
     {
       routeId: "stairs",
@@ -103,6 +105,7 @@ const diagnostics = (over: Partial<FlowDiagnostics> = {}): FlowDiagnostics => ({
       directionChangeable: false,
       currentDirection: "bothWays",
       capacity: null,
+      closure: null,
     },
   ],
   dangerFlags: [
@@ -181,6 +184,7 @@ describe("FlowConsole", () => {
           directionChangeable: true,
           currentDirection: "toFrom",
           capacity: null,
+          closure: null,
         },
       ],
     });

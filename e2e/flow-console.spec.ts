@@ -47,6 +47,7 @@ test("提案を採用すると採用済みになり、ルート図にない危�
         directionChangeable: true,
         currentDirection: "bothWays",
         capacity: null,
+        closure: null,
       },
     ],
     dangerFlags: [
