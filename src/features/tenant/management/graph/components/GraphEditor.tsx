@@ -13,8 +13,19 @@ import {
 } from "react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
+  AlertDialog,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
+import {
+  fetchGraphMeta,
   type GraphKey,
+  type GraphMeta,
   GraphValidationError,
+  publishGraph,
   saveGraph,
   useGraph,
 } from "@/features/graph";
@@ -32,13 +43,18 @@ export type GraphEditorHandle = {
   getGraphData: () => GraphData;
 };
 
-type GraphEditorProps = GraphKey;
+type GraphEditorProps = GraphKey & { canPublish: boolean };
+
+type GraphAction = "save" | "publish";
 
 type SaveState =
-  | { status: "idle" }
-  | { status: "saving" }
-  | { status: "saved" }
-  | { status: "failed"; error: unknown; pointCount: number };
+  | { status: "idle" | "saving" | "saved" | "publishing" | "published" }
+  | {
+      status: "failed";
+      action: GraphAction;
+      error: unknown;
+      pointCount: number;
+    };
 
 const SAVED_STATUS_MS = 3000;
 
@@ -48,18 +64,29 @@ const isTextEntry = (target: EventTarget) =>
     target.type !== "checkbox" &&
     target.type !== "radio");
 
-const SAVE_ERROR_MESSAGES = {
-  byCode: { PRECONDITION_FAILED: "saveUnavailable" },
-  fallback: "saveFailed",
+const ERROR_MESSAGES = {
+  save: {
+    invalid: "saveInvalid",
+    byCode: { PRECONDITION_FAILED: "saveUnavailable" },
+    fallback: "saveFailed",
+  },
+  publish: {
+    invalid: "publishInvalid",
+    byCode: { PRECONDITION_FAILED: "publishUnavailable" },
+    fallback: "publishFailed",
+  },
 } as const;
 
 function SaveErrorAlert({
+  action,
   error,
   pointCount,
 }: {
+  action: GraphAction;
   error: unknown;
   pointCount: number;
 }) {
+  const messages = ERROR_MESSAGES[action];
   const t = useTranslations("Graph.editor");
   const violationMessages = useMessages().Graph.editor.violations;
   const violationKey = (kind: string) =>
@@ -74,7 +101,7 @@ function SaveErrorAlert({
       <CircleAlert aria-hidden />
       {error instanceof GraphValidationError ? (
         <>
-          <AlertTitle>{t("saveInvalid")}</AlertTitle>
+          <AlertTitle>{t(messages.invalid)}</AlertTitle>
           <AlertDescription className="text-pretty [&_p:not(:last-child)]:mb-0">
             {pointCount < 2 &&
               error.violations.some((v) => v.kind === "NODE_WITHOUT_ROUTE") && (
@@ -88,9 +115,7 @@ function SaveErrorAlert({
           </AlertDescription>
         </>
       ) : (
-        <AlertTitle>
-          {t(errorMessageKey(error, SAVE_ERROR_MESSAGES))}
-        </AlertTitle>
+        <AlertTitle>{t(errorMessageKey(error, messages))}</AlertTitle>
       )}
     </Alert>
   );
@@ -99,6 +124,7 @@ function SaveErrorAlert({
 function GraphEditorInner({
   tenantId,
   eventId,
+  canPublish,
   initialGraph,
   handleRef,
 }: GraphEditorProps & {
@@ -117,12 +143,29 @@ function GraphEditorInner({
   const easyConnect = useEasyConnect();
   const sidePanelRef = useRef<SidePanelHandle>(null);
   const [saveState, setSaveState] = useState<SaveState>({ status: "idle" });
+  const [meta, setMeta] = useState<GraphMeta | null>(null);
+  const [confirmingPublish, setConfirmingPublish] = useState(false);
+  const t = useTranslations("Graph.editor");
+
+  useEffect(() => {
+    let active = true;
+    fetchGraphMeta({ tenantId, eventId }).then(
+      (loaded) => {
+        if (active) setMeta(loaded);
+      },
+      () => {},
+    );
+    return () => {
+      active = false;
+    };
+  }, [tenantId, eventId]);
 
   // 親から ref 経由で編集済みデータを取得できるように
   useImperativeHandle(handleRef, () => ({ getGraphData }), [getGraphData]);
 
   useEffect(() => {
-    if (saveState.status !== "saved") return;
+    if (saveState.status !== "saved" && saveState.status !== "published")
+      return;
     const timer = setTimeout(
       () => setSaveState({ status: "idle" }),
       SAVED_STATUS_MS,
@@ -130,32 +173,53 @@ function GraphEditorInner({
     return () => clearTimeout(timer);
   }, [saveState]);
 
+  const fail = (action: GraphAction, error: unknown, data: GraphData) => {
+    const pointCount = data.nodes.filter(
+      (node) => isPointNode(node) && !isExternalNode(node),
+    ).length;
+    setSaveState({ status: "failed", action, error, pointCount });
+    if (error instanceof GraphValidationError) {
+      const targets = error.violations.filter(
+        (v) => v.elementKind && v.elementId,
+      );
+      if (targets.length > 0) {
+        setSelection(
+          targets
+            .filter((v) => v.elementKind !== "edge")
+            .map((v) => v.elementId),
+          targets
+            .filter((v) => v.elementKind === "edge")
+            .map((v) => v.elementId),
+        );
+      }
+    }
+  };
+
   const handleSave = async () => {
     setSaveState({ status: "saving" });
     const data = getGraphData();
     try {
-      await saveGraph({ tenantId, eventId }, data);
+      setMeta(await saveGraph({ tenantId, eventId }, data));
       setSaveState({ status: "saved" });
     } catch (error) {
-      const pointCount = data.nodes.filter(
-        (node) => isPointNode(node) && !isExternalNode(node),
-      ).length;
-      setSaveState({ status: "failed", error, pointCount });
-      if (error instanceof GraphValidationError) {
-        const targets = error.violations.filter(
-          (v) => v.elementKind && v.elementId,
-        );
-        if (targets.length > 0) {
-          setSelection(
-            targets
-              .filter((v) => v.elementKind !== "edge")
-              .map((v) => v.elementId),
-            targets
-              .filter((v) => v.elementKind === "edge")
-              .map((v) => v.elementId),
-          );
-        }
-      }
+      fail("save", error, data);
+    }
+  };
+
+  const handlePublish = async () => {
+    setSaveState({ status: "publishing" });
+    const data = getGraphData();
+    try {
+      setMeta(await saveGraph({ tenantId, eventId }, data));
+    } catch (error) {
+      fail("save", error, data);
+      return;
+    }
+    try {
+      setMeta(await publishGraph({ tenantId, eventId }));
+      setSaveState({ status: "published" });
+    } catch (error) {
+      fail("publish", error, data);
     }
   };
 
@@ -189,11 +253,45 @@ function GraphEditorInner({
         {...toolbar}
         onAutoAlign={handleAutoAlign}
         onSave={handleSave}
+        onPublish={() => setConfirmingPublish(true)}
         saveStatus={saveState.status}
+        canPublish={canPublish}
+        hasUnpublishedChanges={
+          meta !== null && meta.draftRevisionId !== meta.revisionId
+        }
       />
+      <AlertDialog
+        isOpen={confirmingPublish}
+        onOpenChange={setConfirmingPublish}
+      >
+        {({ close }) => (
+          <>
+            <AlertDialogHeader>
+              <AlertDialogTitle>{t("publishConfirmTitle")}</AlertDialogTitle>
+              <AlertDialogDescription>
+                {t("publishConfirmDescription")}
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <Button variant="outline" onPress={close}>
+                {t("publishCancel")}
+              </Button>
+              <Button
+                onPress={() => {
+                  close();
+                  void handlePublish();
+                }}
+              >
+                {t("publish")}
+              </Button>
+            </AlertDialogFooter>
+          </>
+        )}
+      </AlertDialog>
       <div className="relative flex min-h-0 flex-1 flex-col">
         {saveState.status === "failed" && (
           <SaveErrorAlert
+            action={saveState.action}
             error={saveState.error}
             pointCount={saveState.pointCount}
           />
@@ -218,6 +316,7 @@ function GraphEditorInner({
 export function GraphEditor({
   tenantId,
   eventId,
+  canPublish,
   ref,
 }: GraphEditorProps & { ref?: Ref<GraphEditorHandle> }) {
   const loaded = useGraph({ tenantId, eventId });
@@ -234,6 +333,7 @@ export function GraphEditor({
       <GraphEditorInner
         tenantId={tenantId}
         eventId={eventId}
+        canPublish={canPublish}
         initialGraph={guide.status === "built" ? guide.graph : loaded.graph}
         handleRef={ref}
       />

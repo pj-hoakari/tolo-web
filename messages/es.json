@@ -69,7 +69,8 @@
       "staff": "Gestión del personal del evento",
       "guest": "Abrir página de invitados",
       "title": "Gestión del evento",
-      "backToEvent": "Volver a la gestión del evento"
+      "backToEvent": "Volver a la gestión del evento",
+      "flowConsole": "Propuestas de flujo y estado de las rutas"
     },
     "overview": {
       "devicesLink": "Dispositivos de observación",
@@ -282,8 +283,25 @@
         "GROUP_WITHOUT_MEMBERS": "Hay un grupo vacío.",
         "MISSING_GATE_NODE": "Hay una puerta designada en un punto que no existe.",
         "EXTERNAL_NODE_AS_GATE": "Hay un punto exterior designado como puerta. Los puntos exteriores no pueden ser puertas.",
-        "DUPLICATE_GATE": "Hay un punto designado como puerta más de una vez."
-      }
+        "DUPLICATE_GATE": "Hay un punto designado como puerta más de una vez.",
+        "DIRECTION_CHANGEABLE_WITHOUT_BOTH_WAYS": "Hay rutas con sentido modificable que no son de doble sentido.",
+        "DIRECTION_CHANGEABLE_EXTERNAL_EDGE": "Las rutas conectadas a un punto externo no pueden tener sentido modificable.",
+        "INVALID_CAPACITY_HINT": "Hay rutas con una capacidad aproximada de 0 o menos.",
+        "CAPACITY_HINT_WITHOUT_DIRECTION_CHANGEABLE": "Hay rutas con capacidad aproximada que no tienen sentido modificable.",
+        "GRAPH_WITHOUT_POINT": "El mapa de rutas no tiene puntos.",
+        "POINT_WITHOUT_LABEL": "Hay puntos sin nombre.",
+        "TOO_MANY_POINTS": "Hay demasiados puntos.",
+        "TOO_MANY_ROUTES": "Hay demasiadas rutas."
+      },
+      "publish": "Publicar",
+      "published": "Publicado",
+      "unpublishedChanges": "Hay cambios sin publicar",
+      "publishConfirmTitle": "¿Publicar el mapa de rutas?",
+      "publishConfirmDescription": "Primero se guardan tus cambios y luego se publican. El mapa de rutas publicado se usa para la observación y las decisiones de flujo.",
+      "publishCancel": "Cancelar",
+      "publishInvalid": "Hay partes del mapa de rutas que no se pueden publicar",
+      "publishFailed": "No se pudo publicar. Espera un momento y vuelve a intentarlo.",
+      "publishUnavailable": "No se pudo publicar porque el evento no existe o está archivado."
     },
     "easyConnect": {
       "fromNode": "Añadir ruta: haz clic en el punto al que conectar",
@@ -358,7 +376,15 @@
         "children": "Contenido"
       },
       "gate": "Designar como puerta",
-      "gateDescription": "Un punto de atención que se abre y se cierra durante la operación (p. ej., recepción, entrada)"
+      "gateDescription": "Un punto de atención que se abre y se cierra durante la operación (p. ej., recepción, entrada)",
+      "directionChangeable": {
+        "label": "Sentido modificable (puede pasar a sentido único durante la operación)",
+        "description": "Las propuestas de pasar a sentido único o de revertirlo solo se hacen para rutas con sentido modificable.",
+        "capacityLabel": "Capacidad aproximada (personas/min, opcional)",
+        "capacityDescription": "Déjelo en blanco si no lo sabe. Si está en blanco, el sistema lo estima a partir del flujo al activar una señal de peligro o del historial de observación.",
+        "capacityInvalid": "Introduzca un número mayor que 0.",
+        "publishHint": "Después de guardar, pulsa «Publicar» en la barra de herramientas para aplicarlo a las decisiones de flujo."
+      }
     },
     "node": {
       "editLabel": "Editar la etiqueta de «{label}»",
@@ -461,7 +487,8 @@
         "puncture": "Saturación",
         "danger": "Señal de peligro",
         "queueDiversity": "Disparadores en espera de muchos orígenes",
-        "queueExpired": "Disparadores en espera descartados por antigüedad"
+        "queueExpired": "Disparadores en espera descartados por antigüedad",
+        "oneWayReview": "Revisión del sentido único"
       },
       "metric": {
         "surge": "pendiente del flujo {value} %/min",
@@ -1237,5 +1264,76 @@
     "reconnected": "Conexión restablecida. Recarga para verificar tu sesión y obtener información actual. Se perderán los cambios sin guardar.",
     "reload": "Recargar",
     "cameraOffline": "Sin conexión. No se pueden confirmar los informes ni los ajustes en el servidor. Las detecciones locales no representan el estado actual del servidor."
+  },
+  "FlowConsole": {
+    "title": "Propuestas de flujo y estado de las rutas",
+    "loadFailed": "No se pudieron cargar las propuestas ni el estado de las rutas",
+    "operationFailed": "No se pudo realizar la operación. Compruebe sus permisos y la versión del mapa de rutas e inténtelo de nuevo.",
+    "readOnly": "Para adoptar propuestas y operar señales de peligro se necesita el permiso de operación del evento.",
+    "proposals": {
+      "title": "Propuestas actuales",
+      "judgedAt": "Propuestas de la evaluación de las {time}",
+      "none": "Todavía no hay propuestas",
+      "noneInCycle": "Esta evaluación no tiene propuestas"
+    },
+    "change": {
+      "convertOneWay": "Pasar a sentido único {direction}",
+      "releaseOneWay": "Quitar el sentido único y volver a {direction}",
+      "flipOneWay": "Invertir el sentido único a {direction}"
+    },
+    "confidence": "(confianza {value})",
+    "adopt": "Adoptar",
+    "adopted": "Adoptada",
+    "direction": {
+      "bothWays": "doble sentido",
+      "oneWay": "{from} → {to}",
+      "from": "inicio",
+      "to": "fin"
+    },
+    "restriction": {
+      "close": "Cerrar la ruta",
+      "limit": "Limitar la entrada",
+      "limitTo": "Limitar la entrada a {value} personas por minuto",
+      "resume": "Levantar la restricción",
+      "reason": {
+        "undrainableStagnation": "(estancamiento que no se puede drenar)",
+        "residualStagnation": "(estancamiento que persiste tras las propuestas)",
+        "puncture": "(saturación)",
+        "dangerUpstream": "(antes de un punto de peligro)",
+        "overload": "(sobrecarga)"
+      }
+    },
+    "detour": "Usar {routes} en lugar de {origin}",
+    "routes": {
+      "title": "Estado de las rutas",
+      "unavailable": "No se pudo leer el estado de las rutas. Compruebe que haya una versión del mapa de rutas publicada.",
+      "authoredOneWay": "Sentido único en el mapa de rutas",
+      "changeable": "Doble sentido, sentido modificable",
+      "notChangeable": "Doble sentido, sentido no modificable",
+      "current": "Sentido actual: {direction}",
+      "revert": "Volver a doble sentido"
+    },
+    "capacity": {
+      "known": "Capacidad aproximada: {value} personas por minuto ({source})",
+      "source": {
+        "entered": "introducida en el mapa de rutas",
+        "dangerFlag": "flujo al activar una señal de peligro",
+        "history": "estimada a partir del historial de observación"
+      },
+      "unknown": "Todavía no se conoce la capacidad aproximada. El sistema la estimará cuando haya suficiente historial de observación. Hasta entonces, no se proponen sentidos únicos para esta ruta.",
+      "notApplicable": "No es candidata a propuestas de sentido único porque su sentido no es modificable"
+    },
+    "flag": {
+      "raise": "Activar señal de peligro",
+      "lower": "Desactivar señal de peligro",
+      "raised": "Señal de peligro activa",
+      "raisedAt": "Señal de peligro activa (desde las {time})",
+      "otherTitle": "Otras señales de peligro",
+      "confirmTitle": "¿Activar una señal de peligro en {target}?",
+      "confirmDescription": "Al activarla se inicia de inmediato una evaluación del flujo. En una ruta, el flujo de ese momento queda durante todo el evento como candidato a capacidad aproximada de la ruta.",
+      "cancel": "Cancelar"
+    },
+    "loading": "Cargando las propuestas y el estado de las rutas",
+    "unavailable": "Todavía no hay nada que mostrar"
   }
 }

@@ -69,7 +69,8 @@
       "staff": "イベントスタッフ管理",
       "guest": "ゲストページを開く",
       "title": "イベント管理",
-      "backToEvent": "イベント管理へ戻る"
+      "backToEvent": "イベント管理へ戻る",
+      "flowConsole": "流れの提案と通路の状態"
     },
     "overview": {
       "devicesLink": "観測デバイス管理",
@@ -282,8 +283,25 @@
         "GROUP_WITHOUT_MEMBERS": "中身が空のグループがあります。",
         "MISSING_GATE_NODE": "存在しないポイントを指しているゲート指定があります。",
         "EXTERNAL_NODE_AS_GATE": "ゲートに指定されている外部ポイントがあります。外部ポイントはゲートにできません。",
-        "DUPLICATE_GATE": "重複してゲートに指定されているポイントがあります。"
-      }
+        "DUPLICATE_GATE": "重複してゲートに指定されているポイントがあります。",
+        "DIRECTION_CHANGEABLE_WITHOUT_BOTH_WAYS": "両通行でないのに方向変更可になっているルートがあります。",
+        "DIRECTION_CHANGEABLE_EXTERNAL_EDGE": "外部ポイントにつながるルートは方向変更可にできません。",
+        "INVALID_CAPACITY_HINT": "容量の目安が 0 以下のルートがあります。",
+        "CAPACITY_HINT_WITHOUT_DIRECTION_CHANGEABLE": "方向変更可でないのに容量の目安が入っているルートがあります。",
+        "GRAPH_WITHOUT_POINT": "ポイントがありません。",
+        "POINT_WITHOUT_LABEL": "名前が入っていないポイントがあります。",
+        "TOO_MANY_POINTS": "ポイントが多すぎます。",
+        "TOO_MANY_ROUTES": "ルートが多すぎます。"
+      },
+      "publish": "公開",
+      "published": "公開しました",
+      "unpublishedChanges": "未公開の変更があります",
+      "publishConfirmTitle": "ルート図を公開しますか？",
+      "publishConfirmDescription": "編集中の内容を保存してから公開します。公開したルート図は観測と流れの判定に使われます。",
+      "publishCancel": "キャンセル",
+      "publishInvalid": "ルート図に公開できない箇所があります",
+      "publishFailed": "公開に失敗しました。時間をおいてもう一度お試しください。",
+      "publishUnavailable": "イベントが見つからないか、アーカイブ済みのため公開できませんでした。"
     },
     "easyConnect": {
       "fromNode": "ルートを追加: 接続先のポイントをクリック",
@@ -358,7 +376,15 @@
         "children": "含まれる要素"
       },
       "gate": "ゲートに指定する",
-      "gateDescription": "運用中に開設と閉鎖を切り替える窓口です（例: 受付、入場口）"
+      "gateDescription": "運用中に開設と閉鎖を切り替える窓口です（例: 受付、入場口）",
+      "directionChangeable": {
+        "label": "方向変更可（運用中に一方通行にしてよい）",
+        "description": "一方通行にする提案と解除する提案は、方向変更可のルートにだけ出ます。",
+        "capacityLabel": "容量の目安（人/分、任意）",
+        "capacityDescription": "分からなければ空欄のままにしてください。空欄のときは、危険フラグを立てたときの流量か、観測の履歴からシステムが見積もります。",
+        "capacityInvalid": "0 より大きい数を入れてください。",
+        "publishHint": "保存したあと、ツールバーの「公開」を押すと流れの判定に反映されます。"
+      }
     },
     "node": {
       "editLabel": "「{label}」のラベルを編集",
@@ -461,7 +487,8 @@
         "puncture": "パンク",
         "danger": "危険フラグ",
         "queueDiversity": "保留中のトリガーの起点が多い",
-        "queueExpired": "古くなった保留中のトリガーを破棄"
+        "queueExpired": "古くなった保留中のトリガーを破棄",
+        "oneWayReview": "一方通行の見直し"
       },
       "metric": {
         "surge": "流量の傾き {value} %/分",
@@ -1237,5 +1264,76 @@
     "reconnected": "接続が戻りました。認証と最新情報を確認するため、再読み込みしてください。未保存の編集は失われます。",
     "reload": "再読み込み",
     "cameraOffline": "オフラインです。サーバーへの報告・設定保存は確認できません。端末内の検知結果はサーバーの最新状況を示すものではありません。"
+  },
+  "FlowConsole": {
+    "title": "流れの提案と通路の状態",
+    "loadFailed": "提案と通路の状態を取得できませんでした",
+    "operationFailed": "操作できませんでした。権限と、ルート図が公開されているかを確かめて、もう一度お試しください。",
+    "readOnly": "提案の採用と危険フラグの操作には、イベントの運用の権限が要ります。",
+    "proposals": {
+      "title": "今の提案",
+      "judgedAt": "{time} の判定の提案です",
+      "none": "まだ提案がありません",
+      "noneInCycle": "この判定に提案はありません"
+    },
+    "change": {
+      "convertOneWay": "{direction} の一方通行にする",
+      "releaseOneWay": "一方通行をやめて{direction}に戻す",
+      "flipOneWay": "一方通行の向きを {direction} に反転する"
+    },
+    "confidence": "（確かさ {value}）",
+    "adopt": "採用する",
+    "adopted": "採用済み",
+    "direction": {
+      "bothWays": "両通行",
+      "oneWay": "{from} → {to}",
+      "from": "始点",
+      "to": "終点"
+    },
+    "restriction": {
+      "close": "通行止めにする",
+      "limit": "流入を制限する",
+      "limitTo": "流入を毎分 {value} 人までに制限する",
+      "resume": "制限を解除する",
+      "reason": {
+        "undrainableStagnation": "（人を流し出せない停滞）",
+        "residualStagnation": "（提案の後も残る停滞）",
+        "puncture": "（パンク）",
+        "dangerUpstream": "（危険箇所の手前）",
+        "overload": "（過負荷）"
+      }
+    },
+    "detour": "{origin} の代わりに {routes} を通る",
+    "routes": {
+      "title": "通路の状態",
+      "unavailable": "通路の状態を読めませんでした。ルート図が公開されているか確かめてください。",
+      "authoredOneWay": "ルート図で一方通行",
+      "changeable": "両通行・方向変更可",
+      "notChangeable": "両通行・方向変更不可",
+      "current": "今の向き: {direction}",
+      "revert": "両通行に戻す"
+    },
+    "capacity": {
+      "known": "容量の目安: 毎分 {value} 人（{source}）",
+      "source": {
+        "entered": "ルート図で入力",
+        "dangerFlag": "危険フラグを立てたときの流量",
+        "history": "観測の履歴から見積もり"
+      },
+      "unknown": "容量の目安はまだ分かりません。観測の履歴がたまると、システムが見積もります。それまで、このルートに一方通行の提案は出ません。",
+      "notApplicable": "方向変更可でないため、一方通行の提案の対象外です"
+    },
+    "flag": {
+      "raise": "危険フラグを立てる",
+      "lower": "危険フラグを下げる",
+      "raised": "危険フラグが立っています",
+      "raisedAt": "危険フラグが立っています（{time} から）",
+      "otherTitle": "ほかの危険フラグ",
+      "confirmTitle": "{target} に危険フラグを立てますか",
+      "confirmDescription": "立てるとすぐに流れの判定が走ります。ルートでは、立てたときの流量がイベントの間、そのルートの容量の目安の候補として残ります。",
+      "cancel": "キャンセル"
+    },
+    "loading": "提案と通路の状態を読み込んでいます",
+    "unavailable": "まだ表示できる内容がありません"
   }
 }

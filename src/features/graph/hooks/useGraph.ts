@@ -15,7 +15,10 @@ export type UseGraphResult =
  * グラフを取得して状態として持つフック
  * key が変わるたび、および refresh のたびに取り直し、古い応答は捨てる。
  */
-export function useGraph({ tenantId, eventId }: GraphKey): UseGraphResult {
+export function useGraph(
+  { tenantId, eventId }: GraphKey,
+  fetch: (key: GraphKey) => Promise<GraphData> = fetchGraph,
+): UseGraphResult {
   const [state, setState] = useState<Omit<UseGraphResult, "refresh">>({
     status: "loading",
     graph: null,
@@ -36,7 +39,7 @@ export function useGraph({ tenantId, eventId }: GraphKey): UseGraphResult {
   useEffect(() => {
     let active = true;
     setState({ status: "loading", graph: null, error: null });
-    fetchGraph(request).then(
+    fetch(request).then(
       (graph) => {
         if (active) setState({ status: "ready", graph, error: null });
       },
@@ -47,7 +50,7 @@ export function useGraph({ tenantId, eventId }: GraphKey): UseGraphResult {
     return () => {
       active = false;
     };
-  }, [request]);
+  }, [request, fetch]);
 
   return { ...state, refresh } as UseGraphResult;
 }

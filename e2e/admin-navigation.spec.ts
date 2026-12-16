@@ -110,6 +110,7 @@ test("イベント管理から現在のイベントの機能を開ける", async
     ["イベント設定・ルート図", `${event}/management/settings`],
     ["案内マップを編集", `${event}/management/guide-map/edit`],
     ["観測デバイス管理", `${event}/observation`],
+    ["流れの提案と通路の状態", `${event}/management/console`],
     ["イベントスタッフ管理", `${event}/management/members`],
     ["ゲストページを開く", `${event}/guest`],
   ];

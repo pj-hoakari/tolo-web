@@ -56,6 +56,11 @@ export function SelectionProperties({
       <EdgeProperties
         edge={edge}
         directionState={resolveEdgeDirectionState(edge, nodes, edges, tNotice)}
+        connectsInternalPoints={nodes.every(
+          (n) =>
+            (n.id !== edge.source && n.id !== edge.target) ||
+            !isExternalNode(n),
+        )}
         endpoints={{
           ...relatedElementsOf(graph, edge),
           onSelect: onSelectRelated,

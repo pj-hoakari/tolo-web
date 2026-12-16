@@ -69,7 +69,8 @@
       "staff": "Event staff management",
       "guest": "Open guest page",
       "title": "Event management",
-      "backToEvent": "Back to event management"
+      "backToEvent": "Back to event management",
+      "flowConsole": "Flow proposals and route status"
     },
     "overview": {
       "devicesLink": "Observation devices",
@@ -282,8 +283,25 @@
         "GROUP_WITHOUT_MEMBERS": "A group is empty.",
         "MISSING_GATE_NODE": "A gate designation refers to a point that doesn't exist.",
         "EXTERNAL_NODE_AS_GATE": "An outside point is designated as a gate. Outside points can't be gates.",
-        "DUPLICATE_GATE": "A point is designated as a gate more than once."
-      }
+        "DUPLICATE_GATE": "A point is designated as a gate more than once.",
+        "DIRECTION_CHANGEABLE_WITHOUT_BOTH_WAYS": "Some routes are direction changeable but not two-way.",
+        "DIRECTION_CHANGEABLE_EXTERNAL_EDGE": "Routes connected to an external point cannot be direction changeable.",
+        "INVALID_CAPACITY_HINT": "Some routes have an approximate capacity of 0 or less.",
+        "CAPACITY_HINT_WITHOUT_DIRECTION_CHANGEABLE": "Some routes have an approximate capacity but are not direction changeable.",
+        "GRAPH_WITHOUT_POINT": "The route map has no points.",
+        "POINT_WITHOUT_LABEL": "Some points have no name.",
+        "TOO_MANY_POINTS": "There are too many points.",
+        "TOO_MANY_ROUTES": "There are too many routes."
+      },
+      "publish": "Publish",
+      "published": "Published",
+      "unpublishedChanges": "There are unpublished changes",
+      "publishConfirmTitle": "Publish the route map?",
+      "publishConfirmDescription": "Your edits are saved first, then published. The published route map is used for observation and flow decisions.",
+      "publishCancel": "Cancel",
+      "publishInvalid": "Parts of the route map cannot be published",
+      "publishFailed": "Could not publish. Please wait a moment and try again.",
+      "publishUnavailable": "Could not publish because the event was not found or is archived."
     },
     "easyConnect": {
       "fromNode": "Add route: click the point to connect to",
@@ -358,7 +376,15 @@
         "children": "Contents"
       },
       "gate": "Designate as a gate",
-      "gateDescription": "A counter you open and close during operation (e.g. reception, entrance)"
+      "gateDescription": "A counter you open and close during operation (e.g. reception, entrance)",
+      "directionChangeable": {
+        "label": "Direction changeable (may become one-way during operation)",
+        "description": "Proposals to make a route one-way or to release it are made only for direction changeable routes.",
+        "capacityLabel": "Approximate capacity (people/min, optional)",
+        "capacityDescription": "Leave it blank if you do not know. When blank, the system estimates it from the flow when a danger flag was raised or from the observation history.",
+        "capacityInvalid": "Enter a number greater than 0.",
+        "publishHint": "After saving, press \"Publish\" in the toolbar to apply this to flow decisions."
+      }
     },
     "node": {
       "editLabel": "Edit the label of “{label}”",
@@ -461,7 +487,8 @@
         "puncture": "Puncture",
         "danger": "Danger flag",
         "queueDiversity": "Held triggers come from many places",
-        "queueExpired": "Dropped stale held triggers"
+        "queueExpired": "Dropped stale held triggers",
+        "oneWayReview": "One-way review"
       },
       "metric": {
         "surge": "flow slope {value} %/min",
@@ -1237,5 +1264,76 @@
     "reconnected": "Connection restored. Reload to verify your session and fetch current information. Unsaved changes will be lost.",
     "reload": "Reload",
     "cameraOffline": "You are offline. Reports and settings cannot be confirmed by the server. Local detections do not represent the current server status."
+  },
+  "FlowConsole": {
+    "title": "Flow proposals and route status",
+    "loadFailed": "Could not load the proposals and route status",
+    "operationFailed": "The operation failed. Check your permissions and the route map revision, then try again.",
+    "readOnly": "Adopting proposals and operating danger flags requires the event operation permission.",
+    "proposals": {
+      "title": "Current proposals",
+      "judgedAt": "Proposals from the judgement at {time}",
+      "none": "No proposals yet",
+      "noneInCycle": "This judgement has no proposals"
+    },
+    "change": {
+      "convertOneWay": "Make it one-way {direction}",
+      "releaseOneWay": "Release the one-way and return to {direction}",
+      "flipOneWay": "Flip the one-way to {direction}"
+    },
+    "confidence": "(confidence {value})",
+    "adopt": "Adopt",
+    "adopted": "Adopted",
+    "direction": {
+      "bothWays": "two-way",
+      "oneWay": "{from} → {to}",
+      "from": "start",
+      "to": "end"
+    },
+    "restriction": {
+      "close": "Close the route",
+      "limit": "Limit the inflow",
+      "limitTo": "Limit the inflow to {value} people per minute",
+      "resume": "Lift the restriction",
+      "reason": {
+        "undrainableStagnation": "(stagnation that cannot drain)",
+        "residualStagnation": "(stagnation that remains after the proposals)",
+        "puncture": "(puncture)",
+        "dangerUpstream": "(upstream of a danger)",
+        "overload": "(overload)"
+      }
+    },
+    "detour": "Use {routes} instead of {origin}",
+    "routes": {
+      "title": "Route status",
+      "unavailable": "Could not read the route status. Check that a revision of the route map is published.",
+      "authoredOneWay": "One-way in the route map",
+      "changeable": "Two-way, direction changeable",
+      "notChangeable": "Two-way, direction not changeable",
+      "current": "Current direction: {direction}",
+      "revert": "Return to two-way"
+    },
+    "capacity": {
+      "known": "Approximate capacity: {value} people per minute ({source})",
+      "source": {
+        "entered": "entered in the route map",
+        "dangerFlag": "flow when a danger flag was raised",
+        "history": "estimated from the observation history"
+      },
+      "unknown": "The approximate capacity is not known yet. The system estimates it once enough observation history builds up. Until then, no one-way proposals are made for this route.",
+      "notApplicable": "Not a candidate for one-way proposals because the direction is not changeable"
+    },
+    "flag": {
+      "raise": "Raise danger flag",
+      "lower": "Lower danger flag",
+      "raised": "Danger flag raised",
+      "raisedAt": "Danger flag raised (since {time})",
+      "otherTitle": "Other danger flags",
+      "confirmTitle": "Raise a danger flag on {target}?",
+      "confirmDescription": "Raising it starts a flow judgement right away. On a route, the flow at that moment stays as a candidate for the route's approximate capacity for the rest of the event.",
+      "cancel": "Cancel"
+    },
+    "loading": "Loading the proposals and route status",
+    "unavailable": "Nothing to show yet"
   }
 }

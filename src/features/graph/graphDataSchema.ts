@@ -47,6 +47,8 @@ const edge = z.object({
     direction: z.enum(["both", "oneway"]),
     label: z.string().optional(),
     observationPointIds,
+    directionChangeable: z.boolean().optional(),
+    capacityHint: z.number().optional(),
   }),
 });
 
@@ -69,3 +71,8 @@ export const graphViolationsSchema = z.object({
 export type GraphViolation = z.infer<
   typeof graphViolationsSchema
 >["violations"][number];
+
+export type GraphMeta = {
+  revisionId: string;
+  draftRevisionId: string;
+};

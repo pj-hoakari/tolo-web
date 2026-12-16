@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Activity,
   CircleAlert,
   ExternalLink,
   Map as MapIcon,
@@ -14,7 +15,11 @@ import { Button } from "@/components/ui/button";
 import { Link } from "@/components/ui/link";
 import { guideMapEditPath } from "@/features/guide-map-studio/routes";
 import { observationPath } from "@/features/tenant/observation/routes";
-import { eventMembersPath, eventSettingsPath } from "../routes";
+import {
+  eventMembersPath,
+  eventSettingsPath,
+  flowConsolePath,
+} from "../routes";
 import { ArchiveEventDialog } from "./ArchiveEventDialog";
 import { EditEventDialog } from "./EditEventDialog";
 import { EventSchedule } from "./EventSchedule";
@@ -82,6 +87,11 @@ export function EventWorkspace({
       href: observationPath(id),
       label: tManagement("observationDevicesLink"),
       icon: Radio,
+    },
+    {
+      href: flowConsolePath(id),
+      label: t("eventWorkspace.flowConsole"),
+      icon: Activity,
     },
     ...(canReadMembers
       ? [
