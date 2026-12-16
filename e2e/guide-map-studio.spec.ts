@@ -814,3 +814,67 @@ test("色は「基本の色」と、トイレ・飲食などの種類の色を�
   await expect(toilet).toBeVisible();
   await expect(side.getByText("基本の色", { exact: true })).toBeVisible();
 });
+
+test("右の設定の長い説明はチップ（ⓘ）にたたみ、押すと開いて Esc で閉じる（選んでいる物はそのまま）", async ({
+  page,
+}) => {
+  await open(page);
+  const roomTool = page.getByRole("button", { name: "部屋・区画" });
+  await roomTool.click();
+  await expect(roomTool).toHaveAttribute("aria-pressed", "true");
+  await drawRoom(page, [178, 151], [382, 241]);
+  const side = page.locator("aside");
+  const text = "普通の部屋は「基本の色」から選びます";
+  // 説明は、はじめは出さない
+  await expect(page.getByText(text)).toHaveCount(0);
+  const tip = side.getByRole("button", { name: "色の説明" });
+  await tabTo(page, tip);
+  await page.keyboard.press("Enter");
+  const dialog = page.getByRole("dialog", { name: "色" });
+  await expect(dialog).toContainText(text);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await expect(tip).toBeFocused();
+  // 選んでいる部屋の設定は出たまま
+  await expect(
+    side.getByRole("textbox", { name: "名前", exact: true }),
+  ).toBeVisible();
+  // 案内から外す の説明もチップ
+  await expect(page.getByText("案内したくない場所に使います")).toHaveCount(0);
+  await side.getByRole("button", { name: "案内から外すの説明" }).click();
+  await expect(
+    page.getByRole("dialog", { name: "案内から外す" }),
+  ).toContainText("案内したくない場所に使います");
+});
+
+test("名前の右の鍵のボタンで固定・解除でき、説明の見出しに「任意」の注記は出さない", async ({
+  page,
+}) => {
+  await open(page);
+  const roomTool = page.getByRole("button", { name: "部屋・区画" });
+  await roomTool.click();
+  await expect(roomTool).toHaveAttribute("aria-pressed", "true");
+  await drawRoom(page, [178, 151], [382, 241]);
+  const side = page.locator("aside");
+  await expect(side.getByText("（任意・タップで表示）")).toHaveCount(0);
+  await expect(
+    side.getByRole("textbox", { name: "説明", exact: true }),
+  ).toBeVisible();
+
+  const lock = side.getByRole("button", {
+    name: "固定する（動かないようにする）",
+  });
+  await tabTo(page, lock);
+  await page.keyboard.press("Enter");
+  const locked = side.getByRole("button", { name: "固定中（押すと外す）" });
+  await expect(locked).toHaveAttribute("aria-pressed", "true");
+  // 固定中は削除できない
+  await expect(side.getByRole("button", { name: "削除" })).toBeDisabled();
+  await page.keyboard.press("Enter");
+  await expect(lock).toHaveAttribute("aria-pressed", "false");
+  await expect(side.getByRole("button", { name: "削除" })).toBeEnabled();
+  // くわしい設定には、固定はもう無い（形だけ）
+  await side.getByRole("button", { name: /^くわしい設定/ }).click();
+  await expect(side.getByRole("radio", { name: "四角い区画" })).toBeVisible();
+  await expect(side.getByRole("button", { name: /^固定/ })).toHaveCount(1);
+});

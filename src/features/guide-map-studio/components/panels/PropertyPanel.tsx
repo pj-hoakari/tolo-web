@@ -2,7 +2,7 @@
 
 // 右の設定：選んでいる物の設定（名前・大きさ・色・説明・固定・形・階段・エレベーター）
 
-import { Copy, Lock, LockOpen, Trash2 } from "lucide-react";
+import { Copy, Trash2 } from "lucide-react";
 import type * as React from "react";
 import { Button } from "@/components/ui/button";
 import { CheckboxField } from "@/components/ui/checkbox-field";
@@ -10,7 +10,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { TextField } from "@/components/ui/textfield";
-import { Toggle } from "@/components/ui/toggle";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { cn } from "@/lib/utils";
 import { useI18n } from "../../i18n/i18n";
@@ -40,6 +39,7 @@ import {
 } from "../../utils/guideMapDoc";
 import { ColorSwatch } from "../parts/ColorSwatch";
 import { ExcludeToggle } from "../parts/ExcludeToggle";
+import { InfoTip } from "../parts/InfoTip";
 import { ScaleSlider } from "../parts/ScaleSlider";
 import { SizeSlider } from "../parts/SizeSlider";
 import { ConnectorIcon, hasMarkScale } from "../parts/StudioIcons";
@@ -195,7 +195,6 @@ export function ConnectorMarkSize({
 type PropertyPanelProps = {
   part: "basic" | "advanced";
   object: MapObject;
-  onLock: (on: boolean) => void;
   onChange: (patch: Partial<MapObject>) => void;
   /** 大きさ（幅・高さ）を変える。部屋・区画は真ん中ではなく左上を固定、範囲は形ごと伸び縮みする */
   onResize?: (size: { w?: number; h?: number }) => void;
@@ -213,7 +212,6 @@ type PropertyPanelProps = {
 export function PropertyPanel({
   part,
   object,
-  onLock,
   onChange,
   onResize,
   onDelete,
@@ -228,21 +226,6 @@ export function PropertyPanel({
   if (part === "advanced")
     return (
       <div className="space-y-2.5 text-xs">
-        <Toggle
-          variant="outline"
-          isSelected={Boolean(object.locked)}
-          onChange={onLock}
-          className="selected:border-primary selected:bg-accent selected:text-primary h-auto w-full justify-start gap-1.5 px-2 py-1.5 text-xs font-normal"
-        >
-          {object.locked ? (
-            <Lock className="size-3.5" />
-          ) : (
-            <LockOpen className="size-3.5" />
-          )}
-          {object.locked
-            ? t("固定中（押すと外す）")
-            : t("固定する（動かないようにする）")}
-        </Toggle>
         {object.kind === "place" && !isConnector(object) && (
           <div>
             <span className="text-muted-foreground">{t("形")}</span>
@@ -294,7 +277,21 @@ export function PropertyPanel({
     <div className="space-y-3 text-xs">
       {object.kind === "area" && (
         <div>
-          <span className="font-medium">{t("用途")}</span>
+          <div className="flex items-center gap-1">
+            <span className="font-medium">{t("用途")}</span>
+            <InfoTip label={t("用途")}>
+              <p>
+                {t(
+                  "建物の外枠は、中を通路の床の色で塗り、縁を壁として太く描きます（色は選べません）。",
+                )}
+              </p>
+              <p>
+                {t(
+                  "区域は、芝生広場・待機列・屋外の会場など。選んだ色の線と薄い塗りで描きます。",
+                )}
+              </p>
+            </InfoTip>
+          </div>
           <ToggleGroup
             aria-label={t("用途")}
             selectionMode="single"
@@ -322,15 +319,6 @@ export function PropertyPanel({
               {t("区域")}
             </ToggleGroupItem>
           </ToggleGroup>
-          <p className="mt-1 leading-relaxed text-muted-foreground">
-            {isBuildingArea
-              ? t(
-                  "建物の外枠は、中を通路の床の色で塗り、縁を壁として太く描きます（色は選べません）。",
-                )
-              : t(
-                  "区域は、芝生広場・待機列・屋外の会場など。選んだ色の線と薄い塗りで描きます。",
-                )}
-          </p>
         </div>
       )}
       {/* 範囲は名前を持たないので、位置は用途のすぐ下に出す */}
@@ -446,7 +434,16 @@ export function PropertyPanel({
       {/* 範囲（区域）の色：部屋・目印と見分けられるよう、範囲だけの色から選ぶ */}
       {object.kind === "area" && !isBuildingArea && (
         <div>
-          <span className="font-medium">{t("範囲の色")}</span>
+          <div className="flex items-center gap-1">
+            <span className="font-medium">{t("範囲の色")}</span>
+            <InfoTip label={t("範囲の色")}>
+              <p>
+                {t(
+                  "部屋・目印の色とは別の、範囲だけの色です。中の部屋や目印と見分けやすくなります。",
+                )}
+              </p>
+            </InfoTip>
+          </div>
           <div className="mt-1 flex flex-wrap gap-1">
             {AREA_PALETTE_KEYS.map((k) => (
               <ColorSwatch
@@ -458,17 +455,21 @@ export function PropertyPanel({
               />
             ))}
           </div>
-          <p className="mt-1 leading-relaxed text-muted-foreground">
-            {t(
-              "部屋・目印の色とは別の、範囲だけの色です。中の部屋や目印と見分けやすくなります。",
-            )}
-          </p>
         </div>
       )}
       {/* 色：「基本の色」と、トイレ・飲食などの種類の色を、たたまずに全部並べる */}
       {object.kind !== "area" && (
         <div>
-          <span className="font-medium">{t("色")}</span>
+          <div className="flex items-center gap-1">
+            <span className="font-medium">{t("色")}</span>
+            <InfoTip label={t("色")}>
+              <p>
+                {t(
+                  "普通の部屋は「基本の色」から選びます。トイレなどの種類を選ぶと、tolo-web と同じ色とマークで表示されます",
+                )}
+              </p>
+            </InfoTip>
+          </div>
           <div className="mt-1 space-y-1.5">
             {PALETTE_GROUPS.map((group) => (
               <div key={group.label}>
@@ -490,11 +491,6 @@ export function PropertyPanel({
               </div>
             ))}
           </div>
-          <p className="mt-1.5 leading-relaxed text-muted-foreground">
-            {t(
-              "普通の部屋は「基本の色」から選びます。トイレなどの種類を選ぶと、tolo-web と同じ色とマークで表示されます",
-            )}
-          </p>
         </div>
       )}
       {object.kind === "area" && (
@@ -514,12 +510,7 @@ export function PropertyPanel({
             onChange={(description) => onChange({ description })}
             className="block"
           >
-            <Label className="text-xs">
-              {t("説明")}
-              <span className="ml-1 font-normal text-muted-foreground">
-                {t("（任意・タップで表示）")}
-              </span>
-            </Label>
+            <Label className="text-xs">{t("説明")}</Label>
             <Textarea
               rows={3}
               className="mt-1 min-h-0 resize-y bg-transparent px-2 py-1"

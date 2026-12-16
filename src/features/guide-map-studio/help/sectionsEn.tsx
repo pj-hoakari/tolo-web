@@ -570,8 +570,8 @@ export const SECTIONS_EN: Section[] = [
         a: (
           <>
             Things with a lock mark at the top right are <B>locked</B>. Select
-            it and press <B>Locked (press to unlock)</B> in the settings on the
-            right.
+            it and press the <B>lock button</B> to the right of its name in the
+            settings on the right.
           </>
         ),
         keywords: "won't move cannot delete locked",

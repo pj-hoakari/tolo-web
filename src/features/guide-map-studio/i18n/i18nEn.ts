@@ -428,7 +428,6 @@ export const EN: Record<string, string> = {
   "名前を入れると、地図に表示され、お客さんが目的地に選べます":
     "With a name, it shows on the map and visitors can choose it as a destination",
   説明: "Description",
-  "（任意・タップで表示）": "(optional, shown on tap)",
   "ドラッグして、部屋や売り場を描きます。部屋どうしのすき間が、お客さんの通る道になります。":
     "Drag to draw rooms or shops. The gaps between rooms become the paths visitors walk.",
   "ドラッグして、丸い形の区画（ブース・広場など）を描きます。":
@@ -551,7 +550,7 @@ export const EN: Record<string, string> = {
   選んでいる物のメニュー: "Menu for the selected items",
   知りたいことを入力: "What do you want to know?",
   // --- 位置・案内から外す ---
-  "形、固定 など": "Shape, lock, etc.",
+  "形・目印（ピン）": "Shape and pin",
   "（定規と同じ座標）": "(same coordinates as the rulers)",
   案内から外す: "Exclude from guidance",
   "案内から外しています（押すと案内に戻す）":
@@ -645,4 +644,8 @@ export const EN: Record<string, string> = {
   未保存: "Unsaved",
   "表示の切り替え（グリッド線・定規・全体図）":
     "Display options (grid, rulers, overview)",
+  // --- 説明のチップ（ⓘ） ---
+  "{label}の説明": "About {label}",
+  グループにする: "Group",
+  "階段・エレベーター": "Stairs and elevators",
 };
