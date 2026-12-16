@@ -583,11 +583,28 @@ export function createMockRouter(overrides: MockRouterOverrides = {}) {
           if (getFlowElementStatesError) {
             throw new ORPCError("INTERNAL_SERVER_ERROR");
           }
+          const closed = new Set(
+            routeControls.flatMap((r) => (r.closure ? [r.routeId] : [])),
+          );
+          const withoutClosedRoutes = (
+            cycle: FlowCycle | null,
+          ): FlowCycle | null =>
+            cycle?.proposals
+              ? {
+                  ...cycle,
+                  proposals: {
+                    ...cycle.proposals,
+                    restriction: cycle.proposals.restriction.filter(
+                      (p) => !(p.action === "close" && closed.has(p.routeId)),
+                    ),
+                  },
+                }
+              : cycle;
           return {
             flowElementStates,
             flowWarnings,
-            latestCycle: latestFlowCycle,
-            lastOptimizedCycle: lastOptimizedFlowCycle,
+            latestCycle: withoutClosedRoutes(latestFlowCycle),
+            lastOptimizedCycle: withoutClosedRoutes(lastOptimizedFlowCycle),
             routeControls,
             dangerFlags,
           };

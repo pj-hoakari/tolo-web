@@ -132,13 +132,13 @@ test("通行止めの提案を確かめてから採用すると通路が通行�
     .getByRole("alertdialog")
     .getByRole("button", { name: "通行止めにする" })
     .click();
-  await expect(main(page).getByText("採用済み")).toBeVisible();
+  await expect(main(page).getByText(/から通行止めにしています/)).toBeVisible();
   await expect(
-    main(page).getByText(/mock-staff が通行止めにしました/),
-  ).toBeVisible();
+    main(page).getByRole("button", { name: "閉鎖を採用" }),
+  ).toHaveCount(0);
 
   await main(page).getByRole("button", { name: "再開" }).click();
-  await expect(main(page).getByText(/通行止めにしました/)).toHaveCount(0);
+  await expect(main(page).getByText(/通行止めにしています/)).toHaveCount(0);
   await expect(
     main(page).getByRole("button", { name: "閉鎖を採用" }),
   ).toBeVisible();

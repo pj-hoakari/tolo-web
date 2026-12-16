@@ -1311,8 +1311,8 @@
       "confirmDescription": "封閉的通道在流動判定中被視為無法通行。不會自動重新開放。是否重新開放由工作人員決定，並按「重新開放」。",
       "confirm": "封閉通道",
       "closedBadge": "已封閉",
-      "closed": "{operator} 已封閉",
-      "closedAt": "{operator} 於 {time} 封閉",
+      "closed": "已封閉",
+      "closedAt": "於 {time} 封閉",
       "reopen": "重新開放"
     },
     "detour": "改走 {routes}，不走 {origin}",

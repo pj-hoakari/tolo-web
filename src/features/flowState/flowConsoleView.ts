@@ -34,7 +34,7 @@ export interface FlowConsoleView {
 }
 
 export function limitPercent(ratio: number | null): number | null {
-  if (ratio === null || !(ratio > 0 && ratio < 1)) return null;
+  if (ratio === null || !(ratio >= 0 && ratio < 1)) return null;
   return Math.min(99, Math.max(1, Math.round(ratio * 100)));
 }
 

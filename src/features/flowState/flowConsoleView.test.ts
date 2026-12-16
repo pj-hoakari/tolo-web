@@ -56,11 +56,12 @@ describe("limitPercent", () => {
     { ratio: 0.634, expected: 63 },
     { ratio: 0.996, expected: 99 },
     { ratio: 0.004, expected: 1 },
+    { ratio: 0, expected: 1 },
   ])("shows a ratio of $ratio as $expected%", ({ ratio, expected }) => {
     expect(limitPercent(ratio)).toBe(expected);
   });
 
-  it.each([null, 0, 1, 1.2, Number.NaN])(
+  it.each([null, -0.1, 1, 1.2, Number.NaN])(
     "has no percentage for a ratio of %s",
     (ratio) => {
       expect(limitPercent(ratio)).toBeNull();

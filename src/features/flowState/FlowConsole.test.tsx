@@ -330,7 +330,7 @@ describe("FlowConsole", () => {
     const side = await screen.findByRole("listitem", { name: "脇道" });
     expect(within(side).getByText("通行止め")).toBeTruthy();
     expect(
-      within(side).getByText("16:30 に staff-1 が通行止めにしました"),
+      within(side).getByText("16:30 から通行止めにしています"),
     ).toBeTruthy();
     expect(
       within(screen.getByRole("listitem", { name: "大通路" })).queryByText(

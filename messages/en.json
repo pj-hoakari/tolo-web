@@ -1311,8 +1311,8 @@
       "confirmDescription": "The flow judgement treats a closed route as impassable. It does not reopen automatically. Staff decide when to reopen it and press \"Reopen\".",
       "confirm": "Close the route",
       "closedBadge": "Closed",
-      "closed": "Closed by {operator}",
-      "closedAt": "Closed by {operator} at {time}",
+      "closed": "Closed",
+      "closedAt": "Closed at {time}",
       "reopen": "Reopen"
     },
     "detour": "Use {routes} instead of {origin}",

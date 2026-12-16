@@ -167,12 +167,11 @@ export function FlowConsole({
   const closureText = (closure: RouteClosure) =>
     closure.operatedAt
       ? t("restriction.closedAt", {
-          operator: closure.operatedBy,
           time: format.dateTime(new Date(closure.operatedAt), {
             timeStyle: "short",
           }),
         })
-      : t("restriction.closed", { operator: closure.operatedBy });
+      : t("restriction.closed");
 
   const proposals = view.proposedCycle?.proposals;
   const listedProposals = view.routes.flatMap((r) =>

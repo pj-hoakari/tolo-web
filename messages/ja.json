@@ -1311,8 +1311,8 @@
       "confirmDescription": "通行止めにした通路は流れの判定で通れない通路として扱われます。自動では再開しません。再開するかどうかはスタッフが決めて、「再開」を押してください。",
       "confirm": "通行止めにする",
       "closedBadge": "通行止め",
-      "closed": "{operator} が通行止めにしました",
-      "closedAt": "{time} に {operator} が通行止めにしました",
+      "closed": "通行止めにしています",
+      "closedAt": "{time} から通行止めにしています",
       "reopen": "再開"
     },
     "detour": "{origin} の代わりに {routes} を通る",

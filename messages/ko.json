@@ -1311,8 +1311,8 @@
       "confirmDescription": "통행 금지한 통로는 흐름 판정에서 지나갈 수 없는 통로로 취급됩니다. 자동으로 재개되지 않습니다. 재개 여부는 스태프가 정하고 \"재개\"를 눌러 주세요.",
       "confirm": "통행 금지",
       "closedBadge": "통행 금지",
-      "closed": "{operator} 님이 통행 금지로 설정함",
-      "closedAt": "{time}에 {operator} 님이 통행 금지로 설정함",
+      "closed": "통행 금지로 설정함",
+      "closedAt": "{time}에 통행 금지로 설정함",
       "reopen": "재개"
     },
     "detour": "{origin} 대신 {routes}를 지나기",

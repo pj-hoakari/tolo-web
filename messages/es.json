@@ -1311,8 +1311,8 @@
       "confirmDescription": "El análisis del flujo trata una ruta cerrada como intransitable. No se reabre automáticamente. El personal decide cuándo reabrirla y pulsa «Reabrir».",
       "confirm": "Cerrar la ruta",
       "closedBadge": "Cerrada",
-      "closed": "Cerrada por {operator}",
-      "closedAt": "Cerrada por {operator} a las {time}",
+      "closed": "Cerrada",
+      "closedAt": "Cerrada a las {time}",
       "reopen": "Reabrir"
     },
     "detour": "Usar {routes} en lugar de {origin}",
