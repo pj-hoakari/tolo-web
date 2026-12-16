@@ -324,7 +324,7 @@ test("開くと、イベントのグラフを取って地図に結び付ける",
   expect((await request).postDataJSON()).toEqual({
     json: { eventId: "test" },
   });
-  // 一時保存した地図に、KCG本館の誘導グラフ（階段・エレベーター・廊下など 23 か所）が入る
+  // 一時保存した地図に、KCG本館の誘導グラフ（階段・エレベーター・廊下など 28 か所）が入る
   await expect
     .poll(() =>
       page.evaluate((key) => {
@@ -337,7 +337,7 @@ test("開くと、イベントのグラフを取って地図に結び付ける",
         return book?.pages[0]?.doc.graph?.points.length ?? 0;
       }, bookKey),
     )
-    .toBe(23);
+    .toBe(28);
 });
 
 test("保存した地図を読み込めないと知らせ、もう一度読み込める", async ({
@@ -603,7 +603,7 @@ test("チェック：指摘が 0 件でも、混雑とのつなぎの状況を�
   const check = page.getByRole("dialog", { name: /チェック/ });
   await expect(check).toContainText("問題は見つかりませんでした。");
   await expect(check).toContainText(
-    "地図と結び付いていないもの：ポイント 6件・ルート 28件",
+    "地図と結び付いていないもの：ポイント 6件・ルート 37件",
   );
 
   await check
@@ -753,3 +753,64 @@ for (const width of [1280, 390]) {
     }
   });
 }
+
+test("名前の大きさ・幅をスライダーで変えたあと、⌘Z で元に戻し、⌘⇧Z でやり直せる", async ({
+  page,
+}) => {
+  await open(page);
+  const roomTool = page.getByRole("button", { name: "部屋・区画" });
+  await roomTool.click();
+  await expect(roomTool).toHaveAttribute("aria-pressed", "true");
+  await drawRoom(page, [178, 151], [382, 241]);
+  const name = page.getByRole("textbox", { name: "名前", exact: true });
+  await tabTo(page, name);
+  await page.keyboard.insertText("会議室");
+  await expect(name).toHaveValue("会議室");
+
+  // 名前の大きさ：つまみにフォーカスを残したまま ⌘Z を押す
+  const labelSize = page.getByRole("slider", { name: "名前の大きさ" });
+  await tabTo(page, labelSize);
+  await expect(labelSize).toHaveValue("100");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowRight");
+  await expect(labelSize).toHaveValue("110");
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect(labelSize).toHaveValue("100");
+  await expect(labelSize).toBeFocused();
+  await page.keyboard.press("ControlOrMeta+Shift+z");
+  await expect(labelSize).toHaveValue("110");
+  // 名前は消えない（名前の入力とは別の手順として戻る）
+  await expect(name).toHaveValue("会議室");
+
+  // 幅：同じく、つまみにフォーカスがあっても戻せる
+  const width = page.getByRole("slider", { name: "幅", exact: true });
+  await tabTo(page, width);
+  const before = await width.inputValue();
+  await page.keyboard.press("ArrowRight");
+  await expect(width).not.toHaveValue(before);
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect(width).toHaveValue(before);
+});
+
+test("色は「基本の色」と、トイレ・飲食などの種類の色を、開かなくても全部出す", async ({
+  page,
+}) => {
+  await open(page);
+  const roomTool = page.getByRole("button", { name: "部屋・区画" });
+  await roomTool.click();
+  await expect(roomTool).toHaveAttribute("aria-pressed", "true");
+  await drawRoom(page, [178, 151], [382, 241]);
+  const side = page.locator("aside");
+  await expect(side.getByRole("button", { name: /^種類を選ぶ/ })).toHaveCount(
+    0,
+  );
+  const toilet = side.getByRole("button", {
+    name: "トイレ（男女）",
+    exact: true,
+  });
+  await expect(toilet).toBeVisible();
+  await toilet.click();
+  // 種類の色を選んだあとも、基本の色は出たまま（いつでも戻せる）
+  await expect(toilet).toBeVisible();
+  await expect(side.getByText("基本の色", { exact: true })).toBeVisible();
+});

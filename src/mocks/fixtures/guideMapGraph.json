@@ -463,6 +463,86 @@
         },
         "nodeType": "TRANSIT_ONLY"
       }
+    },
+    {
+      "id": "n_5a1c0e01",
+      "type": "graph",
+      "position": {
+        "x": 174,
+        "y": 378
+      },
+      "parentId": "g_0eb36458",
+      "data": {
+        "labels": {
+          "ja": "階段",
+          "en": "Stairs"
+        },
+        "nodeType": "TRANSIT_ONLY"
+      }
+    },
+    {
+      "id": "n_5a1c0e02",
+      "type": "graph",
+      "position": {
+        "x": 174,
+        "y": 378
+      },
+      "parentId": "g_73abacb8",
+      "data": {
+        "labels": {
+          "ja": "階段",
+          "en": "Stairs"
+        },
+        "nodeType": "TRANSIT_ONLY"
+      }
+    },
+    {
+      "id": "n_5a1c0e03",
+      "type": "graph",
+      "position": {
+        "x": 174,
+        "y": 378
+      },
+      "parentId": "g_a3cd32be",
+      "data": {
+        "labels": {
+          "ja": "階段",
+          "en": "Stairs"
+        },
+        "nodeType": "TRANSIT_ONLY"
+      }
+    },
+    {
+      "id": "n_5a1c0e04",
+      "type": "graph",
+      "position": {
+        "x": 174,
+        "y": 378
+      },
+      "parentId": "g_c6f20eff",
+      "data": {
+        "labels": {
+          "ja": "階段",
+          "en": "Stairs"
+        },
+        "nodeType": "TRANSIT_ONLY"
+      }
+    },
+    {
+      "id": "n_5a1c0e05",
+      "type": "graph",
+      "position": {
+        "x": 174,
+        "y": 378
+      },
+      "parentId": "g_2ea28f93",
+      "data": {
+        "labels": {
+          "ja": "階段",
+          "en": "Stairs"
+        },
+        "nodeType": "TRANSIT_ONLY"
+      }
     }
   ],
   "edges": [
@@ -714,6 +794,87 @@
       "type": "graph",
       "source": "n_a150fd44",
       "target": "n_00f19cc9",
+      "data": {
+        "direction": "both"
+      }
+    },
+    {
+      "id": "e_5a1c0e11",
+      "type": "graph",
+      "source": "n_5a1c0e01",
+      "target": "n_2f44fa0f",
+      "data": {
+        "direction": "both"
+      }
+    },
+    {
+      "id": "e_5a1c0e12",
+      "type": "graph",
+      "source": "n_5a1c0e02",
+      "target": "n_374d6895",
+      "data": {
+        "direction": "both"
+      }
+    },
+    {
+      "id": "e_5a1c0e13",
+      "type": "graph",
+      "source": "n_5a1c0e03",
+      "target": "n_3598e5c8",
+      "data": {
+        "direction": "both"
+      }
+    },
+    {
+      "id": "e_5a1c0e14",
+      "type": "graph",
+      "source": "n_5a1c0e04",
+      "target": "n_12408172",
+      "data": {
+        "direction": "both"
+      }
+    },
+    {
+      "id": "e_5a1c0e15",
+      "type": "graph",
+      "source": "n_5a1c0e05",
+      "target": "n_0dab9894",
+      "data": {
+        "direction": "both"
+      }
+    },
+    {
+      "id": "e_5a1c0e21",
+      "type": "graph",
+      "source": "n_5a1c0e01",
+      "target": "n_5a1c0e02",
+      "data": {
+        "direction": "both"
+      }
+    },
+    {
+      "id": "e_5a1c0e22",
+      "type": "graph",
+      "source": "n_5a1c0e02",
+      "target": "n_5a1c0e03",
+      "data": {
+        "direction": "both"
+      }
+    },
+    {
+      "id": "e_5a1c0e23",
+      "type": "graph",
+      "source": "n_5a1c0e03",
+      "target": "n_5a1c0e04",
+      "data": {
+        "direction": "both"
+      }
+    },
+    {
+      "id": "e_5a1c0e24",
+      "type": "graph",
+      "source": "n_5a1c0e04",
+      "target": "n_5a1c0e05",
       "data": {
         "direction": "both"
       }
