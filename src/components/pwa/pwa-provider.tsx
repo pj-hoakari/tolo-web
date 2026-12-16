@@ -16,11 +16,7 @@ type BeforeInstallPromptEvent = Event & {
 };
 
 export type InstallStatus =
-  | "idle"
-  | "installing"
-  | "accepted"
-  | "dismissed"
-  | "error";
+  "idle" | "installing" | "accepted" | "dismissed" | "error";
 
 type InstallState = {
   ready: boolean;

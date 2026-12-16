@@ -1,6 +1,5 @@
 type StorageIdentity =
-  | { type: "anonymous" }
-  | { type: "staff" | "machine"; userId: string };
+  { type: "anonymous" } | { type: "staff" | "machine"; userId: string };
 
 /** Identity comes from the server session, never from a remembered browser key. */
 export function createStaffStorageScope(

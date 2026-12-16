@@ -13,8 +13,7 @@ export type SingleSelection =
   | { kind: "edge"; edge: GraphEdgeType };
 
 export type SelectionView =
-  | SingleSelection
-  | { kind: "bulk"; counts: SelectionCounts };
+  SingleSelection | { kind: "bulk"; counts: SelectionCounts };
 
 export type SidePanelView = { kind: "outline" } | SelectionView;
 

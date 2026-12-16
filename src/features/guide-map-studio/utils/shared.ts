@@ -16,13 +16,7 @@ export const SEL = "var(--primary)";
 export const BUNDLE = "#8b5cf6";
 
 export type Tool =
-  | "select"
-  | "rect"
-  | "circle"
-  | "pin"
-  | "area"
-  | "text"
-  | "connector";
+  "select" | "rect" | "circle" | "pin" | "area" | "text" | "connector";
 
 export type Corner = "nw" | "ne" | "sw" | "se";
 

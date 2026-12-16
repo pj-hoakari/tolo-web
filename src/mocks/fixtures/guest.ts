@@ -90,8 +90,7 @@ export function sampleGuestCrowd(language: string): GuestCrowdSnapshot {
 export const sampleGuideMapGraph = guideMapGraph as GraphData;
 
 export type SampleGraphAnchor =
-  | { pointId: string }
-  | { routeId: string; routePosition?: number };
+  { pointId: string } | { routeId: string; routePosition?: number };
 
 export const sampleQrLocations = new Map<string, SampleGraphAnchor>([
   ["3f1c9a0b7d2e4a65", { pointId: "n_8b38f377" }],
