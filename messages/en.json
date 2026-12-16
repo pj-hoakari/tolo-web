@@ -1307,7 +1307,7 @@
         "dangerFlag": "flow when a danger flag was raised",
         "history": "estimated from the observation history"
       },
-      "unknown": "The approximate capacity is not known yet. It is set after 4 hours of observation history or when a danger flag is raised. Until then no one-way proposals are made.",
+      "unknown": "The approximate capacity is not known yet. The system estimates it once enough observation history builds up. Until then, no one-way proposals are made for this route.",
       "notApplicable": "Not a candidate for one-way proposals because the direction is not changeable"
     },
     "flag": {
@@ -1315,7 +1315,12 @@
       "lower": "Lower danger flag",
       "raised": "Danger flag raised",
       "raisedAt": "Danger flag raised (since {time})",
-      "otherTitle": "Other danger flags"
-    }
+      "otherTitle": "Other danger flags",
+      "confirmTitle": "Raise a danger flag on {target}?",
+      "confirmDescription": "Raising it starts a flow judgement right away. On a route, the flow at that moment stays as a candidate for the route's approximate capacity for the rest of the event.",
+      "cancel": "Cancel"
+    },
+    "loading": "Loading the proposals and route status",
+    "unavailable": "Nothing to show yet"
   }
 }

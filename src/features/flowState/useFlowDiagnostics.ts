@@ -18,11 +18,13 @@ const EMPTY: FlowDiagnostics = {
 export function useFlowDiagnostics(eventId: string) {
   const [diagnostics, setDiagnostics] = useState<FlowDiagnostics>(EMPTY);
   const [failed, setFailed] = useState(false);
+  const [loaded, setLoaded] = useState(false);
 
   const refresh = useCallback(async () => {
     try {
       setDiagnostics(await orpc.observation.getFlowDiagnostics({ eventId }));
       setFailed(false);
+      setLoaded(true);
     } catch {
       setFailed(true);
     }
@@ -37,5 +39,5 @@ export function useFlowDiagnostics(eventId: string) {
     return () => clearInterval(timer);
   }, [refresh]);
 
-  return { ...diagnostics, failed, refresh };
+  return { ...diagnostics, failed, loaded, refresh };
 }

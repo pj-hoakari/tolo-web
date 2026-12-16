@@ -1307,7 +1307,7 @@
         "dangerFlag": "flujo al activar una señal de peligro",
         "history": "estimada a partir del historial de observación"
       },
-      "unknown": "Todavía no se conoce la capacidad aproximada. Se fija tras 4 horas de historial de observación o al activar una señal de peligro. Hasta entonces no se proponen sentidos únicos.",
+      "unknown": "Todavía no se conoce la capacidad aproximada. El sistema la estimará cuando haya suficiente historial de observación. Hasta entonces, no se proponen sentidos únicos para esta ruta.",
       "notApplicable": "No es candidata a propuestas de sentido único porque su sentido no es modificable"
     },
     "flag": {
@@ -1315,7 +1315,12 @@
       "lower": "Desactivar señal de peligro",
       "raised": "Señal de peligro activa",
       "raisedAt": "Señal de peligro activa (desde las {time})",
-      "otherTitle": "Otras señales de peligro"
-    }
+      "otherTitle": "Otras señales de peligro",
+      "confirmTitle": "¿Activar una señal de peligro en {target}?",
+      "confirmDescription": "Al activarla se inicia de inmediato una evaluación del flujo. En una ruta, el flujo de ese momento queda durante todo el evento como candidato a capacidad aproximada de la ruta.",
+      "cancel": "Cancelar"
+    },
+    "loading": "Cargando las propuestas y el estado de las rutas",
+    "unavailable": "Todavía no hay nada que mostrar"
   }
 }

@@ -213,6 +213,40 @@ describe("FlowConsole", () => {
     );
   });
 
+  it("raises a danger flag only after confirmation and keeps the capacity unknown when the flag recorded no flow", async () => {
+    api.diagnostics = diagnostics({
+      dangerFlags: [
+        {
+          target: { kind: "route", id: "side" },
+          operatedBy: "staff-1",
+          operatedAt: null,
+        },
+      ],
+    });
+    renderConsole(true);
+
+    const side = await screen.findByRole("listitem", { name: "脇道" });
+    expect(within(side).getByText("危険フラグが立っています")).toBeTruthy();
+    expect(within(side).getByText(/容量の目安はまだ分かりません/)).toBeTruthy();
+
+    const main = screen.getByRole("listitem", { name: "大通路" });
+    fireEvent.click(
+      within(main).getByRole("button", { name: "危険フラグを立てる" }),
+    );
+    expect(api.toggleDangerFlag).not.toHaveBeenCalled();
+    const dialog = await screen.findByRole("alertdialog");
+    fireEvent.click(
+      within(dialog).getByRole("button", { name: "危険フラグを立てる" }),
+    );
+    await waitFor(() =>
+      expect(api.toggleDangerFlag).toHaveBeenCalledWith({
+        eventId: "e",
+        target: { kind: "route", id: "main" },
+        active: true,
+      }),
+    );
+  });
+
   it("hides every operation without the operate permission", async () => {
     renderConsole(false);
 

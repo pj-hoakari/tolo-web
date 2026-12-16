@@ -4,6 +4,13 @@ import { CircleAlert } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { Alert, AlertTitle } from "@/components/ui/alert";
+import {
+  AlertDialog,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { useGraph } from "@/features/graph";
 import { orpc } from "@/lib/orpc";
@@ -34,6 +41,7 @@ export function FlowConsole({
   const { graph } = useGraph({ tenantId, eventId });
   const [pending, setPending] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
+  const [raising, setRaising] = useState<FlowTarget | null>(null);
   const view = flowConsoleView(flow);
 
   const name = (target: FlowTarget) => flowTargetName(target, graph, locale);
@@ -119,7 +127,9 @@ export function FlowConsole({
         size="sm"
         variant={raised ? "outline" : "destructive"}
         isDisabled={pending !== null}
-        onPress={() => toggleFlag(target, !raised)}
+        onPress={() =>
+          raised ? toggleFlag(target, false) : setRaising(target)
+        }
       >
         {t(raised ? "flag.lower" : "flag.raise")}
       </Button>
@@ -174,145 +184,193 @@ export function FlowConsole({
       {canOperate ? null : (
         <p className="text-sm text-muted-foreground">{t("readOnly")}</p>
       )}
-
-      <section
-        aria-labelledby="flow-console-proposals"
-        className="flex flex-col gap-2 text-sm"
+      <AlertDialog
+        isOpen={raising !== null}
+        onOpenChange={(open) => {
+          if (!open) setRaising(null);
+        }}
       >
-        <h2 id="flow-console-proposals" className="text-lg font-semibold">
-          {t("proposals.title")}
-        </h2>
-        {view.proposedCycle?.judgedAt ? (
-          <p className="text-muted-foreground">
-            {t("proposals.judgedAt", {
-              time: format.dateTime(new Date(view.proposedCycle.judgedAt), {
-                dateStyle: "short",
-                timeStyle: "short",
-              }),
-            })}
-          </p>
-        ) : null}
-        {directionItems.length === 0 &&
-        view.restrictions.length === 0 &&
-        view.detours.length === 0 ? (
-          <p className="text-muted-foreground">
-            {t(proposals ? "proposals.noneInCycle" : "proposals.none")}
-          </p>
-        ) : null}
-        {directionItems.length > 0 ? (
-          <ul className="flex flex-col gap-2">{directionItems}</ul>
-        ) : null}
-        {view.restrictions.length > 0 ? (
-          <ul className="flex flex-col gap-2">
-            {view.restrictions.map((p) => (
-              <li key={p.routeId} className="rounded-md border px-3 py-2">
-                <span className="font-medium">
-                  {name({ kind: "route", id: p.routeId })}
-                </span>
-                {": "}
-                {p.action === "limit" && p.limitValue !== null
-                  ? t("restriction.limitTo", { value: number(p.limitValue) })
-                  : t(`restriction.${p.action}`)}
-                {p.reason ? (
-                  <span className="text-muted-foreground">
-                    {" "}
-                    {t(`restriction.reason.${p.reason}`)}
-                  </span>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-        ) : null}
-        {view.detours.length > 0 ? (
-          <ul className="flex flex-col gap-2">
-            {view.detours.map((p) => (
-              <li
-                key={`${p.originRouteId}:${p.routeIds.join(",")}`}
-                className="rounded-md border px-3 py-2"
-              >
-                {t("detour", {
-                  origin: name({ kind: "route", id: p.originRouteId }),
-                  routes: format.list(
-                    p.routeIds.map((id) => name({ kind: "route", id })),
-                    { type: "conjunction" },
-                  ),
+        {({ close }) => (
+          <>
+            <AlertDialogHeader>
+              <AlertDialogTitle>
+                {t("flag.confirmTitle", {
+                  target: raising ? name(raising) : "",
                 })}
-              </li>
-            ))}
-          </ul>
-        ) : null}
-      </section>
-
-      <section
-        aria-labelledby="flow-console-routes"
-        className="flex flex-col gap-2 text-sm"
-      >
-        <h2 id="flow-console-routes" className="text-lg font-semibold">
-          {t("routes.title")}
-        </h2>
-        {view.routeStateAvailable ? (
-          <ul className="flex flex-col gap-2">
-            {view.routes.map((route) => {
-              const { control } = route;
-              const target: FlowTarget = { kind: "route", id: control.routeId };
-              return (
-                <li
-                  key={control.routeId}
-                  aria-label={name(target)}
-                  className="flex flex-col gap-1 rounded-md border px-3 py-2"
-                >
-                  <p className="font-medium">{name(target)}</p>
-                  <p>
-                    {t(
-                      control.authoredDirection === "oneWay"
-                        ? "routes.authoredOneWay"
-                        : control.directionChangeable
-                          ? "routes.changeable"
-                          : "routes.notChangeable",
-                    )}
-                  </p>
-                  {control.currentDirection ? (
-                    <p>
-                      {t("routes.current", {
-                        direction: directionText(
-                          control.routeId,
-                          control.currentDirection,
-                        ),
-                      })}
-                    </p>
-                  ) : null}
-                  <p>{capacityText(route)}</p>
-                  {route.dangerFlag ? (
-                    <p className="text-destructive">
-                      {flagText(route.dangerFlag)}
-                    </p>
-                  ) : null}
-                  {canOperate ? (
-                    <div className="mt-1 flex flex-wrap gap-2">
-                      {route.canRevertToBothWays ? (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          isDisabled={pending !== null}
-                          onPress={() =>
-                            setDirection(control.routeId, "bothWays")
-                          }
-                        >
-                          {t("routes.revert")}
-                        </Button>
-                      ) : null}
-                      {flagButton(target, route.dangerFlag !== null)}
-                    </div>
-                  ) : null}
-                </li>
-              );
-            })}
-          </ul>
-        ) : (
-          <p className="text-muted-foreground">{t("routes.unavailable")}</p>
+              </AlertDialogTitle>
+              <AlertDialogDescription>
+                {t("flag.confirmDescription")}
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <Button variant="outline" onPress={close}>
+                {t("flag.cancel")}
+              </Button>
+              <Button
+                variant="destructive"
+                onPress={() => {
+                  if (raising) void toggleFlag(raising, true);
+                  close();
+                }}
+              >
+                {t("flag.raise")}
+              </Button>
+            </AlertDialogFooter>
+          </>
         )}
-      </section>
+      </AlertDialog>
 
+      {flow.loaded ? null : (
+        <p role="status" className="text-sm text-muted-foreground">
+          {t(flow.failed ? "unavailable" : "loading")}
+        </p>
+      )}
+      {flow.loaded ? (
+        <>
+          <section
+            aria-labelledby="flow-console-proposals"
+            className="flex flex-col gap-2 text-sm"
+          >
+            <h2 id="flow-console-proposals" className="text-lg font-semibold">
+              {t("proposals.title")}
+            </h2>
+            {view.proposedCycle?.judgedAt ? (
+              <p className="text-muted-foreground">
+                {t("proposals.judgedAt", {
+                  time: format.dateTime(new Date(view.proposedCycle.judgedAt), {
+                    dateStyle: "short",
+                    timeStyle: "short",
+                  }),
+                })}
+              </p>
+            ) : null}
+            {directionItems.length === 0 &&
+            view.restrictions.length === 0 &&
+            view.detours.length === 0 ? (
+              <p className="text-muted-foreground">
+                {t(proposals ? "proposals.noneInCycle" : "proposals.none")}
+              </p>
+            ) : null}
+            {directionItems.length > 0 ? (
+              <ul className="flex flex-col gap-2">{directionItems}</ul>
+            ) : null}
+            {view.restrictions.length > 0 ? (
+              <ul className="flex flex-col gap-2">
+                {view.restrictions.map((p) => (
+                  <li key={p.routeId} className="rounded-md border px-3 py-2">
+                    <span className="font-medium">
+                      {name({ kind: "route", id: p.routeId })}
+                    </span>
+                    {": "}
+                    {p.action === "limit" && p.limitValue !== null
+                      ? t("restriction.limitTo", {
+                          value: number(p.limitValue),
+                        })
+                      : t(`restriction.${p.action}`)}
+                    {p.reason ? (
+                      <span className="text-muted-foreground">
+                        {" "}
+                        {t(`restriction.reason.${p.reason}`)}
+                      </span>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            {view.detours.length > 0 ? (
+              <ul className="flex flex-col gap-2">
+                {view.detours.map((p) => (
+                  <li
+                    key={`${p.originRouteId}:${p.routeIds.join(",")}`}
+                    className="rounded-md border px-3 py-2"
+                  >
+                    {t("detour", {
+                      origin: name({ kind: "route", id: p.originRouteId }),
+                      routes: format.list(
+                        p.routeIds.map((id) => name({ kind: "route", id })),
+                        { type: "conjunction" },
+                      ),
+                    })}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </section>
+
+          <section
+            aria-labelledby="flow-console-routes"
+            className="flex flex-col gap-2 text-sm"
+          >
+            <h2 id="flow-console-routes" className="text-lg font-semibold">
+              {t("routes.title")}
+            </h2>
+            {view.routeStateAvailable ? (
+              <ul className="flex flex-col gap-2">
+                {view.routes.map((route) => {
+                  const { control } = route;
+                  const target: FlowTarget = {
+                    kind: "route",
+                    id: control.routeId,
+                  };
+                  return (
+                    <li
+                      key={control.routeId}
+                      aria-label={name(target)}
+                      className="flex flex-col gap-1 rounded-md border px-3 py-2"
+                    >
+                      <p className="font-medium">{name(target)}</p>
+                      <p>
+                        {t(
+                          control.authoredDirection === "oneWay"
+                            ? "routes.authoredOneWay"
+                            : control.directionChangeable
+                              ? "routes.changeable"
+                              : "routes.notChangeable",
+                        )}
+                      </p>
+                      {control.currentDirection ? (
+                        <p>
+                          {t("routes.current", {
+                            direction: directionText(
+                              control.routeId,
+                              control.currentDirection,
+                            ),
+                          })}
+                        </p>
+                      ) : null}
+                      <p>{capacityText(route)}</p>
+                      {route.dangerFlag ? (
+                        <p className="text-destructive">
+                          {flagText(route.dangerFlag)}
+                        </p>
+                      ) : null}
+                      {canOperate ? (
+                        <div className="mt-1 flex flex-wrap gap-2">
+                          {route.canRevertToBothWays ? (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              isDisabled={pending !== null}
+                              onPress={() =>
+                                setDirection(control.routeId, "bothWays")
+                              }
+                            >
+                              {t("routes.revert")}
+                            </Button>
+                          ) : null}
+                          {flagButton(target, route.dangerFlag !== null)}
+                        </div>
+                      ) : null}
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <p className="text-muted-foreground">{t("routes.unavailable")}</p>
+            )}
+          </section>
+        </>
+      ) : null}
       {view.otherDangerFlags.length > 0 ? (
         <section
           aria-labelledby="flow-console-flags"

@@ -63,7 +63,6 @@ type Story = StoryObj<typeof meta>;
 /** 両通行のルート（向きの反転はできない） */
 export const Both: Story = {};
 
-/** 方向変更可にして容量の目安を入れた両通行のルート */
 export const DirectionChangeable: Story = {
   args: {
     edge: {
