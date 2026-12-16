@@ -16,14 +16,26 @@ export interface ConsoleRoute {
   canRevertToBothWays: boolean;
 }
 
+export interface ConsoleRestriction {
+  proposal: FlowRestrictionProposal;
+  limitPercent: number | null;
+  closed: boolean;
+  canAdoptClose: boolean;
+}
+
 export interface FlowConsoleView {
   routeStateAvailable: boolean;
   proposedCycle: FlowCycle | null;
   routes: ConsoleRoute[];
   unlistedProposals: FlowDirectionProposal[];
-  restrictions: FlowRestrictionProposal[];
+  restrictions: ConsoleRestriction[];
   detours: FlowDetourProposal[];
   otherDangerFlags: DangerFlag[];
+}
+
+export function limitPercent(ratio: number | null): number | null {
+  if (ratio === null || !(ratio > 0 && ratio < 1)) return null;
+  return Math.min(99, Math.max(1, Math.round(ratio * 100)));
 }
 
 export function flowConsoleView(diagnostics: FlowDiagnostics): FlowConsoleView {
@@ -58,9 +70,25 @@ export function flowConsoleView(diagnostics: FlowDiagnostics): FlowConsoleView {
       };
     }),
     unlistedProposals: routeAvailable ? [] : directionProposals,
-    restrictions: (proposals?.restriction ?? []).filter((p) =>
-      shown(p.routeId),
-    ),
+    restrictions: (proposals?.restriction ?? [])
+      .filter((p) => shown(p.routeId))
+      .map((proposal) => {
+        const closed =
+          proposal.action === "close" &&
+          routeControls.some(
+            (r) => r.routeId === proposal.routeId && r.closure !== null,
+          );
+        return {
+          proposal,
+          limitPercent:
+            proposal.action === "limit"
+              ? limitPercent(proposal.limitRatio)
+              : null,
+          closed,
+          canAdoptClose:
+            proposal.action === "close" && routeAvailable && !closed,
+        };
+      }),
     detours: (proposals?.detour ?? []).filter((p) => shown(p.originRouteId)),
     otherDangerFlags: dangerFlags.filter(
       (f) => f.target.kind === "point" || !listed.has(f.target.id),

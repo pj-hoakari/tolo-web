@@ -1273,7 +1273,7 @@
     "title": "흐름 제안과 통로 상태",
     "loadFailed": "제안과 통로 상태를 가져오지 못했습니다",
     "operationFailed": "조작하지 못했습니다. 권한과 경로도 버전을 확인한 뒤 다시 시도하세요.",
-    "readOnly": "제안 채택과 위험 플래그 조작에는 이벤트 운영 권한이 필요합니다.",
+    "readOnly": "제안 채택, 통로 재개, 위험 플래그 조작에는 이벤트 운영 권한이 필요합니다.",
     "proposals": {
       "title": "현재 제안",
       "judgedAt": "{time} 판정의 제안입니다",
@@ -1297,7 +1297,6 @@
     "restriction": {
       "close": "통행 금지하기",
       "limit": "유입을 제한하기",
-      "limitTo": "유입을 분당 {value}명으로 제한하기",
       "resume": "제한을 해제하기",
       "reason": {
         "undrainableStagnation": "(빠져나갈 수 없는 정체)",
@@ -1305,7 +1304,16 @@
         "puncture": "(포화)",
         "dangerUpstream": "(위험 지점 앞)",
         "overload": "(과부하)"
-      }
+      },
+      "limitRatio": "유입을 현재의 약 {percent}%로 줄이기",
+      "adoptClose": "폐쇄 채택",
+      "confirmTitle": "{target}을(를) 통행 금지로 할까요?",
+      "confirmDescription": "통행 금지한 통로는 흐름 판정에서 지나갈 수 없는 통로로 취급됩니다. 자동으로 재개되지 않습니다. 재개 여부는 스태프가 정하고 \"재개\"를 눌러 주세요.",
+      "confirm": "통행 금지",
+      "closedBadge": "통행 금지",
+      "closed": "{operator} 님이 통행 금지로 설정함",
+      "closedAt": "{time}에 {operator} 님이 통행 금지로 설정함",
+      "reopen": "재개"
     },
     "detour": "{origin} 대신 {routes}를 지나기",
     "routes": {

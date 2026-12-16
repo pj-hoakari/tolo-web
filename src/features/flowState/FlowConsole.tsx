@@ -21,6 +21,7 @@ import type {
   DangerFlag,
   FlowDirectionProposal,
   FlowTarget,
+  RouteClosure,
   RouteDirection,
 } from "./type";
 import { useFlowDiagnostics } from "./useFlowDiagnostics";
@@ -42,6 +43,7 @@ export function FlowConsole({
   const [pending, setPending] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
   const [raising, setRaising] = useState<FlowTarget | null>(null);
+  const [closing, setClosing] = useState<string | null>(null);
   const view = flowConsoleView(flow);
 
   const name = (target: FlowTarget) => flowTargetName(target, graph, locale);
@@ -78,6 +80,10 @@ export function FlowConsole({
   const setDirection = (routeId: string, direction: RouteDirection) =>
     operate(`direction:${routeId}`, () =>
       orpc.observation.setRouteDirection({ eventId, routeId, direction }),
+    );
+  const setRestriction = (routeId: string, closed: boolean) =>
+    operate(`restriction:${routeId}`, () =>
+      orpc.observation.setRouteRestriction({ eventId, routeId, closed }),
     );
   const toggleFlag = (target: FlowTarget, active: boolean) =>
     operate(`flag:${target.kind}:${target.id}`, () =>
@@ -158,6 +164,16 @@ export function FlowConsole({
         })
       : t("flag.raised");
 
+  const closureText = (closure: RouteClosure) =>
+    closure.operatedAt
+      ? t("restriction.closedAt", {
+          operator: closure.operatedBy,
+          time: format.dateTime(new Date(closure.operatedAt), {
+            timeStyle: "short",
+          }),
+        })
+      : t("restriction.closed", { operator: closure.operatedBy });
+
   const proposals = view.proposedCycle?.proposals;
   const listedProposals = view.routes.flatMap((r) =>
     r.proposal ? [proposalItem(r.proposal, r.adopted)] : [],
@@ -219,6 +235,41 @@ export function FlowConsole({
           </>
         )}
       </AlertDialog>
+      <AlertDialog
+        isOpen={closing !== null}
+        onOpenChange={(open) => {
+          if (!open) setClosing(null);
+        }}
+      >
+        {({ close }) => (
+          <>
+            <AlertDialogHeader>
+              <AlertDialogTitle>
+                {t("restriction.confirmTitle", {
+                  target: closing ? name({ kind: "route", id: closing }) : "",
+                })}
+              </AlertDialogTitle>
+              <AlertDialogDescription>
+                {t("restriction.confirmDescription")}
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <Button variant="outline" onPress={close}>
+                {t("flag.cancel")}
+              </Button>
+              <Button
+                variant="destructive"
+                onPress={() => {
+                  if (closing) void setRestriction(closing, true);
+                  close();
+                }}
+              >
+                {t("restriction.confirm")}
+              </Button>
+            </AlertDialogFooter>
+          </>
+        )}
+      </AlertDialog>
 
       {flow.loaded ? null : (
         <p role="status" className="text-sm text-muted-foreground">
@@ -256,25 +307,46 @@ export function FlowConsole({
             ) : null}
             {view.restrictions.length > 0 ? (
               <ul className="flex flex-col gap-2">
-                {view.restrictions.map((p) => (
-                  <li key={p.routeId} className="rounded-md border px-3 py-2">
-                    <span className="font-medium">
-                      {name({ kind: "route", id: p.routeId })}
-                    </span>
-                    {": "}
-                    {p.action === "limit" && p.limitValue !== null
-                      ? t("restriction.limitTo", {
-                          value: number(p.limitValue),
-                        })
-                      : t(`restriction.${p.action}`)}
-                    {p.reason ? (
-                      <span className="text-muted-foreground">
-                        {" "}
-                        {t(`restriction.reason.${p.reason}`)}
+                {view.restrictions.map(
+                  ({ proposal: p, limitPercent, closed, canAdoptClose }) => (
+                    <li
+                      key={`${p.routeId}:${p.action}`}
+                      className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border px-3 py-2"
+                    >
+                      <span className="min-w-0 flex-1">
+                        <span className="font-medium">
+                          {name({ kind: "route", id: p.routeId })}
+                        </span>
+                        {": "}
+                        {limitPercent !== null
+                          ? t("restriction.limitRatio", {
+                              percent: limitPercent,
+                            })
+                          : t(`restriction.${p.action}`)}
+                        {p.reason ? (
+                          <span className="text-muted-foreground">
+                            {" "}
+                            {t(`restriction.reason.${p.reason}`)}
+                          </span>
+                        ) : null}
                       </span>
-                    ) : null}
-                  </li>
-                ))}
+                      {closed ? (
+                        <span className="text-muted-foreground">
+                          {t("adopted")}
+                        </span>
+                      ) : canOperate && canAdoptClose ? (
+                        <Button
+                          size="sm"
+                          variant="destructive"
+                          isDisabled={pending !== null}
+                          onPress={() => setClosing(p.routeId)}
+                        >
+                          {t("restriction.adoptClose")}
+                        </Button>
+                      ) : null}
+                    </li>
+                  ),
+                )}
               </ul>
             ) : null}
             {view.detours.length > 0 ? (
@@ -318,7 +390,19 @@ export function FlowConsole({
                       aria-label={name(target)}
                       className="flex flex-col gap-1 rounded-md border px-3 py-2"
                     >
-                      <p className="font-medium">{name(target)}</p>
+                      <p className="flex flex-wrap items-center gap-2 font-medium">
+                        {name(target)}
+                        {control.closure ? (
+                          <span className="rounded-md bg-destructive/10 px-2 py-0.5 text-xs text-destructive">
+                            {t("restriction.closedBadge")}
+                          </span>
+                        ) : null}
+                      </p>
+                      {control.closure ? (
+                        <p className="text-destructive">
+                          {closureText(control.closure)}
+                        </p>
+                      ) : null}
                       <p>
                         {t(
                           control.authoredDirection === "oneWay"
@@ -356,6 +440,18 @@ export function FlowConsole({
                               }
                             >
                               {t("routes.revert")}
+                            </Button>
+                          ) : null}
+                          {control.closure ? (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              isDisabled={pending !== null}
+                              onPress={() =>
+                                setRestriction(control.routeId, false)
+                              }
+                            >
+                              {t("restriction.reopen")}
                             </Button>
                           ) : null}
                           {flagButton(target, route.dangerFlag !== null)}
