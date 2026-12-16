@@ -59,7 +59,11 @@
     "save": "保存",
     "saved": "已保存观测设置。",
     "failed": "无法保存观测设置。",
-    "invalid": "请选择活动类型，并输入 1 天以上的历史期间。"
+    "invalid": "请选择活动类型，并输入 1 天以上的历史期间。",
+    "restrictionProposals": {
+      "label": "提出通行限制建议",
+      "description": "开启后，当拥堵无法缓解时，可能会建议封闭通道或限制流入。是否采纳建议由工作人员决定。"
+    }
   },
   "TenantManagement": {
     "eventWorkspace": {

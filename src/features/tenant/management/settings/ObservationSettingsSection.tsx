@@ -6,6 +6,7 @@ import { type FormEvent, useEffect, useState } from "react";
 import { Text } from "react-aria-components";
 import { Alert, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { CheckboxField } from "@/components/ui/checkbox-field";
 import { FormSelect } from "@/components/ui/form-select";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -107,6 +108,8 @@ function ObservationSettingsForm({
   const t = useTranslations("ObservationSettings");
   const [eventType, setEventType] = useState<EventType | null>(saved.eventType);
   const [days, setDays] = useState(String(saved.historyWindowDays));
+  const [restrictionProposalsEnabled, setRestrictionProposalsEnabled] =
+    useState(saved.restrictionProposalsEnabled);
   const [save, setSave] = useState<Save>({ kind: "idle" });
   const saving = save.kind === "saving";
   const historyWindowDays = Number(days);
@@ -124,6 +127,7 @@ function ObservationSettingsForm({
         eventId,
         historyWindowDays,
         eventType,
+        restrictionProposalsEnabled,
       });
       setSave({ kind: "saved" });
       onSaved(settings);
@@ -176,10 +180,26 @@ function ObservationSettingsForm({
             onChange={(event) => setDays(event.currentTarget.value)}
           />
         </TextField>
-        <Button type="submit" isDisabled={saving || !valid}>
-          {t("save")}
-        </Button>
       </div>
+      <div className="flex flex-col gap-1">
+        <CheckboxField
+          isSelected={restrictionProposalsEnabled}
+          onChange={setRestrictionProposalsEnabled}
+          isDisabled={saving}
+        >
+          {t("restrictionProposals.label")}
+        </CheckboxField>
+        <p className="text-sm text-muted-foreground">
+          {t("restrictionProposals.description")}
+        </p>
+      </div>
+      <Button
+        type="submit"
+        isDisabled={saving || !valid}
+        className="self-start"
+      >
+        {t("save")}
+      </Button>
       {save.kind === "saved" && (
         <p role="status" className="text-sm text-muted-foreground">
           {t("saved")}

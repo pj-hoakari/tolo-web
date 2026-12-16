@@ -59,7 +59,11 @@
     "save": "저장",
     "saved": "관측 설정을 저장했습니다.",
     "failed": "관측 설정을 저장하지 못했습니다.",
-    "invalid": "이벤트 유형을 선택하고 이력 기간을 1일 이상으로 입력하세요."
+    "invalid": "이벤트 유형을 선택하고 이력 기간을 1일 이상으로 입력하세요.",
+    "restrictionProposals": {
+      "label": "통행 제한 제안 표시",
+      "description": "켜면 혼잡이 해소되지 않을 때 통로 통행 금지나 유입 제한이 제안될 수 있습니다. 제안을 채택할지는 스태프가 결정합니다."
+    }
   },
   "TenantManagement": {
     "eventWorkspace": {

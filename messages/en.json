@@ -59,7 +59,11 @@
     "save": "Save",
     "saved": "Saved the observation settings.",
     "failed": "Could not save the observation settings.",
-    "invalid": "Choose an event type and enter a history window of at least 1 day."
+    "invalid": "Choose an event type and enter a history window of at least 1 day.",
+    "restrictionProposals": {
+      "label": "Propose route restrictions",
+      "description": "When on, the flow judgement may propose closing a route or limiting its inflow when congestion does not clear. Staff decide whether to adopt each proposal."
+    }
   },
   "TenantManagement": {
     "eventWorkspace": {

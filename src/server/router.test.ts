@@ -1740,45 +1740,72 @@ describe("observation settings", () => {
         .spyOn(consoleObservationSettingsClient, "getObservationSettings")
         .mockResolvedValue(
           create(GetObservationSettingsResponseSchema, {
-            settings: { historyWindowDays: 30, eventType },
+            settings: {
+              historyWindowDays: 30,
+              eventType,
+              restrictionProposalsEnabled: true,
+            },
           }),
         );
 
       await expect(
         call(router.observation.getSettings, { eventId }),
-      ).resolves.toEqual({ historyWindowDays: 30, eventType: expected });
+      ).resolves.toEqual({
+        historyWindowDays: 30,
+        eventType: expected,
+        restrictionProposalsEnabled: true,
+      });
       expect(get).toHaveBeenCalledWith({ eventId });
     },
   );
 
-  it("replaces both settings at once and returns the stored settings", async () => {
-    const update = vi
-      .spyOn(consoleObservationSettingsClient, "updateObservationSettings")
-      .mockResolvedValue(
-        create(UpdateObservationSettingsResponseSchema, {
-          settings: { historyWindowDays: 14, eventType: EventType.LONG_TERM },
-        }),
-      );
+  it.each([true, false])(
+    "replaces every setting at once with restriction proposals %s and returns the stored settings",
+    async (restrictionProposalsEnabled) => {
+      const update = vi
+        .spyOn(consoleObservationSettingsClient, "updateObservationSettings")
+        .mockResolvedValue(
+          create(UpdateObservationSettingsResponseSchema, {
+            settings: {
+              historyWindowDays: 14,
+              eventType: EventType.LONG_TERM,
+              restrictionProposalsEnabled,
+            },
+          }),
+        );
 
-    await expect(
-      call(router.observation.updateSettings, {
-        eventId,
+      await expect(
+        call(router.observation.updateSettings, {
+          eventId,
+          historyWindowDays: 14,
+          eventType: "longTerm",
+          restrictionProposalsEnabled,
+        }),
+      ).resolves.toEqual({
         historyWindowDays: 14,
         eventType: "longTerm",
-      }),
-    ).resolves.toEqual({ historyWindowDays: 14, eventType: "longTerm" });
-    expect(update).toHaveBeenCalledWith({
-      eventId,
-      settings: { historyWindowDays: 14, eventType: EventType.LONG_TERM },
-    });
-  });
+        restrictionProposalsEnabled,
+      });
+      expect(update).toHaveBeenCalledWith({
+        eventId,
+        settings: {
+          historyWindowDays: 14,
+          eventType: EventType.LONG_TERM,
+          restrictionProposalsEnabled,
+        },
+      });
+    },
+  );
 
   it.each([
-    { historyWindowDays: 0, eventType: "shortTerm" },
-    { historyWindowDays: 1.5, eventType: "shortTerm" },
-    { historyWindowDays: 2 ** 31, eventType: "shortTerm" },
-    { historyWindowDays: 30, eventType: "unspecified" },
-    { historyWindowDays: 30, eventType: null },
+    ...[
+      { historyWindowDays: 0, eventType: "shortTerm" },
+      { historyWindowDays: 1.5, eventType: "shortTerm" },
+      { historyWindowDays: 2 ** 31, eventType: "shortTerm" },
+      { historyWindowDays: 30, eventType: "unspecified" },
+      { historyWindowDays: 30, eventType: null },
+    ].map((input) => ({ ...input, restrictionProposalsEnabled: false })),
+    { historyWindowDays: 30, eventType: "shortTerm" },
   ])(
     "rejects %j as a bad request without reaching the gateway",
     async (input) => {
@@ -1812,6 +1839,7 @@ describe("observation settings", () => {
       eventId,
       historyWindowDays: 30,
       eventType: "shortTerm",
+      restrictionProposalsEnabled: false,
     }).catch((e: unknown) => e);
 
     expect(error).toMatchObject({ code: "BAD_REQUEST" });
@@ -3567,14 +3595,23 @@ describe("observation procedures with OBSERVATION_API_MOCKING", () => {
 
     await expect(
       call(router.observation.getSettings, { eventId }),
-    ).resolves.toEqual({ historyWindowDays: 30, eventType: null });
+    ).resolves.toEqual({
+      historyWindowDays: 30,
+      eventType: null,
+      restrictionProposalsEnabled: false,
+    });
     await expect(
       call(router.observation.updateSettings, {
         eventId,
         historyWindowDays: 7,
         eventType: "longTerm",
+        restrictionProposalsEnabled: true,
       }),
-    ).resolves.toEqual({ historyWindowDays: 7, eventType: "longTerm" });
+    ).resolves.toEqual({
+      historyWindowDays: 7,
+      eventType: "longTerm",
+      restrictionProposalsEnabled: true,
+    });
   });
 
   it("answer the console data as empty and accept interventions without reaching the gateway in development", async () => {

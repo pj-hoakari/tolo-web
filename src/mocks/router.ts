@@ -655,6 +655,7 @@ export function createMockRouter(overrides: MockRouterOverrides = {}) {
             observationSettings.get(input.eventId) ?? {
               historyWindowDays: 30,
               eventType: null,
+              restrictionProposalsEnabled: false,
             }
           );
         }),
@@ -664,6 +665,7 @@ export function createMockRouter(overrides: MockRouterOverrides = {}) {
             eventId: z.string().min(1),
             historyWindowDays: z.int32().min(1),
             eventType: z.enum(EVENT_TYPES),
+            restrictionProposalsEnabled: z.boolean(),
           }),
         )
         .handler(

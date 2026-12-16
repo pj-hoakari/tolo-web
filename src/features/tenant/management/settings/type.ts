@@ -5,4 +5,5 @@ export type EventType = (typeof EVENT_TYPES)[number];
 export interface ObservationSettings {
   historyWindowDays: number;
   eventType: EventType | null;
+  restrictionProposalsEnabled: boolean;
 }
