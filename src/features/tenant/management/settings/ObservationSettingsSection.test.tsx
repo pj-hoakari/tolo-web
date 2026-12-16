@@ -32,7 +32,7 @@ const renderSection = () =>
   });
 
 const restrictionCheckbox = () =>
-  screen.findByRole("checkbox", { name: "通行制限の提案を出す" });
+  screen.findByRole("switch", { name: "通行制限の提案を出す" });
 
 beforeEach(() => {
   api.settings = {

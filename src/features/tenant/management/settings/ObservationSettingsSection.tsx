@@ -2,15 +2,15 @@
 
 import { CircleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { type FormEvent, useEffect, useState } from "react";
+import { type FormEvent, useEffect, useId, useState } from "react";
 import { Text } from "react-aria-components";
 import { Alert, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { CheckboxField } from "@/components/ui/checkbox-field";
 import { FormSelect } from "@/components/ui/form-select";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SelectItem } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
 import { TextField } from "@/components/ui/textfield";
 import { type ErrorMessageKeys, errorMessageKey } from "@/lib/errorMessageKey";
 import { orpc } from "@/lib/orpc";
@@ -110,6 +110,8 @@ function ObservationSettingsForm({
   const [days, setDays] = useState(String(saved.historyWindowDays));
   const [restrictionProposalsEnabled, setRestrictionProposalsEnabled] =
     useState(saved.restrictionProposalsEnabled);
+  const restrictionLabelId = useId();
+  const restrictionDescriptionId = useId();
   const [save, setSave] = useState<Save>({ kind: "idle" });
   const saving = save.kind === "saving";
   const historyWindowDays = Number(days);
@@ -182,14 +184,22 @@ function ObservationSettingsForm({
         </TextField>
       </div>
       <div className="flex flex-col gap-1">
-        <CheckboxField
-          isSelected={restrictionProposalsEnabled}
-          onChange={setRestrictionProposalsEnabled}
-          isDisabled={saving}
+        <div className="flex items-center gap-2">
+          <Switch
+            isSelected={restrictionProposalsEnabled}
+            onChange={setRestrictionProposalsEnabled}
+            isDisabled={saving}
+            aria-labelledby={restrictionLabelId}
+            aria-describedby={restrictionDescriptionId}
+          />
+          <span id={restrictionLabelId} className="text-sm font-medium">
+            {t("restrictionProposals.label")}
+          </span>
+        </div>
+        <p
+          id={restrictionDescriptionId}
+          className="text-sm text-muted-foreground"
         >
-          {t("restrictionProposals.label")}
-        </CheckboxField>
-        <p className="text-sm text-muted-foreground">
           {t("restrictionProposals.description")}
         </p>
       </div>
