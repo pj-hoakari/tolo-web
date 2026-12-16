@@ -287,8 +287,21 @@
         "DIRECTION_CHANGEABLE_WITHOUT_BOTH_WAYS": "Hay rutas con sentido modificable que no son de doble sentido.",
         "DIRECTION_CHANGEABLE_EXTERNAL_EDGE": "Las rutas conectadas a un punto externo no pueden tener sentido modificable.",
         "INVALID_CAPACITY_HINT": "Hay rutas con una capacidad aproximada de 0 o menos.",
-        "CAPACITY_HINT_WITHOUT_DIRECTION_CHANGEABLE": "Hay rutas con capacidad aproximada que no tienen sentido modificable."
-      }
+        "CAPACITY_HINT_WITHOUT_DIRECTION_CHANGEABLE": "Hay rutas con capacidad aproximada que no tienen sentido modificable.",
+        "GRAPH_WITHOUT_POINT": "El mapa de rutas no tiene puntos.",
+        "POINT_WITHOUT_LABEL": "Hay puntos sin nombre.",
+        "TOO_MANY_POINTS": "Hay demasiados puntos.",
+        "TOO_MANY_ROUTES": "Hay demasiadas rutas."
+      },
+      "publish": "Publicar",
+      "published": "Publicado",
+      "unpublishedChanges": "Hay cambios sin publicar",
+      "publishConfirmTitle": "¿Publicar el mapa de rutas?",
+      "publishConfirmDescription": "Primero se guardan tus cambios y luego se publican. El mapa de rutas publicado se usa para la observación y las decisiones de flujo.",
+      "publishCancel": "Cancelar",
+      "publishInvalid": "Hay partes del mapa de rutas que no se pueden publicar",
+      "publishFailed": "No se pudo publicar. Espera un momento y vuelve a intentarlo.",
+      "publishUnavailable": "No se pudo publicar porque el evento no existe o está archivado."
     },
     "easyConnect": {
       "fromNode": "Añadir ruta: haz clic en el punto al que conectar",
@@ -370,7 +383,7 @@
         "capacityLabel": "Capacidad aproximada (personas/min, opcional)",
         "capacityDescription": "Déjelo en blanco si no lo sabe. Si está en blanco, el sistema lo estima a partir del flujo al activar una señal de peligro o del historial de observación.",
         "capacityInvalid": "Introduzca un número mayor que 0.",
-        "publishHint": "Los cambios se aplican a las evaluaciones del flujo cuando se publica una versión del mapa de rutas."
+        "publishHint": "Después de guardar, pulsa «Publicar» en la barra de herramientas para aplicarlo a las decisiones de flujo."
       }
     },
     "node": {

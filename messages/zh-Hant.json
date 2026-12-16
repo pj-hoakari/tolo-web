@@ -287,8 +287,21 @@
         "DIRECTION_CHANGEABLE_WITHOUT_BOTH_WAYS": "有路線不是雙向通行卻設為可變更方向。",
         "DIRECTION_CHANGEABLE_EXTERNAL_EDGE": "連接外部地點的路線不能設為可變更方向。",
         "INVALID_CAPACITY_HINT": "有路線的容量參考值小於或等於 0。",
-        "CAPACITY_HINT_WITHOUT_DIRECTION_CHANGEABLE": "有路線不可變更方向卻填寫了容量參考值。"
-      }
+        "CAPACITY_HINT_WITHOUT_DIRECTION_CHANGEABLE": "有路線不可變更方向卻填寫了容量參考值。",
+        "GRAPH_WITHOUT_POINT": "沒有任何點位。",
+        "POINT_WITHOUT_LABEL": "有未填寫名稱的點位。",
+        "TOO_MANY_POINTS": "點位過多。",
+        "TOO_MANY_ROUTES": "路線過多。"
+      },
+      "publish": "發布",
+      "published": "已發布",
+      "unpublishedChanges": "有未發布的變更",
+      "publishConfirmTitle": "要發布路線圖嗎？",
+      "publishConfirmDescription": "將先儲存正在編輯的內容，然後發布。發布的路線圖將用於觀測與人流判定。",
+      "publishCancel": "取消",
+      "publishInvalid": "路線圖中有無法發布的部分",
+      "publishFailed": "發布失敗。請稍後再試。",
+      "publishUnavailable": "找不到活動或活動已封存，無法發布。"
     },
     "easyConnect": {
       "fromNode": "新增路徑：點擊要連接的節點",
@@ -370,7 +383,7 @@
         "capacityLabel": "容量參考值（人/分鐘，選填）",
         "capacityDescription": "不清楚時請留空。留空時，系統會根據設定危險標記時的流量或觀測歷史進行估算。",
         "capacityInvalid": "請輸入大於 0 的數。",
-        "publishHint": "發布路線圖版本後，才會反映到人流判定中。"
+        "publishHint": "儲存後，點擊工具列中的「發布」即可套用到人流判定。"
       }
     },
     "node": {

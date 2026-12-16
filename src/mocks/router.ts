@@ -10,6 +10,7 @@ import type {
   RouteControl,
 } from "@/features/flowState/type";
 import {
+  type GraphMeta,
   type GraphViolation,
   graphDataSchema,
 } from "@/features/graph/graphDataSchema";
@@ -112,6 +113,11 @@ export type MockRouterOverrides = {
   graphsByEvent?: Record<string, GraphData>;
   getGraphError?: boolean;
   saveGraphError?: {
+    code: CommonORPCErrorCode;
+    violations?: GraphViolation[];
+  };
+  graphMeta?: GraphMeta | null;
+  publishRevisionError?: {
     code: CommonORPCErrorCode;
     violations?: GraphViolation[];
   };
@@ -218,6 +224,7 @@ export function createMockRouter(overrides: MockRouterOverrides = {}) {
     graphsByEvent = {},
     getGraphError = false,
     saveGraphError,
+    publishRevisionError,
     getGuideMapLayoutError = false,
     saveGuideMapLayoutError,
     onGuideMapSaved,
@@ -249,6 +256,11 @@ export function createMockRouter(overrides: MockRouterOverrides = {}) {
   let devices = [...initialDevices];
   let routeControls = structuredClone(initialRouteControls);
   let dangerFlags = structuredClone(initialDangerFlags);
+  let graphMeta: GraphMeta | null =
+    overrides.graphMeta === undefined
+      ? { revisionId: "revision-1", draftRevisionId: "revision-1" }
+      : structuredClone(overrides.graphMeta);
+  let nextRevisionNumber = 2;
   const setAuthorizationState = (
     edgeDeviceId: string,
     authorizationState: CameraAuthorizationState,
@@ -299,9 +311,14 @@ export function createMockRouter(overrides: MockRouterOverrides = {}) {
           }
           return structuredClone(graphsByEvent[input.eventId] ?? graph);
         }),
+      getGraphMeta: os
+        .input(z.object({ eventId: z.string().min(1) }))
+        .handler(
+          async (): Promise<GraphMeta | null> => structuredClone(graphMeta),
+        ),
       saveGraph: os
         .input(z.object({ eventId: z.string().min(1), graph: graphDataSchema }))
-        .handler(async (): Promise<void> => {
+        .handler(async (): Promise<GraphMeta> => {
           if (saveGraphError !== undefined) {
             const { code, violations } = saveGraphError;
             throw new ORPCError(code, {
@@ -309,6 +326,28 @@ export function createMockRouter(overrides: MockRouterOverrides = {}) {
               data: violations && { violations },
             });
           }
+          graphMeta = {
+            revisionId: graphMeta?.revisionId ?? "",
+            draftRevisionId: `revision-${nextRevisionNumber++}`,
+          };
+          return structuredClone(graphMeta);
+        }),
+      publishRevision: os
+        .input(z.object({ eventId: z.string().min(1) }))
+        .handler(async (): Promise<GraphMeta> => {
+          if (publishRevisionError !== undefined) {
+            const { code, violations } = publishRevisionError;
+            throw new ORPCError(code, {
+              message: MOCK_SERVER_MESSAGE,
+              data: violations && { violations },
+            });
+          }
+          if (!graphMeta) throw new ORPCError("NOT_FOUND");
+          graphMeta = {
+            revisionId: graphMeta.draftRevisionId,
+            draftRevisionId: graphMeta.draftRevisionId,
+          };
+          return structuredClone(graphMeta);
         }),
       getGuideMapLayout: os
         .input(z.object({ eventId: z.string().min(1) }))

@@ -287,8 +287,21 @@
         "DIRECTION_CHANGEABLE_WITHOUT_BOTH_WAYS": "Some routes are direction changeable but not two-way.",
         "DIRECTION_CHANGEABLE_EXTERNAL_EDGE": "Routes connected to an external point cannot be direction changeable.",
         "INVALID_CAPACITY_HINT": "Some routes have an approximate capacity of 0 or less.",
-        "CAPACITY_HINT_WITHOUT_DIRECTION_CHANGEABLE": "Some routes have an approximate capacity but are not direction changeable."
-      }
+        "CAPACITY_HINT_WITHOUT_DIRECTION_CHANGEABLE": "Some routes have an approximate capacity but are not direction changeable.",
+        "GRAPH_WITHOUT_POINT": "The route map has no points.",
+        "POINT_WITHOUT_LABEL": "Some points have no name.",
+        "TOO_MANY_POINTS": "There are too many points.",
+        "TOO_MANY_ROUTES": "There are too many routes."
+      },
+      "publish": "Publish",
+      "published": "Published",
+      "unpublishedChanges": "There are unpublished changes",
+      "publishConfirmTitle": "Publish the route map?",
+      "publishConfirmDescription": "Your edits are saved first, then published. The published route map is used for observation and flow decisions.",
+      "publishCancel": "Cancel",
+      "publishInvalid": "Parts of the route map cannot be published",
+      "publishFailed": "Could not publish. Please wait a moment and try again.",
+      "publishUnavailable": "Could not publish because the event was not found or is archived."
     },
     "easyConnect": {
       "fromNode": "Add route: click the point to connect to",
@@ -370,7 +383,7 @@
         "capacityLabel": "Approximate capacity (people/min, optional)",
         "capacityDescription": "Leave it blank if you do not know. When blank, the system estimates it from the flow when a danger flag was raised or from the observation history.",
         "capacityInvalid": "Enter a number greater than 0.",
-        "publishHint": "Changes take effect in flow judgements after a revision of the route map is published."
+        "publishHint": "After saving, press \"Publish\" in the toolbar to apply this to flow decisions."
       }
     },
     "node": {

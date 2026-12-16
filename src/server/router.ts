@@ -84,6 +84,7 @@ import type {
   RouteDirection,
 } from "@/features/flowState/type";
 import {
+  type GraphMeta,
   type GraphViolation,
   graphDataSchema,
 } from "@/features/graph/graphDataSchema";
@@ -974,6 +975,29 @@ function toORPCError(err: unknown): unknown {
   return code ? new ORPCError(code) : err;
 }
 
+function toGraphViolationsError(err: unknown, code: Code): unknown {
+  if (!(err instanceof ConnectError) || err.code !== code) {
+    return toORPCError(err);
+  }
+  return new ORPCError(ORPC_ERROR_CODES[code] ?? "BAD_REQUEST", {
+    data: {
+      violations: err
+        .findDetails(GraphViolationsSchema)
+        .flatMap(toGraphViolations),
+    },
+  });
+}
+
+function toGraphMeta({
+  revisionId,
+  draftRevisionId,
+}: {
+  revisionId: string;
+  draftRevisionId: string;
+}): GraphMeta {
+  return { revisionId, draftRevisionId };
+}
+
 export type GuestCrowdLevel = "low" | "mid" | "high";
 
 export interface GuestCrowd {
@@ -1218,6 +1242,19 @@ export const router = {
           throw err;
         }
       }),
+    getGraphMeta: os
+      .input(z.object({ eventId: z.string().min(1) }))
+      .handler(async ({ input }): Promise<GraphMeta | null> => {
+        try {
+          const { meta } = await graphAuthoringClient.getGraph(input);
+          return meta ? toGraphMeta(meta) : null;
+        } catch (err) {
+          if (err instanceof ConnectError && err.code === Code.NotFound) {
+            return null;
+          }
+          throw toORPCError(err);
+        }
+      }),
     getPublishedGraph: os
       .input(z.object({ eventId: z.string().min(1) }))
       .handler(async ({ input }): Promise<GraphData> => {
@@ -1235,26 +1272,25 @@ export const router = {
       }),
     saveGraph: os
       .input(z.object({ eventId: z.string().min(1), graph: graphDataSchema }))
-      .handler(async ({ input }): Promise<void> => {
+      .handler(async ({ input }): Promise<GraphMeta> => {
         try {
-          await graphAuthoringClient.saveGraph({
-            eventId: input.eventId,
-            document: toGraphDocument(input.graph),
-          });
+          return toGraphMeta(
+            await graphAuthoringClient.saveGraph({
+              eventId: input.eventId,
+              document: toGraphDocument(input.graph),
+            }),
+          );
         } catch (err) {
-          if (
-            err instanceof ConnectError &&
-            err.code === Code.InvalidArgument
-          ) {
-            throw new ORPCError("BAD_REQUEST", {
-              data: {
-                violations: err
-                  .findDetails(GraphViolationsSchema)
-                  .flatMap(toGraphViolations),
-              },
-            });
-          }
-          throw toORPCError(err);
+          throw toGraphViolationsError(err, Code.InvalidArgument);
+        }
+      }),
+    publishRevision: os
+      .input(z.object({ eventId: z.string().min(1) }))
+      .handler(async ({ input }): Promise<GraphMeta> => {
+        try {
+          return toGraphMeta(await graphAuthoringClient.publishRevision(input));
+        } catch (err) {
+          throw toGraphViolationsError(err, Code.FailedPrecondition);
         }
       }),
     getGuideMapLayout: os

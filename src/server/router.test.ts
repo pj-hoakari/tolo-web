@@ -565,6 +565,98 @@ describe("graph.saveGraph", () => {
   });
 });
 
+describe("graph.publishRevision", () => {
+  const publish = () => call(router.graph.publishRevision, { eventId });
+
+  it("returns the published revision for the event", async () => {
+    const publishRevision = vi
+      .spyOn(graphAuthoringClient, "publishRevision")
+      .mockResolvedValue({
+        eventId,
+        revisionId: "r2",
+        draftRevisionId: "r2",
+      } as never);
+
+    expect(await publish()).toEqual({
+      revisionId: "r2",
+      draftRevisionId: "r2",
+    });
+    expect(publishRevision.mock.calls[0][0]).toEqual({ eventId });
+  });
+
+  it("passes the violations of an unpublishable graph to the browser as a precondition failure", async () => {
+    vi.spyOn(graphAuthoringClient, "publishRevision").mockRejectedValue(
+      new ConnectError(
+        "graph is not publishable",
+        Code.FailedPrecondition,
+        {},
+        [
+          {
+            desc: GraphViolationsSchema,
+            value: {
+              violations: [
+                {
+                  kind: ViolationKind.POINT_WITHOUT_LABEL,
+                  elementKind: ElementKind.NODE,
+                  elementId: "p1",
+                },
+              ],
+            },
+          },
+        ],
+      ),
+    );
+
+    const error = await publish().catch((e: unknown) => e);
+
+    expect((error as ORPCError<string, unknown>).message).not.toContain(
+      "not publishable",
+    );
+    expect(error).toMatchObject({
+      code: "PRECONDITION_FAILED",
+      data: {
+        violations: [
+          {
+            kind: "POINT_WITHOUT_LABEL",
+            elementKind: "node",
+            elementId: "p1",
+            relatedIds: [],
+          },
+        ],
+      },
+    });
+  });
+
+  it("passes a missing draft to the browser as not found", async () => {
+    vi.spyOn(graphAuthoringClient, "publishRevision").mockRejectedValue(
+      new ConnectError("graph not found", Code.NotFound),
+    );
+
+    await expect(publish()).rejects.toMatchObject({ code: "NOT_FOUND" });
+  });
+});
+
+describe("graph.getGraphMeta", () => {
+  it("returns the published and draft revisions of the event", async () => {
+    vi.spyOn(graphAuthoringClient, "getGraph").mockResolvedValue({
+      meta: { eventId, revisionId: "r1", draftRevisionId: "r2" },
+    } as never);
+
+    expect(await call(router.graph.getGraphMeta, { eventId })).toEqual({
+      revisionId: "r1",
+      draftRevisionId: "r2",
+    });
+  });
+
+  it("returns null for an event without a saved graph", async () => {
+    vi.spyOn(graphAuthoringClient, "getGraph").mockRejectedValue(
+      new ConnectError("graph not found", Code.NotFound),
+    );
+
+    expect(await call(router.graph.getGraphMeta, { eventId })).toBeNull();
+  });
+});
+
 describe("graph.getPublishedGraph", () => {
   it("returns an empty graph before the first publish", async () => {
     vi.spyOn(graphAuthoringClient, "getPublishedGraph").mockRejectedValue(

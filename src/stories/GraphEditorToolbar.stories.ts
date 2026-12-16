@@ -14,7 +14,10 @@ const meta = {
     onAddGroup: () => {},
     onAutoAlign: () => {},
     onSave: () => {},
+    onPublish: () => {},
     saveStatus: "idle",
+    canPublish: true,
+    hasUnpublishedChanges: false,
     labelLocale: "ja",
     onChangeLabelLocale: () => {},
     // ポイント 11 + グループ 2 を想定した設定状況（en は一部のみ設定済みの例）
@@ -39,4 +42,20 @@ export const Saving: Story = {
 
 export const Saved: Story = {
   args: { saveStatus: "saved" },
+};
+
+export const UnpublishedChanges: Story = {
+  args: { hasUnpublishedChanges: true },
+};
+
+export const Publishing: Story = {
+  args: { saveStatus: "publishing", hasUnpublishedChanges: true },
+};
+
+export const Published: Story = {
+  args: { saveStatus: "published" },
+};
+
+export const WithoutPublishPermission: Story = {
+  args: { canPublish: false, hasUnpublishedChanges: true },
 };

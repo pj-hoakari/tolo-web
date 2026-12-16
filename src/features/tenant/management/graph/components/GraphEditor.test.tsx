@@ -37,11 +37,11 @@ afterEach(() => {
   cleanup();
 });
 
-function mountEditor() {
+function mountEditor({ canPublish = true } = {}) {
   render(
     <IntlTestProvider>
       <div style={{ width: 1200, height: 800 }}>
-        <GraphEditor tenantId="t" eventId="e" />
+        <GraphEditor tenantId="t" eventId="e" canPublish={canPublish} />
       </div>
     </IntlTestProvider>,
   );
@@ -196,6 +196,124 @@ describe("GraphEditor の保存", () => {
 
     expect(await screen.findByText("保存しました")).toBeTruthy();
     expect(screen.queryByRole("alert")).toBeNull();
+  });
+});
+
+describe("GraphEditor の公開", () => {
+  const unpublished = {
+    graphMeta: { revisionId: "revision-1", draftRevisionId: "revision-2" },
+  };
+  const publishButton = () =>
+    screen.findByRole<HTMLButtonElement>("button", { name: "公開" });
+  const confirmPublish = async () => {
+    await screen.findByText("未公開の変更があります");
+    fireEvent.click(await publishButton());
+    const dialog = await screen.findByRole("alertdialog");
+    fireEvent.click(within(dialog).getByRole("button", { name: "公開" }));
+  };
+
+  it("公開中のルート図と下書きが同じあいだは公開できず、保存すると未公開の変更を知らせる", async () => {
+    fireEvent.click(await renderEditor());
+
+    expect(await screen.findByText("未公開の変更があります")).toBeTruthy();
+    expect((await publishButton()).disabled).toBe(false);
+  });
+
+  it("変更がなければ公開ボタンを押せない", async () => {
+    mountEditor();
+
+    expect((await publishButton()).disabled).toBe(true);
+    expect(screen.queryByText("未公開の変更があります")).toBeNull();
+  });
+
+  it("確認のうえで公開し、未公開の変更の表示を消す", async () => {
+    server.use(...createOrpcHandlers(unpublished));
+    mountEditor();
+
+    await confirmPublish();
+
+    expect(await screen.findByText("公開しました")).toBeTruthy();
+    expect(screen.queryByText("未公開の変更があります")).toBeNull();
+    expect((await publishButton()).disabled).toBe(true);
+  });
+
+  it("公開できない理由を違反の種類の文言で表示し、原因のポイントを選択する", async () => {
+    server.use(
+      ...createOrpcHandlers({
+        ...unpublished,
+        publishRevisionError: {
+          code: "PRECONDITION_FAILED",
+          violations: [
+            {
+              kind: "POINT_WITHOUT_LABEL",
+              elementKind: "node",
+              elementId: "ph_hall2f",
+              relatedIds: [],
+            },
+          ],
+        },
+      }),
+    );
+    mountEditor();
+
+    await confirmPublish();
+
+    const alert = await screen.findByRole("alert");
+    expect(
+      within(alert).getByText("ルート図に公開できない箇所があります"),
+    ).toBeTruthy();
+    expect(
+      within(alert).getByText("名前が入っていないポイントがあります。"),
+    ).toBeTruthy();
+    expect(
+      (screen.getByRole("textbox", { name: /ラベル/ }) as HTMLInputElement)
+        .value,
+    ).toBe("2F ホール");
+  });
+
+  it("アーカイブ済みなどで公開できないときは、その旨を表示する", async () => {
+    server.use(
+      ...createOrpcHandlers({
+        ...unpublished,
+        publishRevisionError: { code: "PRECONDITION_FAILED" },
+      }),
+    );
+    mountEditor();
+
+    await confirmPublish();
+
+    expect(
+      await screen.findByText(
+        "イベントが見つからないか、アーカイブ済みのため公開できませんでした。",
+      ),
+    ).toBeTruthy();
+  });
+
+  it("保存に失敗したら公開しない", async () => {
+    server.use(
+      http.post("*/rpc/graph/saveGraph", () => HttpResponse.error()),
+      http.post("*/rpc/graph/publishRevision", () => {
+        throw new Error("must not publish");
+      }),
+      ...createOrpcHandlers(unpublished),
+    );
+    mountEditor();
+
+    await confirmPublish();
+
+    expect(
+      await screen.findByText(
+        "保存に失敗しました。時間をおいてもう一度お試しください。",
+      ),
+    ).toBeTruthy();
+  });
+
+  it("イベントを管理する権限がなければ公開ボタンを出さない", async () => {
+    server.use(...createOrpcHandlers(unpublished));
+    mountEditor({ canPublish: false });
+
+    expect(await screen.findByText("未公開の変更があります")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "公開" })).toBeNull();
   });
 });
 

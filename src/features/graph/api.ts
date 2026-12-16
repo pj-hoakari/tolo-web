@@ -1,7 +1,11 @@
 import { ORPCError } from "@orpc/client";
 import type { GraphData } from "@/features/tenant/management/graph/type";
 import { orpc } from "@/lib/orpc";
-import { type GraphViolation, graphViolationsSchema } from "./graphDataSchema";
+import {
+  type GraphMeta,
+  type GraphViolation,
+  graphViolationsSchema,
+} from "./graphDataSchema";
 
 /** グラフを特定するためのキー。tenant / guest のどちらからも同じ値で引く */
 export type GraphKey = {
@@ -19,14 +23,35 @@ export async function fetchPublishedGraph({
   return orpc.graph.getPublishedGraph({ eventId });
 }
 
+export async function fetchGraphMeta({
+  eventId,
+}: GraphKey): Promise<GraphMeta | null> {
+  return orpc.graph.getGraphMeta({ eventId });
+}
+
 export async function saveGraph(
   { eventId }: GraphKey,
   graph: GraphData,
-): Promise<void> {
+): Promise<GraphMeta> {
+  return withViolations("BAD_REQUEST", () =>
+    orpc.graph.saveGraph({ eventId, graph }),
+  );
+}
+
+export async function publishGraph({ eventId }: GraphKey): Promise<GraphMeta> {
+  return withViolations("PRECONDITION_FAILED", () =>
+    orpc.graph.publishRevision({ eventId }),
+  );
+}
+
+async function withViolations<T>(
+  code: string,
+  request: () => Promise<T>,
+): Promise<T> {
   try {
-    await orpc.graph.saveGraph({ eventId, graph });
+    return await request();
   } catch (error) {
-    if (error instanceof ORPCError && error.code === "BAD_REQUEST") {
+    if (error instanceof ORPCError && error.code === code) {
       const details = graphViolationsSchema.safeParse(error.data);
       if (details.success && details.data.violations.length > 0) {
         throw new GraphValidationError(details.data.violations);

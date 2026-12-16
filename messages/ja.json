@@ -287,8 +287,21 @@
         "DIRECTION_CHANGEABLE_WITHOUT_BOTH_WAYS": "両通行でないのに方向変更可になっているルートがあります。",
         "DIRECTION_CHANGEABLE_EXTERNAL_EDGE": "外部ポイントにつながるルートは方向変更可にできません。",
         "INVALID_CAPACITY_HINT": "容量の目安が 0 以下のルートがあります。",
-        "CAPACITY_HINT_WITHOUT_DIRECTION_CHANGEABLE": "方向変更可でないのに容量の目安が入っているルートがあります。"
-      }
+        "CAPACITY_HINT_WITHOUT_DIRECTION_CHANGEABLE": "方向変更可でないのに容量の目安が入っているルートがあります。",
+        "GRAPH_WITHOUT_POINT": "ポイントがありません。",
+        "POINT_WITHOUT_LABEL": "名前が入っていないポイントがあります。",
+        "TOO_MANY_POINTS": "ポイントが多すぎます。",
+        "TOO_MANY_ROUTES": "ルートが多すぎます。"
+      },
+      "publish": "公開",
+      "published": "公開しました",
+      "unpublishedChanges": "未公開の変更があります",
+      "publishConfirmTitle": "ルート図を公開しますか？",
+      "publishConfirmDescription": "編集中の内容を保存してから公開します。公開したルート図は観測と流れの判定に使われます。",
+      "publishCancel": "キャンセル",
+      "publishInvalid": "ルート図に公開できない箇所があります",
+      "publishFailed": "公開に失敗しました。時間をおいてもう一度お試しください。",
+      "publishUnavailable": "イベントが見つからないか、アーカイブ済みのため公開できませんでした。"
     },
     "easyConnect": {
       "fromNode": "ルートを追加: 接続先のポイントをクリック",
@@ -370,7 +383,7 @@
         "capacityLabel": "容量の目安（人/分、任意）",
         "capacityDescription": "分からなければ空欄のままにしてください。空欄のときは、危険フラグを立てたときの流量か、観測の履歴からシステムが見積もります。",
         "capacityInvalid": "0 より大きい数を入れてください。",
-        "publishHint": "ルート図を公開すると、流れの判定に反映されます。"
+        "publishHint": "保存したあと、ツールバーの「公開」を押すと流れの判定に反映されます。"
       }
     },
     "node": {

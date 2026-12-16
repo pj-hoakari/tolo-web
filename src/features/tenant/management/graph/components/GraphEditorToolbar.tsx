@@ -11,7 +11,16 @@ export type GraphEditorToolbarProps = LabelLocaleBindings & {
   onAddGroup: () => void;
   onAutoAlign: () => void;
   onSave: () => void;
-  saveStatus: "idle" | "saving" | "saved" | "failed";
+  onPublish: () => void;
+  saveStatus:
+    | "idle"
+    | "saving"
+    | "saved"
+    | "publishing"
+    | "published"
+    | "failed";
+  canPublish: boolean;
+  hasUnpublishedChanges: boolean;
 };
 
 /**
@@ -23,7 +32,10 @@ export function GraphEditorToolbar({
   onAddGroup,
   onAutoAlign,
   onSave,
+  onPublish,
   saveStatus,
+  canPublish,
+  hasUnpublishedChanges,
   labelLocale,
   onChangeLabelLocale,
   labelCounts,
@@ -31,6 +43,7 @@ export function GraphEditorToolbar({
 }: GraphEditorToolbarProps) {
   const t = useTranslations("Graph.editor");
   const tType = useTranslations("Graph.nodeType");
+  const busy = saveStatus === "saving" || saveStatus === "publishing";
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-card px-4 py-2">
@@ -84,15 +97,31 @@ export function GraphEditorToolbar({
             {t("autoAlign")}
           </Button>
           <span role="status" className="text-sm text-muted-foreground">
-            {saveStatus === "saved" && t("saved")}
+            {saveStatus === "saved"
+              ? t("saved")
+              : saveStatus === "published"
+                ? t("published")
+                : hasUnpublishedChanges && t("unpublishedChanges")}
           </span>
           <Button
             size="sm"
+            variant={canPublish ? "outline" : "default"}
             onPress={onSave}
             isPending={saveStatus === "saving"}
+            isDisabled={busy}
           >
             {t("save")}
           </Button>
+          {canPublish && (
+            <Button
+              size="sm"
+              onPress={onPublish}
+              isPending={saveStatus === "publishing"}
+              isDisabled={busy || !hasUnpublishedChanges}
+            >
+              {t("publish")}
+            </Button>
+          )}
         </div>
       </div>
     </div>
