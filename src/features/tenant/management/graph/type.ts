@@ -95,6 +95,8 @@ export type GraphEdgeData = {
    * ID は Observation の observation_point_id に対応
    */
   observationPointIds?: string[];
+  directionChangeable?: boolean;
+  capacityHint?: number;
 };
 
 export type GraphNodeType = Node<GraphNodeData, "graph">;

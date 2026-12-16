@@ -47,6 +47,8 @@ const edge = z.object({
     direction: z.enum(["both", "oneway"]),
     label: z.string().optional(),
     observationPointIds,
+    directionChangeable: z.boolean().optional(),
+    capacityHint: z.number().optional(),
   }),
 });
 

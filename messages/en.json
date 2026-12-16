@@ -282,7 +282,11 @@
         "GROUP_WITHOUT_MEMBERS": "A group is empty.",
         "MISSING_GATE_NODE": "A gate designation refers to a point that doesn't exist.",
         "EXTERNAL_NODE_AS_GATE": "An outside point is designated as a gate. Outside points can't be gates.",
-        "DUPLICATE_GATE": "A point is designated as a gate more than once."
+        "DUPLICATE_GATE": "A point is designated as a gate more than once.",
+        "DIRECTION_CHANGEABLE_WITHOUT_BOTH_WAYS": "Some routes are direction changeable but not two-way.",
+        "DIRECTION_CHANGEABLE_EXTERNAL_EDGE": "Routes connected to an external point cannot be direction changeable.",
+        "INVALID_CAPACITY_HINT": "Some routes have an approximate capacity of 0 or less.",
+        "CAPACITY_HINT_WITHOUT_DIRECTION_CHANGEABLE": "Some routes have an approximate capacity but are not direction changeable."
       }
     },
     "easyConnect": {
@@ -358,7 +362,15 @@
         "children": "Contents"
       },
       "gate": "Designate as a gate",
-      "gateDescription": "A counter you open and close during operation (e.g. reception, entrance)"
+      "gateDescription": "A counter you open and close during operation (e.g. reception, entrance)",
+      "directionChangeable": {
+        "label": "Direction changeable (may become one-way during operation)",
+        "description": "Proposals to make a route one-way or to release it are made only for direction changeable routes.",
+        "capacityLabel": "Approximate capacity (people/min, optional)",
+        "capacityDescription": "Leave it blank if you do not know. When blank, the system estimates it from the flow when a danger flag was raised or from the observation history.",
+        "capacityInvalid": "Enter a number greater than 0.",
+        "publishHint": "Changes take effect in flow judgements after a revision of the route map is published."
+      }
     },
     "node": {
       "editLabel": "Edit the label of “{label}”",

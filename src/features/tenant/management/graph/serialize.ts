@@ -72,6 +72,10 @@ export function toGraphData(
         ...(e.data?.observationPointIds && e.data.observationPointIds.length > 0
           ? { observationPointIds: e.data.observationPointIds }
           : {}),
+        ...(e.data?.directionChangeable ? { directionChangeable: true } : {}),
+        ...(e.data?.capacityHint !== undefined
+          ? { capacityHint: e.data.capacityHint }
+          : {}),
       },
     })),
   };

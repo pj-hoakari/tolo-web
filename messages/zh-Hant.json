@@ -282,7 +282,11 @@
         "GROUP_WITHOUT_MEMBERS": "有空的群組。",
         "MISSING_GATE_NODE": "有閘口指定指向不存在的節點。",
         "EXTERNAL_NODE_AS_GATE": "有外部節點被指定為閘口。外部節點不能作為閘口。",
-        "DUPLICATE_GATE": "有節點被重複指定為閘口。"
+        "DUPLICATE_GATE": "有節點被重複指定為閘口。",
+        "DIRECTION_CHANGEABLE_WITHOUT_BOTH_WAYS": "有路線不是雙向通行卻設為可變更方向。",
+        "DIRECTION_CHANGEABLE_EXTERNAL_EDGE": "連接外部地點的路線不能設為可變更方向。",
+        "INVALID_CAPACITY_HINT": "有路線的容量參考值小於或等於 0。",
+        "CAPACITY_HINT_WITHOUT_DIRECTION_CHANGEABLE": "有路線不可變更方向卻填寫了容量參考值。"
       }
     },
     "easyConnect": {
@@ -358,7 +362,15 @@
         "children": "包含的元素"
       },
       "gate": "指定為閘口",
-      "gateDescription": "營運期間開放或關閉的窗口（例如：接待處、入口）"
+      "gateDescription": "營運期間開放或關閉的窗口（例如：接待處、入口）",
+      "directionChangeable": {
+        "label": "可變更方向（營運中可改為單向通行）",
+        "description": "改為單向通行和解除單向通行的建議只針對可變更方向的路線。",
+        "capacityLabel": "容量參考值（人/分鐘，選填）",
+        "capacityDescription": "不清楚時請留空。留空時，系統會根據設定危險標記時的流量或觀測歷史進行估算。",
+        "capacityInvalid": "請輸入大於 0 的數。",
+        "publishHint": "發布路線圖版本後，才會反映到人流判定中。"
+      }
     },
     "node": {
       "editLabel": "編輯「{label}」的標籤",

@@ -282,7 +282,11 @@
         "GROUP_WITHOUT_MEMBERS": "有空的分组。",
         "MISSING_GATE_NODE": "有闸口指定指向不存在的节点。",
         "EXTERNAL_NODE_AS_GATE": "有外部节点被指定为闸口。外部节点不能作为闸口。",
-        "DUPLICATE_GATE": "有节点被重复指定为闸口。"
+        "DUPLICATE_GATE": "有节点被重复指定为闸口。",
+        "DIRECTION_CHANGEABLE_WITHOUT_BOTH_WAYS": "有路线不是双向通行却设为可变更方向。",
+        "DIRECTION_CHANGEABLE_EXTERNAL_EDGE": "连接外部地点的路线不能设为可变更方向。",
+        "INVALID_CAPACITY_HINT": "有路线的容量参考值小于或等于 0。",
+        "CAPACITY_HINT_WITHOUT_DIRECTION_CHANGEABLE": "有路线不可变更方向却填写了容量参考值。"
       }
     },
     "easyConnect": {
@@ -358,7 +362,15 @@
         "children": "包含的元素"
       },
       "gate": "指定为闸口",
-      "gateDescription": "运营期间开放或关闭的窗口（例如：接待处、入口）"
+      "gateDescription": "运营期间开放或关闭的窗口（例如：接待处、入口）",
+      "directionChangeable": {
+        "label": "可变更方向（运营中可改为单向通行）",
+        "description": "改为单向通行和解除单向通行的建议只针对可变更方向的路线。",
+        "capacityLabel": "容量参考值（人/分钟，可选）",
+        "capacityDescription": "不清楚时请留空。留空时，系统会根据设置危险标记时的流量或观测历史进行估算。",
+        "capacityInvalid": "请输入大于 0 的数。",
+        "publishHint": "发布路线图版本后，才会反映到人流判定中。"
+      }
     },
     "node": {
       "editLabel": "编辑“{label}”的标签",

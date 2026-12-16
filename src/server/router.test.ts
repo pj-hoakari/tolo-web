@@ -484,6 +484,54 @@ describe("graph.saveGraph", () => {
     ).toEqual(["p1"]);
   });
 
+  it("sends the direction changeability and the capacity hint of routes to the backend", async () => {
+    const saveGraph = vi
+      .spyOn(graphAuthoringClient, "saveGraph")
+      .mockResolvedValue({} as never);
+    const point = (id: string): GraphData["nodes"][number] => ({
+      id,
+      type: "graph",
+      position: { x: 0, y: 0 },
+      data: { labels: {}, nodeType: "GOAL" },
+    });
+    const graph: GraphData = {
+      nodes: [point("p1"), point("p2")],
+      edges: [
+        {
+          id: "e1",
+          source: "p1",
+          target: "p2",
+          type: "graph",
+          data: {
+            direction: "both",
+            directionChangeable: true,
+            capacityHint: 40,
+          },
+        },
+        {
+          id: "e2",
+          source: "p2",
+          target: "p1",
+          type: "graph",
+          data: { direction: "both" },
+        },
+      ],
+    };
+
+    await call(router.graph.saveGraph, { eventId, graph });
+
+    expect(
+      saveGraph.mock.calls[0][0].document?.edges?.map((e) => [
+        e.edgeId,
+        e.directionChangeable,
+        e.capacityHint,
+      ]),
+    ).toEqual([
+      ["e1", true, 40],
+      ["e2", false, undefined],
+    ]);
+  });
+
   it("passes no violations when the error has no details", async () => {
     vi.spyOn(graphAuthoringClient, "saveGraph").mockRejectedValue(
       new ConnectError("invalid graph document", Code.InvalidArgument),

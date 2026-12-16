@@ -188,6 +188,39 @@ describe("patchEdgeData", () => {
   });
 });
 
+describe("patchEdgeData の方向変更可と容量の目安", () => {
+  const changeable = (): GraphEdgeType[] => [
+    {
+      ...edge("e1", "n1", "n2"),
+      data: { direction: "both", directionChangeable: true, capacityHint: 40 },
+    },
+  ];
+
+  it("片方向にすると方向変更可と容量の目安を消す", () => {
+    const next = patchEdgeData(changeable(), "e1", { direction: "oneway" });
+
+    expect(next[0].data).toEqual({ direction: "oneway" });
+  });
+
+  it("方向変更可を外すと容量の目安も消す", () => {
+    const next = patchEdgeData(changeable(), "e1", {
+      directionChangeable: false,
+    });
+
+    expect(next[0].data).toEqual({ direction: "both" });
+  });
+
+  it("方向変更可のまま容量の目安を変えられる", () => {
+    const next = patchEdgeData(changeable(), "e1", { capacityHint: 25 });
+
+    expect(next[0].data).toEqual({
+      direction: "both",
+      directionChangeable: true,
+      capacityHint: 25,
+    });
+  });
+});
+
 describe("reverseEdgeById", () => {
   it("対象ルートの始点と終点を入れ替える", () => {
     const edges = [edge("e1", "n1", "n2")];

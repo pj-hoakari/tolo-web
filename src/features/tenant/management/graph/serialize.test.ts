@@ -81,6 +81,33 @@ describe("toGraphData", () => {
     expect(result.edges[0].data?.direction).toBe("both");
   });
 
+  it("方向変更可と容量の目安を持つルートだけそれらを出力する", () => {
+    const edges = [
+      {
+        id: "e1",
+        source: "n1",
+        target: "n2",
+        type: "graph",
+        data: {
+          direction: "both",
+          directionChangeable: true,
+          capacityHint: 40,
+        },
+      },
+      {
+        id: "e2",
+        source: "n1",
+        target: "n2",
+        type: "graph",
+        data: { direction: "both", directionChangeable: false },
+      },
+    ] as GraphEdgeType[];
+    expect(toGraphData([], edges).edges.map((e) => e.data)).toEqual([
+      { direction: "both", directionChangeable: true, capacityHint: 40 },
+      { direction: "both" },
+    ]);
+  });
+
   it("紐づけた観測点(observationPointIds)を保持する", () => {
     const nodes: GraphNodeType[] = [
       {
