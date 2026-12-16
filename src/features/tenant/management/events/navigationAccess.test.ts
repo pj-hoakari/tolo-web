@@ -13,6 +13,7 @@ const eventId = "fedcba9876543210";
 const noAccess = {
   canEditGuideMap: false,
   canViewObservationDevices: false,
+  canOperate: false,
 };
 
 beforeEach(() => {
@@ -30,26 +31,33 @@ afterEach(() => vi.unstubAllEnvs());
 
 describe("event navigation access", () => {
   it.each([
-    ["events.read events.manage", true, true],
-    ["events.read events.operate", false, true],
-    ["events.manage", false, false],
-    ["events.report", false, false],
-  ])("maps scopes %s to menu visibility", async (scope, edit, view) => {
-    const payload = Buffer.from(JSON.stringify({ scope })).toString(
-      "base64url",
-    );
-    vi.mocked(getAccessToken).mockResolvedValue(`header.${payload}.signature`);
+    ["events.read events.manage", true, true, false],
+    ["events.read events.operate", false, true, true],
+    ["events.operate", false, false, false],
+    ["events.manage", false, false, false],
+    ["events.report", false, false, false],
+  ])(
+    "maps scopes %s to menu visibility",
+    async (scope, edit, view, operate) => {
+      const payload = Buffer.from(JSON.stringify({ scope })).toString(
+        "base64url",
+      );
+      vi.mocked(getAccessToken).mockResolvedValue(
+        `header.${payload}.signature`,
+      );
 
-    await expect(getEventNavigationAccess(eventId)).resolves.toEqual({
-      canEditGuideMap: edit,
-      canViewObservationDevices: view,
-    });
-    expect(getAccessToken).toHaveBeenCalledWith({
-      type: "event_access",
-      eventId,
-      client: "console",
-    });
-  });
+      await expect(getEventNavigationAccess(eventId)).resolves.toEqual({
+        canEditGuideMap: edit,
+        canViewObservationDevices: view,
+        canOperate: operate,
+      });
+      expect(getAccessToken).toHaveBeenCalledWith({
+        type: "event_access",
+        eventId,
+        client: "console",
+      });
+    },
+  );
 
   it.each([
     { type: "anonymous" },
@@ -92,6 +100,7 @@ describe("event navigation access", () => {
     await expect(getEventNavigationAccess("test")).resolves.toEqual({
       canEditGuideMap: true,
       canViewObservationDevices: true,
+      canOperate: true,
     });
     expect(getAccessToken).not.toHaveBeenCalled();
   });

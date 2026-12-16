@@ -22,6 +22,10 @@ import {
   GuestComponent,
 } from "@pj-hoakari/tolo-guest-client-es/tolo/guest/v1/guest_pb";
 import {
+  DirectionAttribute,
+  type DangerFlag as ProtoDangerFlag,
+} from "@pj-hoakari/tolo-observation-client-es/tolo/kernel/v1/kernel_pb";
+import {
   FlowFallbackKind,
   FlowHistoryTier,
   FlowObservationState,
@@ -32,12 +36,19 @@ import {
   EdgeDeviceKind as ProtoEdgeDeviceKind,
   EventType as ProtoEventType,
   type FlowCycle as ProtoFlowCycle,
+  FlowDirectionChange as ProtoFlowDirectionChange,
   type FlowElementState as ProtoFlowElementState,
   FlowJudgement as ProtoFlowJudgement,
+  type FlowProposals as ProtoFlowProposals,
+  FlowRestrictionAction as ProtoFlowRestrictionAction,
+  FlowRestrictionReason as ProtoFlowRestrictionReason,
   FlowVerdict as ProtoFlowVerdict,
   FlowWarningCode as ProtoFlowWarningCode,
   type ObservationPoint as ProtoObservationPoint,
   type ObservationSettings as ProtoObservationSettings,
+  RouteCapacitySource as ProtoRouteCapacitySource,
+  type RouteControlState as ProtoRouteControlState,
+  RouteDirection as ProtoRouteDirection,
 } from "@pj-hoakari/tolo-observation-client-es/tolo/observation/v1/observation_pb";
 import {
   type Membership,
@@ -50,21 +61,30 @@ import {
 } from "@pj-hoakari/tolo-tenant-management-connect-es/tolo/tenant/v1/tenant_pb";
 import { z } from "zod";
 import type {
+  DangerFlag,
   FlowCycle,
   FlowDiagnostics,
+  FlowDirectionChange,
   FlowElementState,
   FlowFallback,
   FlowHistory,
   FlowJudgement,
   FlowObservation,
+  FlowProposals,
+  FlowRestrictionAction,
+  FlowRestrictionReason,
   FlowTarget,
   FlowTriggerEvidence,
   FlowTriggerSource,
   FlowVerdict,
   FlowWarning,
   FlowWarningCode,
+  RouteCapacitySource,
+  RouteControl,
+  RouteDirection,
 } from "@/features/flowState/type";
 import {
+  type GraphMeta,
   type GraphViolation,
   graphDataSchema,
 } from "@/features/graph/graphDataSchema";
@@ -150,6 +170,7 @@ import {
 } from "./guideMapLayout";
 import {
   consoleEdgeDeviceClient,
+  consoleManualInterventionClient,
   consoleObservationSettingsClient,
   consoleStatusQueryClient,
   edgeEdgeDeviceClient,
@@ -576,6 +597,7 @@ const FLOW_TRIGGER_SOURCES: Partial<
   [FlowTriggerEvidenceSource.DANGER]: "danger",
   [FlowTriggerEvidenceSource.QUEUE_DIVERSITY]: "queueDiversity",
   [FlowTriggerEvidenceSource.QUEUE_EXPIRED]: "queueExpired",
+  [FlowTriggerEvidenceSource.ONE_WAY_REVIEW]: "oneWayReview",
 };
 
 const FLOW_FALLBACK_KINDS: Partial<
@@ -614,6 +636,127 @@ const FLOW_WARNING_CODES: Partial<
     "insufficientWindowSamples",
   [ProtoFlowWarningCode.PARTIAL_COMBINED_TRIGGER]: "partialCombinedTrigger",
 };
+
+const ROUTE_DIRECTIONS = ["bothWays", "fromTo", "toFrom"] as const;
+
+const PROTO_ROUTE_DIRECTIONS: Record<RouteDirection, ProtoRouteDirection> = {
+  bothWays: ProtoRouteDirection.BOTH_WAYS,
+  fromTo: ProtoRouteDirection.FROM_TO,
+  toFrom: ProtoRouteDirection.TO_FROM,
+};
+
+function toRouteDirection(direction: ProtoRouteDirection) {
+  return ROUTE_DIRECTIONS.find((d) => PROTO_ROUTE_DIRECTIONS[d] === direction);
+}
+
+const FLOW_DIRECTION_CHANGES: Partial<
+  Record<ProtoFlowDirectionChange, FlowDirectionChange>
+> = {
+  [ProtoFlowDirectionChange.CONVERT_ONE_WAY]: "convertOneWay",
+  [ProtoFlowDirectionChange.RELEASE_ONE_WAY]: "releaseOneWay",
+  [ProtoFlowDirectionChange.FLIP_ONE_WAY]: "flipOneWay",
+};
+
+const FLOW_RESTRICTION_ACTIONS: Partial<
+  Record<ProtoFlowRestrictionAction, FlowRestrictionAction>
+> = {
+  [ProtoFlowRestrictionAction.CLOSE]: "close",
+  [ProtoFlowRestrictionAction.LIMIT]: "limit",
+  [ProtoFlowRestrictionAction.RESUME]: "resume",
+};
+
+const FLOW_RESTRICTION_REASONS: Partial<
+  Record<ProtoFlowRestrictionReason, FlowRestrictionReason>
+> = {
+  [ProtoFlowRestrictionReason.UNDRAINABLE_STAGNATION]: "undrainableStagnation",
+  [ProtoFlowRestrictionReason.RESIDUAL_STAGNATION]: "residualStagnation",
+  [ProtoFlowRestrictionReason.PUNCTURE]: "puncture",
+  [ProtoFlowRestrictionReason.DANGER_UPSTREAM]: "dangerUpstream",
+  [ProtoFlowRestrictionReason.OVERLOAD]: "overload",
+};
+
+function toFlowProposals(
+  proposals: ProtoFlowProposals | undefined,
+): FlowProposals | null {
+  if (!proposals) return null;
+  return {
+    direction: proposals.directionProposals.flatMap((p) => {
+      const proposedDirection = toRouteDirection(p.proposedDirection);
+      const change = FLOW_DIRECTION_CHANGES[p.change];
+      return proposedDirection && change
+        ? [
+            {
+              routeId: p.routeId,
+              proposedDirection,
+              change,
+              confidence: p.confidence,
+            },
+          ]
+        : [];
+    }),
+    restriction: proposals.restrictionProposals.flatMap((p) => {
+      const action = FLOW_RESTRICTION_ACTIONS[p.action];
+      return action
+        ? [
+            {
+              routeId: p.routeId,
+              action,
+              limitValue: p.limitValue ?? null,
+              limitRatio: p.limitRatio ?? null,
+              reason: FLOW_RESTRICTION_REASONS[p.reason] ?? null,
+              confidence: p.confidence,
+            },
+          ]
+        : [];
+    }),
+    detour: proposals.detourProposals.map((p) => ({
+      originRouteId: p.originRouteId,
+      routeIds: p.routeIds,
+      confidence: p.confidence,
+    })),
+  };
+}
+
+const AUTHORED_DIRECTIONS: Partial<
+  Record<DirectionAttribute, RouteControl["authoredDirection"]>
+> = {
+  [DirectionAttribute.ONE_WAY]: "oneWay",
+  [DirectionAttribute.BOTH_WAYS]: "bothWays",
+};
+
+const ROUTE_CAPACITY_SOURCES: Partial<
+  Record<ProtoRouteCapacitySource, RouteCapacitySource>
+> = {
+  [ProtoRouteCapacitySource.ENTERED]: "entered",
+  [ProtoRouteCapacitySource.DANGER_FLAG]: "dangerFlag",
+  [ProtoRouteCapacitySource.HISTORY]: "history",
+};
+
+function toRouteControl(state: ProtoRouteControlState): RouteControl {
+  const source =
+    state.capacity && ROUTE_CAPACITY_SOURCES[state.capacity.source];
+  return {
+    routeId: state.routeId,
+    authoredDirection: AUTHORED_DIRECTIONS[state.directionAttribute] ?? null,
+    directionChangeable: state.directionChangeable,
+    currentDirection: toRouteDirection(state.currentDirection) ?? null,
+    capacity:
+      state.capacity && source ? { value: state.capacity.value, source } : null,
+  };
+}
+
+function toDangerFlags(flag: ProtoDangerFlag): DangerFlag[] {
+  const target = toFlowTarget(flag.target);
+  return target && flag.active
+    ? [
+        {
+          target,
+          operatedBy: flag.operatedBy,
+          operatedAt: toISOString(flag.operatedAt),
+        },
+      ]
+    : [];
+}
 
 function toFlowCycle(cycle: ProtoFlowCycle | undefined): FlowCycle | null {
   if (!cycle) return null;
@@ -657,6 +800,7 @@ function toFlowCycle(cycle: ProtoFlowCycle | undefined): FlowCycle | null {
         : [];
     }),
     reproductionError: cycle.reproductionError ?? null,
+    proposals: toFlowProposals(cycle.proposals),
   };
 }
 
@@ -829,6 +973,29 @@ function toORPCError(err: unknown): unknown {
   if (!(err instanceof ConnectError)) return err;
   const code = ORPC_ERROR_CODES[err.code];
   return code ? new ORPCError(code) : err;
+}
+
+function toGraphViolationsError(err: unknown, code: Code): unknown {
+  if (!(err instanceof ConnectError) || err.code !== code) {
+    return toORPCError(err);
+  }
+  return new ORPCError(ORPC_ERROR_CODES[code] ?? "BAD_REQUEST", {
+    data: {
+      violations: err
+        .findDetails(GraphViolationsSchema)
+        .flatMap(toGraphViolations),
+    },
+  });
+}
+
+function toGraphMeta({
+  revisionId,
+  draftRevisionId,
+}: {
+  revisionId: string;
+  draftRevisionId: string;
+}): GraphMeta {
+  return { revisionId, draftRevisionId };
 }
 
 export type GuestCrowdLevel = "low" | "mid" | "high";
@@ -1075,28 +1242,55 @@ export const router = {
           throw err;
         }
       }),
-    saveGraph: os
-      .input(z.object({ eventId: z.string().min(1), graph: graphDataSchema }))
-      .handler(async ({ input }): Promise<void> => {
+    getGraphMeta: os
+      .input(z.object({ eventId: z.string().min(1) }))
+      .handler(async ({ input }): Promise<GraphMeta | null> => {
         try {
-          await graphAuthoringClient.saveGraph({
-            eventId: input.eventId,
-            document: toGraphDocument(input.graph),
-          });
+          const { meta } = await graphAuthoringClient.getGraph(input);
+          return meta ? toGraphMeta(meta) : null;
         } catch (err) {
-          if (
-            err instanceof ConnectError &&
-            err.code === Code.InvalidArgument
-          ) {
-            throw new ORPCError("BAD_REQUEST", {
-              data: {
-                violations: err
-                  .findDetails(GraphViolationsSchema)
-                  .flatMap(toGraphViolations),
-              },
-            });
+          if (err instanceof ConnectError && err.code === Code.NotFound) {
+            return null;
           }
           throw toORPCError(err);
+        }
+      }),
+    getPublishedGraph: os
+      .input(z.object({ eventId: z.string().min(1) }))
+      .handler(async ({ input }): Promise<GraphData> => {
+        try {
+          const res = await graphAuthoringClient.getPublishedGraph(input);
+          return res.document
+            ? fromGraphDocument(res.document)
+            : { nodes: [], edges: [] };
+        } catch (err) {
+          if (err instanceof ConnectError && err.code === Code.NotFound) {
+            return { nodes: [], edges: [] };
+          }
+          throw toORPCError(err);
+        }
+      }),
+    saveGraph: os
+      .input(z.object({ eventId: z.string().min(1), graph: graphDataSchema }))
+      .handler(async ({ input }): Promise<GraphMeta> => {
+        try {
+          return toGraphMeta(
+            await graphAuthoringClient.saveGraph({
+              eventId: input.eventId,
+              document: toGraphDocument(input.graph),
+            }),
+          );
+        } catch (err) {
+          throw toGraphViolationsError(err, Code.InvalidArgument);
+        }
+      }),
+    publishRevision: os
+      .input(z.object({ eventId: z.string().min(1) }))
+      .handler(async ({ input }): Promise<GraphMeta> => {
+        try {
+          return toGraphMeta(await graphAuthoringClient.publishRevision(input));
+        } catch (err) {
+          throw toGraphViolationsError(err, Code.FailedPrecondition);
         }
       }),
     getGuideMapLayout: os
@@ -1920,6 +2114,8 @@ export const router = {
             flowWarnings: [],
             latestCycle: null,
             lastOptimizedCycle: null,
+            routeControls: [],
+            dangerFlags: [],
           };
         }
         try {
@@ -1937,7 +2133,57 @@ export const router = {
             ),
             latestCycle: toFlowCycle(overview?.latestFlowCycle),
             lastOptimizedCycle: toFlowCycle(overview?.lastOptimizedFlowCycle),
+            routeControls: (overview?.routeControls ?? []).map(toRouteControl),
+            dangerFlags: (overview?.dangerFlags ?? []).flatMap(toDangerFlags),
           };
+        } catch (err) {
+          throw toORPCError(err);
+        }
+      }),
+    setRouteDirection: os
+      .input(
+        z.object({
+          eventId: z.string().min(1),
+          routeId: z.string().min(1),
+          direction: z.enum(ROUTE_DIRECTIONS),
+        }),
+      )
+      .handler(async ({ input }): Promise<void> => {
+        if (observationMocking()) return;
+        try {
+          await consoleManualInterventionClient.setRouteDirection({
+            eventId: input.eventId,
+            routeId: input.routeId,
+            direction: PROTO_ROUTE_DIRECTIONS[input.direction],
+          });
+        } catch (err) {
+          throw toORPCError(err);
+        }
+      }),
+    toggleDangerFlag: os
+      .input(
+        z.object({
+          eventId: z.string().min(1),
+          target: z.object({
+            kind: z.enum(["point", "route"]),
+            id: z.string().min(1),
+          }),
+          active: z.boolean(),
+        }),
+      )
+      .handler(async ({ input }): Promise<void> => {
+        if (observationMocking()) return;
+        try {
+          await consoleManualInterventionClient.toggleDangerFlag({
+            eventId: input.eventId,
+            flag: {
+              target: {
+                case: input.target.kind === "point" ? "pointId" : "routeId",
+                value: input.target.id,
+              },
+              active: input.active,
+            },
+          });
         } catch (err) {
           throw toORPCError(err);
         }

@@ -2,12 +2,15 @@ import type { CommonORPCErrorCode } from "@orpc/client";
 import { ORPCError, os } from "@orpc/server";
 import { z } from "zod";
 import type {
+  DangerFlag,
   FlowCycle,
   FlowDiagnostics,
   FlowElementState,
   FlowWarning,
+  RouteControl,
 } from "@/features/flowState/type";
 import {
+  type GraphMeta,
   type GraphViolation,
   graphDataSchema,
 } from "@/features/graph/graphDataSchema";
@@ -100,6 +103,9 @@ export type MockRouterOverrides = {
   flowWarnings?: FlowWarning[];
   latestFlowCycle?: FlowCycle | null;
   lastOptimizedFlowCycle?: FlowCycle | null;
+  routeControls?: RouteControl[];
+  dangerFlags?: DangerFlag[];
+  manualInterventionError?: CommonORPCErrorCode;
   getFlowElementStatesError?: boolean;
   /** graph.getGraph が返すグラフ（未指定なら PLACEHOLDER_GRAPH） */
   graph?: GraphData;
@@ -107,6 +113,11 @@ export type MockRouterOverrides = {
   graphsByEvent?: Record<string, GraphData>;
   getGraphError?: boolean;
   saveGraphError?: {
+    code: CommonORPCErrorCode;
+    violations?: GraphViolation[];
+  };
+  graphMeta?: GraphMeta | null;
+  publishRevisionError?: {
     code: CommonORPCErrorCode;
     violations?: GraphViolation[];
   };
@@ -205,11 +216,15 @@ export function createMockRouter(overrides: MockRouterOverrides = {}) {
     flowWarnings = [],
     latestFlowCycle = null,
     lastOptimizedFlowCycle = null,
+    routeControls: initialRouteControls = [],
+    dangerFlags: initialDangerFlags = [],
+    manualInterventionError,
     getFlowElementStatesError = false,
     graph = PLACEHOLDER_GRAPH,
     graphsByEvent = {},
     getGraphError = false,
     saveGraphError,
+    publishRevisionError,
     getGuideMapLayoutError = false,
     saveGuideMapLayoutError,
     onGuideMapSaved,
@@ -239,6 +254,13 @@ export function createMockRouter(overrides: MockRouterOverrides = {}) {
     ? structuredClone(overrides.savedGuideMap)
     : sampleSavedGuideMap();
   let devices = [...initialDevices];
+  let routeControls = structuredClone(initialRouteControls);
+  let dangerFlags = structuredClone(initialDangerFlags);
+  let graphMeta: GraphMeta | null =
+    overrides.graphMeta === undefined
+      ? { revisionId: "revision-1", draftRevisionId: "revision-1" }
+      : structuredClone(overrides.graphMeta);
+  let nextRevisionNumber = 2;
   const setAuthorizationState = (
     edgeDeviceId: string,
     authorizationState: CameraAuthorizationState,
@@ -281,9 +303,22 @@ export function createMockRouter(overrides: MockRouterOverrides = {}) {
           }
           return structuredClone(graphsByEvent[input.eventId] ?? graph);
         }),
+      getPublishedGraph: os
+        .input(z.object({ eventId: z.string().min(1) }))
+        .handler(async ({ input }): Promise<GraphData> => {
+          if (getGraphError) {
+            throw new ORPCError("INTERNAL_SERVER_ERROR");
+          }
+          return structuredClone(graphsByEvent[input.eventId] ?? graph);
+        }),
+      getGraphMeta: os
+        .input(z.object({ eventId: z.string().min(1) }))
+        .handler(
+          async (): Promise<GraphMeta | null> => structuredClone(graphMeta),
+        ),
       saveGraph: os
         .input(z.object({ eventId: z.string().min(1), graph: graphDataSchema }))
-        .handler(async (): Promise<void> => {
+        .handler(async (): Promise<GraphMeta> => {
           if (saveGraphError !== undefined) {
             const { code, violations } = saveGraphError;
             throw new ORPCError(code, {
@@ -291,6 +326,28 @@ export function createMockRouter(overrides: MockRouterOverrides = {}) {
               data: violations && { violations },
             });
           }
+          graphMeta = {
+            revisionId: graphMeta?.revisionId ?? "",
+            draftRevisionId: `revision-${nextRevisionNumber++}`,
+          };
+          return structuredClone(graphMeta);
+        }),
+      publishRevision: os
+        .input(z.object({ eventId: z.string().min(1) }))
+        .handler(async (): Promise<GraphMeta> => {
+          if (publishRevisionError !== undefined) {
+            const { code, violations } = publishRevisionError;
+            throw new ORPCError(code, {
+              message: MOCK_SERVER_MESSAGE,
+              data: violations && { violations },
+            });
+          }
+          if (!graphMeta) throw new ORPCError("NOT_FOUND");
+          graphMeta = {
+            revisionId: graphMeta.draftRevisionId,
+            draftRevisionId: graphMeta.draftRevisionId,
+          };
+          return structuredClone(graphMeta);
         }),
       getGuideMapLayout: os
         .input(z.object({ eventId: z.string().min(1) }))
@@ -531,7 +588,62 @@ export function createMockRouter(overrides: MockRouterOverrides = {}) {
             flowWarnings,
             latestCycle: latestFlowCycle,
             lastOptimizedCycle: lastOptimizedFlowCycle,
+            routeControls,
+            dangerFlags,
           };
+        }),
+      setRouteDirection: os
+        .input(
+          z.object({
+            eventId: z.string().min(1),
+            routeId: z.string().min(1),
+            direction: z.enum(["bothWays", "fromTo", "toFrom"]),
+          }),
+        )
+        .handler(async ({ input }): Promise<void> => {
+          if (manualInterventionError !== undefined) {
+            throw new ORPCError(manualInterventionError, {
+              message: MOCK_SERVER_MESSAGE,
+            });
+          }
+          routeControls = routeControls.map((r) =>
+            r.routeId === input.routeId
+              ? { ...r, currentDirection: input.direction }
+              : r,
+          );
+        }),
+      toggleDangerFlag: os
+        .input(
+          z.object({
+            eventId: z.string().min(1),
+            target: z.object({
+              kind: z.enum(["point", "route"]),
+              id: z.string().min(1),
+            }),
+            active: z.boolean(),
+          }),
+        )
+        .handler(async ({ input }): Promise<void> => {
+          if (manualInterventionError !== undefined) {
+            throw new ORPCError(manualInterventionError, {
+              message: MOCK_SERVER_MESSAGE,
+            });
+          }
+          const others = dangerFlags.filter(
+            (f) =>
+              f.target.kind !== input.target.kind ||
+              f.target.id !== input.target.id,
+          );
+          dangerFlags = input.active
+            ? [
+                ...others,
+                {
+                  target: input.target,
+                  operatedBy: "mock-staff",
+                  operatedAt: new Date().toISOString(),
+                },
+              ]
+            : others;
         }),
       getSettings: os
         .input(z.object({ eventId: z.string().min(1) }))

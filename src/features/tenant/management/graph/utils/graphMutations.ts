@@ -182,10 +182,19 @@ export function patchEdgeData(
     e.id === id
       ? {
           ...e,
-          data: { ...(e.data ?? { direction: DEFAULT_DIRECTION }), ...patch },
+          data: withoutStaleRouteControl({
+            ...(e.data ?? { direction: DEFAULT_DIRECTION }),
+            ...patch,
+          }),
         }
       : e,
   );
+}
+
+function withoutStaleRouteControl(data: GraphEdgeData): GraphEdgeData {
+  if (data.direction === "both" && data.directionChangeable) return data;
+  const { directionChangeable: _, capacityHint: __, ...rest } = data;
+  return rest;
 }
 
 /** 指定エッジの始点と終点を入れ替えた新しい配列を返す */

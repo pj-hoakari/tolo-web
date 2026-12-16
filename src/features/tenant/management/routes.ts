@@ -24,3 +24,7 @@ export function eventMembersPath(eventId: string): string {
 export function graphEditPath(eventId: string): string {
   return `${managementPath(eventId)}/graph/edit`;
 }
+
+export function flowConsolePath(eventId: string): string {
+  return `${managementPath(eventId)}/console`;
+}

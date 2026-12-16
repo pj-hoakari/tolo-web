@@ -568,6 +568,7 @@ test.describe("flow-control の判定の理由", () => {
         ],
         fallbacks: [],
         reproductionError: null,
+        proposals: null,
       },
       lastOptimizedFlowCycle: {
         verdict: "optimized",
@@ -609,6 +610,7 @@ test.describe("flow-control の判定の理由", () => {
           },
         ],
         reproductionError: 0.77,
+        proposals: null,
       },
     });
     await page.reload();

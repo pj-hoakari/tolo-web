@@ -50,6 +50,7 @@ const meta = {
   args: {
     edge: graphEdge("ph_e2"),
     directionState: directionStateOf("ph_e2"),
+    connectsInternalPoints: true,
     endpoints: endpointsOf("ph_e2"),
     onChange: fn(),
     onReverse: fn(),
@@ -61,6 +62,15 @@ type Story = StoryObj<typeof meta>;
 
 /** 両通行のルート（向きの反転はできない） */
 export const Both: Story = {};
+
+export const DirectionChangeable: Story = {
+  args: {
+    edge: {
+      ...graphEdge("ph_e2"),
+      data: { direction: "both", directionChangeable: true, capacityHint: 40 },
+    },
+  },
+};
 
 /** 片方向のルート（向きを反転できる） */
 export const Oneway: Story = {

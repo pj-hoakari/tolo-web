@@ -69,7 +69,8 @@
       "staff": "活動人員管理",
       "guest": "開啟訪客頁面",
       "title": "活動管理",
-      "backToEvent": "返回活動管理"
+      "backToEvent": "返回活動管理",
+      "flowConsole": "人流建議與通道狀態"
     },
     "overview": {
       "devicesLink": "觀測裝置管理",
@@ -282,8 +283,25 @@
         "GROUP_WITHOUT_MEMBERS": "有空的群組。",
         "MISSING_GATE_NODE": "有閘口指定指向不存在的節點。",
         "EXTERNAL_NODE_AS_GATE": "有外部節點被指定為閘口。外部節點不能作為閘口。",
-        "DUPLICATE_GATE": "有節點被重複指定為閘口。"
-      }
+        "DUPLICATE_GATE": "有節點被重複指定為閘口。",
+        "DIRECTION_CHANGEABLE_WITHOUT_BOTH_WAYS": "有路線不是雙向通行卻設為可變更方向。",
+        "DIRECTION_CHANGEABLE_EXTERNAL_EDGE": "連接外部地點的路線不能設為可變更方向。",
+        "INVALID_CAPACITY_HINT": "有路線的容量參考值小於或等於 0。",
+        "CAPACITY_HINT_WITHOUT_DIRECTION_CHANGEABLE": "有路線不可變更方向卻填寫了容量參考值。",
+        "GRAPH_WITHOUT_POINT": "沒有任何點位。",
+        "POINT_WITHOUT_LABEL": "有未填寫名稱的點位。",
+        "TOO_MANY_POINTS": "點位過多。",
+        "TOO_MANY_ROUTES": "路線過多。"
+      },
+      "publish": "發布",
+      "published": "已發布",
+      "unpublishedChanges": "有未發布的變更",
+      "publishConfirmTitle": "要發布路線圖嗎？",
+      "publishConfirmDescription": "將先儲存正在編輯的內容，然後發布。發布的路線圖將用於觀測與人流判定。",
+      "publishCancel": "取消",
+      "publishInvalid": "路線圖中有無法發布的部分",
+      "publishFailed": "發布失敗。請稍後再試。",
+      "publishUnavailable": "找不到活動或活動已封存，無法發布。"
     },
     "easyConnect": {
       "fromNode": "新增路徑：點擊要連接的節點",
@@ -358,7 +376,15 @@
         "children": "包含的元素"
       },
       "gate": "指定為閘口",
-      "gateDescription": "營運期間開放或關閉的窗口（例如：接待處、入口）"
+      "gateDescription": "營運期間開放或關閉的窗口（例如：接待處、入口）",
+      "directionChangeable": {
+        "label": "可變更方向（營運中可改為單向通行）",
+        "description": "改為單向通行和解除單向通行的建議只針對可變更方向的路線。",
+        "capacityLabel": "容量參考值（人/分鐘，選填）",
+        "capacityDescription": "不清楚時請留空。留空時，系統會根據設定危險標記時的流量或觀測歷史進行估算。",
+        "capacityInvalid": "請輸入大於 0 的數。",
+        "publishHint": "儲存後，點擊工具列中的「發布」即可套用到人流判定。"
+      }
     },
     "node": {
       "editLabel": "編輯「{label}」的標籤",
@@ -461,7 +487,8 @@
         "puncture": "飽和",
         "danger": "危險標記",
         "queueDiversity": "暫存觸發的起點過多",
-        "queueExpired": "已丟棄過期的暫存觸發"
+        "queueExpired": "已丟棄過期的暫存觸發",
+        "oneWayReview": "單向通行複查"
       },
       "metric": {
         "surge": "流量斜率 {value} %/分",
@@ -1237,5 +1264,76 @@
     "reconnected": "連線已恢復。請重新載入以驗證身分並取得最新資訊。未儲存的變更將遺失。",
     "reload": "重新載入",
     "cameraOffline": "目前處於離線狀態。無法確認伺服器是否收到報告或儲存設定。裝置上的偵測結果不代表伺服器的最新狀態。"
+  },
+  "FlowConsole": {
+    "title": "人流建議與通道狀態",
+    "loadFailed": "無法取得建議和通道狀態",
+    "operationFailed": "操作失敗。請確認權限和路線圖版本後重試。",
+    "readOnly": "採用建議和操作危險標記需要活動營運權限。",
+    "proposals": {
+      "title": "目前建議",
+      "judgedAt": "{time} 判定給出的建議",
+      "none": "還沒有建議",
+      "noneInCycle": "此次判定沒有建議"
+    },
+    "change": {
+      "convertOneWay": "改為 {direction} 單向通行",
+      "releaseOneWay": "解除單向通行，恢復為{direction}",
+      "flipOneWay": "將單向通行反轉為 {direction}"
+    },
+    "confidence": "（可信度 {value}）",
+    "adopt": "採用",
+    "adopted": "已採用",
+    "direction": {
+      "bothWays": "雙向通行",
+      "oneWay": "{from} → {to}",
+      "from": "起點",
+      "to": "終點"
+    },
+    "restriction": {
+      "close": "封閉通行",
+      "limit": "限制流入",
+      "limitTo": "將流入限制為每分鐘 {value} 人",
+      "resume": "解除限制",
+      "reason": {
+        "undrainableStagnation": "（無法疏散的滯留）",
+        "residualStagnation": "（建議後仍殘留的滯留）",
+        "puncture": "（飽和）",
+        "dangerUpstream": "（危險地點上游）",
+        "overload": "（過載）"
+      }
+    },
+    "detour": "改走 {routes}，不走 {origin}",
+    "routes": {
+      "title": "通道狀態",
+      "unavailable": "無法讀取通道狀態。請確認路線圖版本已發布。",
+      "authoredOneWay": "路線圖中為單向通行",
+      "changeable": "雙向通行・可變更方向",
+      "notChangeable": "雙向通行・不可變更方向",
+      "current": "目前方向：{direction}",
+      "revert": "恢復為雙向通行"
+    },
+    "capacity": {
+      "known": "容量參考值：每分鐘 {value} 人（{source}）",
+      "source": {
+        "entered": "在路線圖中輸入",
+        "dangerFlag": "設定危險標記時的流量",
+        "history": "根據觀測歷史估算"
+      },
+      "unknown": "容量參考值尚未確定。累積足夠的觀測歷史後，系統會進行估算。在此之前，不會對這條路線給出單向通行建議。",
+      "notApplicable": "不可變更方向，因此不在單向通行建議的範圍內"
+    },
+    "flag": {
+      "raise": "設定危險標記",
+      "lower": "取消危險標記",
+      "raised": "已設定危險標記",
+      "raisedAt": "已設定危險標記（自 {time} 起）",
+      "otherTitle": "其他危險標記",
+      "confirmTitle": "要為 {target} 設定危險標記嗎？",
+      "confirmDescription": "設定後會立即進行人流判定。對於路線，設定時的流量會在活動期間一直作為該路線容量參考值的候選。",
+      "cancel": "取消"
+    },
+    "loading": "正在載入建議和通道狀態",
+    "unavailable": "暫無可顯示的內容"
   }
 }

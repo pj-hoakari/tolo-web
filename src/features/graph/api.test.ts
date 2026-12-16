@@ -4,7 +4,12 @@ import { createOrpcHandlers } from "@/mocks/handlers";
 import { MOCK_SERVER_MESSAGE } from "@/mocks/router";
 import { server } from "@/mocks/server";
 import { enableMsw } from "@/test/msw";
-import { fetchGraph, GraphValidationError, saveGraph } from "./api";
+import {
+  fetchGraph,
+  GraphValidationError,
+  publishGraph,
+  saveGraph,
+} from "./api";
 import type { GraphViolation } from "./graphDataSchema";
 import { PLACEHOLDER_GRAPH } from "./placeholderGraph";
 
@@ -50,6 +55,58 @@ describe("saveGraph", () => {
     expect(error).not.toBeInstanceOf(GraphValidationError);
     expect(error).toBeInstanceOf(ORPCError);
     expect(error).toMatchObject({ code: "BAD_REQUEST" });
+  });
+});
+
+describe("publishGraph", () => {
+  const publish = () =>
+    publishGraph({ tenantId: "t", eventId: "e" }).catch((e: unknown) => e);
+
+  it("公開できないルート図の拒否を、違反を持つ GraphValidationError にする", async () => {
+    const violations: GraphViolation[] = [
+      {
+        kind: "POINT_WITHOUT_LABEL",
+        elementKind: "node",
+        elementId: "p1",
+        relatedIds: [],
+      },
+    ];
+    server.use(
+      ...createOrpcHandlers({
+        publishRevisionError: { code: "PRECONDITION_FAILED", violations },
+      }),
+    );
+
+    const error = await publish();
+
+    expect(error).toBeInstanceOf(GraphValidationError);
+    expect(error).toMatchObject({ violations });
+  });
+
+  it("違反のない前提条件の拒否はコードのまま投げる", async () => {
+    server.use(
+      ...createOrpcHandlers({
+        publishRevisionError: { code: "PRECONDITION_FAILED" },
+      }),
+    );
+
+    const error = await publish();
+
+    expect(error).not.toBeInstanceOf(GraphValidationError);
+    expect(error).toMatchObject({ code: "PRECONDITION_FAILED" });
+  });
+
+  it("保存した下書きを公開すると、公開中と下書きのリビジョンがそろう", async () => {
+    const saved = await saveGraph(
+      { tenantId: "t", eventId: "e" },
+      PLACEHOLDER_GRAPH,
+    );
+    expect(saved.draftRevisionId).not.toBe(saved.revisionId);
+
+    expect(await publishGraph({ tenantId: "t", eventId: "e" })).toEqual({
+      revisionId: saved.draftRevisionId,
+      draftRevisionId: saved.draftRevisionId,
+    });
   });
 });
 
