@@ -69,7 +69,8 @@
       "staff": "Event staff management",
       "guest": "Open guest page",
       "title": "Event management",
-      "backToEvent": "Back to event management"
+      "backToEvent": "Back to event management",
+      "flowConsole": "Flow proposals and route status"
     },
     "overview": {
       "devicesLink": "Observation devices",
@@ -1250,5 +1251,71 @@
     "reconnected": "Connection restored. Reload to verify your session and fetch current information. Unsaved changes will be lost.",
     "reload": "Reload",
     "cameraOffline": "You are offline. Reports and settings cannot be confirmed by the server. Local detections do not represent the current server status."
+  },
+  "FlowConsole": {
+    "title": "Flow proposals and route status",
+    "loadFailed": "Could not load the proposals and route status",
+    "operationFailed": "The operation failed. Check your permissions and the route map revision, then try again.",
+    "readOnly": "Adopting proposals and operating danger flags requires the event operation permission.",
+    "proposals": {
+      "title": "Current proposals",
+      "judgedAt": "Proposals from the judgement at {time}",
+      "none": "No proposals yet",
+      "noneInCycle": "This judgement has no proposals"
+    },
+    "change": {
+      "convertOneWay": "Make it one-way {direction}",
+      "releaseOneWay": "Release the one-way and return to {direction}",
+      "flipOneWay": "Flip the one-way to {direction}"
+    },
+    "confidence": "(confidence {value})",
+    "adopt": "Adopt",
+    "adopted": "Adopted",
+    "direction": {
+      "bothWays": "two-way",
+      "oneWay": "{from} → {to}",
+      "from": "start",
+      "to": "end"
+    },
+    "restriction": {
+      "close": "Close the route",
+      "limit": "Limit the inflow",
+      "limitTo": "Limit the inflow to {value} people per minute",
+      "resume": "Lift the restriction",
+      "reason": {
+        "undrainableStagnation": "(stagnation that cannot drain)",
+        "residualStagnation": "(stagnation that remains after the proposals)",
+        "puncture": "(puncture)",
+        "dangerUpstream": "(upstream of a danger)",
+        "overload": "(overload)"
+      }
+    },
+    "detour": "Use {routes} instead of {origin}",
+    "routes": {
+      "title": "Route status",
+      "unavailable": "Could not read the route status. Check that a revision of the route map is published.",
+      "authoredOneWay": "One-way in the route map",
+      "changeable": "Two-way, direction changeable",
+      "notChangeable": "Two-way, direction not changeable",
+      "current": "Current direction: {direction}",
+      "revert": "Return to two-way"
+    },
+    "capacity": {
+      "known": "Approximate capacity: {value} people per minute ({source})",
+      "source": {
+        "entered": "entered in the route map",
+        "dangerFlag": "flow when a danger flag was raised",
+        "history": "estimated from the observation history"
+      },
+      "unknown": "The approximate capacity is not known yet. It is set after 4 hours of observation history or when a danger flag is raised. Until then no one-way proposals are made.",
+      "notApplicable": "Not a candidate for one-way proposals because the direction is not changeable"
+    },
+    "flag": {
+      "raise": "Raise danger flag",
+      "lower": "Lower danger flag",
+      "raised": "Danger flag raised",
+      "raisedAt": "Danger flag raised (since {time})",
+      "otherTitle": "Other danger flags"
+    }
   }
 }

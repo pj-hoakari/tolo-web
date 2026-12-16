@@ -69,7 +69,8 @@
       "staff": "活動人員管理",
       "guest": "開啟訪客頁面",
       "title": "活動管理",
-      "backToEvent": "返回活動管理"
+      "backToEvent": "返回活動管理",
+      "flowConsole": "人流建議與通道狀態"
     },
     "overview": {
       "devicesLink": "觀測裝置管理",
@@ -1250,5 +1251,71 @@
     "reconnected": "連線已恢復。請重新載入以驗證身分並取得最新資訊。未儲存的變更將遺失。",
     "reload": "重新載入",
     "cameraOffline": "目前處於離線狀態。無法確認伺服器是否收到報告或儲存設定。裝置上的偵測結果不代表伺服器的最新狀態。"
+  },
+  "FlowConsole": {
+    "title": "人流建議與通道狀態",
+    "loadFailed": "無法取得建議和通道狀態",
+    "operationFailed": "操作失敗。請確認權限和路線圖版本後重試。",
+    "readOnly": "採用建議和操作危險標記需要活動營運權限。",
+    "proposals": {
+      "title": "目前建議",
+      "judgedAt": "{time} 判定給出的建議",
+      "none": "還沒有建議",
+      "noneInCycle": "此次判定沒有建議"
+    },
+    "change": {
+      "convertOneWay": "改為 {direction} 單向通行",
+      "releaseOneWay": "解除單向通行，恢復為{direction}",
+      "flipOneWay": "將單向通行反轉為 {direction}"
+    },
+    "confidence": "（可信度 {value}）",
+    "adopt": "採用",
+    "adopted": "已採用",
+    "direction": {
+      "bothWays": "雙向通行",
+      "oneWay": "{from} → {to}",
+      "from": "起點",
+      "to": "終點"
+    },
+    "restriction": {
+      "close": "封閉通行",
+      "limit": "限制流入",
+      "limitTo": "將流入限制為每分鐘 {value} 人",
+      "resume": "解除限制",
+      "reason": {
+        "undrainableStagnation": "（無法疏散的滯留）",
+        "residualStagnation": "（建議後仍殘留的滯留）",
+        "puncture": "（飽和）",
+        "dangerUpstream": "（危險地點上游）",
+        "overload": "（過載）"
+      }
+    },
+    "detour": "改走 {routes}，不走 {origin}",
+    "routes": {
+      "title": "通道狀態",
+      "unavailable": "無法讀取通道狀態。請確認路線圖版本已發布。",
+      "authoredOneWay": "路線圖中為單向通行",
+      "changeable": "雙向通行・可變更方向",
+      "notChangeable": "雙向通行・不可變更方向",
+      "current": "目前方向：{direction}",
+      "revert": "恢復為雙向通行"
+    },
+    "capacity": {
+      "known": "容量參考值：每分鐘 {value} 人（{source}）",
+      "source": {
+        "entered": "在路線圖中輸入",
+        "dangerFlag": "設定危險標記時的流量",
+        "history": "根據觀測歷史估算"
+      },
+      "unknown": "容量參考值尚未確定。累積 4 小時觀測歷史或設定危險標記後才會確定。在此之前不會給出單向通行建議。",
+      "notApplicable": "不可變更方向，因此不在單向通行建議的範圍內"
+    },
+    "flag": {
+      "raise": "設定危險標記",
+      "lower": "取消危險標記",
+      "raised": "已設定危險標記",
+      "raisedAt": "已設定危險標記（自 {time} 起）",
+      "otherTitle": "其他危險標記"
+    }
   }
 }

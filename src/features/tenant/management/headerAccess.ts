@@ -28,11 +28,13 @@ export async function readTenantMemberAccess() {
 export type EventNavigationAccess = {
   canEditGuideMap: boolean;
   canViewObservationDevices: boolean;
+  canOperate: boolean;
 };
 
 export const noEventNavigationAccess: EventNavigationAccess = {
   canEditGuideMap: false,
   canViewObservationDevices: false,
+  canOperate: false,
 };
 
 // Called after requireStaff or checking the viewer's session type.
@@ -40,7 +42,11 @@ export async function readStaffEventNavigationAccess(
   eventId: string,
 ): Promise<EventNavigationAccess> {
   if (fullMockingEnabled()) {
-    return { canEditGuideMap: true, canViewObservationDevices: true };
+    return {
+      canEditGuideMap: true,
+      canViewObservationDevices: true,
+      canOperate: true,
+    };
   }
 
   if (typeof eventId !== "string" || !/^[0-9a-f]{16}$/.test(eventId)) {
@@ -58,6 +64,7 @@ export async function readStaffEventNavigationAccess(
     return {
       canEditGuideMap: canRead && scopes.has("events.manage"),
       canViewObservationDevices: canRead,
+      canOperate: canRead && scopes.has("events.operate"),
     };
   } catch {
     return noEventNavigationAccess;

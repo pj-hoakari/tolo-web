@@ -69,7 +69,8 @@
       "staff": "Gestión del personal del evento",
       "guest": "Abrir página de invitados",
       "title": "Gestión del evento",
-      "backToEvent": "Volver a la gestión del evento"
+      "backToEvent": "Volver a la gestión del evento",
+      "flowConsole": "Propuestas de flujo y estado de las rutas"
     },
     "overview": {
       "devicesLink": "Dispositivos de observación",
@@ -1250,5 +1251,71 @@
     "reconnected": "Conexión restablecida. Recarga para verificar tu sesión y obtener información actual. Se perderán los cambios sin guardar.",
     "reload": "Recargar",
     "cameraOffline": "Sin conexión. No se pueden confirmar los informes ni los ajustes en el servidor. Las detecciones locales no representan el estado actual del servidor."
+  },
+  "FlowConsole": {
+    "title": "Propuestas de flujo y estado de las rutas",
+    "loadFailed": "No se pudieron cargar las propuestas ni el estado de las rutas",
+    "operationFailed": "No se pudo realizar la operación. Compruebe sus permisos y la versión del mapa de rutas e inténtelo de nuevo.",
+    "readOnly": "Para adoptar propuestas y operar señales de peligro se necesita el permiso de operación del evento.",
+    "proposals": {
+      "title": "Propuestas actuales",
+      "judgedAt": "Propuestas de la evaluación de las {time}",
+      "none": "Todavía no hay propuestas",
+      "noneInCycle": "Esta evaluación no tiene propuestas"
+    },
+    "change": {
+      "convertOneWay": "Pasar a sentido único {direction}",
+      "releaseOneWay": "Quitar el sentido único y volver a {direction}",
+      "flipOneWay": "Invertir el sentido único a {direction}"
+    },
+    "confidence": "(confianza {value})",
+    "adopt": "Adoptar",
+    "adopted": "Adoptada",
+    "direction": {
+      "bothWays": "doble sentido",
+      "oneWay": "{from} → {to}",
+      "from": "inicio",
+      "to": "fin"
+    },
+    "restriction": {
+      "close": "Cerrar la ruta",
+      "limit": "Limitar la entrada",
+      "limitTo": "Limitar la entrada a {value} personas por minuto",
+      "resume": "Levantar la restricción",
+      "reason": {
+        "undrainableStagnation": "(estancamiento que no se puede drenar)",
+        "residualStagnation": "(estancamiento que persiste tras las propuestas)",
+        "puncture": "(saturación)",
+        "dangerUpstream": "(antes de un punto de peligro)",
+        "overload": "(sobrecarga)"
+      }
+    },
+    "detour": "Usar {routes} en lugar de {origin}",
+    "routes": {
+      "title": "Estado de las rutas",
+      "unavailable": "No se pudo leer el estado de las rutas. Compruebe que haya una versión del mapa de rutas publicada.",
+      "authoredOneWay": "Sentido único en el mapa de rutas",
+      "changeable": "Doble sentido, sentido modificable",
+      "notChangeable": "Doble sentido, sentido no modificable",
+      "current": "Sentido actual: {direction}",
+      "revert": "Volver a doble sentido"
+    },
+    "capacity": {
+      "known": "Capacidad aproximada: {value} personas por minuto ({source})",
+      "source": {
+        "entered": "introducida en el mapa de rutas",
+        "dangerFlag": "flujo al activar una señal de peligro",
+        "history": "estimada a partir del historial de observación"
+      },
+      "unknown": "Todavía no se conoce la capacidad aproximada. Se fija tras 4 horas de historial de observación o al activar una señal de peligro. Hasta entonces no se proponen sentidos únicos.",
+      "notApplicable": "No es candidata a propuestas de sentido único porque su sentido no es modificable"
+    },
+    "flag": {
+      "raise": "Activar señal de peligro",
+      "lower": "Desactivar señal de peligro",
+      "raised": "Señal de peligro activa",
+      "raisedAt": "Señal de peligro activa (desde las {time})",
+      "otherTitle": "Otras señales de peligro"
+    }
   }
 }
