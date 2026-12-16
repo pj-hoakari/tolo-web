@@ -52,7 +52,7 @@ export function EdgeDirectionChangeableField({
           onChange={(next) => {
             setText(next);
             const parsed = parseCapacityHint(next);
-            if (parsed !== null) onChange({ capacityHint: parsed });
+            onChange({ capacityHint: parsed ?? undefined });
           }}
         >
           <Label className="text-[11px] font-medium text-muted-foreground">
