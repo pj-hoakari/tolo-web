@@ -47,6 +47,7 @@ test("提案を採用すると採用済みになり、ルート図にない危�
         directionChangeable: true,
         currentDirection: "bothWays",
         capacity: null,
+        closure: null,
       },
     ],
     dangerFlags: [
@@ -79,4 +80,66 @@ test("通路の状態が返らないときはその旨を表示する", async ({
     main(page).getByText(/通路の状態を読めませんでした/),
   ).toBeVisible();
   await expect(main(page).getByText("まだ提案がありません")).toBeVisible();
+});
+
+test("通行止めの提案を確かめてから採用すると通路が通行止めになり、再開すると戻る", async ({
+  page,
+}) => {
+  await overrideMock(page, {
+    lastOptimizedFlowCycle: {
+      verdict: "optimized",
+      judgedAt: "2027-01-15T08:00:00.000Z",
+      triggerEvidences: [],
+      fallbacks: [],
+      reproductionError: null,
+      proposals: {
+        direction: [],
+        restriction: [
+          {
+            routeId: "ph_e2",
+            action: "close",
+            limitValue: null,
+            limitRatio: null,
+            reason: "dangerUpstream",
+            confidence: 0.6,
+          },
+          {
+            routeId: "ph_e1",
+            action: "limit",
+            limitValue: 25,
+            limitRatio: 0.6,
+            reason: "residualStagnation",
+            confidence: 0.5,
+          },
+        ],
+        detour: [],
+      },
+    },
+    routeControls: ["ph_e1", "ph_e2"].map((routeId) => ({
+      routeId,
+      authoredDirection: "bothWays",
+      directionChangeable: true,
+      currentDirection: "bothWays",
+      capacity: null,
+      closure: null,
+    })),
+  });
+  await page.reload();
+
+  await expect(main(page).getByText(/流入を今の約 60% に絞る/)).toBeVisible();
+  await main(page).getByRole("button", { name: "閉鎖を採用" }).click();
+  await page
+    .getByRole("alertdialog")
+    .getByRole("button", { name: "通行止めにする" })
+    .click();
+  await expect(main(page).getByText(/から通行止めにしています/)).toBeVisible();
+  await expect(
+    main(page).getByRole("button", { name: "閉鎖を採用" }),
+  ).toHaveCount(0);
+
+  await main(page).getByRole("button", { name: "再開" }).click();
+  await expect(main(page).getByText(/通行止めにしています/)).toHaveCount(0);
+  await expect(
+    main(page).getByRole("button", { name: "閉鎖を採用" }),
+  ).toBeVisible();
 });

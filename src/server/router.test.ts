@@ -1740,45 +1740,72 @@ describe("observation settings", () => {
         .spyOn(consoleObservationSettingsClient, "getObservationSettings")
         .mockResolvedValue(
           create(GetObservationSettingsResponseSchema, {
-            settings: { historyWindowDays: 30, eventType },
+            settings: {
+              historyWindowDays: 30,
+              eventType,
+              restrictionProposalsEnabled: true,
+            },
           }),
         );
 
       await expect(
         call(router.observation.getSettings, { eventId }),
-      ).resolves.toEqual({ historyWindowDays: 30, eventType: expected });
+      ).resolves.toEqual({
+        historyWindowDays: 30,
+        eventType: expected,
+        restrictionProposalsEnabled: true,
+      });
       expect(get).toHaveBeenCalledWith({ eventId });
     },
   );
 
-  it("replaces both settings at once and returns the stored settings", async () => {
-    const update = vi
-      .spyOn(consoleObservationSettingsClient, "updateObservationSettings")
-      .mockResolvedValue(
-        create(UpdateObservationSettingsResponseSchema, {
-          settings: { historyWindowDays: 14, eventType: EventType.LONG_TERM },
-        }),
-      );
+  it.each([true, false])(
+    "replaces every setting at once with restriction proposals %s and returns the stored settings",
+    async (restrictionProposalsEnabled) => {
+      const update = vi
+        .spyOn(consoleObservationSettingsClient, "updateObservationSettings")
+        .mockResolvedValue(
+          create(UpdateObservationSettingsResponseSchema, {
+            settings: {
+              historyWindowDays: 14,
+              eventType: EventType.LONG_TERM,
+              restrictionProposalsEnabled,
+            },
+          }),
+        );
 
-    await expect(
-      call(router.observation.updateSettings, {
-        eventId,
+      await expect(
+        call(router.observation.updateSettings, {
+          eventId,
+          historyWindowDays: 14,
+          eventType: "longTerm",
+          restrictionProposalsEnabled,
+        }),
+      ).resolves.toEqual({
         historyWindowDays: 14,
         eventType: "longTerm",
-      }),
-    ).resolves.toEqual({ historyWindowDays: 14, eventType: "longTerm" });
-    expect(update).toHaveBeenCalledWith({
-      eventId,
-      settings: { historyWindowDays: 14, eventType: EventType.LONG_TERM },
-    });
-  });
+        restrictionProposalsEnabled,
+      });
+      expect(update).toHaveBeenCalledWith({
+        eventId,
+        settings: {
+          historyWindowDays: 14,
+          eventType: EventType.LONG_TERM,
+          restrictionProposalsEnabled,
+        },
+      });
+    },
+  );
 
   it.each([
-    { historyWindowDays: 0, eventType: "shortTerm" },
-    { historyWindowDays: 1.5, eventType: "shortTerm" },
-    { historyWindowDays: 2 ** 31, eventType: "shortTerm" },
-    { historyWindowDays: 30, eventType: "unspecified" },
-    { historyWindowDays: 30, eventType: null },
+    ...[
+      { historyWindowDays: 0, eventType: "shortTerm" },
+      { historyWindowDays: 1.5, eventType: "shortTerm" },
+      { historyWindowDays: 2 ** 31, eventType: "shortTerm" },
+      { historyWindowDays: 30, eventType: "unspecified" },
+      { historyWindowDays: 30, eventType: null },
+    ].map((input) => ({ ...input, restrictionProposalsEnabled: false })),
+    { historyWindowDays: 30, eventType: "shortTerm" },
   ])(
     "rejects %j as a bad request without reaching the gateway",
     async (input) => {
@@ -1812,6 +1839,7 @@ describe("observation settings", () => {
       eventId,
       historyWindowDays: 30,
       eventType: "shortTerm",
+      restrictionProposalsEnabled: false,
     }).catch((e: unknown) => e);
 
     expect(error).toMatchObject({ code: "BAD_REQUEST" });
@@ -2097,7 +2125,7 @@ describe("observation.getFlowDiagnostics", () => {
     });
   });
 
-  it("returns each route's direction and capacity with its source, and only the raised danger flags", async () => {
+  it("returns each route's direction, capacity with its source and closure, and only the raised danger flags", async () => {
     vi.spyOn(consoleStatusQueryClient, "getEventOverview").mockResolvedValue(
       create(GetEventOverviewResponseSchema, {
         overview: {
@@ -2108,12 +2136,18 @@ describe("observation.getFlowDiagnostics", () => {
               directionChangeable: true,
               currentDirection: RouteDirection.FROM_TO,
               capacity: { value: 42, source: RouteCapacitySource.HISTORY },
+              restriction: {
+                closed: true,
+                operatedBy: "staff-1",
+                operatedAt: { seconds: BigInt(1_800_000_000) },
+              },
             },
             {
               routeId: "aisle",
               directionAttribute: DirectionAttribute.BOTH_WAYS,
               directionChangeable: true,
               currentDirection: RouteDirection.BOTH_WAYS,
+              restriction: { closed: false, operatedBy: "staff-2" },
             },
             {
               routeId: "stairs",
@@ -2145,6 +2179,10 @@ describe("observation.getFlowDiagnostics", () => {
         directionChangeable: true,
         currentDirection: "fromTo",
         capacity: { value: 42, source: "history" },
+        closure: {
+          operatedBy: "staff-1",
+          operatedAt: "2027-01-15T08:00:00.000Z",
+        },
       },
       {
         routeId: "aisle",
@@ -2152,6 +2190,7 @@ describe("observation.getFlowDiagnostics", () => {
         directionChangeable: true,
         currentDirection: "bothWays",
         capacity: null,
+        closure: null,
       },
       {
         routeId: "stairs",
@@ -2159,6 +2198,7 @@ describe("observation.getFlowDiagnostics", () => {
         directionChangeable: false,
         currentDirection: "fromTo",
         capacity: null,
+        closure: null,
       },
     ]);
     expect(result.dangerFlags).toEqual([
@@ -3447,6 +3487,43 @@ describe("observation manual interventions", () => {
     ]);
   });
 
+  it("closes and reopens a route without naming the operator", async () => {
+    const set = vi
+      .spyOn(consoleManualInterventionClient, "setRouteRestriction")
+      .mockResolvedValue({} as never);
+
+    await call(router.observation.setRouteRestriction, {
+      eventId,
+      routeId: "hall",
+      closed: true,
+    });
+    await call(router.observation.setRouteRestriction, {
+      eventId,
+      routeId: "hall",
+      closed: false,
+    });
+
+    expect(set.mock.calls.map(([req]) => req)).toEqual([
+      { eventId, routeId: "hall", closed: true },
+      { eventId, routeId: "hall", closed: false },
+    ]);
+  });
+
+  it("passes closing a route outside the published graph to the browser as not found", async () => {
+    vi.spyOn(
+      consoleManualInterventionClient,
+      "setRouteRestriction",
+    ).mockRejectedValue(new ConnectError("route not found", Code.NotFound));
+
+    await expect(
+      call(router.observation.setRouteRestriction, {
+        eventId,
+        routeId: "gone",
+        closed: true,
+      }),
+    ).rejects.toMatchObject({ code: "NOT_FOUND" });
+  });
+
   it("raises and lowers a danger flag on a route or a point without naming the operator", async () => {
     const toggle = vi
       .spyOn(consoleManualInterventionClient, "toggleDangerFlag")
@@ -3567,14 +3644,23 @@ describe("observation procedures with OBSERVATION_API_MOCKING", () => {
 
     await expect(
       call(router.observation.getSettings, { eventId }),
-    ).resolves.toEqual({ historyWindowDays: 30, eventType: null });
+    ).resolves.toEqual({
+      historyWindowDays: 30,
+      eventType: null,
+      restrictionProposalsEnabled: false,
+    });
     await expect(
       call(router.observation.updateSettings, {
         eventId,
         historyWindowDays: 7,
         eventType: "longTerm",
+        restrictionProposalsEnabled: true,
       }),
-    ).resolves.toEqual({ historyWindowDays: 7, eventType: "longTerm" });
+    ).resolves.toEqual({
+      historyWindowDays: 7,
+      eventType: "longTerm",
+      restrictionProposalsEnabled: true,
+    });
   });
 
   it("answer the console data as empty and accept interventions without reaching the gateway in development", async () => {
@@ -3596,6 +3682,13 @@ describe("observation procedures with OBSERVATION_API_MOCKING", () => {
         eventId,
         target: { kind: "route", id: "hall" },
         active: true,
+      }),
+    ).resolves.toBeUndefined();
+    await expect(
+      call(router.observation.setRouteRestriction, {
+        eventId,
+        routeId: "hall",
+        closed: true,
       }),
     ).resolves.toBeUndefined();
   });

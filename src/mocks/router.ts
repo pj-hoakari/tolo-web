@@ -583,11 +583,28 @@ export function createMockRouter(overrides: MockRouterOverrides = {}) {
           if (getFlowElementStatesError) {
             throw new ORPCError("INTERNAL_SERVER_ERROR");
           }
+          const closed = new Set(
+            routeControls.flatMap((r) => (r.closure ? [r.routeId] : [])),
+          );
+          const withoutClosedRoutes = (
+            cycle: FlowCycle | null,
+          ): FlowCycle | null =>
+            cycle?.proposals
+              ? {
+                  ...cycle,
+                  proposals: {
+                    ...cycle.proposals,
+                    restriction: cycle.proposals.restriction.filter(
+                      (p) => !(p.action === "close" && closed.has(p.routeId)),
+                    ),
+                  },
+                }
+              : cycle;
           return {
             flowElementStates,
             flowWarnings,
-            latestCycle: latestFlowCycle,
-            lastOptimizedCycle: lastOptimizedFlowCycle,
+            latestCycle: withoutClosedRoutes(latestFlowCycle),
+            lastOptimizedCycle: withoutClosedRoutes(lastOptimizedFlowCycle),
             routeControls,
             dangerFlags,
           };
@@ -609,6 +626,34 @@ export function createMockRouter(overrides: MockRouterOverrides = {}) {
           routeControls = routeControls.map((r) =>
             r.routeId === input.routeId
               ? { ...r, currentDirection: input.direction }
+              : r,
+          );
+        }),
+      setRouteRestriction: os
+        .input(
+          z.object({
+            eventId: z.string().min(1),
+            routeId: z.string().min(1),
+            closed: z.boolean(),
+          }),
+        )
+        .handler(async ({ input }): Promise<void> => {
+          if (manualInterventionError !== undefined) {
+            throw new ORPCError(manualInterventionError, {
+              message: MOCK_SERVER_MESSAGE,
+            });
+          }
+          routeControls = routeControls.map((r) =>
+            r.routeId === input.routeId
+              ? {
+                  ...r,
+                  closure: input.closed
+                    ? {
+                        operatedBy: "mock-staff",
+                        operatedAt: new Date().toISOString(),
+                      }
+                    : null,
+                }
               : r,
           );
         }),
@@ -655,6 +700,7 @@ export function createMockRouter(overrides: MockRouterOverrides = {}) {
             observationSettings.get(input.eventId) ?? {
               historyWindowDays: 30,
               eventType: null,
+              restrictionProposalsEnabled: false,
             }
           );
         }),
@@ -664,6 +710,7 @@ export function createMockRouter(overrides: MockRouterOverrides = {}) {
             eventId: z.string().min(1),
             historyWindowDays: z.int32().min(1),
             eventType: z.enum(EVENT_TYPES),
+            restrictionProposalsEnabled: z.boolean(),
           }),
         )
         .handler(

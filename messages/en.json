@@ -59,7 +59,11 @@
     "save": "Save",
     "saved": "Saved the observation settings.",
     "failed": "Could not save the observation settings.",
-    "invalid": "Choose an event type and enter a history window of at least 1 day."
+    "invalid": "Choose an event type and enter a history window of at least 1 day.",
+    "restrictionProposals": {
+      "label": "Propose route restrictions",
+      "description": "When on, the flow judgement may propose closing a route or limiting its inflow when congestion does not clear. Staff decide whether to adopt each proposal."
+    }
   },
   "TenantManagement": {
     "eventWorkspace": {
@@ -1269,7 +1273,7 @@
     "title": "Flow proposals and route status",
     "loadFailed": "Could not load the proposals and route status",
     "operationFailed": "The operation failed. Check your permissions and the route map revision, then try again.",
-    "readOnly": "Adopting proposals and operating danger flags requires the event operation permission.",
+    "readOnly": "Adopting proposals, reopening routes, and operating danger flags require the event operation permission.",
     "proposals": {
       "title": "Current proposals",
       "judgedAt": "Proposals from the judgement at {time}",
@@ -1293,7 +1297,6 @@
     "restriction": {
       "close": "Close the route",
       "limit": "Limit the inflow",
-      "limitTo": "Limit the inflow to {value} people per minute",
       "resume": "Lift the restriction",
       "reason": {
         "undrainableStagnation": "(stagnation that cannot drain)",
@@ -1301,7 +1304,16 @@
         "puncture": "(puncture)",
         "dangerUpstream": "(upstream of a danger)",
         "overload": "(overload)"
-      }
+      },
+      "limitRatio": "Reduce the inflow to about {percent}% of the current flow",
+      "adoptClose": "Adopt the closure",
+      "confirmTitle": "Close {target}?",
+      "confirmDescription": "The flow judgement treats a closed route as impassable. It does not reopen automatically. Staff decide when to reopen it and press \"Reopen\".",
+      "confirm": "Close the route",
+      "closedBadge": "Closed",
+      "closed": "Closed",
+      "closedAt": "Closed at {time}",
+      "reopen": "Reopen"
     },
     "detour": "Use {routes} instead of {origin}",
     "routes": {

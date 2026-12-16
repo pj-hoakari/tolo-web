@@ -508,6 +508,7 @@ const PROTO_EVENT_TYPES: Record<EventType, ProtoEventType> = {
 const UNSET_OBSERVATION_SETTINGS: ObservationSettings = {
   historyWindowDays: 30,
   eventType: null,
+  restrictionProposalsEnabled: false,
 };
 
 function toObservationSettings(
@@ -521,6 +522,7 @@ function toObservationSettings(
     eventType:
       EVENT_TYPES.find((t) => PROTO_EVENT_TYPES[t] === settings.eventType) ??
       null,
+    restrictionProposalsEnabled: settings.restrictionProposalsEnabled,
   };
 }
 
@@ -742,6 +744,12 @@ function toRouteControl(state: ProtoRouteControlState): RouteControl {
     currentDirection: toRouteDirection(state.currentDirection) ?? null,
     capacity:
       state.capacity && source ? { value: state.capacity.value, source } : null,
+    closure: state.restriction?.closed
+      ? {
+          operatedBy: state.restriction.operatedBy,
+          operatedAt: toISOString(state.restriction.operatedAt),
+        }
+      : null,
   };
 }
 
@@ -2160,6 +2168,22 @@ export const router = {
           throw toORPCError(err);
         }
       }),
+    setRouteRestriction: os
+      .input(
+        z.object({
+          eventId: z.string().min(1),
+          routeId: z.string().min(1),
+          closed: z.boolean(),
+        }),
+      )
+      .handler(async ({ input }): Promise<void> => {
+        if (observationMocking()) return;
+        try {
+          await consoleManualInterventionClient.setRouteRestriction(input);
+        } catch (err) {
+          throw toORPCError(err);
+        }
+      }),
     toggleDangerFlag: os
       .input(
         z.object({
@@ -2210,14 +2234,24 @@ export const router = {
           eventId: z.string().min(1),
           historyWindowDays: z.int32().min(1),
           eventType: z.enum(EVENT_TYPES),
+          restrictionProposalsEnabled: z.boolean(),
         }),
       )
       .handler(
         async ({
-          input: { eventId, historyWindowDays, eventType },
+          input: {
+            eventId,
+            historyWindowDays,
+            eventType,
+            restrictionProposalsEnabled,
+          },
         }): Promise<ObservationSettings> => {
           if (observationMocking()) {
-            return { historyWindowDays, eventType };
+            return {
+              historyWindowDays,
+              eventType,
+              restrictionProposalsEnabled,
+            };
           }
           try {
             const res =
@@ -2226,6 +2260,7 @@ export const router = {
                 settings: {
                   historyWindowDays,
                   eventType: PROTO_EVENT_TYPES[eventType],
+                  restrictionProposalsEnabled,
                 },
               });
             return toObservationSettings(res.settings);

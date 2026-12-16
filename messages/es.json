@@ -59,7 +59,11 @@
     "save": "Guardar",
     "saved": "Se guardó la configuración de observación.",
     "failed": "No se pudo guardar la configuración de observación.",
-    "invalid": "Elija un tipo de evento e introduzca un periodo de historial de al menos 1 día."
+    "invalid": "Elija un tipo de evento e introduzca un periodo de historial de al menos 1 día.",
+    "restrictionProposals": {
+      "label": "Proponer restricciones de paso",
+      "description": "Si se activa, el análisis del flujo puede proponer cerrar una ruta o limitar su entrada cuando la congestión no se despeja. El personal decide si adopta cada propuesta."
+    }
   },
   "TenantManagement": {
     "eventWorkspace": {
@@ -1269,7 +1273,7 @@
     "title": "Propuestas de flujo y estado de las rutas",
     "loadFailed": "No se pudieron cargar las propuestas ni el estado de las rutas",
     "operationFailed": "No se pudo realizar la operación. Compruebe sus permisos y la versión del mapa de rutas e inténtelo de nuevo.",
-    "readOnly": "Para adoptar propuestas y operar señales de peligro se necesita el permiso de operación del evento.",
+    "readOnly": "Para adoptar propuestas, reabrir rutas y operar las banderas de peligro se necesita el permiso de operación del evento.",
     "proposals": {
       "title": "Propuestas actuales",
       "judgedAt": "Propuestas de la evaluación de las {time}",
@@ -1293,7 +1297,6 @@
     "restriction": {
       "close": "Cerrar la ruta",
       "limit": "Limitar la entrada",
-      "limitTo": "Limitar la entrada a {value} personas por minuto",
       "resume": "Levantar la restricción",
       "reason": {
         "undrainableStagnation": "(estancamiento que no se puede drenar)",
@@ -1301,7 +1304,16 @@
         "puncture": "(saturación)",
         "dangerUpstream": "(antes de un punto de peligro)",
         "overload": "(sobrecarga)"
-      }
+      },
+      "limitRatio": "Reducir la entrada a cerca del {percent}% del flujo actual",
+      "adoptClose": "Adoptar el cierre",
+      "confirmTitle": "¿Cerrar {target}?",
+      "confirmDescription": "El análisis del flujo trata una ruta cerrada como intransitable. No se reabre automáticamente. El personal decide cuándo reabrirla y pulsa «Reabrir».",
+      "confirm": "Cerrar la ruta",
+      "closedBadge": "Cerrada",
+      "closed": "Cerrada",
+      "closedAt": "Cerrada a las {time}",
+      "reopen": "Reabrir"
     },
     "detour": "Usar {routes} en lugar de {origin}",
     "routes": {

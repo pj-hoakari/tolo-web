@@ -59,7 +59,11 @@
     "save": "保存",
     "saved": "観測設定を保存しました。",
     "failed": "観測設定を保存できませんでした。",
-    "invalid": "イベント種別を選び、履歴期間を 1 日以上で入力してください。"
+    "invalid": "イベント種別を選び、履歴期間を 1 日以上で入力してください。",
+    "restrictionProposals": {
+      "label": "通行制限の提案を出す",
+      "description": "有効にすると、混雑が解けないときに、通路の通行止めや流入の制限が提案されることがあります。提案を採用するかどうかはスタッフが決めます。"
+    }
   },
   "TenantManagement": {
     "eventWorkspace": {
@@ -1269,7 +1273,7 @@
     "title": "流れの提案と通路の状態",
     "loadFailed": "提案と通路の状態を取得できませんでした",
     "operationFailed": "操作できませんでした。権限と、ルート図が公開されているかを確かめて、もう一度お試しください。",
-    "readOnly": "提案の採用と危険フラグの操作には、イベントの運用の権限が要ります。",
+    "readOnly": "提案の採用、通路の再開、危険フラグの操作には、イベントの運用の権限が要ります。",
     "proposals": {
       "title": "今の提案",
       "judgedAt": "{time} の判定の提案です",
@@ -1293,7 +1297,6 @@
     "restriction": {
       "close": "通行止めにする",
       "limit": "流入を制限する",
-      "limitTo": "流入を毎分 {value} 人までに制限する",
       "resume": "制限を解除する",
       "reason": {
         "undrainableStagnation": "（人を流し出せない停滞）",
@@ -1301,7 +1304,16 @@
         "puncture": "（パンク）",
         "dangerUpstream": "（危険箇所の手前）",
         "overload": "（過負荷）"
-      }
+      },
+      "limitRatio": "流入を今の約 {percent}% に絞る",
+      "adoptClose": "閉鎖を採用",
+      "confirmTitle": "{target} を通行止めにしますか",
+      "confirmDescription": "通行止めにした通路は流れの判定で通れない通路として扱われます。自動では再開しません。再開するかどうかはスタッフが決めて、「再開」を押してください。",
+      "confirm": "通行止めにする",
+      "closedBadge": "通行止め",
+      "closed": "通行止めにしています",
+      "closedAt": "{time} から通行止めにしています",
+      "reopen": "再開"
     },
     "detour": "{origin} の代わりに {routes} を通る",
     "routes": {

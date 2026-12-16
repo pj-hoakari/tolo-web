@@ -59,7 +59,11 @@
     "save": "儲存",
     "saved": "已儲存觀測設定。",
     "failed": "無法儲存觀測設定。",
-    "invalid": "請選擇活動類型，並輸入 1 天以上的歷史期間。"
+    "invalid": "請選擇活動類型，並輸入 1 天以上的歷史期間。",
+    "restrictionProposals": {
+      "label": "提出通行限制建議",
+      "description": "開啟後，當擁擠無法緩解時，可能會建議封閉通道或限制流入。是否採納建議由工作人員決定。"
+    }
   },
   "TenantManagement": {
     "eventWorkspace": {
@@ -1269,7 +1273,7 @@
     "title": "人流建議與通道狀態",
     "loadFailed": "無法取得建議和通道狀態",
     "operationFailed": "操作失敗。請確認權限和路線圖版本後重試。",
-    "readOnly": "採用建議和操作危險標記需要活動營運權限。",
+    "readOnly": "採納建議、重新開放通道和操作危險標記需要活動營運權限。",
     "proposals": {
       "title": "目前建議",
       "judgedAt": "{time} 判定給出的建議",
@@ -1293,7 +1297,6 @@
     "restriction": {
       "close": "封閉通行",
       "limit": "限制流入",
-      "limitTo": "將流入限制為每分鐘 {value} 人",
       "resume": "解除限制",
       "reason": {
         "undrainableStagnation": "（無法疏散的滯留）",
@@ -1301,7 +1304,16 @@
         "puncture": "（飽和）",
         "dangerUpstream": "（危險地點上游）",
         "overload": "（過載）"
-      }
+      },
+      "limitRatio": "將流入減至目前的約 {percent}%",
+      "adoptClose": "採納封閉",
+      "confirmTitle": "要封閉 {target} 嗎？",
+      "confirmDescription": "封閉的通道在流動判定中被視為無法通行。不會自動重新開放。是否重新開放由工作人員決定，並按「重新開放」。",
+      "confirm": "封閉通道",
+      "closedBadge": "已封閉",
+      "closed": "已封閉",
+      "closedAt": "於 {time} 封閉",
+      "reopen": "重新開放"
     },
     "detour": "改走 {routes}，不走 {origin}",
     "routes": {

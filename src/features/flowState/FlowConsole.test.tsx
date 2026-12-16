@@ -17,6 +17,7 @@ import type { FlowDiagnostics } from "./type";
 const api = vi.hoisted(() => ({
   diagnostics: null as unknown as FlowDiagnostics,
   setRouteDirection: vi.fn(),
+  setRouteRestriction: vi.fn(),
   toggleDangerFlag: vi.fn(),
 }));
 
@@ -26,6 +27,7 @@ vi.mock("@/lib/orpc", () => ({
     observation: {
       getFlowDiagnostics: () => Promise.resolve(api.diagnostics),
       setRouteDirection: api.setRouteDirection,
+      setRouteRestriction: api.setRouteRestriction,
       toggleDangerFlag: api.toggleDangerFlag,
     },
   },
@@ -89,6 +91,7 @@ const diagnostics = (over: Partial<FlowDiagnostics> = {}): FlowDiagnostics => ({
       directionChangeable: true,
       currentDirection: "bothWays",
       capacity: { value: 42, source: "history" },
+      closure: null,
     },
     {
       routeId: "side",
@@ -96,6 +99,7 @@ const diagnostics = (over: Partial<FlowDiagnostics> = {}): FlowDiagnostics => ({
       directionChangeable: true,
       currentDirection: "fromTo",
       capacity: null,
+      closure: null,
     },
     {
       routeId: "stairs",
@@ -103,6 +107,7 @@ const diagnostics = (over: Partial<FlowDiagnostics> = {}): FlowDiagnostics => ({
       directionChangeable: false,
       currentDirection: "bothWays",
       capacity: null,
+      closure: null,
     },
   ],
   dangerFlags: [
@@ -128,8 +133,52 @@ const renderConsole = (canOperate: boolean) =>
 beforeEach(() => {
   api.diagnostics = diagnostics();
   api.setRouteDirection.mockReset().mockResolvedValue(undefined);
+  api.setRouteRestriction.mockReset().mockResolvedValue(undefined);
   api.toggleDangerFlag.mockReset().mockResolvedValue(undefined);
 });
+
+const withRestrictions = (): FlowDiagnostics => {
+  const base = diagnostics();
+  return {
+    ...base,
+    lastOptimizedCycle: base.lastOptimizedCycle && {
+      ...base.lastOptimizedCycle,
+      proposals: {
+        direction: [],
+        restriction: [
+          {
+            routeId: "main",
+            action: "close",
+            limitValue: null,
+            limitRatio: null,
+            reason: "dangerUpstream",
+            confidence: 0.6,
+          },
+          {
+            routeId: "stairs",
+            action: "limit",
+            limitValue: 25,
+            limitRatio: 0.6,
+            reason: "residualStagnation",
+            confidence: 0.5,
+          },
+        ],
+        detour: [],
+      },
+    },
+    routeControls: base.routeControls.map((r) =>
+      r.routeId === "side"
+        ? {
+            ...r,
+            closure: {
+              operatedBy: "staff-1",
+              operatedAt: "2027-01-15T07:30:00.000Z",
+            },
+          }
+        : r,
+    ),
+  };
+};
 afterEach(cleanup);
 
 describe("FlowConsole", () => {
@@ -181,6 +230,7 @@ describe("FlowConsole", () => {
           directionChangeable: true,
           currentDirection: "toFrom",
           capacity: null,
+          closure: null,
         },
       ],
     });
@@ -247,7 +297,58 @@ describe("FlowConsole", () => {
     );
   });
 
+  it("shows a limit as a share of the current flow with its reason and closes a route only after confirmation", async () => {
+    api.diagnostics = withRestrictions();
+    renderConsole(true);
+
+    const limit = await proposalItem("階段: 流入を今の約 60% に絞る");
+    expect(limit.textContent).toContain("（提案の後も残る停滞）");
+    expect(limit.textContent).not.toContain("25");
+    expect(within(limit).queryByRole("button")).toBeNull();
+
+    const close = await proposalItem("大通路: 通行止めにする");
+    fireEvent.click(within(close).getByRole("button", { name: "閉鎖を採用" }));
+    expect(api.setRouteRestriction).not.toHaveBeenCalled();
+    const dialog = await screen.findByRole("alertdialog");
+    expect(dialog.textContent).toContain("大通路 を通行止めにしますか");
+    fireEvent.click(
+      within(dialog).getByRole("button", { name: "通行止めにする" }),
+    );
+    await waitFor(() =>
+      expect(api.setRouteRestriction).toHaveBeenCalledWith({
+        eventId: "e",
+        routeId: "main",
+        closed: true,
+      }),
+    );
+  });
+
+  it("shows who closed a route and when, and reopens it without confirmation", async () => {
+    api.diagnostics = withRestrictions();
+    renderConsole(true);
+
+    const side = await screen.findByRole("listitem", { name: "脇道" });
+    expect(within(side).getByText("通行止め")).toBeTruthy();
+    expect(
+      within(side).getByText("16:30 から通行止めにしています"),
+    ).toBeTruthy();
+    expect(
+      within(screen.getByRole("listitem", { name: "大通路" })).queryByText(
+        "通行止め",
+      ),
+    ).toBeNull();
+    fireEvent.click(within(side).getByRole("button", { name: "再開" }));
+    await waitFor(() =>
+      expect(api.setRouteRestriction).toHaveBeenCalledWith({
+        eventId: "e",
+        routeId: "side",
+        closed: false,
+      }),
+    );
+  });
+
   it("hides every operation without the operate permission", async () => {
+    api.diagnostics = withRestrictions();
     renderConsole(false);
 
     await screen.findByRole("listitem", { name: "大通路" });

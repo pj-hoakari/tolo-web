@@ -219,8 +219,8 @@ importers:
         specifier: 0.2.5
         version: 0.2.5(@connectrpc/connect@2.4.1(@bufbuild/protobuf@2.17.0))
       '@pj-hoakari/tolo-observation-client-es':
-        specifier: 0.17.0
-        version: 0.17.0(@connectrpc/connect@2.4.1(@bufbuild/protobuf@2.17.0))
+        specifier: 0.18.0
+        version: 0.18.0(@connectrpc/connect@2.4.1(@bufbuild/protobuf@2.17.0))
       '@pj-hoakari/tolo-tenant-management-connect-es':
         specifier: 0.11.0
         version: 0.11.0(@connectrpc/connect@2.4.1(@bufbuild/protobuf@2.17.0))
@@ -2217,8 +2217,8 @@ packages:
     peerDependencies:
       '@connectrpc/connect': ^2.1.1
 
-  '@pj-hoakari/tolo-observation-client-es@0.17.0':
-    resolution: {integrity: sha512-I2SJDfyXgmCB1CKYHvV+NIhKKlGGYHk5vElu0MdRIo0u1t3BdGhWfokhAGwJUWgBf5MZ01M3oEbQWLd0pJsLQg==, tarball: https://npm.pkg.github.com/download/@pj-hoakari/tolo-observation-client-es/0.17.0/3d23f30a1b7cd0bdb5ec39ab704e2cc75ffbae9a}
+  '@pj-hoakari/tolo-observation-client-es@0.18.0':
+    resolution: {integrity: sha512-o3xMdDVYZ63sulxzh8lwfxk4HSgl0ek20nM1xkPvKkZ3cwt2VBPDhHkPm2cjv8p2zAX4EEYc+hO3VSAeoBMv+g==, tarball: https://npm.pkg.github.com/download/@pj-hoakari/tolo-observation-client-es/0.18.0/9101d97a1199d52b63c9227f07cd1a61105c94e9}
     peerDependencies:
       '@connectrpc/connect': ^2.1.1
 
@@ -6888,7 +6888,7 @@ snapshots:
       '@bufbuild/protobuf': 2.17.0
       '@connectrpc/connect': 2.4.1(@bufbuild/protobuf@2.17.0)
 
-  '@pj-hoakari/tolo-observation-client-es@0.17.0(@connectrpc/connect@2.4.1(@bufbuild/protobuf@2.17.0))':
+  '@pj-hoakari/tolo-observation-client-es@0.18.0(@connectrpc/connect@2.4.1(@bufbuild/protobuf@2.17.0))':
     dependencies:
       '@bufbuild/protobuf': 2.17.0
       '@connectrpc/connect': 2.4.1(@bufbuild/protobuf@2.17.0)

@@ -59,7 +59,11 @@
     "save": "保存",
     "saved": "已保存观测设置。",
     "failed": "无法保存观测设置。",
-    "invalid": "请选择活动类型，并输入 1 天以上的历史期间。"
+    "invalid": "请选择活动类型，并输入 1 天以上的历史期间。",
+    "restrictionProposals": {
+      "label": "提出通行限制建议",
+      "description": "开启后，当拥堵无法缓解时，可能会建议封闭通道或限制流入。是否采纳建议由工作人员决定。"
+    }
   },
   "TenantManagement": {
     "eventWorkspace": {
@@ -1269,7 +1273,7 @@
     "title": "人流建议与通道状态",
     "loadFailed": "无法获取建议和通道状态",
     "operationFailed": "操作失败。请确认权限和路线图版本后重试。",
-    "readOnly": "采用建议和操作危险标记需要活动运营权限。",
+    "readOnly": "采纳建议、重新开放通道和操作危险标记需要活动运营权限。",
     "proposals": {
       "title": "当前建议",
       "judgedAt": "{time} 判定给出的建议",
@@ -1293,7 +1297,6 @@
     "restriction": {
       "close": "封闭通行",
       "limit": "限制流入",
-      "limitTo": "将流入限制为每分钟 {value} 人",
       "resume": "解除限制",
       "reason": {
         "undrainableStagnation": "（无法疏散的滞留）",
@@ -1301,7 +1304,16 @@
         "puncture": "（饱和）",
         "dangerUpstream": "（危险地点上游）",
         "overload": "（过载）"
-      }
+      },
+      "limitRatio": "将流入减至当前的约 {percent}%",
+      "adoptClose": "采纳封闭",
+      "confirmTitle": "要封闭 {target} 吗？",
+      "confirmDescription": "封闭的通道在流动判定中被视为无法通行。不会自动重新开放。是否重新开放由工作人员决定，并按“重新开放”。",
+      "confirm": "封闭通道",
+      "closedBadge": "已封闭",
+      "closed": "已封闭",
+      "closedAt": "于 {time} 封闭",
+      "reopen": "重新开放"
     },
     "detour": "改走 {routes}，不走 {origin}",
     "routes": {
