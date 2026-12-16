@@ -2,8 +2,8 @@
 
 // 右の設定：選んでいる物の設定（名前・大きさ・色・説明・固定・形・階段・エレベーター）
 
-import { ChevronRight, Copy, Lock, LockOpen, Trash2 } from "lucide-react";
-import * as React from "react";
+import { Copy, Lock, LockOpen, Trash2 } from "lucide-react";
+import type * as React from "react";
 import { Button } from "@/components/ui/button";
 import { CheckboxField } from "@/components/ui/checkbox-field";
 import { Input } from "@/components/ui/input";
@@ -225,13 +225,6 @@ export function PropertyPanel({
 }: PropertyPanelProps) {
   const { t } = useI18n();
   const info = object.kind !== "text" && hasInfo(object);
-  // 種類の色（トイレ・飲食など）を開いている物。選び直したら閉じる。いま種類の色の物は、初めから開いておく
-  const [kindsOpenFor, setKindsOpenFor] = React.useState<string | null>(null);
-  const kindsOpen =
-    kindsOpenFor === object.id ||
-    !(PALETTE_GROUPS[0].keys as readonly string[]).includes(
-      shownColorOf(object),
-    );
   if (part === "advanced")
     return (
       <div className="space-y-2.5 text-xs">
@@ -472,53 +465,37 @@ export function PropertyPanel({
           </p>
         </div>
       )}
-      {/* 色：初めは「基本の色」だけ。トイレ・飲食などの種類の色は「種類を選ぶ」で開く（いま種類の色なら開いておく） */}
+      {/* 色：「基本の色」と、トイレ・飲食などの種類の色を、たたまずに全部並べる */}
       {object.kind !== "area" && (
-        <>
-          <div>
-            <span className="font-medium">{t("色")}</span>
-            <div className="mt-1 space-y-1.5">
-              {(kindsOpen ? PALETTE_GROUPS : PALETTE_GROUPS.slice(0, 1)).map(
-                (group) => (
-                  <div key={group.label}>
-                    <span className="mb-0.5 block text-muted-foreground">
-                      {t(group.label)}
-                    </span>
-                    {/* 見出しごとに 1 行に並べる（折り返さない） */}
-                    <div className="flex flex-nowrap gap-1">
-                      {group.keys.map((k) => (
-                        <ColorSwatch
-                          key={k}
-                          k={k}
-                          selected={shownColorOf(object) === k}
-                          onPick={() => onChange({ color: k })}
-                          className="size-6"
-                        />
-                      ))}
-                    </div>
-                  </div>
-                ),
-              )}
-            </div>
-            {!kindsOpen && (
-              <Button
-                variant="link"
-                onPress={() => setKindsOpenFor(object.id)}
-                className="mt-1.5 h-auto gap-0.5 p-0 text-xs"
-              >
-                <ChevronRight className="size-3.5" />
-                {t("種類を選ぶ（トイレ・飲食など）")}
-              </Button>
-            )}
+        <div>
+          <span className="font-medium">{t("色")}</span>
+          <div className="mt-1 space-y-1.5">
+            {PALETTE_GROUPS.map((group) => (
+              <div key={group.label}>
+                <span className="mb-0.5 block text-muted-foreground">
+                  {t(group.label)}
+                </span>
+                {/* 見出しごとに 1 行に並べる（折り返さない） */}
+                <div className="flex flex-nowrap gap-1">
+                  {group.keys.map((k) => (
+                    <ColorSwatch
+                      key={k}
+                      k={k}
+                      selected={shownColorOf(object) === k}
+                      onPick={() => onChange({ color: k })}
+                      className="size-6"
+                    />
+                  ))}
+                </div>
+              </div>
+            ))}
           </div>
-          {kindsOpen && (
-            <p className="leading-relaxed text-muted-foreground">
-              {t(
-                "普通の部屋は「基本の色」から選びます。トイレなどの種類を選ぶと、tolo-web と同じ色とマークで表示されます",
-              )}
-            </p>
-          )}
-        </>
+          <p className="mt-1.5 leading-relaxed text-muted-foreground">
+            {t(
+              "普通の部屋は「基本の色」から選びます。トイレなどの種類を選ぶと、tolo-web と同じ色とマークで表示されます",
+            )}
+          </p>
+        </div>
       )}
       {object.kind === "area" && (
         <CheckboxField

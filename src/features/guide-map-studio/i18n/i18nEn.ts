@@ -9,7 +9,6 @@ export const EN: Record<string, string> = {
   "書き出した地図・グラフのファイルを開きます":
     "Opens an exported map or graph file",
   "チェック（要確認 {n}件）": "Check ({n} to review)",
-  "種類を選ぶ（トイレ・飲食など）": "Choose a kind (toilets, food, etc.)",
   "地図の物を選んで、動かしたり大きさを変えたりします。何もない所をドラッグすると、まとめて選べます。動かすとほかの物の縁やグリッドにそろうよう吸い付きます。Alt（option）を押しながら操作すると、吸い付かずに好きな位置・大きさにできます。":
     "Select items on the map to move or resize them. Drag on an empty spot to select several. Items snap to the edges of others and to the grid; hold Alt (option) while working to place or size them freely.",
   "混雑を試す（混んだときの道を確かめる）":

@@ -69,6 +69,21 @@ export function useStudioKeys(
         return;
       }
       const el = document.activeElement;
+      // スライダー（名前の大きさ・幅など）を動かした直後は、つまみ（type="range" の input）にフォーカスが残る。
+      // 文字を打つ欄ではないので、⌘Z／⌘⇧Z はブラウザに任せず、地図の元に戻す／やり直しにする
+      if (
+        el instanceof HTMLInputElement &&
+        !isTextEntry(el) &&
+        (e.metaKey || e.ctrlKey) &&
+        ["z", "y"].includes(e.key.toLowerCase()) &&
+        !preview &&
+        !confirmOpen
+      ) {
+        e.preventDefault();
+        if (e.key.toLowerCase() === "y" || e.shiftKey) redo();
+        else undo();
+        return;
+      }
       if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) {
         // 右の設定で名前などを入力中でも、Esc で入力を終えて選択を外せる
         if (
@@ -231,4 +246,19 @@ export function useStudioKeys(
       window.removeEventListener("blur", reset);
     };
   }, [setSpaceDown, setMetaDown]);
+}
+
+// 文字を打つ欄か（スライダー・チェックボックスなどは文字を打たないので、⌘Z を地図の元に戻すにしてよい）
+const NON_TEXT_INPUTS = new Set([
+  "range",
+  "checkbox",
+  "radio",
+  "button",
+  "submit",
+  "reset",
+  "color",
+  "file",
+]);
+function isTextEntry(el: HTMLInputElement) {
+  return !NON_TEXT_INPUTS.has(el.type);
 }

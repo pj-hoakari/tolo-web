@@ -93,8 +93,6 @@ test("案内マップ・スタジオの紹介", async ({ page }, testInfo) => {
 
   await room([120, 100], [280, 220], "受付");
   // 受付は「受付・案内」の種類にする（色とマークが付き、お客さんの画面と同じ見た目になる）
-  await demo.press(page.getByRole("button", { name: /^種類を選ぶ/ }));
-  await demo.wait(500);
   await demo.press(
     page.getByRole("button", { name: "受付・案内", exact: true }),
   );
@@ -105,8 +103,6 @@ test("案内マップ・スタジオの紹介", async ({ page }, testInfo) => {
   await room([520, 100], [680, 220], "102教室");
   await deselect();
   await room([720, 100], [840, 220], "トイレ");
-  await demo.press(page.getByRole("button", { name: /^種類を選ぶ/ }));
-  await demo.wait(500);
   await demo.press(
     page.getByRole("button", { name: "トイレ（男女）", exact: true }),
   );
