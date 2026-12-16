@@ -1,5 +1,6 @@
 export {
   fetchGraph,
+  fetchPublishedGraph,
   type GraphKey,
   GraphValidationError,
   saveGraph,

@@ -12,7 +12,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { useGraph } from "@/features/graph";
+import { fetchPublishedGraph, useGraph } from "@/features/graph";
 import { orpc } from "@/lib/orpc";
 import { FlowCyclePanel } from "./FlowCyclePanel";
 import { type ConsoleRoute, flowConsoleView } from "./flowConsoleView";
@@ -38,7 +38,7 @@ export function FlowConsole({
   const format = useFormatter();
   const locale = useLocale();
   const flow = useFlowDiagnostics(eventId);
-  const { graph } = useGraph({ tenantId, eventId });
+  const { graph } = useGraph({ tenantId, eventId }, fetchPublishedGraph);
   const [pending, setPending] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
   const [raising, setRaising] = useState<FlowTarget | null>(null);

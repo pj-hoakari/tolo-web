@@ -565,6 +565,46 @@ describe("graph.saveGraph", () => {
   });
 });
 
+describe("graph.getPublishedGraph", () => {
+  it("returns an empty graph before the first publish", async () => {
+    vi.spyOn(graphAuthoringClient, "getPublishedGraph").mockRejectedValue(
+      new ConnectError("graph not found", Code.NotFound),
+    );
+
+    expect(await call(router.graph.getPublishedGraph, { eventId })).toEqual({
+      nodes: [],
+      edges: [],
+    });
+  });
+
+  it("reads the published revision, not the draft", async () => {
+    const getGraph = vi.spyOn(graphAuthoringClient, "getGraph");
+    vi.spyOn(graphAuthoringClient, "getPublishedGraph").mockResolvedValue({
+      revisionId: "r1",
+      document: {
+        nodes: [
+          {
+            nodeId: "p1",
+            nodeType: 1,
+            labels: { ja: "東口" },
+            groupId: "",
+          },
+        ],
+        groups: [],
+        edges: [],
+        gates: [],
+      },
+    } as never);
+
+    const graph = await call(router.graph.getPublishedGraph, { eventId });
+
+    expect(graph.nodes.map((n) => [n.id, n.data.labels])).toEqual([
+      ["p1", { ja: "東口" }],
+    ]);
+    expect(getGraph).not.toHaveBeenCalled();
+  });
+});
+
 describe("tenant.register", () => {
   const tenantId = "0123456789abcdef";
   const expiresAt = new Date("2026-11-04T00:00:00.000Z");

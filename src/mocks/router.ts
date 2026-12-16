@@ -291,6 +291,14 @@ export function createMockRouter(overrides: MockRouterOverrides = {}) {
           }
           return structuredClone(graphsByEvent[input.eventId] ?? graph);
         }),
+      getPublishedGraph: os
+        .input(z.object({ eventId: z.string().min(1) }))
+        .handler(async ({ input }): Promise<GraphData> => {
+          if (getGraphError) {
+            throw new ORPCError("INTERNAL_SERVER_ERROR");
+          }
+          return structuredClone(graphsByEvent[input.eventId] ?? graph);
+        }),
       saveGraph: os
         .input(z.object({ eventId: z.string().min(1), graph: graphDataSchema }))
         .handler(async (): Promise<void> => {

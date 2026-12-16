@@ -13,6 +13,12 @@ export async function fetchGraph({ eventId }: GraphKey): Promise<GraphData> {
   return orpc.graph.getGraph({ eventId });
 }
 
+export async function fetchPublishedGraph({
+  eventId,
+}: GraphKey): Promise<GraphData> {
+  return orpc.graph.getPublishedGraph({ eventId });
+}
+
 export async function saveGraph(
   { eventId }: GraphKey,
   graph: GraphData,

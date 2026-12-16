@@ -22,7 +22,7 @@ const api = vi.hoisted(() => ({
 
 vi.mock("@/lib/orpc", () => ({
   orpc: {
-    graph: { getGraph: () => Promise.resolve(graph) },
+    graph: { getPublishedGraph: () => Promise.resolve(graph) },
     observation: {
       getFlowDiagnostics: () => Promise.resolve(api.diagnostics),
       setRouteDirection: api.setRouteDirection,

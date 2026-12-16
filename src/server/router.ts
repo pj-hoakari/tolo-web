@@ -1218,6 +1218,21 @@ export const router = {
           throw err;
         }
       }),
+    getPublishedGraph: os
+      .input(z.object({ eventId: z.string().min(1) }))
+      .handler(async ({ input }): Promise<GraphData> => {
+        try {
+          const res = await graphAuthoringClient.getPublishedGraph(input);
+          return res.document
+            ? fromGraphDocument(res.document)
+            : { nodes: [], edges: [] };
+        } catch (err) {
+          if (err instanceof ConnectError && err.code === Code.NotFound) {
+            return { nodes: [], edges: [] };
+          }
+          throw toORPCError(err);
+        }
+      }),
     saveGraph: os
       .input(z.object({ eventId: z.string().min(1), graph: graphDataSchema }))
       .handler(async ({ input }): Promise<void> => {
