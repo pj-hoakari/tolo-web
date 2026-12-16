@@ -461,7 +461,8 @@
         "puncture": "飽和",
         "danger": "危險標記",
         "queueDiversity": "暫存觸發的起點過多",
-        "queueExpired": "已丟棄過期的暫存觸發"
+        "queueExpired": "已丟棄過期的暫存觸發",
+        "oneWayReview": "單向通行複查"
       },
       "metric": {
         "surge": "流量斜率 {value} %/分",

@@ -1723,6 +1723,11 @@ describe("observation.getFlowDiagnostics", () => {
                 occurredAt: { seconds: BigInt(1_800_000_000) },
                 target: { case: "pointId", value: "gate" },
               },
+              {
+                source: FlowTriggerEvidenceSource.ONE_WAY_REVIEW,
+                occurredAt: { seconds: BigInt(1_800_000_000) },
+                target: { case: "routeId", value: "hall" },
+              },
             ],
             fallbacks: [
               {
@@ -1782,6 +1787,15 @@ describe("observation.getFlowDiagnostics", () => {
             source: "danger",
             occurredAt: "2027-01-15T08:00:00.000Z",
             target: { kind: "point", id: "gate" },
+            metricValue: null,
+            thresholdValue: null,
+            durationMin: null,
+            queued: false,
+          },
+          {
+            source: "oneWayReview",
+            occurredAt: "2027-01-15T08:00:00.000Z",
+            target: { kind: "route", id: "hall" },
             metricValue: null,
             thresholdValue: null,
             durationMin: null,

@@ -461,7 +461,8 @@
         "puncture": "Puncture",
         "danger": "Danger flag",
         "queueDiversity": "Held triggers come from many places",
-        "queueExpired": "Dropped stale held triggers"
+        "queueExpired": "Dropped stale held triggers",
+        "oneWayReview": "One-way review"
       },
       "metric": {
         "surge": "flow slope {value} %/min",

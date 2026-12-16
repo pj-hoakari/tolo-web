@@ -576,6 +576,7 @@ const FLOW_TRIGGER_SOURCES: Partial<
   [FlowTriggerEvidenceSource.DANGER]: "danger",
   [FlowTriggerEvidenceSource.QUEUE_DIVERSITY]: "queueDiversity",
   [FlowTriggerEvidenceSource.QUEUE_EXPIRED]: "queueExpired",
+  [FlowTriggerEvidenceSource.ONE_WAY_REVIEW]: "oneWayReview",
 };
 
 const FLOW_FALLBACK_KINDS: Partial<

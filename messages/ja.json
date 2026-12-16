@@ -461,7 +461,8 @@
         "puncture": "パンク",
         "danger": "危険フラグ",
         "queueDiversity": "保留中のトリガーの起点が多い",
-        "queueExpired": "古くなった保留中のトリガーを破棄"
+        "queueExpired": "古くなった保留中のトリガーを破棄",
+        "oneWayReview": "一方通行の見直し"
       },
       "metric": {
         "surge": "流量の傾き {value} %/分",

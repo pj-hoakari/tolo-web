@@ -461,7 +461,8 @@
         "puncture": "포화",
         "danger": "위험 플래그",
         "queueDiversity": "보류 중인 트리거의 출발점이 많음",
-        "queueExpired": "오래된 보류 트리거를 폐기"
+        "queueExpired": "오래된 보류 트리거를 폐기",
+        "oneWayReview": "일방통행 재검토"
       },
       "metric": {
         "surge": "유량 기울기 {value} %/분",

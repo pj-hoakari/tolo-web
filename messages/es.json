@@ -461,7 +461,8 @@
         "puncture": "Saturación",
         "danger": "Señal de peligro",
         "queueDiversity": "Disparadores en espera de muchos orígenes",
-        "queueExpired": "Disparadores en espera descartados por antigüedad"
+        "queueExpired": "Disparadores en espera descartados por antigüedad",
+        "oneWayReview": "Revisión del sentido único"
       },
       "metric": {
         "surge": "pendiente del flujo {value} %/min",

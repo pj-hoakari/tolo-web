@@ -39,7 +39,8 @@ export type FlowTriggerSource =
   | "puncture"
   | "danger"
   | "queueDiversity"
-  | "queueExpired";
+  | "queueExpired"
+  | "oneWayReview";
 
 export interface FlowTriggerEvidence {
   source: FlowTriggerSource;
