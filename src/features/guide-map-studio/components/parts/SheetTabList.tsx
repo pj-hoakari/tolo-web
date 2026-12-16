@@ -1,6 +1,8 @@
 "use client";
 
+import { X } from "lucide-react";
 import * as React from "react";
+import { Button } from "@/components/ui/button";
 import { TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import { FloorNameInput } from "./Fields";
@@ -9,6 +11,8 @@ import { FloorNameInput } from "./Fields";
 //  - 押す・矢印キーで移って Enter：そのタブを表示する（選ぶのは外側の <Tabs> が受け持つ）
 //  - ドラッグで並べ替え・ダブルクリックで名前を変更・右クリックでメニュー（タブの中の文字で受け取る）
 //  - 名前を変えている間は、タブの中に入力欄を出す（入力欄の中のキーでは、タブは切り替わらない）
+//  - onClose を渡すと、カーソルを合わせたタブの右上に削除（×）を出す（キーボードでは、タブで Delete キー）。
+//    × はマウスのためのもので、Tab キーでは止まらない（タブの並びは 1 つの止まり所にしておく）
 
 export type SheetTab = {
   id: string;
@@ -31,6 +35,8 @@ export function SheetTabList({
   onRename,
   onMove,
   onMenu,
+  onClose,
+  closeLabel,
   className,
   tabClassName,
   inputClassName,
@@ -53,6 +59,10 @@ export function SheetTabList({
   /** 指定した位置の前へ移す */
   onMove: (id: string, to: number) => void;
   onMenu: (x: number, y: number, id: string) => void;
+  /** タブを削除する（確かめるのは呼ぶ側）。渡さなければ × は出さない */
+  onClose?: (id: string) => void;
+  /** × の読み上げ名（タブの名前を受け取る） */
+  closeLabel?: (name: string) => string;
   className?: string;
   /** タブの見た目（選んでいるときは selected: で書く） */
   tabClassName?: string;
@@ -76,6 +86,29 @@ export function SheetTabList({
     el.addEventListener("wheel", onWheel, { passive: false });
     return () => el.removeEventListener("wheel", onWheel);
   }, []);
+  // 削除できるのは、タブが 2 つ以上あるときだけ（1 つは残す）
+  const closable = Boolean(onClose) && editable && tabs.length > 1;
+  // キーボード：タブにフォーカスがあるときの Delete（Mac の delete＝Backspace も）で、× と同じく削除する
+  const closeRef = React.useRef({ closable, tabs, onClose });
+  closeRef.current = { closable, tabs, onClose };
+  React.useEffect(() => {
+    const el = listRef.current;
+    if (!el) return;
+    const onKey = (e: KeyboardEvent) => {
+      const { closable, tabs, onClose } = closeRef.current;
+      if (!closable || (e.key !== "Delete" && e.key !== "Backspace")) return;
+      const target = e.target as HTMLElement;
+      const tab = target.closest('[role="tab"]');
+      if (!tab || target.closest("input")) return;
+      const index = [...el.querySelectorAll('[role="tab"]')].indexOf(tab);
+      const id = tabs[index]?.id;
+      if (!id) return;
+      e.preventDefault();
+      onClose?.(id);
+    };
+    el.addEventListener("keydown", onKey);
+    return () => el.removeEventListener("keydown", onKey);
+  }, []);
   return (
     <TabsList
       ref={listRef}
@@ -91,7 +124,7 @@ export function SheetTabList({
           key={tab.id}
           id={tab.id}
           className={cn(
-            "selected:shadow-none relative shrink-0 p-0 font-normal whitespace-nowrap",
+            "group/sheet-tab selected:shadow-none relative shrink-0 p-0 font-normal whitespace-nowrap",
             tabClassName,
             tab.className,
             drag?.id === tab.id && "opacity-40",
@@ -144,11 +177,26 @@ export function SheetTabList({
                 e.preventDefault();
                 if (editable) onMenu(e.clientX, e.clientY, tab.id);
               }}
-              className="flex h-full min-w-0 items-center gap-1 px-3"
+              className={cn(
+                "flex h-full min-w-0 items-center gap-1 px-3",
+                closable && "pr-5",
+              )}
             >
               <span className="truncate">{tab.name}</span>
               {tab.extra}
             </span>
+          )}
+          {closable && editingId !== tab.id && (
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              excludeFromTabOrder
+              aria-label={closeLabel?.(tab.name) ?? tab.name}
+              onPress={() => onClose?.(tab.id)}
+              className="absolute top-0.5 right-0.5 size-4 rounded-full p-0 text-muted-foreground opacity-0 group-hover/sheet-tab:opacity-100 hover:bg-destructive/10 hover:text-destructive focus-visible:opacity-100"
+            >
+              <X className="size-3" />
+            </Button>
           )}
         </TabsTrigger>
       ))}

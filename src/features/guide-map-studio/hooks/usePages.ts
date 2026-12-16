@@ -35,7 +35,6 @@ export function usePages(
     setMenu,
     setFloorMenu,
     setDrawBox,
-    setNewMapOpen,
     setShowInfo,
     setNotice,
     setGuides,
@@ -102,13 +101,10 @@ export function usePages(
   };
   // 新しいマップ。kind＝"building"（建物：1F から階を増やしていく）／"single"（会場：階の無い屋外などを1枚で作る）
   // どちらも書き出す形は同じで、「会場」は階が1つだけで名前が「会場」のマップ（tolo-web にはこの名前が出る）
-  const newPage = (kind: "building" | "single") => {
-    setNewMapOpen(false);
+  // 新規作成：白紙のマップを新しいタブで作る（建物でも屋外の会場でも同じ。階の名前・数はあとから変えられる）
+  const newPage = () => {
     const id = genId("p");
-    const d = emptyDoc();
-    if (kind === "single")
-      d.floors = d.floors.map((f) => ({ ...f, name: t("会場") }));
-    goPage(id, [...pages, { id, name: nextPageName(), doc: d }]);
+    goPage(id, [...pages, { id, name: nextPageName(), doc: emptyDoc() }]);
   };
   // 見本・読み込んだファイルを開く。いまのタブが白紙ならそこへ入れ、何かあれば新しいタブにする
   const openDoc = (d: GuideMapDoc, name: string) => {

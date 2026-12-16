@@ -13,7 +13,7 @@ export function InfoTip({
   label,
   children,
 }: {
-  /** 何の説明か（「色」など）。ボタンの読み上げ名と、開いた説明の見出しに使う */
+  /** 何の説明か（「色」など）。ボタン・開いた説明の読み上げ名（「色の説明」）と、説明の見出しに使う */
   label: string;
   /** 説明（文字だけでも、段落を並べてもよい） */
   children: React.ReactNode;
@@ -37,7 +37,7 @@ export function InfoTip({
         className="w-64 max-w-[calc(100vw-2rem)] gap-0 p-3 text-xs"
       >
         <PopoverDialog
-          aria-label={label}
+          aria-label={t("{label}の説明", { label })}
           className="space-y-1.5 leading-relaxed text-muted-foreground"
         >
           <p className="font-medium text-foreground">{label}</p>

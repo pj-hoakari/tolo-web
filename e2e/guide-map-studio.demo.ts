@@ -77,11 +77,9 @@ test("案内マップ・スタジオの紹介", async ({ page }, testInfo) => {
 
   // ---- 1. 白紙の地図を作る ----
   demo.chapter("1. 白紙の地図を作る");
-  await demo.press(page.getByRole("button", { name: "ファイル" }));
+  await demo.press(page.getByRole("button", { name: "ファイル", exact: true }));
   await demo.wait(600);
   await demo.press(page.getByRole("menuitem", { name: /^新規作成/ }));
-  await demo.wait(900);
-  await demo.press(page.getByRole("button", { name: /^建物（階あり）/ }));
   await expect(floorTab(page, "1F")).toBeVisible();
   await expect(floorTab(page, "2F")).toHaveCount(0);
   await demo.wait(1200);

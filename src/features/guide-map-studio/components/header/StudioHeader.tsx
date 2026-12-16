@@ -39,6 +39,7 @@ export function StudioHeader({
   pageName,
   isBlank,
   goPage,
+  newPage,
   renamePage,
   movePage,
   loadSample,
@@ -54,12 +55,14 @@ export function StudioHeader({
   redo,
   handleExport,
   onManagePages,
+  onClosePage,
   leading,
 }: {
   s: StudioState;
   pageName: ReturnType<typeof usePages>["pageName"];
   isBlank: ReturnType<typeof usePages>["isBlank"];
   goPage: ReturnType<typeof usePages>["goPage"];
+  newPage: ReturnType<typeof usePages>["newPage"];
   renamePage: ReturnType<typeof usePages>["renamePage"];
   movePage: ReturnType<typeof usePages>["movePage"];
   loadSample: ReturnType<typeof useExportImport>["loadSample"];
@@ -76,6 +79,8 @@ export function StudioHeader({
   handleExport: () => void;
   /** マップのタブの整理を開く */
   onManagePages: () => void;
+  /** タブの右上の × で、そのタブを削除する（確かめてから） */
+  onClosePage: (id: string) => void;
   leading?: React.ReactNode;
 }) {
   const {
@@ -87,7 +92,6 @@ export function StudioHeader({
     setEditingPage,
     saveFailed,
     setLinkOpen,
-    setNewMapOpen,
     setListOpen,
     setHelpOpen,
     exportDone,
@@ -125,8 +129,9 @@ export function StudioHeader({
               goPage(id);
               setPageMenu({ x, y, id });
             }}
-            onAdd={() => setNewMapOpen(true)}
+            onAdd={newPage}
             onManage={onManagePages}
+            onClose={onClosePage}
           />
 
           <span className="hidden flex-1 min-[1280px]:block" />
@@ -142,7 +147,7 @@ export function StudioHeader({
                 sub: t(
                   "白紙のマップを新しいタブで作ります（いまのマップはそのまま残ります）",
                 ),
-                run: () => setNewMapOpen(true),
+                run: newPage,
               },
               {
                 id: "sample",

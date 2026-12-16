@@ -298,7 +298,7 @@ test("⌘S（Ctrl+S）で、右上の保存と同じく保存する（名前を�
     (JSON.parse(stored ?? "{}") as SavedGuideMap).layout.objects,
   ).toContainEqual(expect.objectContaining({ title: { ja: "会議室" } }));
   // 保存ポイントは作らない（保存ポイントは「ファイル」の「保存ポイント」から作る）
-  await page.getByRole("button", { name: "ファイル" }).click();
+  await page.getByRole("button", { name: "ファイル", exact: true }).click();
   await page.getByRole("menuitem", { name: /^保存ポイント/ }).click();
   await expect(
     page.getByRole("dialog", { name: "保存ポイント" }),
@@ -423,7 +423,6 @@ test("マップのタブを整理：選んだタブだけを、名前と件数�
   for (let i = 0; i < 3; i++) {
     await page.getByRole("button", { name: "ファイル", exact: true }).click();
     await page.getByRole("menuitem", { name: /^新規作成/ }).click();
-    await page.getByRole("button", { name: /^建物（階あり）/ }).click();
   }
   await expect(mapTabs).toHaveCount(4);
 
@@ -471,7 +470,6 @@ test("マップが多くても、書き出すマップを選ぶ画面は画面�
   for (let i = 0; i < 10; i++) {
     await page.getByRole("button", { name: "ファイル", exact: true }).click();
     await page.getByRole("menuitem", { name: /^新規作成/ }).click();
-    await page.getByRole("button", { name: /^建物（階あり）/ }).click();
   }
   await page.getByRole("button", { name: "書き出す", exact: true }).click();
 
@@ -717,7 +715,6 @@ for (const width of [1280, 390]) {
           .getByRole("button", { name: "ファイル", exact: true })
           .click();
         await page.getByRole("menuitem", { name: /^新規作成/ }).click();
-        await page.getByRole("button", { name: /^建物（階あり）/ }).click();
         // 足したタブ（表示中）の名前を変える
         const added = mapTabs.and(page.locator("[aria-selected=true]"));
         await added.dblclick();
@@ -830,7 +827,7 @@ test("右の設定の長い説明はチップ（ⓘ）にたたみ、押すと�
   const tip = side.getByRole("button", { name: "色の説明" });
   await tabTo(page, tip);
   await page.keyboard.press("Enter");
-  const dialog = page.getByRole("dialog", { name: "色" });
+  const dialog = page.getByRole("dialog", { name: "色の説明" });
   await expect(dialog).toContainText(text);
   await page.keyboard.press("Escape");
   await expect(dialog).toHaveCount(0);
@@ -843,7 +840,7 @@ test("右の設定の長い説明はチップ（ⓘ）にたたみ、押すと�
   await expect(page.getByText("案内したくない場所に使います")).toHaveCount(0);
   await side.getByRole("button", { name: "案内から外すの説明" }).click();
   await expect(
-    page.getByRole("dialog", { name: "案内から外す" }),
+    page.getByRole("dialog", { name: "案内から外すの説明" }),
   ).toContainText("案内したくない場所に使います");
 });
 
@@ -877,4 +874,119 @@ test("名前の右の鍵のボタンで固定・解除でき、説明の見出�
   await side.getByRole("button", { name: /^くわしい設定/ }).click();
   await expect(side.getByRole("radio", { name: "四角い区画" })).toBeVisible();
   await expect(side.getByRole("button", { name: /^固定/ })).toHaveCount(1);
+});
+
+test("ファイルのメニューは名前と説明の印だけを並べ、カーソルを合わせた項目の説明を横に出す。新規作成はすぐ白紙のタブを作り、始め方は白紙とファイルの 2 つ", async ({
+  page,
+}) => {
+  await open(page);
+  await expect(floorTab(page, "6Fホール")).toBeVisible();
+  const file = page.getByRole("button", { name: "ファイル", exact: true });
+  await file.click();
+  const newItem = page.getByRole("menuitem", { name: "新規作成" });
+  await expect(newItem).toBeVisible();
+  // 説明は読み上げ用の説明として持つ
+  await expect(newItem).toHaveAccessibleDescription(
+    /白紙のマップを新しいタブで作ります/,
+  );
+  // カーソルを合わせた項目の説明だけを、横に出す
+  const bubble = page.locator("body > [data-studio-popup][aria-hidden]");
+  await page.getByRole("menuitem", { name: "見本を開く" }).hover();
+  await expect(bubble).toHaveText(/できあがった地図（KCG本館）を開きます/);
+  await expect(bubble).toHaveCount(1);
+  await newItem.hover();
+  await expect(bubble).toHaveText(/白紙のマップを新しいタブで作ります/);
+  // 矢印キーで移ったときも出る
+  await page.keyboard.press("ArrowDown");
+  await expect(bubble).toHaveText(/できあがった地図（KCG本館）を開きます/);
+  await page.keyboard.press("ArrowUp");
+  await expect(bubble).toHaveText(/白紙のマップを新しいタブで作ります/);
+  // 説明のチップ（ボタン）は、ファイルの横には置かない
+  await expect(
+    page.getByRole("button", { name: "ファイルの説明" }),
+  ).toHaveCount(0);
+
+  // 新規作成：階あり・階なしを聞かずに、白紙のタブ（1F）を作る
+  await newItem.click();
+  await expect(
+    page.getByRole("tablist", { name: "マップのタブ" }).getByRole("tab"),
+  ).toHaveCount(2);
+  await expect(floorTab(page, "1F")).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+
+  // 始め方のカード：見本から始めるは無く、白紙から作る・ファイルを読み込むの 2 つ
+  const start = page.getByRole("region", { name: "案内マップを作りましょう" });
+  await expect(
+    start.getByRole("button", { name: /^白紙から作る/ }),
+  ).toBeVisible();
+  await expect(
+    start.getByRole("button", { name: /^ファイルを読み込む/ }),
+  ).toBeVisible();
+  await expect(start.getByRole("button", { name: /見本/ })).toHaveCount(0);
+  await expect(
+    start.getByRole("button", { name: /階のない|建物を/ }),
+  ).toHaveCount(0);
+  await start.getByRole("button", { name: /^白紙から作る/ }).click();
+  await expect(start).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "部屋・区画" }),
+  ).toHaveAttribute("aria-pressed", "true");
+});
+
+test("マップのタブにカーソルを合わせると右上に × が出て、確かめてから削除する（タブで Delete キーでも）", async ({
+  page,
+}) => {
+  await open(page);
+  await expect(floorTab(page, "6Fホール")).toBeVisible();
+  const mapTabs = page
+    .getByRole("tablist", { name: "マップのタブ" })
+    .getByRole("tab");
+  // タブが 1 つのときは × を出さない（最後の 1 つは消せない）
+  await mapTabs.first().hover();
+  await expect(page.getByRole("button", { name: /のタブを削除$/ })).toHaveCount(
+    0,
+  );
+
+  await page.getByRole("button", { name: "新しいマップのタブを追加" }).click();
+  await expect(mapTabs).toHaveCount(2);
+  const second = mapTabs.nth(1);
+  const secondName = (await second.textContent())?.trim() ?? "";
+  const close = page.getByRole("button", {
+    name: `「${secondName}」のタブを削除`,
+  });
+  // カーソルを合わせたときだけ見える
+  await mapTabs.first().hover();
+  await expect(close).toHaveCSS("opacity", "0");
+  await second.hover();
+  await expect(close).toHaveCSS("opacity", "1");
+
+  // キャンセルすると消えない
+  await close.click();
+  const confirm = page.getByRole("alertdialog");
+  await expect(confirm).toContainText(
+    `「${secondName}」のタブを削除します。よろしいですか？`,
+  );
+  await confirm.getByRole("button", { name: "キャンセル" }).click();
+  await expect(mapTabs).toHaveCount(2);
+
+  // 削除するを押すと消える
+  await second.hover();
+  await close.click();
+  await page
+    .getByRole("alertdialog")
+    .getByRole("button", { name: "削除する" })
+    .click();
+  await expect(mapTabs).toHaveCount(1);
+
+  // キーボード：タブにフォーカスして Delete でも、同じ確認が出る
+  await page.getByRole("button", { name: "新しいマップのタブを追加" }).click();
+  await expect(mapTabs).toHaveCount(2);
+  await mapTabs.nth(1).focus();
+  await page.keyboard.press("Delete");
+  await expect(page.getByRole("alertdialog")).toBeVisible();
+  await page
+    .getByRole("alertdialog")
+    .getByRole("button", { name: "削除する" })
+    .click();
+  await expect(mapTabs).toHaveCount(1);
 });

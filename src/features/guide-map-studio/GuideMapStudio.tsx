@@ -34,7 +34,6 @@ import { CheckDialog } from "./components/dialogs/CheckDialog";
 import { useConfirm } from "./components/dialogs/ConfirmDialog";
 import { ExportPickerDialog } from "./components/dialogs/ExportPickerDialog";
 import { GraphLinkDialog } from "./components/dialogs/GraphLinkDialog";
-import { NewMapDialog } from "./components/dialogs/NewMapDialog";
 import { PagesManageDialog } from "./components/dialogs/PagesManageDialog";
 import { PlacesListDialog } from "./components/dialogs/PlacesListDialog";
 import { SnapshotsDialog } from "./components/dialogs/SnapshotsDialog";
@@ -128,8 +127,6 @@ export function GuideMapStudio({ eventId, leading }: GuideMapStudioProps) {
     setLinkTab,
     linkUnlinkedOnly,
     setLinkUnlinkedOnly,
-    newMapOpen,
-    setNewMapOpen,
     listOpen,
     setListOpen,
     listFilter,
@@ -269,6 +266,20 @@ export function GuideMapStudio({ eventId, leading }: GuideMapStudioProps) {
     setRouteGoal,
     setPreviewCrowd,
   });
+  // タブの右上の × ／タブで Delete：確かめてから、そのタブを削除する（消したあとは数秒だけ「元に戻す」も出る）
+  const closePage = async (id: string) => {
+    const i = pages.findIndex((p) => p.id === id);
+    if (i < 0 || pages.length <= 1) return;
+    const name = pageName(pages[i], i);
+    if (
+      !(await confirm(
+        t("「{name}」のタブを削除します。よろしいですか？", { name }),
+        { confirmLabel: t("削除する"), destructive: true },
+      ))
+    )
+      return;
+    deletePage(id);
+  };
   const { exportPageDoc, handleImport, loadSample, printFloors } =
     useExportImport(s, { pageName, openDoc, attachGraph, notify });
   // チェック（一覧・地図の上の印・上の帯の数）
@@ -482,6 +493,7 @@ export function GuideMapStudio({ eventId, leading }: GuideMapStudioProps) {
           pageName={pageName}
           isBlank={isBlank}
           goPage={goPage}
+          newPage={newPage}
           renamePage={renamePage}
           movePage={movePage}
           loadSample={loadSample}
@@ -497,6 +509,7 @@ export function GuideMapStudio({ eventId, leading }: GuideMapStudioProps) {
           redo={redo}
           handleExport={handleExport}
           onManagePages={() => setPagesManageOpen(true)}
+          onClosePage={(id) => void closePage(id)}
           leading={leading}
         />
         {/* 作業場：道具・地図・右の設定。画面いっぱいに広げるが、大きな画面では広がりすぎないよう最大幅を決める */}
@@ -607,26 +620,15 @@ export function GuideMapStudio({ eventId, leading }: GuideMapStudioProps) {
                     </div>
                   </div>
                 </div>
-                {/* 始め方のカード：白紙の地図のときだけ。何かを描く・見本を開く・閉じると消える */}
+                {/* 始め方のカード：白紙の地図のときだけ。何かを描く・閉じると消える */}
                 {hydrated &&
                   !preview &&
                   isBlank(doc) &&
                   !startClosed.has(activePageId) && (
                     <StartCard
-                      onSample={() => void loadSample()}
-                      onBuilding={() => {
+                      onBlank={() => {
                         setStartClosed((s) => new Set(s).add(activePageId));
                         setTool("rect");
-                      }}
-                      onSingle={() => {
-                        setStartClosed((s) => new Set(s).add(activePageId));
-                        setDoc((d) => ({
-                          ...d,
-                          floors: d.floors.map((f) => ({
-                            ...f,
-                            name: t("会場"),
-                          })),
-                        }));
                       }}
                       onImport={() => importRef.current?.click()}
                       onHelp={() => setHelpOpen(true)}
@@ -758,9 +760,6 @@ export function GuideMapStudio({ eventId, leading }: GuideMapStudioProps) {
       )}
 
       {/* 新規作成：どんなマップを作るか選ぶ */}
-      {newMapOpen && (
-        <NewMapDialog onPick={newPage} onClose={() => setNewMapOpen(false)} />
-      )}
 
       {/* tolo-web のグラフとのつなぎ */}
       {linkOpen && (

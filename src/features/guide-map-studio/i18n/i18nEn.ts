@@ -22,15 +22,6 @@ export const EN: Record<string, string> = {
   // --- 始め方のカード ---
   案内マップを作りましょう: "Let’s make a guide map",
   "まず、どこから始めるか選んでください。": "First, choose how to start.",
-  見本から始める: "Start from the sample",
-  "できあがった地図（KCG本館）を開いて、さわりながら覚えます":
-    "Open a finished map (KCG main building) and learn by trying it",
-  建物を白紙から作る: "Build a building from scratch",
-  "校舎やビルなど。1F から階を増やしていきます":
-    "Schools, offices and so on. Start at 1F and add floors",
-  階のない会場を作る: "Make a site without floors",
-  "屋外のお祭り会場や広場など、1枚の地図で作ります":
-    "Outdoor festivals, plazas and so on, on a single map",
   ファイルを読み込む: "Import a file",
   前に書き出した地図の続きを作ります: "Continue a map you exported before",
   部屋を描く: "Draw rooms",
@@ -339,16 +330,6 @@ export const EN: Record<string, string> = {
   位置: "Position",
   "位置（左上）": "Position (top-left)",
   // --- 新規作成（建物／会場） ---
-  会場: "Site",
-  "どんなマップを作りますか？": "What kind of map do you want to make?",
-  "白紙のマップを新しいタブで作ります。いまのマップはそのまま残ります。":
-    "A blank map opens in a new tab. Your current map stays.",
-  "建物（階あり）": "Building (with floors)",
-  "校舎やビルなど。1F から始めて、2F・3F…と階を増やし、階段やエレベーターでつなげます。":
-    "Schools, office buildings and more. Start from 1F, add 2F, 3F… and connect them with stairs or elevators.",
-  "会場（階なし）": "Site (no floors)",
-  "屋外のお祭り会場や広場など、階の無い場所を1枚の地図で作ります。あとから階を足すこともできます。":
-    "Outdoor festival grounds, plazas and other places without floors, on a single map. You can add floors later.",
   // --- 道具の名前（用途で呼ぶ） ---
   "部屋・区画": "Room",
   丸い区画: "Round room",
@@ -644,6 +625,14 @@ export const EN: Record<string, string> = {
   未保存: "Unsaved",
   "表示の切り替え（グリッド線・定規・全体図）":
     "Display options (grid, rulers, overview)",
+  // --- 始め方のカード ---
+  白紙から作る: "Start from a blank map",
+  "校舎・ビルでも、屋外の会場でも。1つ目の階から描き、階はあとから足せます":
+    "A school, a building or an outdoor site. Draw the first floor; add floors later.",
+  // --- マップのタブの × ---
+  "「{name}」のタブを削除": "Delete the “{name}” tab",
+  "「{name}」のタブを削除します。よろしいですか？":
+    "Delete the “{name}” tab? This removes the map in it.",
   // --- 説明のチップ（ⓘ） ---
   "{label}の説明": "About {label}",
   グループにする: "Group",

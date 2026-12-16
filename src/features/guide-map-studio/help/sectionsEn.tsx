@@ -33,9 +33,8 @@ export const SECTIONS_EN: Section[] = [
               </li>
             </ol>
             <span className="mt-2 block">
-              To see a finished example, press <B>Start from the sample</B> in
-              the middle of a blank map, or <B>Open the sample</B> under{" "}
-              <B>File</B> at the top, to show the KCG main building (1F–6F). If
+              To see a finished example, press <B>Open the sample</B> under{" "}
+              <B>File</B> at the top to show the KCG main building (1F–6F). If
               you have a map in progress, it opens in a new tab, so your map
               isn’t lost.
             </span>
@@ -60,10 +59,9 @@ export const SECTIONS_EN: Section[] = [
         a: (
           <>
             Choose <B>New</B> under <B>File</B> at the top or press <B>+</B>{" "}
-            next to the tabs, then choose <B>Building (with floors)</B> or{" "}
-            <B>Site (no floors)</B> to open a blank map in a new tab (your
-            current map stays). Switch between them by clicking the tabs, like
-            sheets in Excel. To base a new version on the current map,{" "}
+            next to the tabs to open a blank map in a new tab (your current map
+            stays). Switch between them by clicking the tabs, like sheets in
+            Excel. To base a new version on the current map,{" "}
             <B>right-click the tab → Duplicate</B>. <B>Double-click</B> a tab to
             rename it and <B>drag</B> to reorder. Undo (<K>⌘</K>+<K>Z</K>) is
             separate for each tab.
@@ -75,14 +73,14 @@ export const SECTIONS_EN: Section[] = [
         q: "I want to make a site without floors (outdoors, etc.)",
         a: (
           <>
-            Press <B>Make a site without floors</B> in the middle of a blank
-            map, or choose <B>Site (no floors)</B> in <B>New</B> under{" "}
-            <B>File</B>, to start with a single floor named “Site”. You don’t
-            need stairs or elevators. On the visitors’ screen, “Site” appears
-            where the floor name goes. Rename it in the “Floor” section on the
-            right (shown when nothing is selected), or double-click the floor
-            tab. If you later want to map inside a building, add floors with{" "}
-            <B>+</B> on the floor tabs.
+            Start from a blank map, just like a building (for example,{" "}
+            <B>New</B> under <B>File</B>), and draw it as a map with a single
+            floor. You don’t need stairs or elevators. The visitors’ screen
+            shows the floor name (“1F” at first), so rename it to something like
+            “Site”. Rename it in the “Floor” section on the right (shown when
+            nothing is selected), or double-click the floor tab. If you later
+            want to map inside a building, add floors with <B>+</B> on the floor
+            tabs.
           </>
         ),
         keywords: "no floors outdoor site festival plaza single new",

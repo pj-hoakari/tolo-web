@@ -20,6 +20,7 @@ export function PageTabs({
   onMenu,
   onAdd,
   onManage,
+  onClose,
 }: {
   pages: StudioPage[];
   pageName: (page: StudioPage, index: number) => string;
@@ -34,6 +35,8 @@ export function PageTabs({
   onAdd: () => void;
   /** タブの整理（一覧で選んでまとめて削除）を開く */
   onManage: () => void;
+  /** タブの右上の × で、そのタブを削除する（確かめてから） */
+  onClose: (id: string) => void;
 }) {
   const { t } = useI18n();
   return (
@@ -51,6 +54,8 @@ export function PageTabs({
         onRename={onRename}
         onMove={onMove}
         onMenu={onMenu}
+        onClose={onClose}
+        closeLabel={(name) => t("「{name}」のタブを削除", { name })}
         className="min-w-0"
         tabClassName="h-8 max-w-44 rounded-md text-xs text-muted-foreground hover:bg-accent/60 selected:bg-accent selected:font-medium selected:text-primary"
         inputClassName="h-8 w-36 rounded-md border-2 border-primary bg-transparent px-3 text-xs font-medium"

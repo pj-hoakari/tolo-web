@@ -33,7 +33,6 @@ export function useStudioKeys(
     setMenu,
     setDrawBox,
     linkOpen,
-    newMapOpen,
     listOpen,
     setShowInfo,
     setSpaceDown,
@@ -105,7 +104,6 @@ export function useStudioKeys(
         check ||
         historyList ||
         listOpen ||
-        newMapOpen ||
         linkOpen
       )
         return; // 使い方（Q&A）や書き出す選択などを開いている間は地図を操作しない
