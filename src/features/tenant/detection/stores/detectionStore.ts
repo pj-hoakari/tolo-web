@@ -61,9 +61,7 @@ export type DetectionViewState = {
 };
 
 export type NumberSettingKey =
-  | "confidenceThreshold"
-  | "trackingDistanceThreshold"
-  | "detectionInterval";
+  "confidenceThreshold" | "trackingDistanceThreshold" | "detectionInterval";
 
 export const DEFAULT_LINE_ID = "line-1";
 

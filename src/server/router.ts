@@ -340,8 +340,7 @@ const registerEdgeDeviceInput = z
   });
 
 export type RegisterTenantResult =
-  | { type: "created"; subdomain: string }
-  | { type: "authorize"; next: string };
+  { type: "created"; subdomain: string } | { type: "authorize"; next: string };
 
 export interface ObservationPoint {
   observationPointId: string;

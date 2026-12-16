@@ -7,11 +7,7 @@ import type { EapProfile } from "./protocol";
 import type { SecurityMode } from "./types";
 
 export type ProvisioningInputStepId =
-  | "network"
-  | "auth"
-  | "server"
-  | "credentials"
-  | "review";
+  "network" | "auth" | "server" | "credentials" | "review";
 
 export const INPUT_STEP_ORDER: readonly ProvisioningInputStepId[] = [
   "network",

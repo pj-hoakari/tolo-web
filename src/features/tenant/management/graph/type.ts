@@ -26,10 +26,7 @@ export type HandleSlot = {
 export type NodeHandles = Record<HandleSide, HandleSlot[]>;
 
 export type NodeType =
-  | "GOAL"
-  | "GOAL_TRANSIT_MIXED"
-  | "TRANSIT_ONLY"
-  | "EXTERNAL";
+  "GOAL" | "GOAL_TRANSIT_MIXED" | "TRANSIT_ONLY" | "EXTERNAL";
 
 /** 通知（強調表示）の重要度 */
 export type NoticeLevel = "info" | "warning";

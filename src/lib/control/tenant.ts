@@ -88,10 +88,7 @@ export function requestOrigin(request: Request): string {
 const RESERVED_SUBDOMAINS = new Set(["www"]);
 
 export type TenantInvalidReason =
-  | "empty-host"
-  | "foreign-domain"
-  | "malformed-host"
-  | "nested-subdomain";
+  "empty-host" | "foreign-domain" | "malformed-host" | "nested-subdomain";
 
 export type TenantResolution =
   | { type: "tenant"; subdomain: string }

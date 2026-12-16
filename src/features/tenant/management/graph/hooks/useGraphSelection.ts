@@ -3,9 +3,7 @@
 import { useCallback, useState } from "react";
 
 export type GraphSelection =
-  | { type: "node"; id: string }
-  | { type: "edge"; id: string }
-  | null;
+  { type: "node"; id: string } | { type: "edge"; id: string } | null;
 
 /**
  * キャンバス上で選択中の要素だけを扱うフック。
