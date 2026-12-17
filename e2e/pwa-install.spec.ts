@@ -258,8 +258,10 @@ test.describe("online standalone app", () => {
     // 目的地はプルダウンから選ぶ
     const destination = page.getByRole("button", { name: /目的地/ });
     await destination.click();
-    await page.getByRole("option", { name: "204", exact: true }).click();
-    await expect(destination).toContainText("204");
+    await page
+      .getByRole("option", { name: "男子・女子トイレ", exact: true })
+      .click();
+    await expect(destination).toContainText("男子・女子トイレ");
     await expect(
       page.getByRole("button", { name: "リセット", exact: true }),
     ).toBeVisible();

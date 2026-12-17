@@ -1,7 +1,9 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
-import type * as React from "react";
+import { ChevronDown, Info } from "lucide-react";
+import * as React from "react";
+import { Text } from "react-aria-components";
+import { createPortal } from "react-dom";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -23,7 +25,9 @@ export type HeaderMenuItem = {
   group?: string;
 };
 
-// 上の帯のメニュー（「ファイル」）。押すと下に項目が並び、選ぶと閉じる
+// 上の帯のメニュー（「ファイル」）。押すと下に項目が並び、選ぶと閉じる。
+// メニューには項目の名前と説明の印（ⓘ）だけを並べてすっきりさせ、説明は、項目にカーソルを合わせたとき
+// （矢印キーで移ったときも）だけ、メニューの横に出す。読み上げでは、説明を項目の説明として読む
 export function HeaderMenu({
   label,
   icon: Icon,
@@ -40,8 +44,10 @@ export function HeaderMenu({
       sections.push({ title: item.group ?? "", items: [] });
     sections[sections.length - 1].items.push(item);
   }
+  // 説明を出す項目：最後にカーソルを合わせた、または矢印キーで移った 1 つだけ（開き直すと消す）
+  const [active, setActive] = React.useState<string | null>(null);
   return (
-    <DropdownMenuTrigger>
+    <DropdownMenuTrigger onOpenChange={() => setActive(null)}>
       <Button
         variant="outline"
         aria-label={label}
@@ -57,7 +63,7 @@ export function HeaderMenu({
         aria-label={label}
         disabledKeys={items.filter((m) => m.disabled).map((m) => m.id)}
         onAction={(key) => items.find((m) => m.id === key)?.run()}
-        className="w-72"
+        className="w-56"
       >
         {sections.map((section, i) => [
           i > 0 && (
@@ -74,20 +80,98 @@ export function HeaderMenu({
                 key={m.id}
                 id={m.id}
                 textValue={m.label}
-                className="items-start gap-2.5 py-2 text-xs"
+                className="gap-2.5 py-2 text-xs"
               >
-                <m.icon className="mt-0.5 size-4 shrink-0" />
-                <span className="min-w-0">
-                  <span className="block font-medium">{m.label}</span>
-                  {m.sub && (
-                    <span className="block text-muted-foreground">{m.sub}</span>
-                  )}
-                </span>
+                {({ isFocused, isHovered }) => (
+                  <>
+                    <m.icon className="size-4 shrink-0" />
+                    <Text slot="label" className="min-w-0 flex-1 font-medium">
+                      {m.label}
+                    </Text>
+                    {m.sub && (
+                      <>
+                        <Info
+                          aria-hidden
+                          className="size-3.5 shrink-0 text-muted-foreground"
+                        />
+                        <Text slot="description" className="sr-only">
+                          {m.sub}
+                        </Text>
+                        {/* フォーカス（矢印キー）とカーソルは別々に見る（フォーカスのある項目にカーソルを戻したときも出し直す） */}
+                        {isFocused && (
+                          <Activate
+                            key="focus"
+                            onActive={() => setActive(m.id)}
+                          />
+                        )}
+                        {isHovered && (
+                          <Activate
+                            key="hover"
+                            onActive={() => setActive(m.id)}
+                          />
+                        )}
+                        {active === m.id && <ItemTip text={m.sub} />}
+                      </>
+                    )}
+                  </>
+                )}
               </DropdownMenuItem>
             ))}
           </DropdownMenuGroup>,
         ])}
       </DropdownMenu>
     </DropdownMenuTrigger>
+  );
+}
+
+// 項目にカーソルが合った・矢印キーで移った瞬間に、その項目を「説明を出す項目」にする
+function Activate({ onActive }: { onActive: () => void }) {
+  // biome-ignore lint/correctness/useExhaustiveDependencies: 合った瞬間（出したとき）に 1 回だけ知らせる
+  React.useEffect(() => {
+    onActive();
+  }, []);
+  return null;
+}
+
+const TIP_WIDTH = 256;
+const TIP_GAP = 8;
+
+// 項目の説明の吹き出し。メニューの右（入らなければ左）に、項目と同じ高さで出す。
+// メニューの中はスクロールで切れるので、画面のいちばん上の層（body）に出す。
+// 読み上げは項目の説明（slot="description"）で済むので、吹き出しは読み上げない
+function ItemTip({ text }: { text: string }) {
+  const anchor = React.useRef<HTMLSpanElement>(null);
+  const [pos, setPos] = React.useState<{ left: number; top: number } | null>(
+    null,
+  );
+  React.useLayoutEffect(() => {
+    const item = anchor.current?.closest('[role="menuitem"]');
+    const menu = item?.closest('[role="menu"]') ?? item;
+    if (!item || !menu) return;
+    const r = item.getBoundingClientRect();
+    const m = menu.getBoundingClientRect();
+    const right = m.right + TIP_GAP;
+    const left =
+      right + TIP_WIDTH <= window.innerWidth - TIP_GAP
+        ? right
+        : Math.max(TIP_GAP, m.left - TIP_GAP - TIP_WIDTH);
+    setPos({ left, top: r.top });
+  }, []);
+  return (
+    <>
+      <span ref={anchor} hidden />
+      {pos &&
+        createPortal(
+          <div
+            aria-hidden
+            data-studio-popup
+            className="pointer-events-none fixed z-[60] rounded-md bg-popover px-3 py-2 text-xs leading-relaxed text-popover-foreground shadow-md ring-1 ring-foreground/10"
+            style={{ left: pos.left, top: pos.top, width: TIP_WIDTH }}
+          >
+            {text}
+          </div>,
+          document.body,
+        )}
+    </>
   );
 }

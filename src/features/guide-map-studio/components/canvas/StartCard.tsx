@@ -1,31 +1,21 @@
 "use client";
 
-import {
-  Building2,
-  CircleHelp,
-  FileUp,
-  Sparkles,
-  Trees,
-  X,
-} from "lucide-react";
+import { CircleHelp, FileUp, PencilRuler, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useI18n } from "../../i18n/i18n";
 
 // 始め方のカード：白紙の地図を開いたときに、地図の真ん中に出す。
-// 初めての人が「何から始めればいいか」で迷わないよう、始め方を 4 つと、地図ができるまでの 4 ステップだけを見せる。
-// 何かを描く・見本を開く・閉じるで消える
+// 初めての人が「何から始めればいいか」で迷わないよう、始め方（白紙から・ファイルから）と、地図ができるまでの 4 ステップだけを見せる。
+// 何かを描く・閉じるで消える（見本は「ファイル」の「作り方の見本を見る」から開ける）
 export function StartCard({
-  onSample,
-  onBuilding,
-  onSingle,
+  onBlank,
   onImport,
   onHelp,
   onClose,
 }: {
-  onSample: () => void;
-  onBuilding: () => void;
-  onSingle: () => void;
+  /** 白紙のまま描き始める（カードを閉じて、部屋の道具にする） */
+  onBlank: () => void;
   onImport: () => void;
   onHelp: () => void;
   onClose: () => void;
@@ -33,25 +23,13 @@ export function StartCard({
   const { t } = useI18n();
   const starts = [
     {
-      key: "sample",
-      title: t("見本から始める"),
-      text: t("できあがった地図（KCG本館）を開いて、さわりながら覚えます"),
-      Icon: Sparkles,
-      run: onSample,
-    },
-    {
-      key: "building",
-      title: t("建物を白紙から作る"),
-      text: t("校舎やビルなど。1F から階を増やしていきます"),
-      Icon: Building2,
-      run: onBuilding,
-    },
-    {
-      key: "single",
-      title: t("階のない会場を作る"),
-      text: t("屋外のお祭り会場や広場など、1枚の地図で作ります"),
-      Icon: Trees,
-      run: onSingle,
+      key: "blank",
+      title: t("白紙から作る"),
+      text: t(
+        "校舎・ビルでも、屋外の会場でも。1つ目の階から描き、階はあとから足せます",
+      ),
+      Icon: PencilRuler,
+      run: onBlank,
     },
     {
       key: "import",
@@ -96,7 +74,7 @@ export function StartCard({
               onPress={run}
               className={cn(
                 "h-auto items-start justify-start gap-3 p-3 text-left whitespace-normal",
-                key === "sample" && "border-primary",
+                key === "blank" && "border-primary",
               )}
             >
               <Icon className="mt-0.5 size-5 shrink-0 text-primary" />

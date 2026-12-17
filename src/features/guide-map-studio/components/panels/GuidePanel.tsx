@@ -15,6 +15,7 @@ import { GUIDE } from "../../utils/shared";
 import { RoutePinSelect } from "../parts/Fields";
 import { FoldSection } from "../parts/FoldSection";
 import { Hint } from "../parts/Hint";
+import { InfoTip } from "../parts/InfoTip";
 import { ConnectorIcon } from "../parts/StudioIcons";
 import { crowdColor, PREVIEW_CROWD_CHOICES } from "./PropertyPanel";
 
@@ -59,10 +60,25 @@ export function GuidePanel({ route, doc, goFloor, onStart }: GuidePanelProps) {
   return (
     <div className="border-t py-6">
       <div className="mb-4 flex items-center justify-between gap-2">
-        <h2 className="flex items-center gap-2 font-mono text-[11px] font-normal tracking-[0.16em] text-muted-foreground">
-          <Route className="size-4" />
-          {t("混雑を避けて誘導（プレビュー）")}
-        </h2>
+        <div className="flex items-center gap-1">
+          <h2 className="flex items-center gap-2 font-mono text-[11px] font-normal tracking-[0.16em] text-muted-foreground">
+            <Route className="size-4" />
+            {t("混雑を避けて誘導（プレビュー）")}
+          </h2>
+          {/* 説明はチップにたたむ（押すと開く） */}
+          <InfoTip label={t("混雑を避けて誘導（プレビュー）")}>
+            <p>
+              {t(
+                "お客さんの画面と同じ計算で、混んでいる所を避けて目的地へ誘導する道を出します。",
+              )}
+            </p>
+            <p>
+              {t(
+                "お客さんの現在地は、読み取った QR コードの場所が先です。分からないときに、ここで選んだ場所が現在地になります。",
+              )}
+            </p>
+          </InfoTip>
+        </div>
         {(routeGoal || Object.keys(previewCrowd).length > 0) && (
           <Hint
             text={t(
@@ -89,11 +105,6 @@ export function GuidePanel({ route, doc, goFloor, onStart }: GuidePanelProps) {
         </p>
       ) : (
         <div className="space-y-2 text-xs">
-          <p className="leading-relaxed text-muted-foreground">
-            {t(
-              "お客さんの画面と同じ計算で、混んでいる所を避けて目的地へ誘導する道を出します。",
-            )}
-          </p>
           <RoutePinSelect
             id="route-start"
             label={tg("currentLocation")}
@@ -106,11 +117,6 @@ export function GuidePanel({ route, doc, goFloor, onStart }: GuidePanelProps) {
               if (p && p.floor !== doc.activeFloorId) goFloor(p.floor);
             }}
           />
-          <p className="-mt-1 pl-14 leading-relaxed text-muted-foreground">
-            {t(
-              "お客さんの現在地は、読み取った QR コードの場所が先です。分からないときに、ここで選んだ場所が現在地になります。",
-            )}
-          </p>
           {!pins.some((p) => p.id === routeStart) && toloDefaultStart && (
             <p className="-mt-1 pl-14 leading-relaxed text-primary">
               {t(
@@ -204,11 +210,16 @@ export function GuidePanel({ route, doc, goFloor, onStart }: GuidePanelProps) {
               {/* 階段・エレベーター：1台（1か所）＝1行、階＝1列。マスを押すとその台のその階だけ混む */}
               {carRows.length > 0 && (
                 <div>
-                  <p className="mb-1 leading-relaxed text-muted-foreground">
-                    {t(
-                      "階段・エレベーター：マスを押すと、その台のその階だけ混みます。名前を押すとその台の全部の階、階を押すとその階の全部の台をまとめて混ませます。",
-                    )}
-                  </p>
+                  <div className="mb-1 flex items-center gap-1 text-muted-foreground">
+                    <span>{t("階段・エレベーター")}</span>
+                    <InfoTip label={t("階段・エレベーター")}>
+                      <p>
+                        {t(
+                          "階段・エレベーター：マスを押すと、その台のその階だけ混みます。名前を押すとその台の全部の階、階を押すとその階の全部の台をまとめて混ませます。",
+                        )}
+                      </p>
+                    </InfoTip>
+                  </div>
                   <div className="studio-thin-scroll overflow-x-auto">
                     <table className="border-separate border-spacing-0.5">
                       <thead>

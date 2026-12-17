@@ -3,13 +3,12 @@
 export const EN: Record<string, string> = {
   // --- 上の帯（ファイル・チェック・つなぎ・一覧） ---
   ファイル: "File",
-  見本を開く: "Open the sample",
-  "できあがった地図（KCG本館）を開きます（いまのマップはそのまま残ります）":
-    "Opens a finished map (KCG main building). Your current map stays as it is.",
+  作り方の見本を見る: "See how-to sample",
+  "案内マップの作り方の例（KCG本館）を、新しいタブで開きます。部屋・階段・エレベーターの置き方や、名前・色の付け方の参考にしてください。いまのマップはそのまま残ります":
+    "Opens an example of how to make a guide map (KCG main building) in a new tab. Use it as a reference for placing rooms, stairs and elevators and for names and colors. Your current map stays as it is.",
   "書き出した地図・グラフのファイルを開きます":
     "Opens an exported map or graph file",
   "チェック（要確認 {n}件）": "Check ({n} to review)",
-  "種類を選ぶ（トイレ・飲食など）": "Choose a kind (toilets, food, etc.)",
   "地図の物を選んで、動かしたり大きさを変えたりします。何もない所をドラッグすると、まとめて選べます。動かすとほかの物の縁やグリッドにそろうよう吸い付きます。Alt（option）を押しながら操作すると、吸い付かずに好きな位置・大きさにできます。":
     "Select items on the map to move or resize them. Drag on an empty spot to select several. Items snap to the edges of others and to the grid; hold Alt (option) while working to place or size them freely.",
   "混雑を試す（混んだときの道を確かめる）":
@@ -23,15 +22,6 @@ export const EN: Record<string, string> = {
   // --- 始め方のカード ---
   案内マップを作りましょう: "Let’s make a guide map",
   "まず、どこから始めるか選んでください。": "First, choose how to start.",
-  見本から始める: "Start from the sample",
-  "できあがった地図（KCG本館）を開いて、さわりながら覚えます":
-    "Open a finished map (KCG main building) and learn by trying it",
-  建物を白紙から作る: "Build a building from scratch",
-  "校舎やビルなど。1F から階を増やしていきます":
-    "Schools, offices and so on. Start at 1F and add floors",
-  階のない会場を作る: "Make a site without floors",
-  "屋外のお祭り会場や広場など、1枚の地図で作ります":
-    "Outdoor festivals, plazas and so on, on a single map",
   ファイルを読み込む: "Import a file",
   前に書き出した地図の続きを作ります: "Continue a map you exported before",
   部屋を描く: "Draw rooms",
@@ -48,7 +38,7 @@ export const EN: Record<string, string> = {
   元に戻す: "Undo",
   "やり直し（⌘⇧Z）": "Redo (⌘⇧Z)",
   やり直し: "Redo",
-  見本: "Sample",
+  "見本（KCG本館）": "Sample (KCG main building)",
   読み込む: "Import",
   書き出す: "Export",
   完了: "Done",
@@ -340,16 +330,6 @@ export const EN: Record<string, string> = {
   位置: "Position",
   "位置（左上）": "Position (top-left)",
   // --- 新規作成（建物／会場） ---
-  会場: "Site",
-  "どんなマップを作りますか？": "What kind of map do you want to make?",
-  "白紙のマップを新しいタブで作ります。いまのマップはそのまま残ります。":
-    "A blank map opens in a new tab. Your current map stays.",
-  "建物（階あり）": "Building (with floors)",
-  "校舎やビルなど。1F から始めて、2F・3F…と階を増やし、階段やエレベーターでつなげます。":
-    "Schools, office buildings and more. Start from 1F, add 2F, 3F… and connect them with stairs or elevators.",
-  "会場（階なし）": "Site (no floors)",
-  "屋外のお祭り会場や広場など、階の無い場所を1枚の地図で作ります。あとから階を足すこともできます。":
-    "Outdoor festival grounds, plazas and other places without floors, on a single map. You can add floors later.",
   // --- 道具の名前（用途で呼ぶ） ---
   "部屋・区画": "Room",
   丸い区画: "Round room",
@@ -429,7 +409,6 @@ export const EN: Record<string, string> = {
   "名前を入れると、地図に表示され、お客さんが目的地に選べます":
     "With a name, it shows on the map and visitors can choose it as a destination",
   説明: "Description",
-  "（任意・タップで表示）": "(optional, shown on tap)",
   "ドラッグして、部屋や売り場を描きます。部屋どうしのすき間が、お客さんの通る道になります。":
     "Drag to draw rooms or shops. The gaps between rooms become the paths visitors walk.",
   "ドラッグして、丸い形の区画（ブース・広場など）を描きます。":
@@ -552,7 +531,7 @@ export const EN: Record<string, string> = {
   選んでいる物のメニュー: "Menu for the selected items",
   知りたいことを入力: "What do you want to know?",
   // --- 位置・案内から外す ---
-  "形、固定 など": "Shape, lock, etc.",
+  "形・目印（ピン）": "Shape and pin",
   "（定規と同じ座標）": "(same coordinates as the rulers)",
   案内から外す: "Exclude from guidance",
   "案内から外しています（押すと案内に戻す）":
@@ -646,4 +625,71 @@ export const EN: Record<string, string> = {
   未保存: "Unsaved",
   "表示の切り替え（グリッド線・定規・全体図）":
     "Display options (grid, rulers, overview)",
+  // --- 始め方のカード ---
+  白紙から作る: "Start from a blank map",
+  "校舎・ビルでも、屋外の会場でも。1つ目の階から描き、階はあとから足せます":
+    "A school, a building or an outdoor site. Draw the first floor; add floors later.",
+  // --- 作り方の見本 ---
+  "これは作り方の見本です。このまま保存すると、お客さんの画面に KCG本館の地図が出ます。保存しますか？":
+    "This is a how-to sample. Saving it shows the KCG main building map on the visitors' screen. Save anyway?",
+  "これは作り方の見本です。書き出したファイルを tolo-web に読み込むと、お客さんの画面に KCG本館の地図が出ます。書き出しますか？":
+    "This is a how-to sample. If the exported file is loaded into tolo-web, visitors will see the KCG main building map. Export anyway?",
+  // 作り方のカード（見本のタブで、物にカーソルを合わせたとき）
+  "作り方：{title}": "How it’s made: {title}",
+  "左の「範囲」（A）で、建物の形の角を順に押してなぞります":
+    "With Area (A) on the left, click the corners of the building in turn",
+  "右の設定の「用途」で「建物（外枠）」を選びます":
+    "Under Use in the settings on the right, choose Building (outline)",
+  "中が通路の床の色になり、縁が壁として太く描かれます":
+    "The inside gets the corridor floor color and the edge is drawn as a thick wall",
+  通行止めの区域: "Closed zone",
+  "左の「範囲」（A）で、角を順に押して形をなぞります":
+    "With Area (A) on the left, click the corners in turn",
+  "右の設定の「用途」で「区域」を選び、「範囲の色」を選びます":
+    "Under Use on the right, choose Zone, then pick an area color",
+  "「通行止め」にチェックすると、道案内はここを避けます":
+    "Check Closed and guidance avoids it",
+  "左の「文字」（T）で、書きたい所を押して文字を入れます":
+    "With Text (T) on the left, click where you want it and type",
+  "階の見出しなど、目的地ではない文字に使います":
+    "Use it for floor headings and other text that isn’t a destination",
+  線: "Line",
+  "道や順路を、線で描いています": "A road or route drawn as a line",
+  "左の「階段・EV」（E）で置き、右の設定の「種類」で「{kind}」を選びます":
+    "Place it with Stairs/EV (E) on the left, then choose {kind} under Type on the right",
+  "「つながる階」で、同じ位置に置く階を選びます（この{kind}は {floors}）":
+    "Under Connected floors, choose the floors to place it on at the same spot (this one: {floors})",
+  "お客さんの道案内で、階を移る所になります。混雑の情報と結び付けると、混んでいるときは避けて案内します":
+    "Guidance uses it to change floors. Link it to crowd data and guidance avoids it when it’s crowded",
+  "現在地（{name}）": "Current location ({name})",
+  "左の「目印（ピン）」（P）で置いて、名前を付けます":
+    "Place it with Marker (pin) (P) on the left and name it",
+  "右の「誘導」タブの「現在地」でこの場所を選ぶと、QR コードが分からないときの出発地になります":
+    "Choose it as Current location in the Guidance tab on the right: it becomes the start when the QR code isn’t known",
+  "案内から外した場所（{name}）": "Place left out of guidance ({name})",
+  "左の「部屋・区画」（R）でドラッグして描き、名前を付けます":
+    "Drag with Room/section (R) on the left and name it",
+  "右の設定の「案内から外す」を押します。地図には出ますが、お客さんの目的地には出ません（使っていない教室など）":
+    "Press Leave out of guidance on the right. It stays on the map but isn’t offered as a destination (unused classrooms, etc.)",
+  "左の「丸い区画」（C）でドラッグして描き、名前を付けます":
+    "Drag with Round section (C) on the left and name it",
+  "{name}（種類の色）": "{name} (kind color)",
+  "右の設定の「色」で「{kind}」を選びます":
+    "Under Color on the right, choose {kind}",
+  "お客さんの画面でも、同じ色とマークで出ます":
+    "Visitors see the same color and mark",
+  部屋: "Room",
+  "名前を付けると、地図に名前が出て、お客さんが目的地に選べます":
+    "Once named, the name shows on the map and visitors can choose it as a destination",
+  "普通の部屋は「基本の色」のままでかまいません。トイレなどは、色で種類を選びます":
+    "Ordinary rooms can keep a basic color. For toilets and the like, choose the kind by color",
+  保存する: "Save",
+  // --- マップのタブの × ---
+  "「{name}」のタブを削除": "Delete the “{name}” tab",
+  "「{name}」のタブを削除します。よろしいですか？":
+    "Delete the “{name}” tab? This removes the map in it.",
+  // --- 説明のチップ（ⓘ） ---
+  "{label}の説明": "About {label}",
+  グループにする: "Group",
+  "階段・エレベーター": "Stairs and elevators",
 };
