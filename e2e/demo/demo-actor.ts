@@ -1,4 +1,5 @@
-import { writeFile } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
+import { basename } from "node:path";
 import type { Locator, Page, TestInfo } from "@playwright/test";
 
 // 発表用の動画を撮る E2E（*.demo.ts）で使う、人の操作のように動かす道具。
@@ -13,6 +14,7 @@ function overlay() {
     #demo-cursor.down svg { transform: scale(0.85); }
     .demo-ripple { position: fixed; z-index: 2147483646; pointer-events: none; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%;
       border: 3px solid rgba(221, 104, 48, 0.95); background: rgba(221, 104, 48, 0.18); animation: demo-ripple 520ms ease-out forwards; }
+    nextjs-portal { display: none !important; }
     @keyframes demo-ripple { from { transform: scale(0.3); opacity: 1 } to { transform: scale(1.35); opacity: 0 } }
   `;
   const ready = () => {
@@ -84,6 +86,11 @@ export class DemoActor {
     // 動画（video.webm）と同じフォルダーに置く
     await writeFile(testInfo.outputPath("chapters.txt"), body);
     await testInfo.attach("chapters.txt", { body, contentType: "text/plain" });
+    const name = basename(testInfo.file, ".demo.ts");
+    await mkdir("e2e-video", { recursive: true });
+    await writeFile(`e2e-video/${name}.chapters.txt`, body);
+    await this.page.close();
+    await this.page.video()?.saveAs(`e2e-video/${name}.webm`);
   }
 
   async glide(x: number, y: number, ms?: number) {
@@ -151,7 +158,7 @@ export class DemoActor {
   }
 
   private async box(target: Locator) {
-    await target.scrollIntoViewIfNeeded();
+    await target.evaluate((el) => el.scrollIntoView({ block: "nearest" }));
     const box = await target.boundingBox();
     if (!box) throw new Error("押す場所が画面にありません");
     return box;

@@ -2,6 +2,16 @@ import { defineConfig, devices } from "@playwright/test";
 
 const port = Number(process.env.PLAYWRIGHT_PORT ?? 3100);
 
+export const mockServerEnv = {
+  NEXT_PUBLIC_API_MOCKING: "enabled",
+  NEXT_PUBLIC_CROWD_DETECTION_MOCKING: "enabled",
+  NEXT_PUBLIC_CROWD_DETECTION_MODEL_PATH: "/models/yolo26n.onnx",
+  TENANT_SUBDOMAIN_MOCKING: "enabled",
+  AUTH_MOCKING: "enabled",
+  AUTH_MOCK_USER_ID: "user-owner",
+  FIREBASE_PROJECT_ID: "e2e-tolo-signaling",
+};
+
 export default defineConfig({
   testDir: "e2e",
   fullyParallel: true,
@@ -33,15 +43,7 @@ export default defineConfig({
   webServer: {
     command: `pnpm build && pnpm exec next start -p ${port}`,
     url: `http://localhost:${port}`,
-    env: {
-      NEXT_PUBLIC_API_MOCKING: "enabled",
-      NEXT_PUBLIC_CROWD_DETECTION_MOCKING: "enabled",
-      NEXT_PUBLIC_CROWD_DETECTION_MODEL_PATH: "/models/yolo26n.onnx",
-      TENANT_SUBDOMAIN_MOCKING: "enabled",
-      AUTH_MOCKING: "enabled",
-      AUTH_MOCK_USER_ID: "user-owner",
-      FIREBASE_PROJECT_ID: "e2e-tolo-signaling",
-    },
+    env: mockServerEnv,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
   },

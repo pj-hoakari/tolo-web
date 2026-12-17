@@ -1,10 +1,10 @@
 import { expect, type Page, test } from "@playwright/test";
-import { DemoActor } from "../demo-actor";
-import { eventId, managementPath } from "./event";
+import { DemoActor } from "./demo-actor";
+import { eventId, managementPath } from "./target";
 
-// 発表で流す「ステージングの画面めぐり」の動画（1 本・約 2 分）。
-//   pnpm test:e2e:staging-demo
-// 見るだけで、ステージングのデータは変えない（保存・採用・送信のボタンは押さない）。
+// 発表で流す「画面めぐり」の動画（1 本・約 2 分）。
+//   pnpm test:e2e:demo
+// 見るだけで、データは変えない（保存・採用・送信のボタンは押さない）。
 //
 // 流れ
 //  1. イベント管理：各画面への入口
@@ -19,7 +19,7 @@ const backToEvent = (page: Page) =>
 const card = (page: Page, name: string) =>
   page.getByRole("main").getByRole("link", { name, exact: true });
 
-test("ステージングの画面めぐり", async ({ page }, testInfo) => {
+test("画面めぐり", async ({ page }, testInfo) => {
   test.setTimeout(300_000);
   const demo = new DemoActor(page);
   await demo.install();

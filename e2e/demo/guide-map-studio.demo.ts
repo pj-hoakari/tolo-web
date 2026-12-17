@@ -1,5 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { DemoActor } from "./demo-actor";
+import { guideMapEventId, guideMapSkipReason, remoteBaseURL } from "./target";
 
 // 発表で流す「案内マップ・スタジオ」の紹介動画を撮る（1 本・約 3 分）。
 //   pnpm test:e2e:demo
@@ -15,8 +16,8 @@ import { DemoActor } from "./demo-actor";
 //  7. 確かめる：チェック・つなぎ・一覧
 //  8. 保存して、ゲストページの案内マップで確かめる
 
-const editPath = "/event/test/management/guide-map/edit";
-const guestPath = "/event/test/guest";
+const editPath = `/event/${guideMapEventId}/management/guide-map/edit`;
+const guestPath = `/event/${guideMapEventId}/guest`;
 
 const floorTab = (page: Page, name: string) =>
   page
@@ -38,6 +39,7 @@ const saveButton = (page: Page) =>
     .getByRole("button", { name: /^保存(?!ポイント)/ });
 
 test("案内マップ・スタジオの紹介", async ({ page }, testInfo) => {
+  test.skip(!guideMapEventId, guideMapSkipReason);
   const demo = new DemoActor(page);
   await demo.install();
   await page.goto(editPath);
@@ -274,19 +276,23 @@ test("案内マップ・スタジオの紹介", async ({ page }, testInfo) => {
   await demo.press(saveButton(page));
   await expect(saveButton(page)).toHaveAccessibleName("保存しました");
   await demo.wait(1800);
-  await page.goto(guestPath);
-  const guideMap = page.locator("section").filter({
-    has: page.getByRole("heading", { level: 2, name: "案内マップ" }),
-  });
-  await expect(guideMap).toBeVisible();
-  await demo.hover(guideMap.getByRole("heading", { name: "案内マップ" }));
-  await demo.wait(1200);
-  await demo.press(page.getByRole("button", { name: /目的地/ }));
-  await demo.wait(800);
-  // 案内から外した職員室（2F）は、目的地に出ない
-  await expect(page.getByRole("option", { name: /職員室.*2F/ })).toHaveCount(0);
-  await demo.press(page.getByRole("option", { name: /教室/ }).first());
-  await demo.wait(3500);
+  if (!remoteBaseURL) {
+    await page.goto(guestPath);
+    const guideMap = page.locator("section").filter({
+      has: page.getByRole("heading", { level: 2, name: "案内マップ" }),
+    });
+    await expect(guideMap).toBeVisible();
+    await demo.hover(guideMap.getByRole("heading", { name: "案内マップ" }));
+    await demo.wait(1200);
+    await demo.press(page.getByRole("button", { name: /目的地/ }));
+    await demo.wait(800);
+    // 案内から外した職員室（2F）は、目的地に出ない
+    await expect(page.getByRole("option", { name: /職員室.*2F/ })).toHaveCount(
+      0,
+    );
+    await demo.press(page.getByRole("option", { name: /教室/ }).first());
+    await demo.wait(3500);
+  }
 
   demo.chapter("おわり");
   await demo.attachChapters(testInfo);
