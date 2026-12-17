@@ -19,7 +19,8 @@ export default defineConfig({
   webServer: undefined,
   use: {
     ...demo.use,
-    baseURL: process.env.TOLO_DEMO_BASE_URL ?? "https://test.tolo.mercuryksm.net",
+    baseURL:
+      process.env.TOLO_DEMO_BASE_URL ?? "https://test.tolo.mercuryksm.net",
   },
   projects: [
     {

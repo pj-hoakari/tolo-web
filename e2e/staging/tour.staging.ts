@@ -35,7 +35,8 @@ test("ステージングの画面めぐり", async ({ page }, testInfo) => {
   };
   const backToManagement = async () => {
     // 画面の上の「イベント管理へ戻る」で戻る。出ていない画面では URL で戻る
-    if (await backToEvent(page).isVisible()) await demo.press(backToEvent(page));
+    if (await backToEvent(page).isVisible())
+      await demo.press(backToEvent(page));
     else await page.goto(managementPath);
     await expect(page).toHaveURL(managementPath);
     await expect(
@@ -84,7 +85,9 @@ test("ステージングの画面めぐり", async ({ page }, testInfo) => {
   // ---- 3. 案内マップ ----
   demo.chapter("3. 案内マップ");
   await demo.press(card(page, "案内マップを編集"));
-  const floors = page.getByRole("tablist", { name: "階のタブ" }).getByRole("tab");
+  const floors = page
+    .getByRole("tablist", { name: "階のタブ" })
+    .getByRole("tab");
   await expect(floors.first()).toBeVisible();
   await demo.wait(2000);
   const floorCount = Math.min(await floors.count(), 3);
