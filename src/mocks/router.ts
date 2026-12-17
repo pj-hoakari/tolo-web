@@ -279,7 +279,7 @@ export function createMockRouter(overrides: MockRouterOverrides = {}) {
     {
       invitationId: "invitation-1",
       displayName: "鈴木 一郎",
-      expiresAt: "2026-11-05T01:00:00.000Z",
+      expiresAt: "2027-11-05T01:00:00.000Z",
     },
   ];
   let nextInvitationNumber = invitations.length + 1;
