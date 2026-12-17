@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { type DemoActor, expect, test } from "./demo-actor";
-import { guideMapEventId, guideMapSkipReason, remoteBaseURL } from "./target";
+import { remoteBaseURL, writableEventId, writableSkipReason } from "./target";
 
 // 発表で流す「案内マップ・スタジオ」の紹介動画を、機能ごとに 1 本ずつ撮る。
 //   pnpm test:e2e:demo
@@ -16,8 +16,8 @@ import { guideMapEventId, guideMapSkipReason, remoteBaseURL } from "./target";
 //  7. 確かめる：チェック・つなぎ・一覧
 //  8. 保存して、ゲストページの案内マップで確かめる
 
-const editPath = `/event/${guideMapEventId}/management/guide-map/edit`;
-const guestPath = `/event/${guideMapEventId}/guest`;
+const editPath = `/event/${writableEventId}/management/guide-map/edit`;
+const guestPath = `/event/${writableEventId}/guest`;
 
 const floorTab = (page: Page, name: string) =>
   page
@@ -103,7 +103,7 @@ function studio(page: Page, demo: DemoActor) {
   return { at, pickTool, deselect, room, newBuilding, excludeStaffRoom };
 }
 
-test.skip(!guideMapEventId, guideMapSkipReason);
+test.skip(!writableEventId, writableSkipReason);
 
 test.beforeEach(async ({ page, demo }) => {
   await page.goto(editPath);

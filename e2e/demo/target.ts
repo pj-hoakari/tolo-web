@@ -18,11 +18,13 @@ export const eventId =
   (remoteBaseURL ? "fedcba9876543210" : kcgMockEventId);
 export const managementPath = `/event/${eventId}/management`;
 
-export const guideMapEventId =
-  process.env.TOLO_DEMO_GUIDE_MAP_EVENT_ID ??
+export const writableEventId =
+  process.env.TOLO_DEMO_WRITABLE_EVENT_ID ??
   (remoteBaseURL ? undefined : kcgMockEventId);
-export const guideMapSkipReason =
-  "TOLO_DEMO_GUIDE_MAP_EVENT_ID（書き換えてよいイベント）が未指定";
+export const writableSkipReason =
+  "TOLO_DEMO_WRITABLE_EVENT_ID（書き換えてよいイベント）が未指定";
+export const mockOnlySkipReason =
+  "モックの web でだけ撮る（テナント全体にデータを増やす、またはモックの状態を差し替える）";
 
 /** 手でログインした状態を残すファイル（.gitignore 済み） */
 export const authFile = "playwright/.auth/demo.json";

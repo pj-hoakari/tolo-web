@@ -1,9 +1,9 @@
 import { expect, test } from "@playwright/test";
-import { guideMapEventId, guideMapSkipReason } from "./target";
+import { writableEventId, writableSkipReason } from "./target";
 
 test("案内マップを見本に戻す", async ({ page }) => {
-  test.skip(!guideMapEventId, guideMapSkipReason);
-  await page.goto(`/event/${guideMapEventId}/management/guide-map/edit`);
+  test.skip(!writableEventId, writableSkipReason);
+  await page.goto(`/event/${writableEventId}/management/guide-map/edit`);
   const mapTabs = page
     .getByRole("tablist", { name: "マップのタブ" })
     .getByRole("tab");
