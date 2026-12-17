@@ -271,3 +271,18 @@ test("5. カメラの初期設定", async ({ page, demo }) => {
   await demo.hover(start, 700);
   await demo.wait(2500);
 });
+
+test("6. 人を検知して通過人数を数える", async ({ page, demo }) => {
+  await openObservationPage(page);
+  await expect(page.getByText(/追跡中人数: [1-9]\d*人/).first()).toBeVisible({
+    timeout: 20_000,
+  });
+  await demo.hover(canvas(page), 800);
+  await demo.wait(2000);
+  const counts = page.getByText(/ライン 1: forward \d+ \/ backward \d+/);
+  await demo.hover(counts, 600);
+  await expect(counts).not.toHaveText("ライン 1: forward 0 / backward 0", {
+    timeout: 30_000,
+  });
+  await demo.wait(6000);
+});
