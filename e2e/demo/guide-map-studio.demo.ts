@@ -1,9 +1,10 @@
-import { expect, type Page, test } from "@playwright/test";
-import { DemoActor } from "./demo-actor";
+import type { Page } from "@playwright/test";
+import { type DemoActor, expect, test } from "./demo-actor";
+import { remoteBaseURL, writableEventId, writableSkipReason } from "./target";
 
-// 発表で流す「案内マップ・スタジオ」の紹介動画を撮る（1 本・約 3 分）。
+// 発表で流す「案内マップ・スタジオ」の紹介動画を、機能ごとに 1 本ずつ撮る。
 //   pnpm test:e2e:demo
-// 動画は test-results/ の中の video.webm。場面の区切りの秒数は chapters.txt に残る（字幕を入れる目安）。
+// 動画は e2e-video/guide-map-studio/ に、テスト名.webm で残る。
 //
 // 流れ
 //  1. 白紙の地図を作る：部屋を描いて名前と種類を付け、目印を置く
@@ -15,8 +16,8 @@ import { DemoActor } from "./demo-actor";
 //  7. 確かめる：チェック・つなぎ・一覧
 //  8. 保存して、ゲストページの案内マップで確かめる
 
-const editPath = "/event/test/management/guide-map/edit";
-const guestPath = "/event/test/guest";
+const editPath = `/event/${writableEventId}/management/guide-map/edit`;
+const guestPath = `/event/${writableEventId}/guest`;
 
 const floorTab = (page: Page, name: string) =>
   page
@@ -37,14 +38,7 @@ const saveButton = (page: Page) =>
     .locator("[data-guide-map-toolbar]")
     .getByRole("button", { name: /^保存(?!ポイント)/ });
 
-test("案内マップ・スタジオの紹介", async ({ page }, testInfo) => {
-  const demo = new DemoActor(page);
-  await demo.install();
-  await page.goto(editPath);
-  await expect(floorTab(page, "6Fホール")).toBeVisible();
-  await page.mouse.move(720, 460);
-  await demo.wait(1500);
-
+function studio(page: Page, demo: DemoActor) {
   /** 地図の描画面の左上からの位置 */
   const at = async (floor: string, x: number, y: number) => {
     const box = await mapPanel(page, floor).boundingBox();
@@ -74,22 +68,53 @@ test("案内マップ・スタジオの紹介", async ({ page }, testInfo) => {
       mapPanel(page, "1F").getByText(title, { exact: true }),
     ).toBeVisible();
   };
+  const newBuilding = async () => {
+    await demo.press(
+      page.getByRole("button", { name: "ファイル", exact: true }),
+    );
+    await demo.wait(600);
+    await demo.press(page.getByRole("menuitem", { name: /^新規作成/ }));
+    await demo.wait(900);
+    await demo.press(page.getByRole("button", { name: /^建物（階あり）/ }));
+    await expect(floorTab(page, "1F")).toBeVisible();
+    await expect(floorTab(page, "2F")).toHaveCount(0);
+    await demo.wait(1200);
+    await demo.press(
+      page
+        .getByRole("region", { name: "案内マップを作りましょう" })
+        .getByRole("button", { name: "閉じる" }),
+    );
+  };
+  const excludeStaffRoom = async () => {
+    await demo.press(floorTab(page, "2F"));
+    await demo.wait(900);
+    await demo.press(
+      mapPanel(page, "2F").getByText("職員室", { exact: true }).first(),
+      { button: "right" },
+    );
+    await demo.wait(900);
+    await demo.press(page.getByRole("menuitem", { name: /^案内から外す/ }));
+    await expect(
+      page.getByRole("button", { name: /案内から外しています/ }),
+    ).toBeVisible();
+    await demo.wait(2400);
+    await deselect();
+  };
+  return { at, pickTool, deselect, room, newBuilding, excludeStaffRoom };
+}
 
-  // ---- 1. 白紙の地図を作る ----
-  demo.chapter("1. 白紙の地図を作る");
-  await demo.press(page.getByRole("button", { name: "ファイル" }));
-  await demo.wait(600);
-  await demo.press(page.getByRole("menuitem", { name: /^新規作成/ }));
-  await demo.wait(900);
-  await demo.press(page.getByRole("button", { name: /^建物（階あり）/ }));
-  await expect(floorTab(page, "1F")).toBeVisible();
-  await expect(floorTab(page, "2F")).toHaveCount(0);
-  await demo.wait(1200);
-  await demo.press(
-    page
-      .getByRole("region", { name: "案内マップを作りましょう" })
-      .getByRole("button", { name: "閉じる" }),
-  );
+test.skip(!writableEventId, writableSkipReason);
+
+test.beforeEach(async ({ page, demo }) => {
+  await page.goto(editPath);
+  await expect(floorTab(page, "6Fホール")).toBeVisible();
+  await page.mouse.move(720, 460);
+  await demo.wait(1500);
+});
+
+test("1. 白紙の地図を作る", async ({ page, demo }) => {
+  const { at, pickTool, deselect, room, newBuilding } = studio(page, demo);
+  await newBuilding();
 
   await room([120, 100], [280, 220], "受付");
   // 受付は「受付・案内」の種類にする（色とマークが付き、お客さんの画面と同じ見た目になる）
@@ -122,9 +147,11 @@ test("案内マップ・スタジオの紹介", async ({ page }, testInfo) => {
   ).toBeVisible();
   await deselect();
   await demo.wait(1200);
+});
 
-  // ---- 2. 階をつなぐ ----
-  demo.chapter("2. 階を増やし、エレベーターでつなぐ");
+test("2. 階を増やし、エレベーターでつなぐ", async ({ page, demo }) => {
+  const { at, pickTool, deselect, newBuilding } = studio(page, demo);
+  await newBuilding();
   await demo.press(page.getByRole("button", { name: "フロアを追加" }));
   await expect(floorTab(page, "2F")).toBeVisible();
   await demo.wait(1200);
@@ -149,16 +176,9 @@ test("案内マップ・スタジオの紹介", async ({ page }, testInfo) => {
   await demo.wait(2200);
   await demo.press(floorTab(page, "1F"));
   await demo.wait(800);
+});
 
-  // ---- 3. 見本の地図 ----
-  demo.chapter("3. 見本の地図（KCG本館）とプレビュー");
-  await demo.press(
-    page
-      .getByRole("tablist", { name: "マップのタブ" })
-      .getByRole("tab", { name: "マップ1" }),
-  );
-  await expect(floorTab(page, "6Fホール")).toBeVisible();
-  await demo.wait(1200);
+test("3. 見本の地図（KCG本館）とプレビュー", async ({ page, demo }) => {
   for (const floor of ["2F", "3F"]) {
     await demo.press(floorTab(page, floor));
     await demo.wait(1300);
@@ -171,9 +191,9 @@ test("案内マップ・スタジオの紹介", async ({ page }, testInfo) => {
   await demo.wait(2400);
   await demo.press(viewMode.getByRole("radio", { name: "編集" }));
   await demo.wait(600);
+});
 
-  // ---- 4. 混雑を避けた誘導 ----
-  demo.chapter("4. 混雑を避けた誘導（プレビュー）");
+test("4. 混雑を避けた誘導", async ({ page, demo }) => {
   const side = page.getByRole("complementary");
   await demo.press(side.getByRole("tab", { name: "誘導" }));
   await demo.wait(900);
@@ -200,9 +220,10 @@ test("案内マップ・スタジオの紹介", async ({ page }, testInfo) => {
   await demo.wait(800);
   await demo.press(side.getByRole("tab", { name: "設定" }));
   await demo.wait(600);
+});
 
-  // ---- 5. まとめて設定（グループ） ----
-  demo.chapter("5. 並んだエレベーターをグループにする");
+test("5. 並んだエレベーターをグループにする", async ({ page, demo }) => {
+  const { deselect } = studio(page, demo);
   const elevators = mapPanel(page, "1F").getByText("エレベーター", {
     exact: true,
   });
@@ -236,25 +257,14 @@ test("案内マップ・スタジオの紹介", async ({ page }, testInfo) => {
   ).toHaveCount(3);
   await demo.wait(1800);
   await deselect();
+});
 
-  // ---- 6. 右クリックで案内から外す ----
-  demo.chapter("6. 右クリックで、使っていない部屋を案内から外す");
-  await demo.press(floorTab(page, "2F"));
-  await demo.wait(900);
-  await demo.press(
-    mapPanel(page, "2F").getByText("職員室", { exact: true }).first(),
-    { button: "right" },
-  );
-  await demo.wait(900);
-  await demo.press(page.getByRole("menuitem", { name: /^案内から外す/ }));
-  await expect(
-    page.getByRole("button", { name: /案内から外しています/ }),
-  ).toBeVisible();
-  await demo.wait(2400);
-  await deselect();
+test("6. 使っていない部屋を案内から外す", async ({ page, demo }) => {
+  const { excludeStaffRoom } = studio(page, demo);
+  await excludeStaffRoom();
+});
 
-  // ---- 7. 確かめる ----
-  demo.chapter("7. チェック・つなぎ・一覧で確かめる");
+test("7. チェック・つなぎ・一覧で確かめる", async ({ page, demo }) => {
   for (const name of [/^チェック/, /^つなぎ/, /^一覧/]) {
     await demo.press(page.getByRole("button", { name }).first());
     await expect(page.getByRole("dialog")).toBeVisible();
@@ -268,26 +278,34 @@ test("案内マップ・スタジオの紹介", async ({ page }, testInfo) => {
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await demo.wait(500);
   }
-
-  // ---- 8. 保存して、ゲストページで確かめる ----
-  demo.chapter("8. 保存して、ゲストページの案内マップで確かめる");
-  await demo.press(saveButton(page));
-  await expect(saveButton(page)).toHaveAccessibleName("保存しました");
-  await demo.wait(1800);
-  await page.goto(guestPath);
-  const guideMap = page.locator("section").filter({
-    has: page.getByRole("heading", { level: 2, name: "案内マップ" }),
-  });
-  await expect(guideMap).toBeVisible();
-  await demo.hover(guideMap.getByRole("heading", { name: "案内マップ" }));
-  await demo.wait(1200);
-  await demo.press(page.getByRole("button", { name: /目的地/ }));
-  await demo.wait(800);
-  // 案内から外した職員室（2F）は、目的地に出ない
-  await expect(page.getByRole("option", { name: /職員室.*2F/ })).toHaveCount(0);
-  await demo.press(page.getByRole("option", { name: /教室/ }).first());
-  await demo.wait(3500);
-
-  demo.chapter("おわり");
-  await demo.attachChapters(testInfo);
 });
+
+test(
+  remoteBaseURL
+    ? "8. 保存する"
+    : "8. 保存して、ゲストページの案内マップで確かめる",
+  async ({ page, demo }) => {
+    const { excludeStaffRoom } = studio(page, demo);
+    await excludeStaffRoom();
+    await demo.press(saveButton(page));
+    await expect(saveButton(page)).toHaveAccessibleName("保存しました");
+    await demo.wait(1800);
+    if (!remoteBaseURL) {
+      await page.goto(guestPath);
+      const guideMap = page.locator("section").filter({
+        has: page.getByRole("heading", { level: 2, name: "案内マップ" }),
+      });
+      await expect(guideMap).toBeVisible();
+      await demo.hover(guideMap.getByRole("heading", { name: "案内マップ" }));
+      await demo.wait(1200);
+      await demo.press(page.getByRole("button", { name: /目的地/ }));
+      await demo.wait(800);
+      // 案内から外した職員室（2F）は、目的地に出ない
+      await expect(
+        page.getByRole("option", { name: /職員室.*2F/ }),
+      ).toHaveCount(0);
+      await demo.press(page.getByRole("option", { name: /教室/ }).first());
+      await demo.wait(3500);
+    }
+  },
+);
