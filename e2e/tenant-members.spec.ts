@@ -137,7 +137,7 @@ test("未使用の招待は表示名と期限とともに一覧に表示され�
 }) => {
   await open(page);
   await expect(invitationRow(page, "鈴木 一郎")).toContainText(
-    "期限: 2026/11/05 10:00",
+    "期限: 2027/11/05 10:00",
   );
 
   await invitationRow(page, "鈴木 一郎")

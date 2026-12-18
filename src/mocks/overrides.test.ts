@@ -161,6 +161,9 @@ describe("readMockEvents（見本のイベントを足す）", () => {
     expect(added?.graphsByEvent).toEqual({
       [KCG_TEST_EVENT.eventId]: sampleGuideMapGraph,
     });
+    expect(
+      added?.observationSettingsByEvent?.[KCG_TEST_EVENT.eventId]?.eventType,
+    ).toBe("shortTerm");
     expect(storage.values[MOCK_EVENTS_KEY]).toBe('["kcg-test"]');
     // URL に付けずに開き直しても、覚えておいたイベントが出る
     expect(readMockEvents(storage, "")).toEqual(added);
@@ -182,5 +185,13 @@ describe("readMockEvents（見本のイベントを足す）", () => {
     await expect(
       call(router.graph.getGraph, { eventId: "0000000000000001" }),
     ).resolves.toEqual(PLACEHOLDER_GRAPH);
+    await expect(
+      call(router.observation.getSettings, {
+        eventId: KCG_TEST_EVENT.eventId,
+      }),
+    ).resolves.toMatchObject({ eventType: "shortTerm" });
+    await expect(
+      call(router.observation.getSettings, { eventId: "0000000000000001" }),
+    ).resolves.toMatchObject({ eventType: null });
   });
 });

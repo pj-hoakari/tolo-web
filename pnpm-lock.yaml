@@ -222,8 +222,8 @@ importers:
         specifier: 0.18.0
         version: 0.18.0(@connectrpc/connect@2.4.1(@bufbuild/protobuf@2.17.0))
       '@pj-hoakari/tolo-tenant-management-connect-es':
-        specifier: 0.11.0
-        version: 0.11.0(@connectrpc/connect@2.4.1(@bufbuild/protobuf@2.17.0))
+        specifier: 0.12.0
+        version: 0.12.0(@connectrpc/connect@2.4.1(@bufbuild/protobuf@2.17.0))
       '@pj-hoakari/web-crowd-detection-utils':
         specifier: ^0.7.0
         version: 0.7.0
@@ -2222,8 +2222,8 @@ packages:
     peerDependencies:
       '@connectrpc/connect': ^2.1.1
 
-  '@pj-hoakari/tolo-tenant-management-connect-es@0.11.0':
-    resolution: {integrity: sha512-z4mwX+7o9xC6xfF/q9RuCs1NU3LDV0U8tkZMt+KfDQzZ29Ooha6y7QD/F8xNZR40xKyfG4ipGlne4ijTySJXmA==, tarball: https://npm.pkg.github.com/download/@pj-hoakari/tolo-tenant-management-connect-es/0.11.0/1ed37806e5ddfa9bac4b0a2c1a31c6e6fa98c433}
+  '@pj-hoakari/tolo-tenant-management-connect-es@0.12.0':
+    resolution: {integrity: sha512-mrNP8z6Bk9R03V4TWNpyQWTW51bTpPmr2ZJqb+iM4EucYX8YazUeG+XxREmJnHMXXmEzsVhnbcXf6j4BeLhhbA==, tarball: https://npm.pkg.github.com/download/@pj-hoakari/tolo-tenant-management-connect-es/0.12.0/42bd2eb75779ee450a4217689bd48c974d6684c3}
     peerDependencies:
       '@connectrpc/connect': ^2.1.1
 
@@ -6896,7 +6896,7 @@ snapshots:
       '@bufbuild/protobuf': 2.17.0
       '@connectrpc/connect': 2.4.1(@bufbuild/protobuf@2.17.0)
 
-  '@pj-hoakari/tolo-tenant-management-connect-es@0.11.0(@connectrpc/connect@2.4.1(@bufbuild/protobuf@2.17.0))':
+  '@pj-hoakari/tolo-tenant-management-connect-es@0.12.0(@connectrpc/connect@2.4.1(@bufbuild/protobuf@2.17.0))':
     dependencies:
       '@bufbuild/protobuf': 2.17.0
       '@connectrpc/connect': 2.4.1(@bufbuild/protobuf@2.17.0)

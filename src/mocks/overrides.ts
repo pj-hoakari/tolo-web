@@ -65,7 +65,18 @@ export const MOCK_EVENTS_KEY = "msw:mock-events";
 export function readMockEvents(
   storage: Pick<Storage, "getItem" | "setItem">,
   search: string,
-): Pick<MockRouterOverrides, "events" | "graphsByEvent"> | undefined {
+):
+  | Pick<
+      MockRouterOverrides,
+      | "events"
+      | "graphsByEvent"
+      | "observationSettingsByEvent"
+      | "flowElementStates"
+      | "latestFlowCycle"
+      | "lastOptimizedFlowCycle"
+      | "routeControls"
+    >
+  | undefined {
   try {
     const stored: string[] = JSON.parse(
       storage.getItem(MOCK_EVENTS_KEY) ?? "[]",
@@ -80,12 +91,16 @@ export function readMockEvents(
     const fixtures = names.flatMap((n) => mockEventFixture(n) ?? []);
     if (fixtures.length === 0) return undefined;
     return {
+      ...Object.assign({}, ...fixtures.map((f) => f.flow)),
       events: [
         ...structuredClone(DEFAULT_MOCK_EVENTS),
         ...fixtures.map((f) => f.event),
       ],
       graphsByEvent: Object.fromEntries(
         fixtures.map((f) => [f.event.eventId, f.graph]),
+      ),
+      observationSettingsByEvent: Object.fromEntries(
+        fixtures.map((f) => [f.event.eventId, f.settings]),
       ),
     };
   } catch {

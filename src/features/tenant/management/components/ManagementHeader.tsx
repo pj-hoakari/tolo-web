@@ -6,17 +6,16 @@ import { ManagementBanner } from "./ManagementShell";
 
 export async function ManagementHeader({
   tenantId,
+  tenantName,
   staff,
   logout,
 }: {
   tenantId: string;
+  tenantName: string;
   staff: boolean;
   logout: boolean;
 }) {
-  const [t, tManagement] = await Promise.all([
-    getTranslations("TenantManagement"),
-    getTranslations("Management"),
-  ]);
+  const t = await getTranslations("TenantManagement");
   return (
     <ManagementBanner className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-4 border-b border-border bg-background px-4 py-4 sm:px-6">
       <div className="flex min-w-0 flex-1 basis-48 flex-col items-start gap-2">
@@ -34,7 +33,7 @@ export async function ManagementHeader({
           />
         </div>
         <p className="text-xs wrap-anywhere text-muted-foreground lg:hidden">
-          {tManagement("tenantId", { id: tenantId })}
+          {tenantName}
         </p>
       </div>
       <div className="ml-auto flex min-w-0 flex-wrap items-center gap-2 [&_svg]:size-4">

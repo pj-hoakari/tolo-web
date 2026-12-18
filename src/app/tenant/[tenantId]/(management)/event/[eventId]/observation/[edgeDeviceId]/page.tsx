@@ -6,6 +6,7 @@ import { Alert, AlertTitle } from "@/components/ui/alert";
 import { Link } from "@/components/ui/link";
 import { ManagementPageHeading } from "@/features/tenant/management/components/ManagementPageHeading";
 import { ManagementMain } from "@/features/tenant/management/components/ManagementShell";
+import { getTenantName } from "@/features/tenant/management/tenantName";
 import { CrowdDetection } from "@/features/tenant/observation/components/CrowdDetection";
 import { ObservationSoftLock } from "@/features/tenant/observation/components/ObservationSoftLock";
 import { ScreenWakeControl } from "@/features/tenant/observation/components/ScreenWakeControl";
@@ -52,8 +53,11 @@ export default async function TenantObservation({
     /^[0-9a-f]{16}$/.test(requestedCamera)
       ? requestedCamera
       : undefined;
-  const t = await getTranslations("Observation");
-  const viewer = await getViewer();
+  const [t, viewer, tenantName] = await Promise.all([
+    getTranslations("Observation"),
+    getViewer(),
+    getTenantName(tenantId),
+  ]);
   const authMocking = authMockingEnabled();
   const canReport =
     authMocking ||
@@ -71,7 +75,7 @@ export default async function TenantObservation({
           notice={<ObservationConnectionNotice />}
         >
           <div className="flex w-full flex-col">
-            <ManagementPageHeading title={t("title", { tenantId })} />
+            <ManagementPageHeading title={t("title", { tenantName })} />
             <ManagementMain className="flex w-full flex-col items-center gap-4 px-4 sm:px-0">
               {machineFailed && (
                 <Alert variant="destructive" className="w-auto max-w-3xl">

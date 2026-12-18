@@ -4,6 +4,7 @@ import { ManagementMain } from "@/features/tenant/management/components/Manageme
 import { GraphEditor } from "@/features/tenant/management/graph";
 import { readStaffEventNavigationAccess } from "@/features/tenant/management/headerAccess";
 import { graphEditPath } from "@/features/tenant/management/routes";
+import { getTenantName } from "@/features/tenant/management/tenantName";
 import { getStaffPwaMetadata } from "@/lib/pwa/staff-manifest";
 import { requireStaff } from "@/server/auth";
 
@@ -18,15 +19,16 @@ export default async function TenantGraphEdit({
 }) {
   const { tenantId, eventId } = await params;
   await requireStaff(graphEditPath(eventId));
-  const [t, access] = await Promise.all([
+  const [t, access, tenantName] = await Promise.all([
     getTranslations("Management"),
     readStaffEventNavigationAccess(eventId),
+    getTenantName(tenantId),
   ]);
 
   return (
     <div data-management-canvas className="flex min-h-0 flex-col">
       <ManagementPageHeading
-        title={t("graphEditTitle", { tenantId })}
+        title={t("graphEditTitle", { tenantName })}
         className="py-1"
       />
       <ManagementMain className="flex min-h-0 w-full flex-1 flex-col items-start gap-1 px-2 pb-2">

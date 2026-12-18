@@ -5,19 +5,19 @@ describe("isAuthMockingAllowed", () => {
   it.each([
     ["localhost", undefined],
     ["test.localhost", undefined],
-    ["tolo.mercuryksm.net", "tolo.mercuryksm.net"],
-    ["s3.tolo.mercuryksm.net", " other.example , Tolo.MercuryKSM.net "],
+    ["tolo.example.net", "tolo.example.net"],
+    ["s3.tolo.example.net", " other.example , Tolo.Example.NET "],
   ])("allows %s with allowlist %j", (rootDomain, allowlist) => {
     expect(isAuthMockingAllowed(rootDomain, allowlist)).toBe(true);
   });
 
   it.each([
-    ["example.com", "tolo.mercuryksm.net"],
-    ["eviltolo.mercuryksm.net", "tolo.mercuryksm.net"],
+    ["example.com", "tolo.example.net"],
+    ["eviltolo.example.net", "tolo.example.net"],
     ["localhost.example.com", undefined],
-    ["tolo.mercuryksm.net", undefined],
-    ["tolo.mercuryksm.net", ""],
-    ["tolo.mercuryksm.net", " , "],
+    ["tolo.example.net", undefined],
+    ["tolo.example.net", ""],
+    ["tolo.example.net", " , "],
   ])("refuses %s with allowlist %j", (rootDomain, allowlist) => {
     expect(isAuthMockingAllowed(rootDomain, allowlist)).toBe(false);
   });

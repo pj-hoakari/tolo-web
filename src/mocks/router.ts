@@ -112,6 +112,7 @@ export type MockRouterOverrides = {
   graph?: GraphData;
   /** イベントごとの graph.getGraph のグラフ（graph より先に使う。見本のイベントの「イベント設定・ルート図」など） */
   graphsByEvent?: Record<string, GraphData>;
+  observationSettingsByEvent?: Record<string, ObservationSettings>;
   getGraphError?: boolean;
   saveGraphError?: {
     code: CommonORPCErrorCode;
@@ -224,6 +225,7 @@ export function createMockRouter(overrides: MockRouterOverrides = {}) {
     getFlowElementStatesError = false,
     graph = PLACEHOLDER_GRAPH,
     graphsByEvent = {},
+    observationSettingsByEvent = {},
     getGraphError = false,
     saveGraphError,
     publishRevisionError,
@@ -271,13 +273,15 @@ export function createMockRouter(overrides: MockRouterOverrides = {}) {
       d.edgeDeviceId === edgeDeviceId ? { ...d, authorizationState } : d,
     );
   };
-  const observationSettings = new Map<string, ObservationSettings>();
+  const observationSettings = new Map<string, ObservationSettings>(
+    Object.entries(structuredClone(observationSettingsByEvent)),
+  );
   let members = structuredClone(initialMembers);
   let invitations: TenantInvitation[] = [
     {
       invitationId: "invitation-1",
       displayName: "鈴木 一郎",
-      expiresAt: "2026-11-05T01:00:00.000Z",
+      expiresAt: "2027-11-05T01:00:00.000Z",
     },
   ];
   let nextInvitationNumber = invitations.length + 1;
