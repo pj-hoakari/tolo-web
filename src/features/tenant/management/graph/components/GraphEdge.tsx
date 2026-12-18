@@ -1,11 +1,23 @@
 "use client";
 
-import { BaseEdge, type EdgeProps, getBezierPath } from "@xyflow/react";
-import type { GraphEdgeType } from "../type";
+import {
+  BaseEdge,
+  EdgeLabelRenderer,
+  type EdgeProps,
+  getBezierPath,
+} from "@xyflow/react";
+import { useTranslations } from "next-intl";
+import type { FlowCrowdLevel, GraphEdgeType } from "../type";
 
 // GraphCanvas.css
 const STROKE = "var(--graph-edge-stroke)";
 const STROKE_SELECTED = "var(--graph-edge-stroke-selected)";
+export const CROWD_STROKE: Record<FlowCrowdLevel, string> = {
+  low: "var(--guest-calm)",
+  mid: "var(--guest-busy)",
+  high: "var(--guest-crowded)",
+};
+export const DANGER_STROKE = "var(--destructive)";
 /** ルート上を通過する円アイコンの半径 */
 const DOT_RADIUS = 3.5;
 /** 円アイコンが1区間（始点→終点）を通過する時間(秒) */
@@ -22,7 +34,8 @@ export function GraphEdge({
   data,
   selected,
 }: EdgeProps<GraphEdgeType>) {
-  const [path] = getBezierPath({
+  const t = useTranslations("FlowConsole.map");
+  const [path, labelX, labelY] = getBezierPath({
     sourceX,
     sourceY,
     sourcePosition,
@@ -31,26 +44,76 @@ export function GraphEdge({
     targetPosition,
   });
 
-  const direction = data?.direction ?? "both";
-  const both = direction === "both";
-  const stroke = selected ? STROKE_SELECTED : STROKE;
-  const strokeWidth = selected ? 2.5 : 2;
+  const flow = data?.flow;
+  const both = flow?.direction
+    ? flow.direction === "bothWays"
+    : (data?.direction ?? "both") === "both";
+  const backward = flow?.direction === "toFrom";
+  const stroke = selected
+    ? STROKE_SELECTED
+    : flow?.danger
+      ? DANGER_STROKE
+      : flow?.crowd && !flow.closed
+        ? CROWD_STROKE[flow.crowd]
+        : STROKE;
+  const strokeWidth =
+    (flow?.danger || (flow?.crowd && !flow.closed) ? 4 : 2) +
+    (selected ? 0.5 : 0);
   const marker = selected ? "url(#graph-arrow-selected)" : "url(#graph-arrow)";
+  const badges = [
+    flow?.closed ? { text: t("badge.closed"), tone: "bg-card" } : null,
+    flow?.danger
+      ? { text: t("badge.danger"), tone: "bg-destructive text-white" }
+      : null,
+    flow?.proposed
+      ? {
+          text: t("badge.proposed"),
+          tone: "bg-primary text-primary-foreground",
+        }
+      : null,
+  ].filter((b) => b !== null);
 
   return (
     <>
       <BaseEdge
         id={id}
         path={path}
-        markerStart={both ? marker : undefined}
-        markerEnd={marker}
-        style={{ stroke, strokeWidth }}
+        markerStart={both || backward ? marker : undefined}
+        markerEnd={backward ? undefined : marker}
+        style={{
+          stroke,
+          strokeWidth,
+          strokeDasharray: flow?.closed ? "6 4" : undefined,
+        }}
       />
       {/* ルート上を定期的に通過する円アイコン
           片側通行は始点→終点へ1つ、
           両通行は逆向きの2つを同周期で流して交差 */}
-      <RouteDot path={path} color={stroke} />
-      {both ? <RouteDot path={path} color={stroke} reverse /> : null}
+      {flow?.closed ? null : (
+        <>
+          <RouteDot path={path} color={stroke} reverse={backward} />
+          {both ? <RouteDot path={path} color={stroke} reverse /> : null}
+        </>
+      )}
+      {badges.length > 0 ? (
+        <EdgeLabelRenderer>
+          <div
+            className="nodrag nopan pointer-events-none absolute flex gap-1"
+            style={{
+              transform: `translate(-50%, -50%) translate(${labelX}px, ${labelY}px)`,
+            }}
+          >
+            {badges.map((badge) => (
+              <span
+                key={badge.text}
+                className={`rounded-full border px-2 py-0.5 text-[10px] font-medium shadow-sm ${badge.tone}`}
+              >
+                {badge.text}
+              </span>
+            ))}
+          </div>
+        </EdgeLabelRenderer>
+      ) : null}
     </>
   );
 }

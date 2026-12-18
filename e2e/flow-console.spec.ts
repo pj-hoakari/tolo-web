@@ -143,3 +143,58 @@ test("通行止めの提案を確かめてから採用すると通路が通行�
     main(page).getByRole("button", { name: "閉鎖を採用" }),
   ).toBeVisible();
 });
+
+test("ルート図で混雑と提案を確かめ、選んだルートの提案を横のパネルから採用できる", async ({
+  page,
+}) => {
+  await overrideMock(page, {
+    lastOptimizedFlowCycle: {
+      verdict: "optimized",
+      judgedAt: "2027-01-15T08:00:00.000Z",
+      triggerEvidences: [],
+      fallbacks: [],
+      reproductionError: null,
+      proposals: {
+        direction: [
+          {
+            routeId: "ph_e2",
+            proposedDirection: "fromTo",
+            change: "convertOneWay",
+            confidence: 0.8,
+          },
+        ],
+        restriction: [],
+        detour: [],
+      },
+    },
+    routeControls: [
+      {
+        routeId: "ph_e2",
+        authoredDirection: "bothWays",
+        directionChangeable: true,
+        currentDirection: "bothWays",
+        capacity: null,
+        closure: null,
+      },
+    ],
+    guestCrowd: {
+      takenAt: "2027-01-15T08:00:00.000Z",
+      crowd: [
+        { id: "routeId:ph_e2", name: "通路", level: "high", danger: false },
+      ],
+    },
+  });
+  await page.reload();
+
+  const map = main(page).getByRole("region", { name: "ルート図" });
+  await expect(map.getByText("提案あり").last()).toBeVisible();
+  await main(page)
+    .getByRole("button", { name: /をルート図で選ぶ$/ })
+    .click();
+  const panel = main(page).getByRole("complementary", {
+    name: "選んだ場所の詳細と操作",
+  });
+  await expect(panel.getByText("混雑 高")).toBeVisible();
+  await panel.getByRole("button", { name: "採用する" }).click();
+  await expect(panel.getByText("採用済み")).toBeVisible();
+});

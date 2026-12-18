@@ -1346,6 +1346,26 @@
       "cancel": "취소"
     },
     "loading": "제안과 통로 상태를 불러오는 중입니다",
-    "unavailable": "아직 표시할 내용이 없습니다"
+    "unavailable": "아직 표시할 내용이 없습니다",
+    "map": {
+      "title": "경로도",
+      "panel": "선택한 장소의 상세와 조작",
+      "hint": "경로도에서 경로나 포인트를 선택하면 혼잡과 제안을 확인하고 조작할 수 있습니다.",
+      "show": "경로도에서 {target} 선택",
+      "crowd": "혼잡 {level}",
+      "crowdUnknown": "혼잡 정보가 없습니다",
+      "crowdAt": "{time} 기준 혼잡",
+      "crowdFailed": "혼잡 상황을 가져오지 못했습니다",
+      "level": {
+        "low": "낮음",
+        "mid": "보통",
+        "high": "높음"
+      },
+      "badge": {
+        "proposed": "제안 있음",
+        "closed": "통행 금지",
+        "danger": "위험"
+      }
+    }
   }
 }

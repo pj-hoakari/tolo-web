@@ -105,6 +105,7 @@ export type MockRouterOverrides = {
   lastOptimizedFlowCycle?: FlowCycle | null;
   routeControls?: RouteControl[];
   dangerFlags?: DangerFlag[];
+  guestCrowd?: GuestCrowdSnapshot;
   manualInterventionError?: CommonORPCErrorCode;
   getFlowElementStatesError?: boolean;
   /** graph.getGraph が返すグラフ（未指定なら PLACEHOLDER_GRAPH） */
@@ -218,6 +219,7 @@ export function createMockRouter(overrides: MockRouterOverrides = {}) {
     lastOptimizedFlowCycle = null,
     routeControls: initialRouteControls = [],
     dangerFlags: initialDangerFlags = [],
+    guestCrowd,
     manualInterventionError,
     getFlowElementStatesError = false,
     graph = PLACEHOLDER_GRAPH,
@@ -1015,7 +1017,7 @@ export function createMockRouter(overrides: MockRouterOverrides = {}) {
         .input(z.object({ eventId: z.string().min(1), language: z.string() }))
         .handler(
           async ({ input }): Promise<GuestCrowdSnapshot> =>
-            sampleGuestCrowd(input.language),
+            guestCrowd ?? sampleGuestCrowd(input.language),
         ),
       getGuideMap: os
         .input(

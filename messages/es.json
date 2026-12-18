@@ -1346,6 +1346,26 @@
       "cancel": "Cancelar"
     },
     "loading": "Cargando las propuestas y el estado de las rutas",
-    "unavailable": "Todavía no hay nada que mostrar"
+    "unavailable": "Todavía no hay nada que mostrar",
+    "map": {
+      "title": "Mapa de rutas",
+      "panel": "Detalles y acciones de la selección",
+      "hint": "Selecciona una ruta o un punto del mapa para ver su afluencia y sus propuestas y actuar.",
+      "show": "Seleccionar {target} en el mapa de rutas",
+      "crowd": "Afluencia: {level}",
+      "crowdUnknown": "Sin información de afluencia",
+      "crowdAt": "Afluencia a las {time}",
+      "crowdFailed": "No se pudo cargar la afluencia",
+      "level": {
+        "low": "baja",
+        "mid": "media",
+        "high": "alta"
+      },
+      "badge": {
+        "proposed": "Propuesta",
+        "closed": "Cerrado",
+        "danger": "Peligro"
+      }
+    }
   }
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { flowConsoleView, limitPercent } from "./flowConsoleView";
+import { flowConsoleView, flowMapMarks, limitPercent } from "./flowConsoleView";
 import type {
   FlowDiagnostics,
   FlowRestrictionProposal,
@@ -131,5 +131,49 @@ describe("flowConsoleView restrictions", () => {
       flowConsoleView(diagnostics([proposal("open", "close")], []))
         .restrictions,
     ).toMatchObject([{ canAdoptClose: false }]);
+  });
+});
+
+describe("flowMapMarks", () => {
+  it("marks routes and points with crowd, closure, danger and open proposals", () => {
+    const view = flowConsoleView({
+      ...diagnostics(
+        [proposal("main", "close"), proposal("side", "close")],
+        [
+          { ...control("main"), currentDirection: "toFrom" },
+          control("side", { operatedBy: "staff", operatedAt: null }),
+          control("quiet"),
+        ],
+      ),
+      dangerFlags: [
+        {
+          target: { kind: "point", id: "gate" },
+          operatedBy: "s",
+          operatedAt: null,
+        },
+      ],
+    });
+    const marks = flowMapMarks(view, [
+      { id: "routeId:main", level: "high", danger: false },
+      { id: "pointId:hall", level: "low", danger: false },
+    ]);
+
+    expect(marks.routes.get("main")).toEqual({
+      crowd: "high",
+      danger: false,
+      direction: "toFrom",
+      closed: false,
+      proposed: true,
+    });
+    expect(marks.routes.get("side")).toMatchObject({
+      closed: true,
+      proposed: false,
+    });
+    expect(marks.routes.get("quiet")).toMatchObject({
+      crowd: null,
+      proposed: false,
+    });
+    expect(marks.points.get("gate")).toEqual({ crowd: null, danger: true });
+    expect(marks.points.get("hall")).toEqual({ crowd: "low", danger: false });
   });
 });
