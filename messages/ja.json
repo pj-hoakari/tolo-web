@@ -26,12 +26,11 @@
   },
   "Management": {
     "back": "戻る",
-    "title": "{tenantId} 管理ページ",
-    "graphEditTitle": "{tenantId} ルート図編集",
+    "title": "{tenantName} 管理ページ",
+    "graphEditTitle": "{tenantName} ルート図編集",
     "backLink": "管理ページへ戻る",
     "observationDevicesLink": "観測デバイス管理",
     "guideMapEditLink": "案内マップを編集",
-    "tenantId": "テナントID: {id}",
     "filters": {
       "reset": "条件をリセット",
       "results": "{shown} / {total}件を表示"
@@ -866,7 +865,7 @@
     }
   },
   "Observation": {
-    "title": "{tenantId} 観測ページ",
+    "title": "{tenantName} 観測ページ",
     "machineSessionFailed": "観測ページの認可に失敗しました。",
     "machineSessionRetry": "もう一度認可する",
     "observationDevicesBackLink": "観測デバイス管理へ戻る",
@@ -975,7 +974,7 @@
     }
   },
   "ObservationDevices": {
-    "title": "{tenantId} 観測デバイス管理",
+    "title": "{tenantName} 観測デバイス管理",
     "managementLink": "管理ページ"
   },
   "Guest": {

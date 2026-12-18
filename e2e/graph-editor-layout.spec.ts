@@ -128,7 +128,7 @@ test.beforeEach(async ({ page }) => {
   await expect(
     page.getByRole("heading", {
       level: 2,
-      name: "0123456789abcdef ルート図編集",
+      name: "テストテナント ルート図編集",
     }),
   ).toBeVisible();
   await expect(allNodes(page)).toHaveCount(15);

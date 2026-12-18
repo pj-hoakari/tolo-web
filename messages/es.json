@@ -26,12 +26,11 @@
   },
   "Management": {
     "back": "Volver",
-    "title": "{tenantId} Administración",
-    "graphEditTitle": "{tenantId} Editor del diagrama de rutas",
+    "title": "{tenantName} Administración",
+    "graphEditTitle": "{tenantName} Editor del diagrama de rutas",
     "backLink": "Volver a administración",
     "observationDevicesLink": "Dispositivos de observación",
     "guideMapEditLink": "Editar mapa de orientación",
-    "tenantId": "ID del inquilino: {id}",
     "filters": {
       "reset": "Restablecer filtros",
       "results": "Mostrando {shown} de {total}"
@@ -866,7 +865,7 @@
     }
   },
   "Observation": {
-    "title": "{tenantId} Observación",
+    "title": "{tenantName} Observación",
     "machineSessionFailed": "No se pudo autorizar la página de observación.",
     "machineSessionRetry": "Volver a autorizar",
     "observationDevicesBackLink": "Volver a los dispositivos de observación",
@@ -975,7 +974,7 @@
     }
   },
   "ObservationDevices": {
-    "title": "{tenantId} Dispositivos de observación",
+    "title": "{tenantName} Dispositivos de observación",
     "managementLink": "Administración"
   },
   "Guest": {

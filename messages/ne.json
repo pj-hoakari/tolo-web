@@ -26,12 +26,11 @@
   },
   "Management": {
     "back": "पछाडि",
-    "title": "{tenantId} व्यवस्थापन पृष्ठ",
-    "graphEditTitle": "{tenantId} मार्ग रेखाचित्र सम्पादन",
+    "title": "{tenantName} व्यवस्थापन पृष्ठ",
+    "graphEditTitle": "{tenantName} मार्ग रेखाचित्र सम्पादन",
     "backLink": "व्यवस्थापन पृष्ठमा फर्कनुहोस्",
     "observationDevicesLink": "अवलोकन उपकरण व्यवस्थापन",
     "guideMapEditLink": "निर्देशन नक्सा सम्पादन गर्नुहोस्",
-    "tenantId": "टेनेन्ट ID: {id}",
     "filters": {
       "reset": "फिल्टर रिसेट गर्नुहोस्",
       "results": "{total} मध्ये {shown} देखाइँदैछ"
@@ -866,7 +865,7 @@
     }
   },
   "Observation": {
-    "title": "{tenantId} अवलोकन पृष्ठ",
+    "title": "{tenantName} अवलोकन पृष्ठ",
     "machineSessionFailed": "अवलोकन पृष्ठ अधिकृत गर्न सकिएन।",
     "machineSessionRetry": "फेरि अधिकृत गर्नुहोस्",
     "observationDevicesBackLink": "अवलोकन उपकरण व्यवस्थापनमा फर्कनुहोस्",
@@ -975,7 +974,7 @@
     }
   },
   "ObservationDevices": {
-    "title": "{tenantId} अवलोकन उपकरण व्यवस्थापन",
+    "title": "{tenantName} अवलोकन उपकरण व्यवस्थापन",
     "managementLink": "व्यवस्थापन पृष्ठ"
   },
   "Guest": {

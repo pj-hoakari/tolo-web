@@ -25,6 +25,9 @@ vi.mock("@/server/auth/session", () => ({
   tokenScopes: (token: string) => new Set(token.split(" ")),
 }));
 vi.mock("next-intl/server", () => ({ getTranslations: async () => vi.fn() }));
+vi.mock("@/features/tenant/management/tenantName", () => ({
+  getTenantName: async () => "Acme",
+}));
 
 beforeEach(() => {
   vi.stubEnv("AUTH_MOCKING", "enabled");

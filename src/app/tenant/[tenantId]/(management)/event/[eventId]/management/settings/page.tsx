@@ -10,6 +10,7 @@ import {
   graphEditPath,
 } from "@/features/tenant/management/routes";
 import { ObservationSettingsSection } from "@/features/tenant/management/settings/ObservationSettingsSection";
+import { getTenantName } from "@/features/tenant/management/tenantName";
 import { observationPath } from "@/features/tenant/observation/routes";
 import { getStaffPwaMetadata } from "@/lib/pwa/staff-manifest";
 import { requireStaff } from "@/server/auth";
@@ -25,16 +26,17 @@ export default async function TenantManagement({
 }) {
   const { tenantId, eventId } = await params;
   await requireStaff(eventSettingsPath(eventId));
-  const [t, access] = await Promise.all([
+  const [t, access, tenantName] = await Promise.all([
     getTranslations("Management"),
     readStaffEventNavigationAccess(eventId),
+    getTenantName(tenantId),
   ]);
   if (!access.canViewObservationDevices) notFound();
 
   return (
     <div data-management-canvas="desktop" className="flex min-h-0 flex-col">
       <ManagementPageHeading
-        title={t("title", { tenantId })}
+        title={t("title", { tenantName })}
         navigation={
           <Link href={observationPath(eventId)} variant="ghost" size="sm">
             {t("observationDevicesLink")}

@@ -151,7 +151,7 @@ test.beforeEach(async ({ page, context }) => {
   }, sampleEdgeDevicesWire);
   await page.goto("/event/test/observation/8c1f0e2a5d4b3c6e");
   await expect(
-    page.getByText("0123456789abcdef 観測ページ", { exact: true }),
+    page.getByText("テストテナント 観測ページ", { exact: true }),
   ).toBeVisible();
 });
 

@@ -26,12 +26,11 @@
   },
   "Management": {
     "back": "뒤로",
-    "title": "{tenantId} 관리 페이지",
-    "graphEditTitle": "{tenantId} 경로도 편집",
+    "title": "{tenantName} 관리 페이지",
+    "graphEditTitle": "{tenantName} 경로도 편집",
     "backLink": "관리 페이지로 돌아가기",
     "observationDevicesLink": "관측 장치 관리",
     "guideMapEditLink": "안내 지도 편집",
-    "tenantId": "테넌트 ID: {id}",
     "filters": {
       "reset": "필터 초기화",
       "results": "{total}개 중 {shown}개 표시"
@@ -866,7 +865,7 @@
     }
   },
   "Observation": {
-    "title": "{tenantId} 관측 페이지",
+    "title": "{tenantName} 관측 페이지",
     "machineSessionFailed": "관측 페이지를 승인하지 못했습니다.",
     "machineSessionRetry": "다시 승인",
     "observationDevicesBackLink": "관측 장치 관리로 돌아가기",
@@ -975,7 +974,7 @@
     }
   },
   "ObservationDevices": {
-    "title": "{tenantId} 관측 장치 관리",
+    "title": "{tenantName} 관측 장치 관리",
     "managementLink": "관리 페이지"
   },
   "Guest": {
