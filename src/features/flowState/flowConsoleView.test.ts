@@ -154,8 +154,8 @@ describe("flowMapMarks", () => {
       ],
     });
     const marks = flowMapMarks(view, [
-      { id: "routeId:main", level: "high", danger: false },
-      { id: "pointId:hall", level: "low", danger: false },
+      { id: "routeId:main", level: "high" },
+      { id: "pointId:hall", level: "low" },
     ]);
 
     expect(marks.routes.get("main")).toEqual({

@@ -198,3 +198,45 @@ test("ルート図で混雑と提案を確かめ、選んだルートの提案�
   await panel.getByRole("button", { name: "採用する" }).click();
   await expect(panel.getByText("採用済み")).toBeVisible();
 });
+
+test("ルート図のルートとポイントを直接選ぶとパネルに出て、余白を押すと選択が外れる", async ({
+  page,
+}) => {
+  await overrideMock(page, {
+    routeControls: [
+      {
+        routeId: "ph_e2",
+        authoredDirection: "bothWays",
+        directionChangeable: true,
+        currentDirection: "bothWays",
+        capacity: null,
+        closure: null,
+      },
+    ],
+    dangerFlags: [
+      {
+        target: { kind: "point", id: "ph_junction" },
+        operatedBy: "staff",
+        operatedAt: null,
+      },
+    ],
+  });
+  await page.reload();
+
+  const panel = main(page).getByRole("complementary", {
+    name: "選んだ場所の詳細と操作",
+  });
+  const map = main(page).getByRole("region", { name: "ルート図" });
+  await map.locator('.react-flow__node[data-id="ph_junction"]').click();
+  await expect(
+    panel.getByRole("button", { name: "危険フラグを下げる" }),
+  ).toBeVisible();
+
+  await map
+    .locator('.react-flow__edge[data-id="ph_e2"] .react-flow__edge-interaction')
+    .click({ force: true });
+  await expect(panel.getByText("両通行・方向変更可")).toBeVisible();
+
+  await map.locator(".react-flow__pane").click({ position: { x: 10, y: 10 } });
+  await expect(panel.getByText(/ルートかポイントを選ぶと/)).toBeVisible();
+});

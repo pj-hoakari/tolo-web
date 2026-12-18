@@ -87,8 +87,8 @@ export function GraphEdge({
         }}
       />
       {/* ルート上を定期的に通過する円アイコン
-          片側通行は始点→終点へ1つ、
-          両通行は逆向きの2つを同周期で流して交差 */}
+          片側通行は通行する向きへ1つ、
+          両通行は逆向きの2つを同周期で流して交差、通行止めは流さない */}
       {flow?.closed ? null : (
         <>
           <RouteDot path={path} color={stroke} reverse={backward} />

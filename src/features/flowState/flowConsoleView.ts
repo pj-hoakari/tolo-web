@@ -104,7 +104,6 @@ export function flowConsoleView(diagnostics: FlowDiagnostics): FlowConsoleView {
 export interface FlowCrowd {
   id: string;
   level: FlowCrowdLevel;
-  danger: boolean;
 }
 
 export interface FlowMapMarks {
@@ -133,7 +132,7 @@ export function flowMapMarks(
     const c = crowdOf("routeId", id);
     routes.set(id, {
       crowd: c?.level ?? null,
-      danger: Boolean(route?.dangerFlag) || Boolean(c?.danger),
+      danger: Boolean(route?.dangerFlag),
       direction: route?.control.currentDirection ?? null,
       closed: Boolean(route?.control.closure),
       proposed:
@@ -157,7 +156,7 @@ export function flowMapMarks(
     const c = crowdOf("pointId", id);
     points.set(id, {
       crowd: c?.level ?? null,
-      danger: flaggedPoints.includes(id) || Boolean(c?.danger),
+      danger: flaggedPoints.includes(id),
     });
   }
   return { routes, points };
