@@ -1,5 +1,6 @@
 import type { SavedGuideMap } from "@/server/router";
 import { mockEventFixture } from "./fixtures/events";
+import { flowConsoleFixture } from "./fixtures/flowConsole";
 import { LAYOUT_FIXTURE_KEY, layoutFixture } from "./fixtures/graphLayout";
 import { DEFAULT_MOCK_EVENTS, type MockRouterOverrides } from "./router";
 
@@ -38,9 +39,12 @@ export function readMockOverrides(
 ): MockRouterOverrides | undefined {
   try {
     const stored = storage.getItem("msw:overrides");
-    const overrides: MockRouterOverrides | undefined = stored
-      ? JSON.parse(stored)
-      : undefined;
+    const flowName = new URLSearchParams(search).get("flowFixture");
+    const flow = flowName ? flowConsoleFixture(flowName) : undefined;
+    const overrides: MockRouterOverrides | undefined =
+      stored || flow
+        ? { ...flow, ...(stored ? JSON.parse(stored) : undefined) }
+        : undefined;
     if (overrides?.graph !== undefined) return overrides;
     const name =
       new URLSearchParams(search).get("layoutFixture") ??

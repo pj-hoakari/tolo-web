@@ -14,6 +14,7 @@ import {
   GraphNodeEasyConnectContext,
   GraphNodeLabelEditingContext,
 } from "./canvasContexts";
+import { CROWD_STROKE, DANGER_STROKE } from "./GraphEdge";
 import { InlineNodeLabel } from "./InlineNodeLabel";
 import { NodeTypeIcon } from "./NodeTypeIcon";
 import {
@@ -34,6 +35,8 @@ export function GraphNode({
   const t = useTranslations("Graph.nodeType");
   const tNotice = useTranslations("Graph.notices");
   const tNode = useTranslations("Graph.node");
+  const tFlow = useTranslations("FlowConsole.map");
+  const flow = data.flow;
   const updateNodeInternals = useUpdateNodeInternals();
   const labelEditing = useContext(GraphNodeLabelEditingContext);
   const easyConnectMode = useContext(GraphNodeEasyConnectContext);
@@ -85,7 +88,28 @@ export function GraphNode({
         dragging={dragging}
         isConnecting={isConnecting}
         external={external}
+        flowColor={
+          flow?.danger
+            ? DANGER_STROKE
+            : flow?.crowd
+              ? CROWD_STROKE[flow.crowd]
+              : undefined
+        }
       />
+      {flow && (flow.crowd || flow.danger) ? (
+        <div className="pointer-events-none absolute -bottom-2 left-1/2 z-10 flex -translate-x-1/2 gap-1 whitespace-nowrap">
+          {flow.crowd ? (
+            <span className="rounded-full border bg-card px-2 py-0.5 text-[10px] font-medium">
+              {tFlow("crowd", { level: tFlow(`level.${flow.crowd}`) })}
+            </span>
+          ) : null}
+          {flow.danger ? (
+            <span className="rounded-full border bg-destructive px-2 py-0.5 text-[10px] font-medium text-white">
+              {tFlow("badge.danger")}
+            </span>
+          ) : null}
+        </div>
+      ) : null}
       {external ? null : (
         <NodeTypeBadge type={data.nodeType} label={t(data.nodeType)} />
       )}
@@ -145,20 +169,24 @@ function NodeFrame({
   dragging,
   isConnecting,
   external,
+  flowColor,
 }: {
   selected: boolean;
   dragging: boolean;
   isConnecting: boolean;
   external: boolean;
+  flowColor?: string;
 }) {
   const borderClass =
     selected || dragging || isConnecting
       ? "border-primary"
       : "border-border group-hover:border-muted-foreground group-focus-within:border-primary";
 
+  const flowFramed = flowColor !== undefined && !selected;
   return (
     <div
-      className={`graph-node-frame pointer-events-none absolute inset-0 rounded-lg border-2 bg-card shadow-sm transition-colors ${external ? "border-dashed" : ""} ${borderClass}`}
+      className={`graph-node-frame pointer-events-none absolute inset-0 rounded-lg bg-card shadow-sm transition-colors ${flowFramed ? "border-4" : "border-2"} ${external ? "border-dashed" : ""} ${borderClass}`}
+      style={flowFramed ? { borderColor: flowColor } : undefined}
     />
   );
 }

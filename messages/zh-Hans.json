@@ -1322,7 +1322,8 @@
       "changeable": "双向通行・可变更方向",
       "notChangeable": "双向通行・不可变更方向",
       "current": "当前方向：{direction}",
-      "revert": "恢复为双向通行"
+      "revert": "恢复为双向通行",
+      "showAll": "显示全部通道（{count}）"
     },
     "capacity": {
       "known": "容量参考值：每分钟 {value} 人（{source}）",
@@ -1345,6 +1346,26 @@
       "cancel": "取消"
     },
     "loading": "正在加载建议和通道状态",
-    "unavailable": "暂无可显示的内容"
+    "unavailable": "暂无可显示的内容",
+    "map": {
+      "title": "路线图",
+      "panel": "所选位置的详情与操作",
+      "hint": "在路线图上选择路线或点位，即可查看拥挤情况和提案并进行操作。",
+      "show": "在路线图上选择 {target}",
+      "crowd": "拥挤 {level}",
+      "crowdUnknown": "暂无拥挤信息",
+      "crowdAt": "{time} 的拥挤情况",
+      "crowdFailed": "无法获取拥挤情况",
+      "level": {
+        "low": "低",
+        "mid": "中",
+        "high": "高"
+      },
+      "badge": {
+        "proposed": "有提案",
+        "closed": "禁止通行",
+        "danger": "危险"
+      }
+    }
   }
 }

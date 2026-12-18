@@ -1,4 +1,9 @@
 import type {
+  FlowCrowdLevel,
+  FlowPointMark,
+  FlowRouteMark,
+} from "@/features/tenant/management/graph/type";
+import type {
   DangerFlag,
   FlowCycle,
   FlowDetourProposal,
@@ -94,4 +99,65 @@ export function flowConsoleView(diagnostics: FlowDiagnostics): FlowConsoleView {
       (f) => f.target.kind === "point" || !listed.has(f.target.id),
     ),
   };
+}
+
+export interface FlowCrowd {
+  id: string;
+  level: FlowCrowdLevel;
+}
+
+export interface FlowMapMarks {
+  routes: Map<string, FlowRouteMark>;
+  points: Map<string, FlowPointMark>;
+}
+
+export function flowMapMarks(
+  view: FlowConsoleView,
+  crowd: FlowCrowd[],
+): FlowMapMarks {
+  const crowdOf = (kind: "pointId" | "routeId", id: string) =>
+    crowd.find((c) => c.id === `${kind}:${id}`) ?? null;
+  const routeIds = new Set([
+    ...view.routes.map((r) => r.control.routeId),
+    ...view.unlistedProposals.map((p) => p.routeId),
+    ...view.restrictions.map((r) => r.proposal.routeId),
+    ...view.detours.map((d) => d.originRouteId),
+    ...crowd.flatMap((c) =>
+      c.id.startsWith("routeId:") ? [c.id.slice("routeId:".length)] : [],
+    ),
+  ]);
+  const routes = new Map<string, FlowRouteMark>();
+  for (const id of routeIds) {
+    const route = view.routes.find((r) => r.control.routeId === id);
+    const c = crowdOf("routeId", id);
+    routes.set(id, {
+      crowd: c?.level ?? null,
+      danger: Boolean(route?.dangerFlag),
+      direction: route?.control.currentDirection ?? null,
+      closed: Boolean(route?.control.closure),
+      proposed:
+        Boolean(route?.proposal && !route.adopted) ||
+        view.unlistedProposals.some((p) => p.routeId === id) ||
+        view.restrictions.some((r) => r.proposal.routeId === id && !r.closed) ||
+        view.detours.some((d) => d.originRouteId === id),
+    });
+  }
+  const flaggedPoints = view.otherDangerFlags.flatMap((f) =>
+    f.target.kind === "point" ? [f.target.id] : [],
+  );
+  const pointIds = new Set([
+    ...flaggedPoints,
+    ...crowd.flatMap((c) =>
+      c.id.startsWith("pointId:") ? [c.id.slice("pointId:".length)] : [],
+    ),
+  ]);
+  const points = new Map<string, FlowPointMark>();
+  for (const id of pointIds) {
+    const c = crowdOf("pointId", id);
+    points.set(id, {
+      crowd: c?.level ?? null,
+      danger: flaggedPoints.includes(id),
+    });
+  }
+  return { routes, points };
 }

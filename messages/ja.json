@@ -1322,7 +1322,8 @@
       "changeable": "両通行・方向変更可",
       "notChangeable": "両通行・方向変更不可",
       "current": "今の向き: {direction}",
-      "revert": "両通行に戻す"
+      "revert": "両通行に戻す",
+      "showAll": "すべての通路を表示（{count}）"
     },
     "capacity": {
       "known": "容量の目安: 毎分 {value} 人（{source}）",
@@ -1345,6 +1346,26 @@
       "cancel": "キャンセル"
     },
     "loading": "提案と通路の状態を読み込んでいます",
-    "unavailable": "まだ表示できる内容がありません"
+    "unavailable": "まだ表示できる内容がありません",
+    "map": {
+      "title": "ルート図",
+      "panel": "選んだ場所の詳細と操作",
+      "hint": "ルート図のルートかポイントを選ぶと、混雑と提案を確かめて操作できます。",
+      "show": "{target} をルート図で選ぶ",
+      "crowd": "混雑 {level}",
+      "crowdUnknown": "混雑の情報はありません",
+      "crowdAt": "{time} 時点の混雑",
+      "crowdFailed": "混雑状況を取得できませんでした",
+      "level": {
+        "low": "低",
+        "mid": "中",
+        "high": "高"
+      },
+      "badge": {
+        "proposed": "提案あり",
+        "closed": "通行止め",
+        "danger": "危険"
+      }
+    }
   }
 }
