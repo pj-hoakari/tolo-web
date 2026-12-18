@@ -5,6 +5,9 @@ import { getViewer, type Viewer } from "@/server/auth";
 import ManagementLayout from "./layout";
 
 vi.mock("@/server/auth", () => ({ getViewer: vi.fn() }));
+vi.mock("@/features/tenant/management/tenantName", () => ({
+  getTenantName: vi.fn(async () => "Acme"),
+}));
 vi.mock("@/features/tenant/management/components/ManagementPwa", () => ({
   ManagementOnlineBoundary: ({ children }: { children: ReactNode }) => children,
 }));

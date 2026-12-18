@@ -47,17 +47,18 @@ import { useTenantEvents } from "./useTenantEvents";
 
 type Props = {
   tenantId: string;
+  tenantName: string;
   canReadMembers: boolean;
   canAssignSelf: boolean;
 };
 
 export function TenantEvents({
   tenantId,
+  tenantName,
   canReadMembers,
   canAssignSelf,
 }: Props) {
   const t = useTranslations("TenantManagement");
-  const tManagement = useTranslations("Management");
   const tFilters = useTranslations("Management.filters");
   const {
     query,
@@ -202,9 +203,7 @@ export function TenantEvents({
           </ul>
         </nav>
         <div className="mt-auto border-t border-sidebar-border px-5 py-5 text-xs text-muted-foreground">
-          <p className="leading-5 break-all">
-            {tManagement("tenantId", { id: tenantId })}
-          </p>
+          <p className="leading-5 break-all">{tenantName}</p>
         </div>
       </aside>
       <ManagementMain data-management-events>

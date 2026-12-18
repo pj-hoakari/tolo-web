@@ -41,7 +41,7 @@ test.beforeEach(async ({ page, context }) => {
   await expect(
     page.getByRole("heading", {
       level: 2,
-      name: "0123456789abcdef 観測ページ",
+      name: "テストテナント 観測ページ",
     }),
   ).toBeVisible();
   await setUpUnlockCode(page, "1234");

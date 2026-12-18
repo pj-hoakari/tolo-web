@@ -67,7 +67,7 @@ test.beforeEach(async ({ page }) => {
   await expect(
     page.getByRole("heading", {
       level: 2,
-      name: "0123456789abcdef 観測デバイス管理",
+      name: "テストテナント 観測デバイス管理",
     }),
   ).toBeVisible();
 });
@@ -300,7 +300,7 @@ test("観測デバイスを登録すると一覧に加わり発行 URL とこの
   await expect(
     page.getByRole("heading", {
       level: 2,
-      name: "0123456789abcdef 観測ページ",
+      name: "テストテナント 観測ページ",
     }),
   ).toBeVisible();
 });
@@ -381,7 +381,7 @@ test("オフラインの観測デバイスの行からその観測デバイス�
   await expect(
     page.getByRole("heading", {
       level: 2,
-      name: "0123456789abcdef 観測ページ",
+      name: "テストテナント 観測ページ",
     }),
   ).toBeVisible();
 });
