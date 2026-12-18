@@ -330,6 +330,17 @@ pnpm dev
 # http://test.localhost:3000/event/test/management/guide-map/edit?layoutFixture=guide-map を開く
 ```
 
+## 流れのコンソール
+
+`/event/<イベント ID>/management/console` は、ルート図の上で混雑と流れの提案を確かめ、提案の採用、通行止めの再開、危険フラグの操作をするページです。ルートかポイントを選ぶと、その場所の提案と操作が横のパネルに出ます（狭い画面では図の下）。混雑の色はゲスト向けの `guest.getCrowd` の混雑レベル（低・中・高）で、危険の表示は危険フラグだけから決めます。
+
+`NEXT_PUBLIC_API_MOCKING` が `enabled` のときのモックは、既定では提案も通路の状態も空で返します。URL に `?flowFixture=demo` を付けて開くと、既定のグラフ（`PLACEHOLDER_GRAPH`）に合わせた見本（`src/mocks/fixtures/flowConsole.ts`）が入り、混雑、一方通行、通行止め、危険フラグと、方向・通行止め・流入制限・迂回の提案が出ます。採用や再開はモックの中で反映され、ページを開き直すと見本に戻ります。`msw:overrides`（sessionStorage）に値を入れてあれば、見本の同じ項目よりそちらが優先されます。
+
+```sh
+pnpm dev
+# http://test.localhost:3000/event/test/management/console?flowFixture=demo を開く
+```
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

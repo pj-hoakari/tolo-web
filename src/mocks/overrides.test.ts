@@ -2,6 +2,7 @@ import { call } from "@orpc/server";
 import { describe, expect, it } from "vitest";
 import { PLACEHOLDER_GRAPH } from "@/features/graph/placeholderGraph";
 import { KCG_TEST_EVENT } from "./fixtures/events";
+import { flowConsoleFixture } from "./fixtures/flowConsole";
 import { layoutFixture } from "./fixtures/graphLayout";
 import { sampleGuideMapGraph } from "./fixtures/guest";
 import {
@@ -57,6 +58,32 @@ describe("readMockOverrides", () => {
         "",
       ),
     ).toEqual({ graph: layoutFixture(name), getGraphError: true });
+  });
+  it("流れのコンソールの見本を名前で読み、セッションの設定を優先する", () => {
+    const demo = flowConsoleFixture("demo");
+    expect(readMockOverrides(storage(), "?flowFixture=demo")).toEqual(demo);
+    expect(
+      readMockOverrides(
+        storage({ "msw:overrides": '{"dangerFlags":[]}' }),
+        "?flowFixture=demo",
+      ),
+    ).toEqual({ ...demo, dangerFlags: [] });
+    expect(
+      readMockOverrides(storage(), "?flowFixture=unknown"),
+    ).toBeUndefined();
+  });
+  it("流れのコンソールの見本は既定のグラフにある通路とポイントだけを指す", () => {
+    const ids = new Set([
+      ...PLACEHOLDER_GRAPH.nodes.map((n) => n.id),
+      ...PLACEHOLDER_GRAPH.edges.map((e) => e.id),
+    ]);
+    const demo = flowConsoleFixture("demo");
+    const referenced = [
+      ...(demo?.routeControls ?? []).map((r) => r.routeId),
+      ...(demo?.dangerFlags ?? []).map((f) => f.target.id),
+      ...(demo?.guestCrowd?.crowd ?? []).map((c) => c.id.split(":")[1]),
+    ];
+    expect(referenced.filter((id) => !ids.has(id))).toEqual([]);
   });
   it("未知の名前・不正なJSON・ストレージ利用不可なら既定のモックへ戻る", () => {
     expect(
