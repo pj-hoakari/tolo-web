@@ -1323,7 +1323,8 @@
       "changeable": "Doble sentido, sentido modificable",
       "notChangeable": "Doble sentido, sentido no modificable",
       "current": "Sentido actual: {direction}",
-      "revert": "Volver a doble sentido"
+      "revert": "Volver a doble sentido",
+      "showAll": "Mostrar todas las rutas ({count})"
     },
     "capacity": {
       "known": "Capacidad aproximada: {value} personas por minuto ({source})",

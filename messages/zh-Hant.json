@@ -1323,7 +1323,8 @@
       "changeable": "雙向通行・可變更方向",
       "notChangeable": "雙向通行・不可變更方向",
       "current": "目前方向：{direction}",
-      "revert": "恢復為雙向通行"
+      "revert": "恢復為雙向通行",
+      "showAll": "顯示全部通道（{count}）"
     },
     "capacity": {
       "known": "容量參考值：每分鐘 {value} 人（{source}）",

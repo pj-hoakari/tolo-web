@@ -1,6 +1,7 @@
 "use client";
 
-import { ReactFlowProvider } from "@xyflow/react";
+import { ReactFlowProvider, useReactFlow } from "@xyflow/react";
+import { useEffect } from "react";
 import { GraphCanvas } from "@/features/tenant/management/graph/components/GraphCanvas";
 import { useGraphViewer } from "@/features/tenant/management/graph/hooks/useGraphViewer";
 import {
@@ -32,6 +33,29 @@ function FlowRouteMapInner({
   onSelect,
 }: FlowRouteMapProps) {
   const { canvas } = useGraphViewer(graph);
+  const { fitView } = useReactFlow();
+  const selectedKind = selected?.kind;
+  const selectedId = selected?.id;
+  useEffect(() => {
+    if (!selectedId) return;
+    const edge =
+      selectedKind === "route"
+        ? graph.edges.find((e) => e.id === selectedId)
+        : undefined;
+    const ids =
+      selectedKind === "point"
+        ? [selectedId]
+        : edge
+          ? [edge.source, edge.target]
+          : [];
+    if (ids.length === 0) return;
+    void fitView({
+      nodes: ids.map((id) => ({ id })),
+      duration: 300,
+      maxZoom: 1,
+      padding: 0.6,
+    });
+  }, [selectedKind, selectedId, graph, fitView]);
   const select = (target: FlowTarget | null) => {
     if (target?.kind !== selected?.kind || target?.id !== selected?.id)
       onSelect(target);
@@ -66,6 +90,7 @@ function FlowRouteMapInner({
       }}
       onSelectEdge={(id) => select({ kind: "route", id })}
       onClearSelection={() => select(null)}
+      showMiniMap={false}
     />
   );
 }

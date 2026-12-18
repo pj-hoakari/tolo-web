@@ -9,6 +9,10 @@ const overrideMock = async (page: Page, overrides: MockRouterOverrides) => {
 };
 
 const main = (page: Page) => page.getByRole("main");
+const openRoutes = (page: Page) =>
+  main(page)
+    .getByRole("button", { name: /すべての通路を表示/ })
+    .click();
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/event/test/management/console");
@@ -60,6 +64,7 @@ test("提案を採用すると採用済みになり、ルート図にない危�
   });
   await page.reload();
 
+  await openRoutes(page);
   await expect(
     main(page).getByText(/容量の目安はまだ分かりません/),
   ).toBeVisible();
@@ -127,6 +132,7 @@ test("通行止めの提案を確かめてから採用すると通路が通行�
   await page.reload();
 
   await expect(main(page).getByText(/流入を今の約 60% に絞る/)).toBeVisible();
+  await openRoutes(page);
   await main(page).getByRole("button", { name: "閉鎖を採用" }).click();
   await page
     .getByRole("alertdialog")
@@ -239,4 +245,14 @@ test("ルート図のルートとポイントを直接選ぶとパネルに出�
 
   await map.locator(".react-flow__pane").click({ position: { x: 10, y: 10 } });
   await expect(panel.getByText(/ルートかポイントを選ぶと/)).toBeVisible();
+});
+
+test("見本のデータを URL で指定すると、混雑と提案がルート図に出る", async ({
+  page,
+}) => {
+  await page.goto("/event/test/management/console?flowFixture=demo");
+  const map = main(page).getByRole("region", { name: "ルート図" });
+  await expect(map.getByText("提案あり").first()).toBeVisible();
+  await expect(map.getByText("通行止め").first()).toBeVisible();
+  await expect(map.getByText("混雑 高").first()).toBeVisible();
 });

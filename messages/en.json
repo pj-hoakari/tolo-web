@@ -1323,7 +1323,8 @@
       "changeable": "Two-way, direction changeable",
       "notChangeable": "Two-way, direction not changeable",
       "current": "Current direction: {direction}",
-      "revert": "Return to two-way"
+      "revert": "Return to two-way",
+      "showAll": "Show all routes ({count})"
     },
     "capacity": {
       "known": "Approximate capacity: {value} people per minute ({source})",

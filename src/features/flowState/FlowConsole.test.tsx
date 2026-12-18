@@ -137,6 +137,11 @@ const proposalItem = (text: string) =>
     (_, el) => el?.tagName === "LI" && !!el.textContent?.includes(text),
   );
 
+const openRoutes = async () =>
+  fireEvent.click(
+    await screen.findByRole("button", { name: /すべての通路を表示/ }),
+  );
+
 const renderConsole = (canOperate: boolean) =>
   render(<FlowConsole tenantId="t" eventId="e" canOperate={canOperate} />, {
     wrapper: IntlTestProvider,
@@ -205,6 +210,7 @@ describe("FlowConsole", () => {
   it("shows each route's capacity with its source, or that it is not known yet", async () => {
     renderConsole(true);
 
+    await openRoutes();
     const main = await screen.findByRole("listitem", { name: "大通路" });
     expect(
       within(main).getByText(
@@ -285,6 +291,7 @@ describe("FlowConsole", () => {
   it("reverts a one-way route to two-way and lowers a flag on a route outside the current revision", async () => {
     renderConsole(true);
 
+    await openRoutes();
     const side = await screen.findByRole("listitem", { name: "脇道" });
     fireEvent.click(within(side).getByRole("button", { name: "両通行に戻す" }));
     await waitFor(() =>
@@ -317,6 +324,7 @@ describe("FlowConsole", () => {
     });
     renderConsole(true);
 
+    await openRoutes();
     const side = await screen.findByRole("listitem", { name: "脇道" });
     expect(within(side).getByText("危険フラグが立っています")).toBeTruthy();
     expect(within(side).getByText(/容量の目安はまだ分かりません/)).toBeTruthy();
@@ -369,6 +377,7 @@ describe("FlowConsole", () => {
     api.diagnostics = withRestrictions();
     renderConsole(true);
 
+    await openRoutes();
     const side = await screen.findByRole("listitem", { name: "脇道" });
     expect(within(side).getByText("通行止め")).toBeTruthy();
     expect(
@@ -393,13 +402,15 @@ describe("FlowConsole", () => {
     api.diagnostics = withRestrictions();
     renderConsole(false);
 
+    await openRoutes();
     await screen.findByRole("listitem", { name: "大通路" });
     const operations = screen
       .queryAllByRole("button")
       .filter(
         (b) =>
           !b.closest(".react-flow") &&
-          !b.getAttribute("aria-label")?.endsWith("をルート図で選ぶ"),
+          !b.getAttribute("aria-label")?.endsWith("をルート図で選ぶ") &&
+          !b.textContent?.startsWith("すべての通路を表示"),
       );
     expect(operations).toEqual([]);
     expect(screen.getByText(/イベントの運用の権限が要ります/)).toBeTruthy();

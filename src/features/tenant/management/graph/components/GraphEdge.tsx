@@ -49,17 +49,23 @@ export function GraphEdge({
     ? flow.direction === "bothWays"
     : (data?.direction ?? "both") === "both";
   const backward = flow?.direction === "toFrom";
-  const stroke = selected
-    ? STROKE_SELECTED
-    : flow?.danger
-      ? DANGER_STROKE
-      : flow?.crowd && !flow.closed
-        ? CROWD_STROKE[flow.crowd]
-        : STROKE;
+  const stroke =
+    selected && !flow
+      ? STROKE_SELECTED
+      : flow?.danger
+        ? DANGER_STROKE
+        : flow?.crowd && !flow.closed
+          ? CROWD_STROKE[flow.crowd]
+          : STROKE;
   const strokeWidth =
     (flow?.danger || (flow?.crowd && !flow.closed) ? 4 : 2) +
     (selected ? 0.5 : 0);
-  const marker = selected ? "url(#graph-arrow-selected)" : "url(#graph-arrow)";
+  const halo = selected && flow !== undefined;
+  const marker = flow
+    ? "url(#graph-arrow-flow)"
+    : selected
+      ? "url(#graph-arrow-selected)"
+      : "url(#graph-arrow)";
   const badges = [
     flow?.closed ? { text: t("badge.closed"), tone: "bg-card" } : null,
     flow?.danger
@@ -75,6 +81,17 @@ export function GraphEdge({
 
   return (
     <>
+      {halo ? (
+        <path
+          d={path}
+          fill="none"
+          stroke={STROKE_SELECTED}
+          strokeOpacity={0.3}
+          strokeWidth={strokeWidth + 8}
+          strokeLinecap="round"
+          style={{ pointerEvents: "none" }}
+        />
+      ) : null}
       <BaseEdge
         id={id}
         path={path}
@@ -101,6 +118,7 @@ export function GraphEdge({
             className="nodrag nopan pointer-events-none absolute flex gap-1"
             style={{
               transform: `translate(-50%, -50%) translate(${labelX}px, ${labelY}px)`,
+              zIndex: 1001,
             }}
           >
             {badges.map((badge) => (
@@ -179,6 +197,18 @@ export function GraphEdgeMarkers() {
           orient="auto-start-reverse"
         >
           <path d="M 0 0 L 10 5 L 0 10 z" fill={STROKE_SELECTED} />
+        </marker>
+        <marker
+          id="graph-arrow-flow"
+          viewBox="0 0 10 10"
+          refX="9"
+          refY="5"
+          markerWidth="14"
+          markerHeight="14"
+          markerUnits="userSpaceOnUse"
+          orient="auto-start-reverse"
+        >
+          <path d="M 0 0 L 10 5 L 0 10 z" fill={STROKE} />
         </marker>
       </defs>
     </svg>

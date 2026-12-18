@@ -3,6 +3,11 @@
 import { CircleAlert } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useCallback, useState } from "react";
+import {
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import { Alert, AlertTitle } from "@/components/ui/alert";
 import {
   AlertDialog,
@@ -72,7 +77,7 @@ export function FlowConsole({
     return onMap(routeId) ? (
       <Button
         variant="link"
-        className="h-auto p-0 font-medium"
+        className="h-auto p-0 text-left font-medium whitespace-normal"
         aria-label={t("map.show", { target: text })}
         onPress={() => setSelected({ kind: "route", id: routeId })}
       >
@@ -389,6 +394,23 @@ export function FlowConsole({
     );
   };
 
+  const routeList = (
+    <ul className="flex flex-col gap-2">
+      {view.routes.map((route) => (
+        <li
+          key={route.control.routeId}
+          aria-label={name({
+            kind: "route",
+            id: route.control.routeId,
+          })}
+          className="flex flex-col gap-1 rounded-md border px-3 py-2"
+        >
+          {routeBody(route)}
+        </li>
+      ))}
+    </ul>
+  );
+
   const proposals = view.proposedCycle?.proposals;
   const listedProposals = view.routes.flatMap((r) =>
     r.proposal ? [proposalItem(r.proposal, r.adopted)] : [],
@@ -499,7 +521,7 @@ export function FlowConsole({
           <h2 id="flow-console-map" className="text-lg font-semibold">
             {t("map.title")}
           </h2>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-muted-foreground">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
             {(["low", "mid", "high"] as const).map((level) => (
               <span key={level} className="flex items-center gap-1">
                 <span
@@ -540,7 +562,7 @@ export function FlowConsole({
             </span>
           </div>
           <div className="flex gap-3 max-md:flex-col">
-            <div className="flex h-[60vh] min-h-80 overflow-hidden rounded-md border md:flex-1">
+            <div className="flex h-[50svh] min-h-72 overflow-hidden rounded-md border md:h-[65vh] md:flex-1">
               <FlowRouteMap
                 graph={graph}
                 marks={marks}
@@ -606,20 +628,18 @@ export function FlowConsole({
               {t("routes.title")}
             </h2>
             {view.routeStateAvailable ? (
-              <ul className="flex flex-col gap-2">
-                {view.routes.map((route) => (
-                  <li
-                    key={route.control.routeId}
-                    aria-label={name({
-                      kind: "route",
-                      id: route.control.routeId,
-                    })}
-                    className="flex flex-col gap-1 rounded-md border px-3 py-2"
-                  >
-                    {routeBody(route)}
-                  </li>
-                ))}
-              </ul>
+              graph ? (
+                <AccordionItem>
+                  <AccordionTrigger className="py-2">
+                    {t("routes.showAll", { count: view.routes.length })}
+                  </AccordionTrigger>
+                  <AccordionContent className="pb-0">
+                    {routeList}
+                  </AccordionContent>
+                </AccordionItem>
+              ) : (
+                routeList
+              )
             ) : (
               <p className="text-muted-foreground">{t("routes.unavailable")}</p>
             )}
