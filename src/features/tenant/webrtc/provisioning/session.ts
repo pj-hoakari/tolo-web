@@ -21,10 +21,9 @@ export type ProvisioningSessionState =
       step: ProvisioningStep;
       detail?: string;
       userCode?: string;
-      verificationUri?: string;
     }
   | { kind: "manual" }
-  | { kind: "confirm"; userCode: string; verificationUri: string }
+  | { kind: "confirm"; userCode: string }
   | { kind: "reconnect"; message?: string }
   | { kind: "complete"; userCode: string }
   | { kind: "failed"; message: string; userCode?: string };

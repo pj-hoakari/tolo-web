@@ -248,7 +248,6 @@ export function useCameraProvisioning({
     setState({
       kind: "confirm",
       userCode: authorization.user_code,
-      verificationUri: authorization.verification_uri,
     });
   }
 
@@ -429,13 +428,11 @@ export function useCameraProvisioning({
     runId: number,
     channel: SerialMessageChannel,
     userCode: string,
-    verificationUri: string,
   ) {
     setState({
       kind: "running",
       step: "approving",
       userCode,
-      verificationUri,
     });
     await orpc.camera.approveDeviceAuthorization({
       eventId,
@@ -449,7 +446,6 @@ export function useCameraProvisioning({
       kind: "running",
       step: "waitingResult",
       userCode,
-      verificationUri,
     });
     const result = await waitForMessage(
       channel,
@@ -569,7 +565,6 @@ export function useCameraProvisioning({
       setState({
         kind: "confirm",
         userCode: authorization.user_code,
-        verificationUri: authorization.verification_uri,
       });
     } catch (error) {
       if (runId !== runIdRef.current) return;
@@ -586,11 +581,9 @@ export function useCameraProvisioning({
       setState({ kind: "failed", message: t("notConnected") });
       return;
     }
-    const verificationUri =
-      state.kind === "confirm" ? state.verificationUri : "";
     const runId = runIdRef.current;
     try {
-      await approveAndWait(runId, channel, code, verificationUri);
+      await approveAndWait(runId, channel, code);
     } catch (error) {
       if (runId !== runIdRef.current) return;
       if (error instanceof ProvisioningStoppedError) return;
@@ -647,7 +640,6 @@ export function useCameraProvisioning({
       setState({
         kind: "confirm",
         userCode: authorization.user_code,
-        verificationUri: authorization.verification_uri,
       });
     } catch (error) {
       if (runId !== runIdRef.current) return;
