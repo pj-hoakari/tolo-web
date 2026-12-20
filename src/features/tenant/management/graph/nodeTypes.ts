@@ -49,8 +49,7 @@ export type NodeTypeNotice = {
 };
 
 export type NodeIcon =
-  | { kind: "circle"; r: number }
-  | { kind: "polygon"; points: string };
+  { kind: "circle"; r: number } | { kind: "polygon"; points: string };
 
 /**
  * ノードタイプの定義。表示名は `Graph.nodeType` の `type` をキーにしたメッセージで解決する。
@@ -175,8 +174,7 @@ export function nodeRoles(
 }
 
 export type ValidationResult =
-  | { ok: true }
-  | { ok: false; messageKey: NoticeMessageKey };
+  { ok: true } | { ok: false; messageKey: NoticeMessageKey };
 
 const VALID: ValidationResult = { ok: true };
 

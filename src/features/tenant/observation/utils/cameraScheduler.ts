@@ -10,12 +10,7 @@ export const CAMERA_FRAME_COUNT = 5;
 export const CAMERA_FRAME_INTERVAL_MS = 200;
 
 export type CameraCyclePhase =
-  | "waiting"
-  | "stale"
-  | "capturing"
-  | "inferring"
-  | "ready"
-  | "error";
+  "waiting" | "stale" | "capturing" | "inferring" | "ready" | "error";
 
 export type CameraCycleOutcome = {
   key: string;

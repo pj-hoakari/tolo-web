@@ -132,20 +132,10 @@ export type GuidanceGraph = {
 export type PlaceKind = (typeof PLACE_KINDS)[number];
 // 以前の色の名前（古いデータ用。色えらびには出さない。tolo-web はこの場所の種類を名前から推し量る）
 type LegacyColor =
-  | "indigo"
-  | "rose"
-  | "amber"
-  | "emerald"
-  | "sky"
-  | "violet"
-  | "slate";
+  "indigo" | "rose" | "amber" | "emerald" | "sky" | "violet" | "slate";
 // AreaColor＝範囲（区域）だけの色（部屋・目印の色えらびには出さない）
 export type PaletteKey =
-  | PlaceKind
-  | LegacyColor
-  | AreaColor
-  | "navy"
-  | "building";
+  PlaceKind | LegacyColor | AreaColor | "navy" | "building";
 
 // スタジオのタブ1枚分。タブはスタジオの中だけのもので、書き出すのは doc（GuideMapDoc）だけ。
 export type StudioPage = {
