@@ -3,13 +3,13 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback } from "react";
 import { orpc } from "@/lib/orpc";
-import { useGuestPolling } from "../useGuestPolling";
+import type { GuestQueue } from "@/server/router";
+import { type GuestPolling, useGuestPolling } from "../useGuestPolling";
 import { showOnGuideMap, useGuideMapPointIds } from "./guideMapLinkStore";
 import { type QueueSummary, QueuesView } from "./QueuesView";
 import { defineGuestInfoComponent, type GuestInfoComponentProps } from "./type";
 
 function Queues({ eventId }: GuestInfoComponentProps) {
-  const t = useTranslations("Guest");
   const locale = useLocale();
   const result = useGuestPolling(
     useCallback(
@@ -17,6 +17,16 @@ function Queues({ eventId }: GuestInfoComponentProps) {
       [eventId, locale],
     ),
   );
+  return <QueuesContent result={result} />;
+}
+
+export function QueuesContent({
+  result,
+}: {
+  result: GuestPolling<{ queues: GuestQueue[] }>;
+}) {
+  const t = useTranslations("Guest");
+  const locale = useLocale();
 
   // 地図上にある入口（おすすめを優先）は「地図で見る」で案内マップに出せる
   const mapPointIds = useGuideMapPointIds();

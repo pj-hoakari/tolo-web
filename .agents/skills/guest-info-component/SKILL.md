@@ -76,6 +76,7 @@ export default defineGuestInfoComponent("foo", Foo);
 ```
 
 - props は必ず `GuestInfoComponentProps`（`{ tenantId, eventId }`）。
+- 取得した値を翻訳・整形してから View に渡すときは、取得だけをラッパーに残し、取得済みの値（API の応答の形）を受け取って描画する `<Name>Content` を export する。管理画面のゲストページ編集は、これに見本の値を渡してプレビューを描く（`Queues.tsx` の `QueuesContent` が参照実装）。
 - `defineGuestInfoComponent(id, component, options?)` の **第1引数 id は他のパーツと重複しないユニークな文字列**（一覧の `key` に使われる。kebab-case 推奨、例: `"waiting-number"`）。
 - default export は **必ず `defineGuestInfoComponent` の戻り値**にする。素のコンポーネントを export すると `GuestInfoComponent` 型として扱えず、並べる側で弾かれる。
 - **グリッド上の幅は `options.span` で宣言する**（並べる側は 2 列グリッド）。既定は `2`（`col-span-2` = 1 行全体）。横に 2 つ並べたい小さいパーツは `{ span: 1 }`（`col-span-1`）を指定する。例: `defineGuestInfoComponent("floor", Floor, { span: 1 })`。レイアウト幅はパーツ自身の責務として持たせる。並び順はパーツもページも持たず、Guest Service のページ構成で決まる（次の項目）。
