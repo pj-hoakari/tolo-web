@@ -26,12 +26,11 @@
   },
   "Management": {
     "back": "Volver",
-    "title": "{tenantId} Administración",
-    "graphEditTitle": "{tenantId} Editor del diagrama de rutas",
+    "title": "{tenantName} Administración",
+    "graphEditTitle": "{tenantName} Editor del diagrama de rutas",
     "backLink": "Volver a administración",
     "observationDevicesLink": "Dispositivos de observación",
     "guideMapEditLink": "Editar mapa de orientación",
-    "tenantId": "ID del inquilino: {id}",
     "filters": {
       "reset": "Restablecer filtros",
       "results": "Mostrando {shown} de {total}"
@@ -866,7 +865,7 @@
     }
   },
   "Observation": {
-    "title": "{tenantId} Observación",
+    "title": "{tenantName} Observación",
     "machineSessionFailed": "No se pudo autorizar la página de observación.",
     "machineSessionRetry": "Volver a autorizar",
     "observationDevicesBackLink": "Volver a los dispositivos de observación",
@@ -975,7 +974,7 @@
     }
   },
   "ObservationDevices": {
-    "title": "{tenantId} Dispositivos de observación",
+    "title": "{tenantName} Dispositivos de observación",
     "managementLink": "Administración"
   },
   "Guest": {
@@ -1323,7 +1322,8 @@
       "changeable": "Doble sentido, sentido modificable",
       "notChangeable": "Doble sentido, sentido no modificable",
       "current": "Sentido actual: {direction}",
-      "revert": "Volver a doble sentido"
+      "revert": "Volver a doble sentido",
+      "showAll": "Mostrar todas las rutas ({count})"
     },
     "capacity": {
       "known": "Capacidad aproximada: {value} personas por minuto ({source})",
@@ -1346,6 +1346,26 @@
       "cancel": "Cancelar"
     },
     "loading": "Cargando las propuestas y el estado de las rutas",
-    "unavailable": "Todavía no hay nada que mostrar"
+    "unavailable": "Todavía no hay nada que mostrar",
+    "map": {
+      "title": "Mapa de rutas",
+      "panel": "Detalles y acciones de la selección",
+      "hint": "Selecciona una ruta o un punto del mapa para ver su afluencia y sus propuestas y actuar.",
+      "show": "Seleccionar {target} en el mapa de rutas",
+      "crowd": "Afluencia: {level}",
+      "crowdUnknown": "Sin información de afluencia",
+      "crowdAt": "Afluencia a las {time}",
+      "crowdFailed": "No se pudo cargar la afluencia",
+      "level": {
+        "low": "baja",
+        "mid": "media",
+        "high": "alta"
+      },
+      "badge": {
+        "proposed": "Propuesta",
+        "closed": "Cerrado",
+        "danger": "Peligro"
+      }
+    }
   }
 }

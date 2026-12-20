@@ -114,6 +114,7 @@ export type GraphCanvasProps = {
    * 渡さないときは表示専用（移動・接続・削除ができない）キャンバスになる。
    */
   editing?: GraphCanvasEditing;
+  showMiniMap?: boolean;
 };
 
 /**
@@ -132,6 +133,7 @@ export function GraphCanvas({
   onSelectEdge,
   onClearSelection,
   editing,
+  showMiniMap = true,
 }: GraphCanvasProps) {
   const editable = editing !== undefined;
   const viewport = useViewport();
@@ -471,17 +473,19 @@ export function GraphCanvas({
                 showInteractive={editable}
                 fitViewOptions={FIT_VIEW_OPTIONS}
               />
-              <MiniMap
-                className="max-md:hidden"
-                pannable
-                zoomable
-                nodeColor={(n: GraphCanvasNode) =>
-                  isPointNode(n)
-                    ? getNodeTypeDef(n.data?.nodeType ?? DEFAULT_NODE_TYPE)
-                        .color
-                    : GROUP_MINIMAP_COLOR
-                }
-              />
+              {showMiniMap ? (
+                <MiniMap
+                  className="max-md:hidden"
+                  pannable
+                  zoomable
+                  nodeColor={(n: GraphCanvasNode) =>
+                    isPointNode(n)
+                      ? getNodeTypeDef(n.data?.nodeType ?? DEFAULT_NODE_TYPE)
+                          .color
+                      : GROUP_MINIMAP_COLOR
+                  }
+                />
+              ) : null}
             </ReactFlow>
           </GraphNodeLabelEditingContext.Provider>
         </GroupResizeCommitContext.Provider>

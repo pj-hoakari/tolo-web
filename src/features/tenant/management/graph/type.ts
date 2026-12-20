@@ -78,6 +78,20 @@ export type GraphNodeData = {
    * 現在の接続状況から派生的に注入される通知（強調表示用）
    */
   notices?: GraphNotice[];
+  flow?: FlowPointMark;
+};
+
+export type FlowCrowdLevel = "low" | "mid" | "high";
+
+export type FlowPointMark = {
+  crowd: FlowCrowdLevel | null;
+  danger: boolean;
+};
+
+export type FlowRouteMark = FlowPointMark & {
+  direction: "bothWays" | "fromTo" | "toFrom" | null;
+  closed: boolean;
+  proposed: boolean;
 };
 
 /** エッジ（通路）の通行方向。両通行可 / 片方向（source→target） */
@@ -97,6 +111,7 @@ export type GraphEdgeData = {
   observationPointIds?: string[];
   directionChangeable?: boolean;
   capacityHint?: number;
+  flow?: FlowRouteMark;
 };
 
 export type GraphNodeType = Node<GraphNodeData, "graph">;

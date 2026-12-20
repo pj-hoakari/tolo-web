@@ -47,7 +47,7 @@ test.beforeEach(async ({ page }) => {
   await expect(
     page.getByRole("heading", {
       level: 2,
-      name: "0123456789abcdef 管理ページ",
+      name: "テストテナント 管理ページ",
     }),
   ).toBeVisible();
 });
@@ -141,7 +141,7 @@ test("管理ページの観測デバイス管理リンクを押すと観測デ�
   await expect(
     page.getByRole("heading", {
       level: 2,
-      name: "0123456789abcdef 観測デバイス管理",
+      name: "テストテナント 観測デバイス管理",
     }),
   ).toBeVisible();
 });
@@ -154,7 +154,7 @@ test("グラフを編集リンクを押すとルート図編集ページに移�
   await expect(
     page.getByRole("heading", {
       level: 2,
-      name: "0123456789abcdef ルート図編集",
+      name: "テストテナント ルート図編集",
     }),
   ).toBeVisible();
 });

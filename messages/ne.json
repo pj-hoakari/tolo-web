@@ -26,12 +26,11 @@
   },
   "Management": {
     "back": "पछाडि",
-    "title": "{tenantId} व्यवस्थापन पृष्ठ",
-    "graphEditTitle": "{tenantId} मार्ग रेखाचित्र सम्पादन",
+    "title": "{tenantName} व्यवस्थापन पृष्ठ",
+    "graphEditTitle": "{tenantName} मार्ग रेखाचित्र सम्पादन",
     "backLink": "व्यवस्थापन पृष्ठमा फर्कनुहोस्",
     "observationDevicesLink": "अवलोकन उपकरण व्यवस्थापन",
     "guideMapEditLink": "निर्देशन नक्सा सम्पादन गर्नुहोस्",
-    "tenantId": "टेनेन्ट ID: {id}",
     "filters": {
       "reset": "फिल्टर रिसेट गर्नुहोस्",
       "results": "{total} मध्ये {shown} देखाइँदैछ"
@@ -866,7 +865,7 @@
     }
   },
   "Observation": {
-    "title": "{tenantId} अवलोकन पृष्ठ",
+    "title": "{tenantName} अवलोकन पृष्ठ",
     "machineSessionFailed": "अवलोकन पृष्ठ अधिकृत गर्न सकिएन।",
     "machineSessionRetry": "फेरि अधिकृत गर्नुहोस्",
     "observationDevicesBackLink": "अवलोकन उपकरण व्यवस्थापनमा फर्कनुहोस्",
@@ -975,7 +974,7 @@
     }
   },
   "ObservationDevices": {
-    "title": "{tenantId} अवलोकन उपकरण व्यवस्थापन",
+    "title": "{tenantName} अवलोकन उपकरण व्यवस्थापन",
     "managementLink": "व्यवस्थापन पृष्ठ"
   },
   "Guest": {
@@ -1323,7 +1322,8 @@
       "changeable": "दुवैतर्फी, दिशा परिवर्तन गर्न मिल्ने",
       "notChangeable": "दुवैतर्फी, दिशा परिवर्तन गर्न नमिल्ने",
       "current": "हालको दिशा: {direction}",
-      "revert": "दुवैतर्फीमा फर्काउने"
+      "revert": "दुवैतर्फीमा फर्काउने",
+      "showAll": "सबै मार्ग देखाउनुहोस् ({count})"
     },
     "capacity": {
       "known": "अनुमानित क्षमता: प्रति मिनेट {value} व्यक्ति ({source})",
@@ -1346,6 +1346,26 @@
       "cancel": "रद्द गर्नुहोस्"
     },
     "loading": "प्रस्ताव र मार्गको अवस्था लोड हुँदैछ",
-    "unavailable": "अहिले देखाउने केही छैन"
+    "unavailable": "अहिले देखाउने केही छैन",
+    "map": {
+      "title": "मार्ग नक्सा",
+      "panel": "छानिएको ठाउँको विवरण र कार्य",
+      "hint": "नक्सामा मार्ग वा बिन्दु छान्नुहोस्, भीड र प्रस्ताव हेरेर कार्य गर्न सकिन्छ।",
+      "show": "मार्ग नक्सामा {target} छान्नुहोस्",
+      "crowd": "भीड {level}",
+      "crowdUnknown": "भीडको जानकारी छैन",
+      "crowdAt": "{time} को भीड",
+      "crowdFailed": "भीडको अवस्था ल्याउन सकिएन",
+      "level": {
+        "low": "कम",
+        "mid": "मध्यम",
+        "high": "धेरै"
+      },
+      "badge": {
+        "proposed": "प्रस्ताव",
+        "closed": "बन्द",
+        "danger": "खतरा"
+      }
+    }
   }
 }

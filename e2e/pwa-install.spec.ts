@@ -285,7 +285,7 @@ test.describe("online standalone app", () => {
     await expect(
       page.getByRole("heading", {
         level: 2,
-        name: "0123456789abcdef 管理ページ",
+        name: "テストテナント 管理ページ",
       }),
     ).toBeVisible();
     await expect(installButton(page)).toHaveCount(0);
@@ -305,7 +305,7 @@ test.describe("online standalone app", () => {
     await expect(
       page.getByRole("heading", {
         level: 2,
-        name: "0123456789abcdef ルート図編集",
+        name: "テストテナント ルート図編集",
       }),
     ).toBeVisible();
     await expect(installButton(page)).toHaveCount(0);
@@ -329,7 +329,7 @@ test.describe("online standalone app", () => {
     await expect(
       page.getByRole("heading", {
         level: 2,
-        name: "0123456789abcdef 観測ページ",
+        name: "テストテナント 観測ページ",
       }),
     ).toBeVisible();
     const manifestLink = page.locator('link[rel="manifest"]');

@@ -63,3 +63,6 @@ storybook-static
 
 # Local recordings and the original demo materials
 /e2e-video/
+
+# ステージングのデモで手でログインした状態（pnpm test:e2e:demo）
+/playwright/.auth/

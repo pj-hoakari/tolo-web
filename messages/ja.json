@@ -26,12 +26,11 @@
   },
   "Management": {
     "back": "戻る",
-    "title": "{tenantId} 管理ページ",
-    "graphEditTitle": "{tenantId} ルート図編集",
+    "title": "{tenantName} 管理ページ",
+    "graphEditTitle": "{tenantName} ルート図編集",
     "backLink": "管理ページへ戻る",
     "observationDevicesLink": "観測デバイス管理",
     "guideMapEditLink": "案内マップを編集",
-    "tenantId": "テナントID: {id}",
     "filters": {
       "reset": "条件をリセット",
       "results": "{shown} / {total}件を表示"
@@ -866,7 +865,7 @@
     }
   },
   "Observation": {
-    "title": "{tenantId} 観測ページ",
+    "title": "{tenantName} 観測ページ",
     "machineSessionFailed": "観測ページの認可に失敗しました。",
     "machineSessionRetry": "もう一度認可する",
     "observationDevicesBackLink": "観測デバイス管理へ戻る",
@@ -975,7 +974,7 @@
     }
   },
   "ObservationDevices": {
-    "title": "{tenantId} 観測デバイス管理",
+    "title": "{tenantName} 観測デバイス管理",
     "managementLink": "管理ページ"
   },
   "Guest": {
@@ -1323,7 +1322,8 @@
       "changeable": "両通行・方向変更可",
       "notChangeable": "両通行・方向変更不可",
       "current": "今の向き: {direction}",
-      "revert": "両通行に戻す"
+      "revert": "両通行に戻す",
+      "showAll": "すべての通路を表示（{count}）"
     },
     "capacity": {
       "known": "容量の目安: 毎分 {value} 人（{source}）",
@@ -1346,6 +1346,26 @@
       "cancel": "キャンセル"
     },
     "loading": "提案と通路の状態を読み込んでいます",
-    "unavailable": "まだ表示できる内容がありません"
+    "unavailable": "まだ表示できる内容がありません",
+    "map": {
+      "title": "ルート図",
+      "panel": "選んだ場所の詳細と操作",
+      "hint": "ルート図のルートかポイントを選ぶと、混雑と提案を確かめて操作できます。",
+      "show": "{target} をルート図で選ぶ",
+      "crowd": "混雑 {level}",
+      "crowdUnknown": "混雑の情報はありません",
+      "crowdAt": "{time} 時点の混雑",
+      "crowdFailed": "混雑状況を取得できませんでした",
+      "level": {
+        "low": "低",
+        "mid": "中",
+        "high": "高"
+      },
+      "badge": {
+        "proposed": "提案あり",
+        "closed": "通行止め",
+        "danger": "危険"
+      }
+    }
   }
 }

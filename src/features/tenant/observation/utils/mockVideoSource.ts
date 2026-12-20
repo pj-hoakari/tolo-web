@@ -4,6 +4,16 @@ const DEFAULT_WIDTH = 1280;
 const DEFAULT_HEIGHT = 720;
 const DEFAULT_FPS = 30;
 
+const MOCK_PERSON_COLOR = "rgb(255, 0, 200)";
+
+const WALKERS = [
+  { lane: 0.22, speed: 0.05, phase: 0 },
+  { lane: 0.38, speed: -0.045, phase: 0.35 },
+  { lane: 0.55, speed: 0.06, phase: 0.7 },
+  { lane: 0.7, speed: -0.05, phase: 0.15 },
+  { lane: 0.84, speed: 0.04, phase: 0.55 },
+];
+
 export type MockCameraVideoSourceOptions = {
   label?: string;
   width?: number;
@@ -96,6 +106,30 @@ export function createMockCameraVideoSource(
     context.beginPath();
     context.arc(secondX, secondY, width * 0.022, 0, Math.PI * 2);
     context.fill();
+
+    context.fillStyle = MOCK_PERSON_COLOR;
+    for (const walker of WALKERS) {
+      const progress = (((walker.phase + time * walker.speed) % 1) + 1) % 1;
+      const x = width * walker.lane;
+      const footY = progress * height * 1.3;
+      const bodyHeight = height * 0.14;
+      const bodyWidth = height * 0.05;
+      context.beginPath();
+      context.arc(
+        x,
+        footY - bodyHeight - height * 0.03,
+        height * 0.028,
+        0,
+        Math.PI * 2,
+      );
+      context.fill();
+      context.fillRect(
+        x - bodyWidth / 2,
+        footY - bodyHeight,
+        bodyWidth,
+        bodyHeight,
+      );
+    }
 
     const fontSize = Math.round(height * 0.055);
     const padding = Math.round(fontSize * 0.6);

@@ -26,12 +26,11 @@
   },
   "Management": {
     "back": "Back",
-    "title": "{tenantId} Management",
-    "graphEditTitle": "{tenantId} Route diagram editor",
+    "title": "{tenantName} Management",
+    "graphEditTitle": "{tenantName} Route diagram editor",
     "backLink": "Back to management",
     "observationDevicesLink": "Observation devices",
     "guideMapEditLink": "Edit guide map",
-    "tenantId": "Tenant ID: {id}",
     "filters": {
       "reset": "Reset filters",
       "results": "Showing {shown} of {total}"
@@ -866,7 +865,7 @@
     }
   },
   "Observation": {
-    "title": "{tenantId} Observation",
+    "title": "{tenantName} Observation",
     "machineSessionFailed": "Could not authorize the observation page.",
     "machineSessionRetry": "Try authorization again",
     "observationDevicesBackLink": "Back to observation devices",
@@ -975,7 +974,7 @@
     }
   },
   "ObservationDevices": {
-    "title": "{tenantId} Observation devices",
+    "title": "{tenantName} Observation devices",
     "managementLink": "Management"
   },
   "Guest": {
@@ -1323,7 +1322,8 @@
       "changeable": "Two-way, direction changeable",
       "notChangeable": "Two-way, direction not changeable",
       "current": "Current direction: {direction}",
-      "revert": "Return to two-way"
+      "revert": "Return to two-way",
+      "showAll": "Show all routes ({count})"
     },
     "capacity": {
       "known": "Approximate capacity: {value} people per minute ({source})",
@@ -1346,6 +1346,26 @@
       "cancel": "Cancel"
     },
     "loading": "Loading the proposals and route status",
-    "unavailable": "Nothing to show yet"
+    "unavailable": "Nothing to show yet",
+    "map": {
+      "title": "Route map",
+      "panel": "Details and actions for the selection",
+      "hint": "Select a route or point on the map to check its crowd and proposals and act on them.",
+      "show": "Select {target} on the route map",
+      "crowd": "Crowd: {level}",
+      "crowdUnknown": "No crowd information",
+      "crowdAt": "Crowd as of {time}",
+      "crowdFailed": "Could not load the crowd status",
+      "level": {
+        "low": "low",
+        "mid": "medium",
+        "high": "high"
+      },
+      "badge": {
+        "proposed": "Proposal",
+        "closed": "Closed",
+        "danger": "Danger"
+      }
+    }
   }
 }
