@@ -26,7 +26,7 @@
   },
   "Management": {
     "back": "返回",
-    "title": "{tenantName} 管理页面",
+    "title": "{tenantName} 活动设置和路线图",
     "graphEditTitle": "{tenantName} 路径图编辑",
     "backLink": "返回管理页面",
     "observationDevicesLink": "观测设备管理",
@@ -1011,8 +1011,7 @@
     }
   },
   "ObservationDevices": {
-    "title": "{tenantName} 观测设备管理",
-    "managementLink": "管理页面"
+    "title": "{tenantName} 观测设备管理"
   },
   "Guest": {
     "pageSubtitle": "访客页面",

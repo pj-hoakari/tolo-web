@@ -26,7 +26,7 @@
   },
   "Management": {
     "back": "पछाडि",
-    "title": "{tenantName} व्यवस्थापन पृष्ठ",
+    "title": "{tenantName} इभेन्ट सेटिङ र मार्ग नक्सा",
     "graphEditTitle": "{tenantName} मार्ग रेखाचित्र सम्पादन",
     "backLink": "व्यवस्थापन पृष्ठमा फर्कनुहोस्",
     "observationDevicesLink": "अवलोकन उपकरण व्यवस्थापन",
@@ -1011,8 +1011,7 @@
     }
   },
   "ObservationDevices": {
-    "title": "{tenantName} अवलोकन उपकरण व्यवस्थापन",
-    "managementLink": "व्यवस्थापन पृष्ठ"
+    "title": "{tenantName} अवलोकन उपकरण व्यवस्थापन"
   },
   "Guest": {
     "pageSubtitle": "पाहुना पृष्ठ",

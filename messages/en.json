@@ -26,7 +26,7 @@
   },
   "Management": {
     "back": "Back",
-    "title": "{tenantName} Management",
+    "title": "{tenantName} Event settings and route map",
     "graphEditTitle": "{tenantName} Route diagram editor",
     "backLink": "Back to management",
     "observationDevicesLink": "Observation devices",
@@ -1011,8 +1011,7 @@
     }
   },
   "ObservationDevices": {
-    "title": "{tenantName} Observation devices",
-    "managementLink": "Management"
+    "title": "{tenantName} Observation devices"
   },
   "Guest": {
     "pageSubtitle": "Guest Page",

@@ -26,7 +26,7 @@
   },
   "Management": {
     "back": "戻る",
-    "title": "{tenantName} 管理ページ",
+    "title": "{tenantName} イベント設定・ルート図",
     "graphEditTitle": "{tenantName} ルート図編集",
     "backLink": "管理ページへ戻る",
     "observationDevicesLink": "観測デバイス管理",
@@ -1011,8 +1011,7 @@
     }
   },
   "ObservationDevices": {
-    "title": "{tenantName} 観測デバイス管理",
-    "managementLink": "管理ページ"
+    "title": "{tenantName} 観測デバイス管理"
   },
   "Guest": {
     "pageSubtitle": "ゲストページ",

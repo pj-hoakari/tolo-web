@@ -26,7 +26,7 @@
   },
   "Management": {
     "back": "Volver",
-    "title": "{tenantName} Administración",
+    "title": "{tenantName} Configuración y mapa del evento",
     "graphEditTitle": "{tenantName} Editor del diagrama de rutas",
     "backLink": "Volver a administración",
     "observationDevicesLink": "Dispositivos de observación",
@@ -1011,8 +1011,7 @@
     }
   },
   "ObservationDevices": {
-    "title": "{tenantName} Dispositivos de observación",
-    "managementLink": "Administración"
+    "title": "{tenantName} Dispositivos de observación"
   },
   "Guest": {
     "pageSubtitle": "Página del visitante",

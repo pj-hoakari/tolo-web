@@ -285,7 +285,7 @@ test.describe("online standalone app", () => {
     await expect(
       page.getByRole("heading", {
         level: 2,
-        name: "テストテナント 管理ページ",
+        name: "テストテナント イベント設定・ルート図",
       }),
     ).toBeVisible();
     await expect(installButton(page)).toHaveCount(0);

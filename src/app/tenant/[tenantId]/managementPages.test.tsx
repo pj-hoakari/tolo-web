@@ -170,3 +170,23 @@ it("refuses direct access to guide map editing from a machine session", async ()
     "http://localhost/auth/error?error=machine_session_forbidden",
   );
 });
+
+it.each([
+  {
+    scopes: "events.read",
+    href: "/event/0000000000000002/management/settings",
+  },
+  { scopes: "tenant.read", href: undefined },
+])(
+  "links the observation devices page back to the event settings with $scopes",
+  async ({ scopes, href }) => {
+    signInAsStaff();
+    accessToken.mockResolvedValueOnce(scopes);
+    const page = await TenantObservationDevices({
+      params: Promise.resolve({ tenantId, eventId: "0000000000000002" }),
+      searchParams: Promise.resolve({}),
+    });
+
+    expect(page.props.children[0].props.navigation?.props.href).toBe(href);
+  },
+);

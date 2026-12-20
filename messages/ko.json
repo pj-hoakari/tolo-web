@@ -26,7 +26,7 @@
   },
   "Management": {
     "back": "뒤로",
-    "title": "{tenantName} 관리 페이지",
+    "title": "{tenantName} 이벤트 설정 및 경로 지도",
     "graphEditTitle": "{tenantName} 경로도 편집",
     "backLink": "관리 페이지로 돌아가기",
     "observationDevicesLink": "관측 장치 관리",
@@ -1011,8 +1011,7 @@
     }
   },
   "ObservationDevices": {
-    "title": "{tenantName} 관측 장치 관리",
-    "managementLink": "관리 페이지"
+    "title": "{tenantName} 관측 장치 관리"
   },
   "Guest": {
     "pageSubtitle": "게스트 페이지",

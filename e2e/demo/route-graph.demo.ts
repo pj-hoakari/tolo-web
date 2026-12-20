@@ -194,7 +194,7 @@ test.describe("イベント設定", () => {
   test.beforeEach(async ({ page, demo }) => {
     await page.goto(settingsPath);
     await expect(
-      page.getByRole("heading", { level: 2, name: /管理ページ$/ }),
+      page.getByRole("heading", { level: 2, name: /イベント設定・ルート図$/ }),
     ).toBeVisible();
     await expect(page.getByTestId(/^rf__node-/).first()).toBeVisible();
     await page.mouse.move(720, 460);
