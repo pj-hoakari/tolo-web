@@ -11,6 +11,7 @@ import { countLabeledNodes } from "../utils/labels";
 import {
   deriveObservationCoverage,
   isObservedRoute,
+  routeCoverage,
 } from "../utils/observationCoverage";
 import { useGraphElements } from "./useGraphElements";
 import { useGraphSelection } from "./useGraphSelection";
@@ -63,8 +64,15 @@ export function useGraphViewer(initial: GraphData): GraphViewerApi {
           : n;
       }),
       edges: elementEdges.map((e) =>
-        e.data && !isObservedRoute(e)
-          ? { ...e, data: { ...e.data, unobserved: true } }
+        e.data
+          ? {
+              ...e,
+              data: {
+                ...e.data,
+                observationCoverage: routeCoverage(e, coverage),
+                ...(isObservedRoute(e) ? {} : { unobserved: true }),
+              },
+            }
           : e,
       ),
     };

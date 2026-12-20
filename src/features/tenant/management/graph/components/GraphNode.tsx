@@ -10,6 +10,7 @@ import { useContext, useEffect, useMemo } from "react";
 import { localeLabels } from "@/i18n/locale";
 import type { GraphNodeType } from "../type";
 import { makeHandleId, SIDES } from "../utils/handles";
+import { coverageColor } from "../utils/observationCoverage";
 import {
   GraphNodeEasyConnectContext,
   GraphNodeLabelEditingContext,
@@ -39,6 +40,7 @@ export function GraphNode({
   const tCoverage = useTranslations("Graph.observationCoverage");
   const flow = data.flow;
   const coverage = data.observationCoverage;
+  const coverageTone = coverage ? coverageColor(coverage.ratio) : undefined;
   const updateNodeInternals = useUpdateNodeInternals();
   const labelEditing = useContext(GraphNodeLabelEditingContext);
   const easyConnectMode = useContext(GraphNodeEasyConnectContext);
@@ -95,7 +97,7 @@ export function GraphNode({
             ? DANGER_STROKE
             : flow?.crowd
               ? CROWD_STROKE[flow.crowd]
-              : undefined
+              : coverageTone
         }
       />
       {flow && (flow.crowd || flow.danger) ? (
@@ -115,13 +117,11 @@ export function GraphNode({
       {coverage ? (
         <div className="pointer-events-none absolute -bottom-2 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap">
           <span
-            className={`rounded-full border px-2 py-0.5 text-[10px] font-medium ${
-              coverage.observedRoutes === coverage.totalRoutes
-                ? "bg-card text-muted-foreground"
-                : coverage.observedRoutes === 0
-                  ? "border-amber-600 bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300"
-                  : "border-amber-600 bg-card text-amber-700 dark:text-amber-400"
-            }`}
+            className="rounded-full border-2 px-2 py-0.5 text-[10px] font-medium text-foreground"
+            style={{
+              borderColor: coverageTone,
+              background: `color-mix(in oklch, ${coverageTone} 20%, var(--card))`,
+            }}
           >
             {tCoverage("badge", {
               observed: coverage.observedRoutes,

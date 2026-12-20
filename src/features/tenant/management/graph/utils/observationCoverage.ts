@@ -36,3 +36,24 @@ export function deriveObservationCoverage(
     ]),
   );
 }
+
+export function coverageColor(ratio: number): string {
+  const t = Math.min(
+    1,
+    Math.max(
+      0,
+      (ratio - MISSING_ROUTE_COVERAGE) / (1 - MISSING_ROUTE_COVERAGE),
+    ),
+  );
+  return `color-mix(in oklch, var(--guest-calm) ${Math.round(t * 100)}%, var(--guest-crowded))`;
+}
+
+export function routeCoverage(
+  edge: GraphEdgeType,
+  coverage: ReadonlyMap<string, ObservationCoverage>,
+): number {
+  return Math.min(
+    coverage.get(edge.source)?.ratio ?? 1,
+    coverage.get(edge.target)?.ratio ?? 1,
+  );
+}

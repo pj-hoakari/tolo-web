@@ -115,6 +115,7 @@ export type GraphEdgeData = {
   capacityHint?: number;
   flow?: FlowRouteMark;
   unobserved?: boolean;
+  observationCoverage?: number;
 };
 
 export type GraphNodeType = Node<GraphNodeData, "graph">;

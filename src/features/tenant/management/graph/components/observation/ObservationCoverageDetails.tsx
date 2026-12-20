@@ -1,7 +1,8 @@
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import type { GraphData, GraphEdgeType, GraphNodeType } from "../../type";
 import { isPointNode } from "../../type";
 import {
+  coverageColor,
   deriveObservationCoverage,
   isObservedRoute,
 } from "../../utils/observationCoverage";
@@ -32,7 +33,37 @@ export function ObservationCoverageSummary({ graph }: { graph: GraphData }) {
       >
         {t("weakPoints", { count: weakPoints })}
       </p>
+      <CoverageLegend />
       <p className="text-[10px] text-muted-foreground">{t("description")}</p>
+    </div>
+  );
+}
+
+function CoverageLegend() {
+  const t = useTranslations("Graph.observationCoverage");
+  const format = useFormatter();
+
+  return (
+    <div className="space-y-1 py-1">
+      <div
+        aria-hidden
+        className="h-2 rounded-full"
+        style={{
+          background: `linear-gradient(to right, ${coverageColor(0.5)}, ${coverageColor(0.75)}, ${coverageColor(1)})`,
+        }}
+      />
+      <div className="flex justify-between text-[10px] text-muted-foreground">
+        <span>{format.number(0.5, { style: "percent" })}</span>
+        <span>{format.number(1, { style: "percent" })}</span>
+      </div>
+      <p className="text-[10px] text-muted-foreground">{t("legendRoute")}</p>
+      <p className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
+        <span
+          aria-hidden
+          className="w-5 border-t-2 border-dashed border-muted-foreground"
+        />
+        {t("legendDashed")}
+      </p>
     </div>
   );
 }

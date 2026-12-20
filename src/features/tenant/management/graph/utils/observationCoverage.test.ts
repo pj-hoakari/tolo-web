@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { GraphEdgeType } from "../type";
-import { deriveObservationCoverage } from "./observationCoverage";
+import {
+  coverageColor,
+  deriveObservationCoverage,
+  routeCoverage,
+} from "./observationCoverage";
 
 function edge(
   id: string,
@@ -45,5 +49,27 @@ describe("deriveObservationCoverage", () => {
 
   it("ルートのないポイントは含めない", () => {
     expect(deriveObservationCoverage([]).size).toBe(0);
+  });
+});
+
+describe("routeCoverage", () => {
+  it("両端のポイントのうち低い方の値を返す", () => {
+    const edges = [
+      edge("e1", "hub", "a", ["cam-1"]),
+      edge("e2", "hub", "b"),
+      edge("e3", "a", "b", ["cam-2"]),
+    ];
+    const coverage = deriveObservationCoverage(edges);
+
+    expect(routeCoverage(edges[0], coverage)).toBe(0.75);
+    expect(routeCoverage(edges[2], coverage)).toBe(0.75);
+  });
+});
+
+describe("coverageColor", () => {
+  it("50% から 100% を、低い側の色から高い側の色への混合の割合に写す", () => {
+    expect(coverageColor(0.5)).toContain("var(--guest-calm) 0%");
+    expect(coverageColor(0.75)).toContain("var(--guest-calm) 50%");
+    expect(coverageColor(1)).toContain("var(--guest-calm) 100%");
   });
 });
