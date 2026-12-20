@@ -975,10 +975,13 @@
       "waiting": "En espera",
       "stale": "Sin vídeo",
       "capturing": "Capturando",
-      "inferring": "Detectando",
-      "ready": "Detectando",
+      "inferring": "Infiriendo",
+      "ready": "Actualizado",
       "error": "Error",
-      "errorDetail": "{camera}: {error}"
+      "errorDetail": "{camera}: {error}",
+      "noFrames": "Sin fotogramas, reconectando",
+      "people": "{people} personas",
+      "labelWithPeople": "{camera}: {status}, {people}"
     },
     "records": {
       "summary": "Recorded on this device: {count} (unsent {unsent})",

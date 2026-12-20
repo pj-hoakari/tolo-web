@@ -290,11 +290,17 @@ describe("ESP camera burst requests", () => {
     sendControl("END:1:3:11:13");
     sendFrame(13, 1_400);
 
-    await expect(result).resolves.toEqual([
-      expect.objectContaining({ id: 11, capturedAt: 1_000 }),
-      expect.objectContaining({ id: 12, capturedAt: 1_230 }),
-      expect.objectContaining({ id: 13, capturedAt: 1_400 }),
-    ]);
+    await expect(result).resolves.toEqual({
+      kind: "completed",
+      frames: [
+        expect.objectContaining({ id: 11, capturedAt: 1_000 }),
+        expect.objectContaining({ id: 12, capturedAt: 1_230 }),
+        expect.objectContaining({ id: 13, capturedAt: 1_400 }),
+      ],
+      requested: 3,
+      sent: 3,
+      waitMs: 0,
+    });
     source.close();
   });
 
@@ -307,7 +313,13 @@ describe("ESP camera burst requests", () => {
     sendFrame(2, 700);
     await vi.advanceTimersByTimeAsync(5_000);
 
-    await expect(result).resolves.toHaveLength(2);
+    await expect(result).resolves.toMatchObject({
+      kind: "timedOut",
+      frames: [{ id: 1 }, { id: 2 }],
+      requested: 5,
+      sent: null,
+      waitMs: 5_000,
+    });
     expect(peers).toHaveLength(1);
 
     void burst.request(5, 200);
@@ -321,8 +333,16 @@ describe("ESP camera burst requests", () => {
     const result = burst.request(5, 200);
     await vi.advanceTimersByTimeAsync(5_000);
 
-    await expect(result).resolves.toEqual([]);
+    await expect(result).resolves.toMatchObject({
+      kind: "timedOut",
+      frames: [],
+      sent: null,
+    });
     expect(burst.isReady()).toBe(false);
+    await expect(burst.request(5, 200)).resolves.toEqual({
+      kind: "notSent",
+      reason: "inactive",
+    });
     await vi.advanceTimersByTimeAsync(2_000);
     expect(peers).toHaveLength(2);
     source.close();
@@ -335,10 +355,31 @@ describe("ESP camera burst requests", () => {
     sendControl("END:1:5:1:5");
     await vi.advanceTimersByTimeAsync(5_000);
 
-    await expect(result).resolves.toEqual([]);
+    await expect(result).resolves.toMatchObject({
+      kind: "timedOut",
+      frames: [],
+      sent: 5,
+    });
     await vi.advanceTimersByTimeAsync(2_000);
     expect(peers).toHaveLength(2);
     source.close();
+  });
+
+  it("does not send a second burst while one is in flight", async () => {
+    const { source, burst, control } = await openBurstCamera();
+
+    const first = burst.request(5, 200);
+    await expect(burst.request(5, 200)).resolves.toEqual({
+      kind: "notSent",
+      reason: "busy",
+    });
+    expect(control.send).toHaveBeenCalledOnce();
+
+    source.close();
+    await expect(first).resolves.toMatchObject({
+      kind: "disconnected",
+      frames: [],
+    });
   });
 
   it("reconnects when jpeg does not open on a connected peer", async () => {

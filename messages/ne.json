@@ -975,10 +975,13 @@
       "waiting": "प्रतीक्षामा",
       "stale": "भिडियो आएको छैन",
       "capturing": "क्याप्चर गर्दै",
-      "inferring": "पहिचान गर्दै",
-      "ready": "पहिचान गर्दै",
+      "inferring": "अनुमान गर्दै",
+      "ready": "पछिल्लो",
       "error": "त्रुटि",
-      "errorDetail": "{camera}: {error}"
+      "errorDetail": "{camera}: {error}",
+      "noFrames": "फ्रेम आएन, पुनः जडान गर्दै",
+      "people": "{people} जना",
+      "labelWithPeople": "{camera}: {status}, {people}"
     },
     "records": {
       "summary": "Recorded on this device: {count} (unsent {unsent})",

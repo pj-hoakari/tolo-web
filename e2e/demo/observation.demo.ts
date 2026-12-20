@@ -91,7 +91,7 @@ const openObservationPage = async (page: Page) => {
       { timeout: 20_000 },
     )
     .toBeGreaterThan(0);
-  await expect(cameraTabs(page).first()).toContainText("検出中", {
+  await expect(cameraTabs(page).first()).toContainText(/推論中|最新/, {
     timeout: 20_000,
   });
 };
@@ -160,7 +160,7 @@ test("2. カメラの映像を見る", async ({ page, demo }) => {
     "true",
   );
   await expect(cameraTabs(page).nth(1)).toContainText(secondCamera);
-  await expect(cameraTabs(page).nth(1)).toContainText("検出中", {
+  await expect(cameraTabs(page).nth(1)).toContainText(/推論中|最新/, {
     timeout: 20_000,
   });
   await demo.wait(3500);

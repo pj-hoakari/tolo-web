@@ -975,10 +975,13 @@
       "waiting": "대기 중",
       "stale": "영상 없음",
       "capturing": "촬영 중",
-      "inferring": "감지 중",
-      "ready": "감지 중",
+      "inferring": "추론 중",
+      "ready": "최신",
       "error": "오류",
-      "errorDetail": "{camera}: {error}"
+      "errorDetail": "{camera}: {error}",
+      "noFrames": "프레임 없음, 재연결 중",
+      "people": "{people}명",
+      "labelWithPeople": "{camera}: {status}, {people}"
     },
     "records": {
       "summary": "Recorded on this device: {count} (unsent {unsent})",

@@ -817,7 +817,7 @@ test.describe("計測値の送信", () => {
       .poll(
         async () => {
           const labels = await page.getByRole("tab").allTextContents();
-          return labels.some((label) => /撮影中|検出中/.test(label));
+          return labels.some((label) => /撮影中|推論中|最新/.test(label));
         },
         { timeout: 20_000 },
       )

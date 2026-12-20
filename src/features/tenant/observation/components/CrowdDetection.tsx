@@ -1,7 +1,7 @@
 "use client";
 
 import { CircleAlert } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useStore } from "zustand";
 import { useStaffStorageScope } from "@/components/pwa/staff-storage-provider";
@@ -32,6 +32,7 @@ import {
   type ObservationReportingCamera,
   useObservationReporting,
 } from "../hooks/useObservationReporting";
+import type { BurstTurn } from "../utils/burstTurn";
 import {
   selectCameraSettingsStore,
   selectCameraViewStateStore,
@@ -84,6 +85,7 @@ export function CrowdDetection({
   const t = useTranslations("Observation.errors");
   const tControls = useTranslations("Observation.controls");
   const tCameraStatus = useTranslations("Observation.cameraStatus");
+  const format = useFormatter();
   const firebaseConfig = useFirebaseConfig();
   const storageScope = useStaffStorageScope();
 
@@ -297,6 +299,7 @@ export function CrowdDetection({
   const [cameraPhases, setCameraPhases] = useState<
     Record<string, { phase: CameraCyclePhase; error: string | null }>
   >({});
+  const [burstTurns, setBurstTurns] = useState<Record<string, BurstTurn>>({});
   const videoRef = useRef<HTMLVideoElement>(null);
   const overlayCanvasRef = useRef<HTMLCanvasElement>(null);
   const lineCanvasRef = useRef<HTMLCanvasElement>(null);
@@ -398,11 +401,18 @@ export function CrowdDetection({
     [t],
   );
 
+  const handleBurstTurn = useCallback((key: string, turn: BurstTurn) => {
+    setBurstTurns((previous) => ({ ...previous, [key]: turn }));
+  }, []);
+
   useEffect(() => {
     if (status === "detecting") {
       return;
     }
     setCameraPhases((previous) =>
+      Object.keys(previous).length === 0 ? previous : {},
+    );
+    setBurstTurns((previous) =>
       Object.keys(previous).length === 0 ? previous : {},
     );
   }, [status]);
@@ -421,6 +431,7 @@ export function CrowdDetection({
     cameraViewStateStores,
     cameraResultStores,
     onCameraPhase: handleCameraPhase,
+    onBurstTurn: handleBurstTurn,
     onBroadcastStreamChange: setBroadcastStream,
     onDetectionFrame: sendDetectionFrame,
   });
@@ -549,6 +560,7 @@ export function CrowdDetection({
           <TabsList className="w-full justify-start overflow-x-auto">
             {cameras.map((camera) => {
               const loop = cameraPhases[camera.edgeDeviceId];
+              const turn = burstTurns[camera.edgeDeviceId];
               const name = camera.name || camera.edgeDeviceId;
               const statusKey = resolveCameraStatusKey({
                 phase: loop?.phase,
@@ -559,16 +571,33 @@ export function CrowdDetection({
                   status === "error" ||
                   Boolean(loop?.error) ||
                   cameraErrorKeys.has(camera.edgeDeviceId),
+                lastOutcome: turn?.outcome,
               });
               const statusText = tCameraStatus(statusKey);
+              const peopleText =
+                turn && turn.outcome !== "empty"
+                  ? tCameraStatus("people", {
+                      people: format.number(turn.meanPeople, {
+                        maximumFractionDigits: 1,
+                      }),
+                    })
+                  : null;
               return (
                 <TabsTrigger
                   key={camera.edgeDeviceId}
                   id={camera.edgeDeviceId}
-                  aria-label={tCameraStatus("label", {
-                    camera: name,
-                    status: statusText,
-                  })}
+                  aria-label={
+                    peopleText
+                      ? tCameraStatus("labelWithPeople", {
+                          camera: name,
+                          status: statusText,
+                          people: peopleText,
+                        })
+                      : tCameraStatus("label", {
+                          camera: name,
+                          status: statusText,
+                        })
+                  }
                   className="shrink-0 items-center gap-2"
                 >
                   <span>{name}</span>
@@ -582,6 +611,11 @@ export function CrowdDetection({
                     />
                     {statusText}
                   </span>
+                  {peopleText && (
+                    <span className="text-xs font-normal text-muted-foreground tabular-nums">
+                      {peopleText}
+                    </span>
+                  )}
                 </TabsTrigger>
               );
             })}

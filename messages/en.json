@@ -975,10 +975,13 @@
       "waiting": "Waiting",
       "stale": "No video",
       "capturing": "Capturing",
-      "inferring": "Detecting",
-      "ready": "Detecting",
+      "inferring": "Inferring",
+      "ready": "Latest",
       "error": "Error",
-      "errorDetail": "{camera}: {error}"
+      "errorDetail": "{camera}: {error}",
+      "noFrames": "No frames, reconnecting",
+      "people": "{people} people",
+      "labelWithPeople": "{camera}: {status}, {people}"
     },
     "records": {
       "summary": "Recorded on this device: {count} (unsent {unsent})",

@@ -975,10 +975,13 @@
       "waiting": "等待中",
       "stale": "沒有影片",
       "capturing": "拍攝中",
-      "inferring": "偵測中",
-      "ready": "偵測中",
+      "inferring": "推論中",
+      "ready": "最新",
       "error": "錯誤",
-      "errorDetail": "{camera}: {error}"
+      "errorDetail": "{camera}: {error}",
+      "noFrames": "未收到影格，正在重新連線",
+      "people": "{people} 人",
+      "labelWithPeople": "{camera}: {status}，{people}"
     },
     "records": {
       "summary": "Recorded on this device: {count} (unsent {unsent})",

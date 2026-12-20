@@ -27,7 +27,7 @@ const videoStreamId = (page: Page) =>
 
 const hasCapturingOrDetectingStatus = async (page: Page) => {
   const labels = await page.getByRole("tab").allTextContents();
-  return labels.some((label) => /撮影中|検出中/.test(label));
+  return labels.some((label) => /撮影中|推論中|最新/.test(label));
 };
 
 test.beforeEach(async ({ page, context }) => {

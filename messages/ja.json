@@ -975,10 +975,13 @@
       "waiting": "待機中",
       "stale": "映像が届いていません",
       "capturing": "撮影中",
-      "inferring": "検出中",
-      "ready": "検出中",
+      "inferring": "推論中",
+      "ready": "最新",
       "error": "エラー",
-      "errorDetail": "{camera}: {error}"
+      "errorDetail": "{camera}: {error}",
+      "noFrames": "フレームが届かず再接続中",
+      "people": "{people} 人",
+      "labelWithPeople": "{camera}: {status}、{people}"
     },
     "records": {
       "summary": "端末の記録: {count} 件（未送信 {unsent} 件）",

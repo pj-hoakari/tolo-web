@@ -8,8 +8,8 @@ const label = (key: keyof typeof messages.Observation.cameraStatus) =>
 describe("resolveCameraStatusKey", () => {
   it.each([
     ["capturing", "撮影中"],
-    ["inferring", "検出中"],
-    ["ready", "検出中"],
+    ["inferring", "推論中"],
+    ["ready", "最新"],
     ["waiting", "待機中"],
     ["stale", "映像が届いていません"],
     ["error", "エラー"],
@@ -24,6 +24,38 @@ describe("resolveCameraStatusKey", () => {
   it("映像が届いていないときは撮影中より stale を優先する", () => {
     expect(
       label(resolveCameraStatusKey({ phase: "capturing", stale: true })),
+    ).toBe("映像が届いていません");
+  });
+
+  it.each([
+    ["stale", true],
+    ["waiting", true],
+  ] as const)(
+    "フレームが届かなかったバーストのあと %s の間は再接続中と表示する",
+    (phase, stale) => {
+      expect(
+        label(resolveCameraStatusKey({ phase, stale, lastOutcome: "empty" })),
+      ).toBe("フレームが届かず再接続中");
+    },
+  );
+
+  it("再接続して撮影を始めたら、フレームが届かなかった表示をやめる", () => {
+    expect(
+      label(
+        resolveCameraStatusKey({ phase: "capturing", lastOutcome: "empty" }),
+      ),
+    ).toBe("撮影中");
+  });
+
+  it("フレームが一部でも届いたバーストのあとは映像の状態を表示する", () => {
+    expect(
+      label(
+        resolveCameraStatusKey({
+          phase: "stale",
+          stale: true,
+          lastOutcome: "partial",
+        }),
+      ),
     ).toBe("映像が届いていません");
   });
 
