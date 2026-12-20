@@ -51,7 +51,7 @@ export function ObservationLinkPanel({
           <div className="space-y-3 rounded-md border border-border bg-card p-3">
             <SelectionHeader kind="node" id={selectedNode.id} />
             <NodeSummary node={selectedNode} />
-            <NodeObservationCoverage node={selectedNode} />
+            <NodeObservationCoverage node={selectedNode} graph={graph} />
             <ObservationPointPicker
               {...observationPoints}
               linkedIds={selectedNode.data.observationPointIds ?? []}

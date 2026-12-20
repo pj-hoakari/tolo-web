@@ -1,4 +1,5 @@
-import type { GraphEdgeType } from "../type";
+import type { GraphCanvasNode, GraphEdgeType } from "../type";
+import { isPointNode } from "../type";
 
 export type ObservationCoverage = {
   observedRoutes: number;
@@ -56,4 +57,31 @@ export function routeCoverage(
     coverage.get(edge.source)?.ratio ?? 1,
     coverage.get(edge.target)?.ratio ?? 1,
   );
+}
+
+export function withObservationCoverage(
+  nodes: GraphCanvasNode[],
+  edges: GraphEdgeType[],
+): { nodes: GraphCanvasNode[]; edges: GraphEdgeType[] } {
+  const coverage = deriveObservationCoverage(edges);
+  return {
+    nodes: nodes.map((n) => {
+      const observationCoverage = coverage.get(n.id);
+      return isPointNode(n) && observationCoverage
+        ? { ...n, data: { ...n.data, observationCoverage } }
+        : n;
+    }),
+    edges: edges.map((e) =>
+      e.data
+        ? {
+            ...e,
+            data: {
+              ...e.data,
+              observationCoverage: routeCoverage(e, coverage),
+              ...(isObservedRoute(e) ? {} : { unobserved: true }),
+            },
+          }
+        : e,
+    ),
+  };
 }

@@ -1,6 +1,5 @@
 import { useFormatter, useTranslations } from "next-intl";
 import type { GraphData, GraphEdgeType, GraphNodeType } from "../../type";
-import { isPointNode } from "../../type";
 import {
   coverageColor,
   deriveObservationCoverage,
@@ -11,13 +10,9 @@ import { relatedElementsOf } from "../../utils/relatedElements";
 export function ObservationCoverageSummary({ graph }: { graph: GraphData }) {
   const t = useTranslations("Graph.observationCoverage");
   const observedRoutes = graph.edges.filter(isObservedRoute).length;
-  const weakPoints = graph.nodes.filter(
-    (n) =>
-      isPointNode(n) &&
-      n.data.observationCoverage &&
-      n.data.observationCoverage.observedRoutes <
-        n.data.observationCoverage.totalRoutes,
-  ).length;
+  const weakPoints = [
+    ...deriveObservationCoverage(graph.edges).values(),
+  ].filter((c) => c.observedRoutes < c.totalRoutes).length;
 
   return (
     <div className="space-y-1 rounded-md bg-muted p-2">
@@ -68,9 +63,15 @@ function CoverageLegend() {
   );
 }
 
-export function NodeObservationCoverage({ node }: { node: GraphNodeType }) {
+export function NodeObservationCoverage({
+  node,
+  graph,
+}: {
+  node: GraphNodeType;
+  graph: GraphData;
+}) {
   const t = useTranslations("Graph.observationCoverage");
-  const coverage = node.data.observationCoverage;
+  const coverage = deriveObservationCoverage(graph.edges).get(node.id);
 
   return (
     <div className="space-y-1">
