@@ -117,6 +117,10 @@ test("1. イベントを作成する", async ({ page, demo }) => {
   await page.keyboard.type("202707241600", { delay: 90 });
   await demo.wait(800);
 
+  await demo.press(dialog.getByRole("button", { name: "次へ", exact: true }));
+  await demo.press(dialog.getByRole("button", { name: /イベント種別/ }));
+  await demo.press(page.getByRole("option", { name: /短期/ }));
+  await demo.wait(800);
   await demo.press(dialog.getByRole("button", { name: "作成", exact: true }));
   await expect(dialog).toHaveCount(0);
   const created = eventRow(page, "夏のオープンキャンパス");

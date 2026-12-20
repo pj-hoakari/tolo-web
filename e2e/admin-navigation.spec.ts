@@ -107,7 +107,8 @@ test("イベント管理から現在のイベントの機能を開ける", async
   const event = "/event/0000000000000002";
   await page.goto(`${event}/management`);
   const destinations = [
-    ["イベント設定・ルート図", `${event}/management/settings`],
+    ["イベント設定", `${event}/management/settings`],
+    ["ルート図", `${event}/management/graph`],
     ["案内マップを編集", `${event}/management/guide-map/edit`],
     ["観測デバイス管理", `${event}/observation`],
     ["流れの提案と通路の状態", `${event}/management/console`],
@@ -126,8 +127,8 @@ test("イベント管理から現在のイベントの機能を開ける", async
   await expect(
     page.getByRole("link", { name: "ルート図を編集", exact: true }),
   ).toHaveCount(0);
-  await page.getByRole("link", { name: "イベント設定・ルート図" }).click();
-  await expect(page).toHaveURL(`${event}/management/settings`);
+  await page.getByRole("link", { name: "ルート図", exact: true }).click();
+  await expect(page).toHaveURL(`${event}/management/graph`);
   await expect(page.locator("[data-management-shell]")).toHaveCount(1);
   await expect(page.locator("[data-management-event-sidebar]")).toHaveCount(0);
   await expect(
