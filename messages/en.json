@@ -79,6 +79,7 @@
     },
     "staffMessagesNote": "When on, guests read announcements from the bell in the header.",
     "preview": "Guest page preview",
+    "sample": "Sample",
     "dragHandle": "Reorder {name}",
     "remove": "Remove {name}",
     "add": "Add item",

@@ -79,6 +79,7 @@
     },
     "staffMessagesNote": "オンにすると、ゲストはヘッダーのベルからお知らせを読めます。",
     "preview": "ゲストページのプレビュー",
+    "sample": "表示例",
     "dragHandle": "{name}を並べ替える",
     "remove": "{name}を外す",
     "add": "項目を追加",

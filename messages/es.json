@@ -79,6 +79,7 @@
     },
     "staffMessagesNote": "Si está activado, los visitantes leen los avisos desde la campana del encabezado.",
     "preview": "Vista previa de la página de visitantes",
+    "sample": "Ejemplo",
     "dragHandle": "Reordenar {name}",
     "remove": "Quitar {name}",
     "add": "Añadir elemento",

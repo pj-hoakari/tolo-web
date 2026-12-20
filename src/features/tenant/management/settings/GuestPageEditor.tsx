@@ -1,8 +1,9 @@
 "use client";
 
-import { Bell, CircleAlert, Plus, X } from "lucide-react";
-import { useTranslations } from "next-intl";
-import { type FormEvent, useEffect, useId, useState } from "react";
+import "@/features/guest/guest-theme.css";
+import { CircleAlert, Plus, X } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { type FormEvent, useEffect, useId, useMemo, useState } from "react";
 import { useDragAndDrop } from "react-aria-components";
 import { Alert, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -17,11 +18,20 @@ import {
   GridListDropIndicator,
   GridListItem,
 } from "@/components/ui/grid-list";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
+import { CongestionContent } from "@/features/guest/info/Congestion";
+import { GuideMapContent } from "@/features/guest/info/GuideMap";
+import { QueuesContent } from "@/features/guest/info/Queues";
+import { StaffMessageBellView } from "@/features/guest/info/StaffMessageBellView";
 import type { GuestPageComponent } from "@/features/guest/pageComponents";
 import { type ErrorMessageKeys, errorMessageKey } from "@/lib/errorMessageKey";
 import { orpc } from "@/lib/orpc";
+import {
+  sampleGuestCrowd,
+  sampleGuestMessages,
+  sampleGuestQueues,
+  sampleGuideMap,
+} from "@/mocks/fixtures/guest";
 import {
   addCard,
   type GuestPageCard,
@@ -33,6 +43,16 @@ import {
   toLayout,
   toSaved,
 } from "./eventPageComponents";
+
+const SAMPLE_GUIDE_MAP = sampleGuideMap();
+
+const SAMPLE_STAFF_MESSAGES = sampleGuestMessages
+  .map((message) => ({
+    id: message.messageId,
+    body: message.body,
+    deliveredAt: message.sentAt,
+  }))
+  .reverse();
 
 type Load =
   | { status: "loading" }
@@ -75,7 +95,7 @@ export function GuestPageEditor({ eventId }: Props) {
   }, [request]);
 
   return (
-    <div className="mx-auto flex w-full max-w-sm flex-col gap-3">
+    <div className="mx-auto flex w-full max-w-md flex-col gap-3">
       <p className="text-sm text-muted-foreground">{t("description")}</p>
       {load.status === "loading" && (
         <p className="text-sm text-muted-foreground">{t("loading")}</p>
@@ -113,6 +133,8 @@ function GuestPageForm({
   saved: GuestPageComponent[];
 }) {
   const t = useTranslations("GuestPageSettings");
+  const tGuest = useTranslations("Guest");
+  const locale = useLocale();
   const staffMessagesLabelId = useId();
   const staffMessagesNoteId = useId();
   const [layout, setLayout] = useState<GuestPageLayout>(() => toLayout(saved));
@@ -174,11 +196,28 @@ function GuestPageForm({
           </p>
         )}
       </div>
-      <div className="flex flex-col overflow-hidden rounded-2xl border bg-muted/40">
-        <div className="flex items-center gap-2 border-b bg-background px-3 py-2">
-          <Skeleton className="h-4 flex-1" />
+      <div className="guest-theme guest-glow flex flex-col overflow-hidden rounded-2xl border">
+        <div
+          inert
+          className="flex items-center gap-2 border-b border-primary/12 bg-secondary/95 px-4 py-2"
+        >
+          <div className="min-w-0 flex-1">
+            <p className="text-xs font-medium tracking-wide text-primary/55">
+              {tGuest("pageSubtitle")}
+            </p>
+            <p className="text-sm font-bold text-primary">{t("sample")}</p>
+          </div>
           {layout.staffMessages && (
-            <Bell aria-hidden className="size-4 text-muted-foreground" />
+            <StaffMessageBellView
+              messages={SAMPLE_STAFF_MESSAGES}
+              unreadCount={SAMPLE_STAFF_MESSAGES.length}
+              isOpen={false}
+              onOpenChange={() => {}}
+              title={tGuest("staffMessage.title")}
+              ariaOpen={tGuest("staffMessage.ariaOpen")}
+              emptyText={tGuest("staffMessage.empty")}
+              locale={locale}
+            />
           )}
         </div>
         <div className="flex flex-col gap-0.5 border-b bg-background px-3 py-2">
@@ -213,12 +252,19 @@ function GuestPageForm({
             {layout.cards.map((card) => {
               const name = t(`components.${card}`);
               return (
-                <GridListItem key={card} id={card} textValue={name}>
+                <GridListItem
+                  key={card}
+                  id={card}
+                  textValue={name}
+                  className="border-transparent bg-transparent"
+                >
                   <div className="flex items-center gap-1 px-1 pt-1">
                     <GridListDragHandle
                       aria-label={t("dragHandle", { name })}
                     />
-                    <span className="flex-1 text-sm font-semibold">{name}</span>
+                    <span className="flex-1 text-sm font-semibold text-primary">
+                      {name}
+                    </span>
                     <Button
                       variant="ghost"
                       size="icon-sm"
@@ -231,7 +277,9 @@ function GuestPageForm({
                       <X aria-hidden />
                     </Button>
                   </div>
-                  <CardPreview card={card} />
+                  <div inert className="pt-1">
+                    <CardPreview card={card} />
+                  </div>
                 </GridListItem>
               );
             })}
@@ -267,33 +315,14 @@ function GuestPageForm({
 }
 
 function CardPreview({ card }: { card: GuestPageCard }) {
+  const locale = useLocale();
+  const crowd = useMemo(() => sampleGuestCrowd(locale), [locale]);
+  const queues = useMemo(() => sampleGuestQueues(locale), [locale]);
   if (card === "guideMap") {
-    return (
-      <div className="p-3 pt-2">
-        <Skeleton className="h-16 w-full" />
-      </div>
-    );
+    return <GuideMapContent guideMap={SAMPLE_GUIDE_MAP} crowd={crowd.crowd} />;
   }
   if (card === "queues") {
-    return (
-      <div className="flex flex-col gap-2 p-3 pt-2">
-        {[0, 1].map((row) => (
-          <div key={row} className="flex items-center gap-2">
-            <Skeleton className="h-3 flex-1" />
-            <Skeleton className="h-5 w-12" />
-          </div>
-        ))}
-      </div>
-    );
+    return <QueuesContent result={{ status: "ready", data: { queues } }} />;
   }
-  return (
-    <div className="flex flex-col gap-2 p-3 pt-2">
-      {[0, 1, 2].map((row) => (
-        <div key={row} className="flex items-center gap-2">
-          <Skeleton className="h-3 flex-1" />
-          <Skeleton className="h-4 w-10 rounded-full" />
-        </div>
-      ))}
-    </div>
-  );
+  return <CongestionContent crowd={{ status: "ready", data: crowd }} />;
 }

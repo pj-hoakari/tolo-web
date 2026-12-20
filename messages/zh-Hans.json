@@ -79,6 +79,7 @@
     },
     "staffMessagesNote": "开启后，访客可从页眉的铃铛查看通知。",
     "preview": "访客页面预览",
+    "sample": "显示示例",
     "dragHandle": "调整{name}的顺序",
     "remove": "移除{name}",
     "add": "添加项目",

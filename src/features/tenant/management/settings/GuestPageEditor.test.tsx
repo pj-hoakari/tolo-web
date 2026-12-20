@@ -7,7 +7,15 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import { IntlTestProvider } from "@/test/IntlTestProvider";
 import { GuestPageEditor } from "./GuestPageEditor";
 
@@ -30,6 +38,14 @@ const renderEditor = () =>
     wrapper: IntlTestProvider,
   });
 
+beforeAll(() => {
+  globalThis.ResizeObserver ??= class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  };
+});
+
 beforeEach(() => {
   api.updateEventPageComponents
     .mockReset()
@@ -38,6 +54,13 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("GuestPageEditor", () => {
+  it("previews each card with sample values", async () => {
+    renderEditor();
+
+    expect(await screen.findByText("4F ラウンジ")).toBeTruthy();
+    expect(screen.getByText("1F〜6F エレベーター前")).toBeTruthy();
+  });
+
   it("saves the cards in the order shown and staff messages when the bell is on", async () => {
     renderEditor();
 
