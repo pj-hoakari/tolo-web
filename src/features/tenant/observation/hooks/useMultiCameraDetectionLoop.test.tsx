@@ -3,7 +3,11 @@ import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDetectionStores } from "@/features/tenant/detection/stores/detectionStore";
 import { createBroadcastStream } from "../utils/broadcastStream";
-import { captureCrowdFrame, resetCrowdTracking } from "../utils/detectCrowd";
+import {
+  captureCrowdFrame,
+  detectCapturedCrowdFrame,
+  resetCrowdTracking,
+} from "../utils/detectCrowd";
 import {
   type MultiCameraDetectionLoopParams,
   useMultiCameraDetectionLoop,
@@ -11,7 +15,9 @@ import {
 
 vi.mock("../utils/detectCrowd", () => ({
   createCrowdDetectionState: vi.fn(() => ({})),
-  captureCrowdFrame: vi.fn(() => ({})),
+  captureCrowdFrame: vi.fn(() => ({
+    params: { sourceWidth: 1280, sourceHeight: 720 },
+  })),
   detectCapturedCrowdFrame: vi.fn(async () => ({
     detections: [],
     lineCounts: {},
@@ -157,4 +163,56 @@ it("keeps the working camera video, tracking state and cumulative results when a
   expect(camera.resultStore.getState()).toEqual(counts);
   expect(resetCrowdTracking).not.toHaveBeenCalled();
   expect(document.querySelectorAll("video")).toHaveLength(2);
+});
+
+it("requests a burst from a burst camera and infers its frames", async () => {
+  const stores = createDetectionStores();
+  const camera = createDetectionStores();
+  const bitmaps = [{ close: vi.fn() }, { close: vi.fn() }];
+  vi.stubGlobal(
+    "createImageBitmap",
+    vi.fn().mockResolvedValueOnce(bitmaps[0]).mockResolvedValueOnce(bitmaps[1]),
+  );
+  const bytes = new Uint8Array([255, 216, 255, 217]);
+  const request = vi.fn(async () => [
+    { id: 1, bytes, capturedAt: 1_000 },
+    { id: 2, bytes, capturedAt: 1_230 },
+  ]);
+  const onCameraPhase = vi.fn();
+  const params: MultiCameraDetectionLoopParams = {
+    ...stores,
+    sources: new Map([
+      [
+        "esp",
+        {
+          kind: "stream",
+          stream: new EventTarget() as MediaStream,
+          burst: { isReady: () => true, request },
+        },
+      ],
+    ]),
+    selectedKey: "esp",
+    isFresh: () => false,
+    overlayCanvasRef: { current: null },
+    status: "detecting",
+    cameraSettingsStores: new Map([["esp", camera.settingsStore]]),
+    cameraViewStateStores: new Map(),
+    cameraResultStores: new Map([["esp", camera.resultStore]]),
+    onCameraPhase,
+    onBroadcastStreamChange: vi.fn(),
+    onDetectionFrame: vi.fn(),
+  };
+  renderHook((props) => useMultiCameraDetectionLoop(props), {
+    initialProps: params,
+  });
+  await act(async () => {});
+
+  expect(request).toHaveBeenCalledWith(5, 200);
+  expect(
+    vi.mocked(captureCrowdFrame).mock.calls.map(([source]) => source),
+  ).toEqual(bitmaps);
+  for (const bitmap of bitmaps) expect(bitmap.close).toHaveBeenCalledOnce();
+  expect(detectCapturedCrowdFrame).toHaveBeenCalledTimes(2);
+  expect(onCameraPhase).toHaveBeenCalledWith("esp", "ready", undefined);
+  vi.unstubAllGlobals();
 });

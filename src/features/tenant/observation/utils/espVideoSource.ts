@@ -23,15 +23,19 @@ import {
 import type { CameraConnection } from "@/server/router";
 import {
   ESP_BURST_END_TIMEOUT_MS,
-  ESP_BURST_FRAME_COUNT,
-  ESP_BURST_INTERVAL_MS,
   ESP_BURST_PING_INTERVAL_MS,
+  type EspBurstEnd,
   formatEspBurstPing,
   formatEspBurstRequest,
   formatEspFrameAck,
   parseEspBurstEnd,
 } from "./espBurstProtocol";
-import type { CrowdVideoSource, VideoSourceDescriptor } from "./videoSource";
+import type {
+  CrowdVideoSource,
+  DeviceBurst,
+  DeviceBurstFrame,
+  VideoSourceDescriptor,
+} from "./videoSource";
 
 export type EspCameraSourceOptions = {
   tenantId: string;
@@ -52,8 +56,31 @@ const RECONNECT_BASE_MS = 2_000;
 const RECONNECT_MAX_MS = 15_000;
 const ANSWER_TIMEOUT_MS = 20_000;
 const CONNECT_TIMEOUT_MS = 25_000;
-const FRAME_STALL_MS = 12_000;
 const DISCONNECT_GRACE_MS = 5_000;
+
+type PendingBurst = {
+  after: number | null;
+  frames: AssembledJpeg[];
+  end: EspBurstEnd | null;
+  timer: ReturnType<typeof setTimeout>;
+  resolve: (frames: DeviceBurstFrame[]) => void;
+};
+
+function isAfter(id: number, previous: number): boolean {
+  return ((id - previous) | 0) > 0;
+}
+
+function framesInBurst(burst: PendingBurst): AssembledJpeg[] {
+  const { end } = burst;
+  if (!end) {
+    return burst.frames;
+  }
+  return burst.frames.filter(
+    (frame) =>
+      !isAfter(end.firstFrameId, frame.id) &&
+      !isAfter(frame.id, end.lastFrameId),
+  );
+}
 
 function waitForIceGathering(
   pc: RTCPeerConnection,
@@ -108,6 +135,7 @@ class EspCameraLink {
   private retryTimer: ReturnType<typeof setTimeout> | null = null;
   private retryDelay = RECONNECT_BASE_MS;
   private closeCurrent: (() => void) | null = null;
+  private burstCurrent: DeviceBurst | null = null;
 
   constructor(options: EspCameraSourceOptions) {
     this.options = options;
@@ -152,7 +180,15 @@ class EspCameraLink {
     this.track = track;
 
     void this.connect();
-    return { kind: "stream", stream: this.stream };
+    return {
+      kind: "stream",
+      stream: this.stream,
+      burst: {
+        isReady: () => this.burstCurrent?.isReady() ?? false,
+        request: (count, intervalMs) =>
+          this.burstCurrent?.request(count, intervalMs) ?? Promise.resolve([]),
+      },
+    };
   }
 
   close(): void {
@@ -204,19 +240,30 @@ class EspCameraLink {
     let controlChannel: RTCDataChannel | null = null;
     let answerTimer: ReturnType<typeof setTimeout> | null = null;
     let connectTimer: ReturnType<typeof setTimeout> | null = null;
-    let frameTimer: ReturnType<typeof setInterval> | null = null;
     let disconnectedTimer: ReturnType<typeof setTimeout> | null = null;
     let pingTimer: ReturnType<typeof setInterval> | null = null;
-    let burstTimer: ReturnType<typeof setTimeout> | null = null;
     let burstId = 0;
-    let burstActive = false;
+    let burst: PendingBurst | null = null;
+    let lastFrameId: number | null = null;
     let sessionActive = true;
-    let lastFrameAt = performance.now();
     let decoding = false;
     let pending: AssembledJpeg | null = null;
     let finished = false;
 
+    const settleBurst = (frames: AssembledJpeg[]): void => {
+      const current = burst;
+      if (!current) {
+        return;
+      }
+      burst = null;
+      clearTimeout(current.timer);
+      current.resolve(
+        [...frames].sort((a, b) => (a.capturedAt - b.capturedAt) | 0),
+      );
+    };
+
     let cancel: (() => void) | null = null;
+    let burstHandle: DeviceBurst | null = null;
     const finish = (retry: boolean) => {
       if (finished) {
         return;
@@ -226,17 +273,16 @@ class EspCameraLink {
       this.lastDecodedFrameAt = null;
       if (answerTimer !== null) clearTimeout(answerTimer);
       if (connectTimer !== null) clearTimeout(connectTimer);
-      if (frameTimer !== null) clearInterval(frameTimer);
       if (disconnectedTimer !== null) clearTimeout(disconnectedTimer);
       if (pingTimer !== null) clearInterval(pingTimer);
-      if (burstTimer !== null) clearTimeout(burstTimer);
       answerTimer = null;
       connectTimer = null;
-      frameTimer = null;
       disconnectedTimer = null;
       pingTimer = null;
-      burstTimer = null;
-      burstActive = false;
+      settleBurst([]);
+      if (burstHandle && this.burstCurrent === burstHandle) {
+        this.burstCurrent = null;
+      }
       unsubscribe?.();
       unsubscribe = null;
       controlChannel?.close();
@@ -280,52 +326,65 @@ class EspCameraLink {
       }
     };
 
-    const requestBurst = (): void => {
-      if (!sessionActive || burstActive) {
+    const completeBurst = (): void => {
+      if (!burst?.end) {
         return;
       }
-      if (jpegChannel?.readyState !== "open") {
-        return;
+      const frames = framesInBurst(burst);
+      if (frames.length >= burst.end.sent) {
+        settleBurst(frames);
+      }
+    };
+
+    const requestBurst = (
+      count: number,
+      intervalMs: number,
+    ): Promise<DeviceBurstFrame[]> => {
+      if (!sessionActive || burst || jpegChannel?.readyState !== "open") {
+        return Promise.resolve([]);
       }
       const nextBurstId = burstId >= 0xffffffff ? 1 : burstId + 1;
-      if (
-        !sendControl(
-          formatEspBurstRequest(
-            nextBurstId,
-            ESP_BURST_FRAME_COUNT,
-            ESP_BURST_INTERVAL_MS,
-          ),
-        )
-      ) {
-        return;
+      if (!sendControl(formatEspBurstRequest(nextBurstId, count, intervalMs))) {
+        return Promise.resolve([]);
       }
       burstId = nextBurstId;
-      burstActive = true;
-      if (burstTimer !== null) {
-        clearTimeout(burstTimer);
-      }
-      burstTimer = setTimeout(() => {
-        burstTimer = null;
-        if (!sessionActive) {
-          return;
-        }
-        // END を取りこぼしても止まらないように、次の依頼を出す。
-        burstActive = false;
-        requestBurst();
-      }, ESP_BURST_END_TIMEOUT_MS);
+      return new Promise((resolve) => {
+        burst = {
+          after: lastFrameId,
+          frames: [],
+          end: null,
+          resolve,
+          timer: setTimeout(() => {
+            const current = burst;
+            if (!current) {
+              return;
+            }
+            const frames = framesInBurst(current);
+            settleBurst(frames);
+            if (!current.end && frames.length === 0) {
+              console.warn("[esp-camera] no burst frames; reconnecting");
+              finish(true);
+            }
+          }, ESP_BURST_END_TIMEOUT_MS),
+        };
+      });
     };
+    burstHandle = {
+      isReady: () =>
+        sessionActive &&
+        controlChannel?.readyState === "open" &&
+        jpegChannel?.readyState === "open",
+      request: requestBurst,
+    };
+    this.burstCurrent = burstHandle;
 
     const onControlMessage = (message: string): void => {
       const end = parseEspBurstEnd(message);
-      if (!end || end.id !== burstId) {
+      if (!end || !burst || end.id !== burstId) {
         return;
       }
-      if (burstTimer !== null) {
-        clearTimeout(burstTimer);
-        burstTimer = null;
-      }
-      burstActive = false;
-      requestBurst();
+      burst.end = end;
+      completeBurst();
     };
 
     const startControlChannel = (channel: RTCDataChannel | null): void => {
@@ -348,7 +407,6 @@ class EspCameraLink {
         pingTimer = setInterval(() => {
           sendControl(formatEspBurstPing());
         }, ESP_BURST_PING_INTERVAL_MS);
-        requestBurst();
       };
       if (channel.readyState === "open") {
         startPing();
@@ -380,7 +438,6 @@ class EspCameraLink {
           this.context.drawImage(bitmap, 0, 0);
           this.track.requestFrame();
           this.lastDecodedFrameAt = performance.now();
-          lastFrameAt = this.lastDecodedFrameAt;
           if (jpegChannel?.readyState === "open") {
             jpegChannel.send(formatEspFrameAck(frame.id));
           }
@@ -443,12 +500,6 @@ class EspCameraLink {
         }
         incoming.binaryType = "arraybuffer";
         jpegChannel = incoming;
-        const startBurst = () => requestBurst();
-        if (incoming.readyState === "open") {
-          startBurst();
-        } else {
-          incoming.addEventListener("open", startBurst);
-        }
         incoming.addEventListener("message", (message) => {
           if (!sessionActive || !(message.data instanceof ArrayBuffer)) {
             return;
@@ -456,6 +507,14 @@ class EspCameraLink {
           const frame = assembler.push(message.data);
           if (!frame) {
             return;
+          }
+          lastFrameId = frame.id;
+          if (
+            burst &&
+            (burst.after === null || isAfter(frame.id, burst.after))
+          ) {
+            burst.frames.push(frame);
+            completeBurst();
           }
           if (decoding) {
             pending = frame;
@@ -474,7 +533,6 @@ class EspCameraLink {
             unsubscribe?.();
             unsubscribe = null;
             this.retryDelay = RECONNECT_BASE_MS;
-            lastFrameAt = performance.now();
             if (answerTimer !== null) {
               clearTimeout(answerTimer);
               answerTimer = null;
@@ -564,18 +622,6 @@ class EspCameraLink {
           finish(true);
         }
       }, CONNECT_TIMEOUT_MS);
-      frameTimer = setInterval(() => {
-        if (!sessionActive) {
-          return;
-        }
-        if (
-          peer.connectionState === "connected" &&
-          performance.now() - lastFrameAt > FRAME_STALL_MS
-        ) {
-          console.warn("[esp-camera] no frames; reconnecting");
-          finish(true);
-        }
-      }, 2_000);
     } catch (error) {
       console.error("[esp-camera] セッションの確立に失敗しました", error);
       if (this.closed || generation !== this.generation) {

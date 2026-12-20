@@ -1,7 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  ESP_BURST_FRAME_COUNT,
-  ESP_BURST_INTERVAL_MS,
   formatEspBurstPing,
   formatEspBurstRequest,
   formatEspFrameAck,
@@ -9,10 +7,8 @@ import {
 } from "./espBurstProtocol";
 
 describe("ESP burst protocol", () => {
-  it("formats a burst request with the defaults", () => {
-    expect(formatEspBurstRequest(3)).toBe(
-      `BURST:3:${ESP_BURST_FRAME_COUNT}:${ESP_BURST_INTERVAL_MS}`,
-    );
+  it("formats a burst request", () => {
+    expect(formatEspBurstRequest(3, 5, 200)).toBe("BURST:3:5:200");
   });
 
   it("formats PING and ACK", () => {
