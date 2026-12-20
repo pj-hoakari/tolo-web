@@ -26,7 +26,8 @@
   },
   "Management": {
     "back": "Back",
-    "title": "{tenantName} Event settings and route map",
+    "title": "{tenantName} Event settings",
+    "graphTitle": "{tenantName} Route map",
     "graphEditTitle": "{tenantName} Route diagram editor",
     "guestPageEditTitle": "{tenantName} Guest page editor",
     "backLink": "Back to management",
@@ -94,7 +95,8 @@
     "eventWorkspace": {
       "backToTenant": "Back to tenant management",
       "unavailable": "This event is unavailable.",
-      "settings": "Event settings and route map",
+      "settings": "Event settings",
+      "graph": "Route map",
       "staff": "Event staff management",
       "guest": "Open guest page",
       "title": "Event management",
@@ -115,11 +117,16 @@
       "failed": "Could not create the event.",
       "tenantUnavailable": "Events can't be created for this tenant. The tenant may have been archived.",
       "tenantNotFound": "The tenant could not be found.",
-      "created": "Created “{name}”. Its event type is not set yet.",
+      "created": "Created “{name}”.",
       "setEventType": "Set the event type",
       "open": "Create event",
       "cancel": "Cancel",
-      "success": "Event created."
+      "success": "Event created.",
+      "settingsFailed": "Created “{name}”, but could not save its observation settings. Its event type is not set yet.",
+      "next": "Next",
+      "back": "Back",
+      "stepDetails": "1. Details",
+      "stepObservation": "2. Observation settings"
     },
     "list": {
       "heading": "Events",
@@ -212,14 +219,12 @@
       "until": "Until {end}"
     },
     "edit": {
-      "open": "Edit",
-      "button": "Edit {name}",
-      "title": "Edit event",
+      "heading": "Event details",
       "submit": "Save",
-      "cancel": "Cancel",
       "failed": "Could not save the event.",
       "unavailable": "The event or tenant has been archived, so it could not be edited. Please reload the list.",
-      "forbidden": "You don't have permission to edit this event."
+      "forbidden": "You don't have permission to edit this event.",
+      "saved": "Saved the event details."
     }
   },
   "Graph": {

@@ -26,7 +26,8 @@
   },
   "Management": {
     "back": "返回",
-    "title": "{tenantName} 活動設定和路線圖",
+    "title": "{tenantName} 活動設定",
+    "graphTitle": "{tenantName} 路線圖",
     "graphEditTitle": "{tenantName} 路徑圖編輯",
     "guestPageEditTitle": "{tenantName} 訪客頁面編輯",
     "backLink": "返回管理頁面",
@@ -94,7 +95,8 @@
     "eventWorkspace": {
       "backToTenant": "返回租戶管理",
       "unavailable": "無法顯示此活動。",
-      "settings": "活動設定和路線圖",
+      "settings": "活動設定",
+      "graph": "路線圖",
       "staff": "活動人員管理",
       "guest": "開啟訪客頁面",
       "title": "活動管理",
@@ -115,11 +117,16 @@
       "failed": "無法建立活動。",
       "tenantUnavailable": "無法在此租戶下建立活動。該租戶可能已被封存。",
       "tenantNotFound": "找不到該租戶。",
-      "created": "已建立「{name}」。尚未設定其活動類型。",
+      "created": "已建立「{name}」。",
       "setEventType": "設定活動類型",
       "open": "建立活動",
       "cancel": "取消",
-      "success": "活動已建立。"
+      "success": "活動已建立。",
+      "settingsFailed": "已建立「{name}」，但無法儲存其觀測設定。尚未設定其活動類型。",
+      "next": "下一步",
+      "back": "返回",
+      "stepDetails": "1. 基本資訊",
+      "stepObservation": "2. 觀測設定"
     },
     "list": {
       "heading": "活動",
@@ -212,14 +219,12 @@
       "until": "至 {end}"
     },
     "edit": {
-      "open": "編輯",
-      "button": "編輯「{name}」",
-      "title": "編輯活動",
+      "heading": "活動資訊",
       "submit": "儲存",
-      "cancel": "取消",
       "failed": "無法儲存活動。",
       "unavailable": "活動或租戶已封存，無法編輯。請重新載入列表。",
-      "forbidden": "您沒有編輯此活動的權限。"
+      "forbidden": "您沒有編輯此活動的權限。",
+      "saved": "已儲存活動資訊。"
     }
   },
   "Graph": {

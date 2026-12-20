@@ -17,7 +17,7 @@ const storedOverrides = () => {
   return {
     savedGuideMap: readSavedGuideMap(localStorage),
     eventPageComponentsByEvent: readEventPageComponents(localStorage),
-    // ?mockEvent=kcg-test で足した見本のイベント（「イベント設定・ルート図」が KCG本館のグラフ）
+    // ?mockEvent=kcg-test で足した見本のイベント（「ルート図」が KCG本館のグラフ）
     ...readMockEvents(localStorage, window.location.search),
     ...overrides,
     onGuideMapSaved: (saved: SavedGuideMap) =>

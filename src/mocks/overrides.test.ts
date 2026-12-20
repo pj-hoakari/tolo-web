@@ -212,7 +212,7 @@ describe("readMockEvents（見本のイベントを足す）", () => {
     expect(storage.values[MOCK_EVENTS_KEY]).toBeUndefined();
   });
 
-  it("足したイベントの「イベント設定・ルート図」だけが KCG本館のグラフになる", async () => {
+  it("足したイベントの「ルート図」だけが KCG本館のグラフになる", async () => {
     const router = createMockRouter(
       readMockEvents(memory(), "?mockEvent=kcg-test"),
     );

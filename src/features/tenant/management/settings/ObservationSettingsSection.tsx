@@ -2,19 +2,17 @@
 
 import { CircleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { type FormEvent, useEffect, useId, useState } from "react";
-import { Text } from "react-aria-components";
+import { type FormEvent, useEffect, useState } from "react";
 import { Alert, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { FormSelect } from "@/components/ui/form-select";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { SelectItem } from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch";
-import { TextField } from "@/components/ui/textfield";
 import { type ErrorMessageKeys, errorMessageKey } from "@/lib/errorMessageKey";
 import { orpc } from "@/lib/orpc";
-import { EVENT_TYPES, type EventType, type ObservationSettings } from "./type";
+import { ObservationSettingsFields } from "./ObservationSettingsFields";
+import {
+  parseObservationSettingsDraft,
+  toObservationSettingsDraft,
+} from "./observationSettingsDraft";
+import type { ObservationSettings } from "./type";
 
 type Load =
   | { status: "loading" }
@@ -106,30 +104,19 @@ function ObservationSettingsForm({
   onSaved: (settings: ObservationSettings) => void;
 }) {
   const t = useTranslations("ObservationSettings");
-  const [eventType, setEventType] = useState<EventType | null>(saved.eventType);
-  const [days, setDays] = useState(String(saved.historyWindowDays));
-  const [restrictionProposalsEnabled, setRestrictionProposalsEnabled] =
-    useState(saved.restrictionProposalsEnabled);
-  const restrictionLabelId = useId();
-  const restrictionDescriptionId = useId();
+  const [values, setValues] = useState(() => toObservationSettingsDraft(saved));
   const [save, setSave] = useState<Save>({ kind: "idle" });
   const saving = save.kind === "saving";
-  const historyWindowDays = Number(days);
-  const valid =
-    eventType !== null &&
-    Number.isInteger(historyWindowDays) &&
-    historyWindowDays >= 1;
+  const input = parseObservationSettingsDraft(values);
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (eventType === null) return;
+    if (input === null) return;
     setSave({ kind: "saving" });
     try {
       const settings = await orpc.observation.updateSettings({
         eventId,
-        historyWindowDays,
-        eventType,
-        restrictionProposalsEnabled,
+        ...input,
       });
       setSave({ kind: "saved" });
       onSaved(settings);
@@ -149,63 +136,14 @@ function ObservationSettingsForm({
           <AlertTitle>{t("unsetNotice")}</AlertTitle>
         </Alert>
       )}
-      <div className="flex flex-wrap items-end gap-4">
-        <FormSelect<{ id: EventType }>
-          label={t("eventType.label")}
-          placeholder={t("eventType.unset")}
-          items={EVENT_TYPES.map((id) => ({ id }))}
-          selectedKey={eventType}
-          onSelectionChange={(key) => setEventType(key as EventType)}
-          isDisabled={saving}
-          className="w-80"
-        >
-          {({ id }) => (
-            <SelectItem
-              id={id}
-              textValue={t(`eventType.${id}.name`)}
-              className="flex-col items-start"
-            >
-              <Text slot="label">{t(`eventType.${id}.name`)}</Text>
-              <Text slot="description" className="text-muted-foreground">
-                {t(`eventType.${id}.criterion`)}
-              </Text>
-            </SelectItem>
-          )}
-        </FormSelect>
-        <TextField className="flex w-40 flex-col gap-2" isDisabled={saving}>
-          <Label>{t("historyWindowDays")}</Label>
-          <Input
-            type="number"
-            min={1}
-            step={1}
-            value={days}
-            onChange={(event) => setDays(event.currentTarget.value)}
-          />
-        </TextField>
-      </div>
-      <div className="flex flex-col gap-1">
-        <div className="flex items-center gap-2">
-          <Switch
-            isSelected={restrictionProposalsEnabled}
-            onChange={setRestrictionProposalsEnabled}
-            isDisabled={saving}
-            aria-labelledby={restrictionLabelId}
-            aria-describedby={restrictionDescriptionId}
-          />
-          <span id={restrictionLabelId} className="text-sm font-medium">
-            {t("restrictionProposals.label")}
-          </span>
-        </div>
-        <p
-          id={restrictionDescriptionId}
-          className="text-sm text-muted-foreground"
-        >
-          {t("restrictionProposals.description")}
-        </p>
-      </div>
+      <ObservationSettingsFields
+        values={values}
+        onChange={setValues}
+        isDisabled={saving}
+      />
       <Button
         type="submit"
-        isDisabled={saving || !valid}
+        isDisabled={saving || input === null}
         className="self-start"
       >
         {t("save")}

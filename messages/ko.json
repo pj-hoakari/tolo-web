@@ -26,7 +26,8 @@
   },
   "Management": {
     "back": "뒤로",
-    "title": "{tenantName} 이벤트 설정 및 경로 지도",
+    "title": "{tenantName} 이벤트 설정",
+    "graphTitle": "{tenantName} 경로 지도",
     "graphEditTitle": "{tenantName} 경로도 편집",
     "guestPageEditTitle": "{tenantName} 게스트 페이지 편집",
     "backLink": "관리 페이지로 돌아가기",
@@ -94,7 +95,8 @@
     "eventWorkspace": {
       "backToTenant": "테넌트 관리로 돌아가기",
       "unavailable": "이 이벤트를 표시할 수 없습니다.",
-      "settings": "이벤트 설정 및 경로 지도",
+      "settings": "이벤트 설정",
+      "graph": "경로 지도",
       "staff": "이벤트 스태프 관리",
       "guest": "게스트 페이지 열기",
       "title": "이벤트 관리",
@@ -115,11 +117,16 @@
       "failed": "이벤트를 만들 수 없습니다.",
       "tenantUnavailable": "이 테넌트에서는 이벤트를 만들 수 없습니다. 테넌트가 보관되었을 수 있습니다.",
       "tenantNotFound": "테넌트를 찾을 수 없습니다.",
-      "created": "“{name}”을(를) 만들었습니다. 이벤트 유형이 아직 설정되지 않았습니다.",
+      "created": "“{name}”을(를) 만들었습니다.",
       "setEventType": "이벤트 유형 설정하기",
       "open": "이벤트 만들기",
       "cancel": "취소",
-      "success": "이벤트를 만들었습니다."
+      "success": "이벤트를 만들었습니다.",
+      "settingsFailed": "“{name}”을(를) 만들었지만 관측 설정을 저장하지 못했습니다. 이벤트 유형이 아직 설정되지 않았습니다.",
+      "next": "다음",
+      "back": "뒤로",
+      "stepDetails": "1. 기본 정보",
+      "stepObservation": "2. 관측 설정"
     },
     "list": {
       "heading": "이벤트",
@@ -212,14 +219,12 @@
       "until": "{end}까지"
     },
     "edit": {
-      "open": "편집",
-      "button": "「{name}」 편집",
-      "title": "이벤트 편집",
+      "heading": "이벤트 정보",
       "submit": "저장",
-      "cancel": "취소",
       "failed": "이벤트를 저장하지 못했습니다.",
       "unavailable": "이벤트 또는 테넌트가 보관되어 편집하지 못했습니다. 목록을 다시 불러와 주세요.",
-      "forbidden": "이 이벤트를 편집할 권한이 없습니다."
+      "forbidden": "이 이벤트를 편집할 권한이 없습니다.",
+      "saved": "이벤트 정보를 저장했습니다."
     }
   },
   "Graph": {

@@ -5,6 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { Viewer } from "@/server/auth";
 import { IntlTestProvider } from "@/test/IntlTestProvider";
 import TenantGraphEdit from "./(management)/event/[eventId]/management/graph/edit/page";
+import EventGraph from "./(management)/event/[eventId]/management/graph/page";
 import TenantGuestPageEdit from "./(management)/event/[eventId]/management/guest-page/edit/page";
 import TenantGuideMapEdit from "./(management)/event/[eventId]/management/guide-map/edit/page";
 import EventMembers from "./(management)/event/[eventId]/management/members/page";
@@ -54,6 +55,7 @@ it.each([
   ["/event/e1/management", () => EventManagement({ params })],
   ["/event/e1/management/settings", () => EventSettings({ params })],
   ["/event/e1/management/members", () => EventMembers({ params })],
+  ["/event/e1/management/graph", () => EventGraph({ params })],
   ["/event/e1/management/graph/edit", () => TenantGraphEdit({ params })],
   ["/event/e1/management/guide-map/edit", () => TenantGuideMapEdit({ params })],
   [
@@ -179,11 +181,11 @@ it("refuses direct access to guide map editing from a machine session", async ()
 it.each([
   {
     scopes: "events.read",
-    href: "/event/0000000000000002/management/settings",
+    href: "/event/0000000000000002/management/graph",
   },
   { scopes: "tenant.read", href: undefined },
 ])(
-  "links the observation devices page back to the event settings with $scopes",
+  "links the observation devices page back to the route map with $scopes",
   async ({ scopes, href }) => {
     signInAsStaff();
     accessToken.mockResolvedValueOnce(scopes);

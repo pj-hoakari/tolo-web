@@ -34,7 +34,16 @@ type MockOverrides = Pick<
   | "archiveEventError"
   | "restoreEventError"
   | "transitionEventStatusError"
+  | "updateObservationSettingsError"
 >;
+
+const finishCreate = async (page: Page) => {
+  const dialog = page.getByRole("dialog", { name: "イベントを作成" });
+  await dialog.getByRole("button", { name: "次へ", exact: true }).click();
+  await dialog.getByRole("button", { name: /イベント種別/ }).click();
+  await page.getByRole("option", { name: /短期/ }).click();
+  await dialog.getByRole("button", { name: "作成", exact: true }).click();
+};
 
 const selectStatus = async (page: Page, status: string) => {
   const navigation = page.getByRole("navigation", {
@@ -105,45 +114,59 @@ test("作成ダイアログからイベントを作成すると一覧に追加�
   await page.getByRole("button", { name: "イベントを作成" }).click();
   const field = page.getByRole("textbox", { name: "イベント名" });
   await field.fill("Event F");
-  await page
-    .getByRole("dialog")
-    .getByRole("button", { name: "作成", exact: true })
-    .click();
+  await finishCreate(page);
 
   await expect(eventRow(page, "Event F")).toContainText("下書き");
   await expect(eventList(page).getByRole("listitem")).toHaveCount(5);
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(
-    page.getByRole("status").filter({
-      hasText:
-        "「Event F」を作成しました。イベント種別はまだ設定されていません。",
-    }),
+    page.getByRole("status").filter({ hasText: "「Event F」を作成しました。" }),
   ).toBeVisible();
   await page.getByRole("button", { name: "イベントを作成" }).click();
   await expect(field).toHaveValue("");
 });
 
-test("イベントを作成すると、イベント種別が未設定である旨と、そのイベントの種別を設定するページへのリンクが表示される", async ({
+test("作成後に観測設定を保存できないと、イベント種別が未設定である旨と、そのイベントの種別を設定するページへのリンクが表示される", async ({
   page,
 }) => {
-  await open(page);
+  await open(page, { updateObservationSettingsError: "INTERNAL_SERVER_ERROR" });
   await page.getByRole("button", { name: "イベントを作成" }).click();
   await page.getByRole("textbox", { name: "イベント名" }).fill("Event F");
-  await page
-    .getByRole("dialog")
-    .getByRole("button", { name: "作成", exact: true })
-    .click();
+  await finishCreate(page);
 
+  await expect(eventRow(page, "Event F")).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
   const status = page
     .getByRole("main")
     .getByRole("status")
     .filter({ hasText: "イベント種別はまだ設定されていません。" });
   await expect(status).toContainText(
-    "「Event F」を作成しました。イベント種別はまだ設定されていません。",
+    "「Event F」を作成しましたが、観測設定を保存できませんでした。イベント種別はまだ設定されていません。",
   );
   await expect(
     status.getByRole("link", { name: "イベント種別を設定する" }),
   ).toHaveAttribute("href", "/event/0000000000000006/management/settings");
+});
+
+test("作成ダイアログでは、イベント種別を選ぶまで作成できず、戻ると基本情報の入力が残っている", async ({
+  page,
+}) => {
+  await open(page);
+  await page.getByRole("button", { name: "イベントを作成" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("textbox", { name: "イベント名" }).fill("Event F");
+  await dialog.getByRole("button", { name: "次へ", exact: true }).click();
+  await expect(dialog.getByText("2. 観測設定")).toBeVisible();
+  await expect(
+    dialog.getByRole("spinbutton", { name: "履歴期間（日）" }),
+  ).toHaveValue("30");
+  await expect(
+    dialog.getByRole("button", { name: "作成", exact: true }),
+  ).toBeDisabled();
+  await dialog.getByRole("button", { name: "戻る", exact: true }).click();
+  await expect(dialog.getByRole("textbox", { name: "イベント名" })).toHaveValue(
+    "Event F",
+  );
 });
 
 test("開始日時と終了日時をキーボードとカレンダーで入力してイベントを作成すると、一覧に日程が表示される", async ({
@@ -162,8 +185,8 @@ test("開始日時と終了日時をキーボードとカレンダーで入力�
   await expect(
     dialog.getByText("終了日時は開始日時以降にしてください。"),
   ).toBeVisible();
-  const create = dialog.getByRole("button", { name: "作成", exact: true });
-  await expect(create).toBeDisabled();
+  const next = dialog.getByRole("button", { name: "次へ", exact: true });
+  await expect(next).toBeDisabled();
 
   await endsAt.getByRole("button").click();
   await page.getByRole("button", { name: /12月21日/ }).click();
@@ -174,7 +197,7 @@ test("開始日時と終了日時をキーボードとカレンダーで入力�
     "9",
     "59",
   ]);
-  await create.click();
+  await finishCreate(page);
 
   await expect(eventRow(page, "Event F")).toContainText(
     "2026/12/20 10:00～2026/12/21 9:59",
@@ -400,10 +423,7 @@ test("検索中に新規作成しても、新しいイベントが一覧に表�
     .fill("Event B");
   await page.getByRole("button", { name: "イベントを作成" }).click();
   await page.getByRole("textbox", { name: "イベント名" }).fill("New event");
-  await page
-    .getByRole("dialog")
-    .getByRole("button", { name: "作成", exact: true })
-    .click();
+  await finishCreate(page);
   await expect(eventRow(page, "New event")).toBeVisible();
   await expect(
     page.getByRole("searchbox", { name: "イベント名・IDで検索" }),
@@ -484,15 +504,16 @@ for (const { name, code, message } of [
 
     const field = page.getByRole("textbox", { name: "イベント名" });
     await field.fill("Event F");
-    await page
-      .getByRole("dialog")
-      .getByRole("button", { name: "作成", exact: true })
-      .click();
+    await finishCreate(page);
 
     await expect(page.getByRole("dialog").getByRole("alert")).toHaveText(
       message,
     );
     await expect(page.getByText(MOCK_SERVER_MESSAGE)).toHaveCount(0);
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: "戻る", exact: true })
+      .click();
     await expect(field).toHaveValue("Event F");
     await expect(eventRow(page, "Event F")).toHaveCount(0);
   });
@@ -810,10 +831,7 @@ for (const theme of ["light", "dark"] as const) {
         );
       await page.getByRole("button", { name: "イベントを作成" }).click();
       await page.getByRole("textbox", { name: "イベント名" }).fill(name);
-      await page
-        .getByRole("dialog")
-        .getByRole("button", { name: "作成", exact: true })
-        .click();
+      await finishCreate(page);
       const row = eventRow(page, name);
       await expect(row).toBeVisible();
       const fullName = row.getByText(name, { exact: true });

@@ -177,8 +177,8 @@ test("navigation uses the current page's installation guide and appinstalled hid
   await page.goto("/event/0000000000000002/management");
   await expect(installButton(page)).toBeVisible();
   await emitNativePrompt(page, "accepted");
-  await page.getByRole("link", { name: "イベント設定・ルート図" }).click();
-  await expect(page).toHaveURL("/event/0000000000000002/management/settings");
+  await page.getByRole("link", { name: "ルート図", exact: true }).click();
+  await expect(page).toHaveURL("/event/0000000000000002/management/graph");
   await expect(installButton(page)).toHaveCount(0);
   await page.getByRole("link", { name: "グラフを編集" }).click();
   await expect(page).toHaveURL("/event/0000000000000002/management/graph/edit");
@@ -281,11 +281,11 @@ test.describe("online standalone app", () => {
   test("management API data and graph editing work through client navigation", async ({
     page,
   }) => {
-    await page.goto("/event/test/management/settings");
+    await page.goto("/event/test/management/graph");
     await expect(
       page.getByRole("heading", {
         level: 2,
-        name: "テストテナント イベント設定・ルート図",
+        name: "テストテナント ルート図",
       }),
     ).toBeVisible();
     await expect(installButton(page)).toHaveCount(0);

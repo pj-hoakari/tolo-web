@@ -33,10 +33,11 @@ test("1. イベント管理", async ({ page, demo }) => {
   await expect(
     page.getByRole("heading", { level: 1, name: "イベント管理" }),
   ).toBeVisible();
-  await expect(card(page, "イベント設定・ルート図")).toBeVisible();
+  await expect(card(page, "イベント設定")).toBeVisible();
   await demo.wait(1500);
   for (const name of [
-    "イベント設定・ルート図",
+    "イベント設定",
+    "ルート図",
     "案内マップを編集",
     "観測デバイス管理",
     "流れの提案と通路の状態",
@@ -47,9 +48,9 @@ test("1. イベント管理", async ({ page, demo }) => {
 });
 
 test("2. ルート図", async ({ page, demo }) => {
-  await page.goto(`${managementPath}/settings`);
+  await page.goto(`${managementPath}/graph`);
   await expect(
-    page.getByRole("heading", { level: 2, name: /イベント設定・ルート図$/ }),
+    page.getByRole("heading", { level: 2, name: /ルート図$/ }),
   ).toBeVisible();
   const nodes = page.getByTestId(/^rf__node-/);
   await expect(nodes.first()).toBeVisible();

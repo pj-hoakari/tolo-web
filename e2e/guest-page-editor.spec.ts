@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test("ゲストページの項目をキーボードで並べ替えて保存すると、ゲストページがその順に並ぶ", async ({
   page,
 }) => {
-  await page.goto("/event/test/management/settings");
+  await page.goto("/event/0000000000000002/management");
   await page.getByRole("link", { name: "ゲストページを編集" }).click();
   await expect(
     page.getByRole("heading", {
@@ -40,15 +40,7 @@ test("ゲストページの項目をキーボードで並べ替えて保存す�
     page.getByText("ゲストページの表示設定を保存しました。"),
   ).toBeVisible();
 
-  await page.getByRole("link", { name: "イベント設定・ルート図" }).click();
-  await expect(
-    page.getByRole("heading", {
-      level: 2,
-      name: "テストテナント イベント設定・ルート図",
-    }),
-  ).toBeVisible();
-
-  await page.goto("/event/test/guest");
+  await page.goto("/event/0000000000000002/guest");
   await expect(
     page.getByRole("main").getByRole("heading", { level: 2 }),
   ).toHaveText(["行列の待ち時間", "混雑状況", "案内マップ"]);
