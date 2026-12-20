@@ -1379,6 +1379,7 @@
       "badge": {
         "proposed": "Proposal",
         "closed": "Closed",
+        "oneWay": "One-way",
         "danger": "Danger"
       }
     }

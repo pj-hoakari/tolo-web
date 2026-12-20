@@ -1379,6 +1379,7 @@
       "badge": {
         "proposed": "提案あり",
         "closed": "通行止め",
+        "oneWay": "一方通行",
         "danger": "危険"
       }
     }
