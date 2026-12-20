@@ -29,6 +29,10 @@ const openConsole = async (
   await expect(
     page.getByRole("heading", { name: "流れの提案と通路の状態" }).first(),
   ).toBeVisible();
+  const showAll = main(page).getByRole("button", {
+    name: /すべての通路を表示/,
+  });
+  await showAll.click();
   await expect(routeCards(page).first()).toBeVisible();
   await page.mouse.move(720, 460);
 };

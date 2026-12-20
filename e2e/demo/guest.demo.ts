@@ -38,7 +38,7 @@ test("1. 目的地を選んで道案内を見る", async ({ page, demo }) => {
   test.skip(!writableEventId, writableSkipReason);
   await openGuest(page, `/event/${writableEventId}/guest`);
   await demo.wait(1500);
-  await pickDestination(page, demo, "204");
+  await pickDestination(page, demo, "職員室");
   await expect(page.getByText(/で 1F → 2F$/)).toBeVisible();
   await expect(floorRadio(page, "1F")).toBeChecked();
   await demo.wait(2500);
@@ -58,13 +58,14 @@ test.describe("モックの混雑・行列・お知らせで撮るデモ", () =>
     await demo.wait(1500);
     await demo.hover(page.getByRole("img", { name: "案内マップ" }), 900);
     await demo.wait(1200);
-    await pickDestination(page, demo, "403");
-    await expect(page.getByRole("status")).toHaveText(
-      "混雑している所を避けたルートです",
-    );
-    await expect(page.getByText(/^階段で 1F → /)).toBeVisible();
+    await pickDestination(page, demo, "VR体験");
+    const stairs = page.getByText(/^階段で 1F → /);
+    await expect(stairs).toBeVisible();
     await expect(page.getByText(/^エレベーターで 1F → /)).toHaveCount(0);
-    await demo.hover(page.getByRole("status"), 700);
+    await demo.hover(stairs, 700);
+    await demo.wait(2500);
+    await demo.press(page.getByRole("button", { name: "次へ：4Fの道順" }));
+    await expect(floorRadio(page, "4F")).toBeChecked();
     await demo.wait(3000);
   });
 
@@ -117,7 +118,7 @@ test.describe("モックの混雑・行列・お知らせで撮るデモ", () =>
     await demo.wait(1500);
     await demo.hover(here, 900);
     await demo.wait(1500);
-    await pickDestination(page, demo, "204");
+    await pickDestination(page, demo, "職員室");
     await expect(page.getByRole("list", { name: "道順" })).toBeVisible();
     await expect(
       page.getByRole("list", { name: "道順" }).getByRole("listitem").first(),
