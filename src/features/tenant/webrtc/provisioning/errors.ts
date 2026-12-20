@@ -24,6 +24,7 @@ const ERROR_KEYS = {
   no_upload: "credentialUploadFailed",
   wrong_size: "invalidCredential",
   invalid_json: "invalidConfig",
+  expired_token: "authorizationExpired",
 } as const;
 
 export type ProvisioningErrorKey = (typeof ERROR_KEYS)[keyof typeof ERROR_KEYS];

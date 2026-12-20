@@ -705,6 +705,7 @@
       "deviceError": "端末からエラーが返されました: {error}",
       "authorizationRejected": "端末の認可に失敗しました。",
       "authorizationTimeout": "認可結果を待つ間にタイムアウトしました。",
+      "authorizationExpired": "ユーザーコードの有効期限が切れました。もう一度やり直してください。",
       "timeout": "端末から応答がありませんでした。接続を確認して再試行してください。",
       "failed": "初期設定に失敗しました。接続を確認して再試行してください。",
       "notConnected": "シリアルポートが開かれていません。最初からやり直してください。",
