@@ -26,7 +26,8 @@
   },
   "Management": {
     "back": "戻る",
-    "title": "{tenantName} イベント設定・ルート図",
+    "title": "{tenantName} イベント設定",
+    "graphTitle": "{tenantName} ルート図",
     "graphEditTitle": "{tenantName} ルート図編集",
     "backLink": "管理ページへ戻る",
     "observationDevicesLink": "観測デバイス管理",
@@ -68,7 +69,8 @@
     "eventWorkspace": {
       "backToTenant": "テナント管理へ戻る",
       "unavailable": "対象イベントを表示できません。",
-      "settings": "イベント設定・ルート図",
+      "settings": "イベント設定",
+      "graph": "ルート図",
       "staff": "イベントスタッフ管理",
       "guest": "ゲストページを開く",
       "title": "イベント管理",
@@ -89,11 +91,16 @@
       "failed": "イベントを作成できませんでした。",
       "tenantUnavailable": "このテナントではイベントを作成できません。テナントがアーカイブされている可能性があります。",
       "tenantNotFound": "テナントが見つかりませんでした。",
-      "created": "「{name}」を作成しました。イベント種別はまだ設定されていません。",
+      "created": "「{name}」を作成しました。",
       "setEventType": "イベント種別を設定する",
       "open": "イベントを作成",
       "cancel": "キャンセル",
-      "success": "イベントを作成しました。"
+      "success": "イベントを作成しました。",
+      "settingsFailed": "「{name}」を作成しましたが、観測設定を保存できませんでした。イベント種別はまだ設定されていません。",
+      "next": "次へ",
+      "back": "戻る",
+      "stepDetails": "1. 基本情報",
+      "stepObservation": "2. 観測設定"
     },
     "list": {
       "heading": "イベント",
@@ -186,14 +193,12 @@
       "until": "{end} まで"
     },
     "edit": {
-      "open": "編集",
-      "button": "「{name}」を編集",
-      "title": "イベントを編集",
+      "heading": "イベント情報",
       "submit": "保存",
-      "cancel": "キャンセル",
       "failed": "イベントを保存できませんでした。",
       "unavailable": "イベントまたはテナントがアーカイブされたため、編集できませんでした。一覧を再読み込みしてください。",
-      "forbidden": "このイベントを編集する権限がありません。"
+      "forbidden": "このイベントを編集する権限がありません。",
+      "saved": "イベント情報を保存しました。"
     }
   },
   "Graph": {

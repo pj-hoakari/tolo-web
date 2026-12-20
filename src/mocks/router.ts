@@ -36,6 +36,7 @@ import type {
 import {
   EVENT_TYPES,
   type ObservationSettings,
+  UNSET_OBSERVATION_SETTINGS,
 } from "@/features/tenant/management/settings/type";
 import type {
   CameraAuthorizationState,
@@ -110,7 +111,7 @@ export type MockRouterOverrides = {
   getFlowElementStatesError?: boolean;
   /** graph.getGraph が返すグラフ（未指定なら PLACEHOLDER_GRAPH） */
   graph?: GraphData;
-  /** イベントごとの graph.getGraph のグラフ（graph より先に使う。見本のイベントの「イベント設定・ルート図」など） */
+  /** イベントごとの graph.getGraph のグラフ（graph より先に使う。見本のイベントの「ルート図」など） */
   graphsByEvent?: Record<string, GraphData>;
   observationSettingsByEvent?: Record<string, ObservationSettings>;
   getGraphError?: boolean;
@@ -703,11 +704,7 @@ export function createMockRouter(overrides: MockRouterOverrides = {}) {
             throw new ORPCError("INTERNAL_SERVER_ERROR");
           }
           return (
-            observationSettings.get(input.eventId) ?? {
-              historyWindowDays: 30,
-              eventType: null,
-              restrictionProposalsEnabled: false,
-            }
+            observationSettings.get(input.eventId) ?? UNSET_OBSERVATION_SETTINGS
           );
         }),
       updateSettings: os

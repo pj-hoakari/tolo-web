@@ -187,14 +187,15 @@ test.describe("ルート図エディタ", () => {
 test.describe("イベント設定", () => {
   test.skip(!writableEventId, writableSkipReason);
 
+  const graphPath = `/event/${writableEventId}/management/graph`;
   const settingsPath = `/event/${writableEventId}/management/settings`;
   const settings = (page: Page) =>
     page.getByRole("region", { name: "観測設定" });
 
   test.beforeEach(async ({ page, demo }) => {
-    await page.goto(settingsPath);
+    await page.goto(graphPath);
     await expect(
-      page.getByRole("heading", { level: 2, name: /イベント設定・ルート図$/ }),
+      page.getByRole("heading", { level: 2, name: /ルート図$/ }),
     ).toBeVisible();
     await expect(page.getByTestId(/^rf__node-/).first()).toBeVisible();
     await page.mouse.move(720, 460);
@@ -266,6 +267,8 @@ test.describe("イベント設定", () => {
   });
 
   test("6. 観測設定を保存する", async ({ page, demo }) => {
+    await page.goto(settingsPath);
+    await expect(settings(page)).toBeVisible();
     await demo.press(
       settings(page).getByRole("button", { name: /イベント種別/ }),
     );

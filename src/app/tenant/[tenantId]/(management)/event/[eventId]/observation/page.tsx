@@ -3,7 +3,7 @@ import { Link } from "@/components/ui/link";
 import { ManagementPageHeading } from "@/features/tenant/management/components/ManagementPageHeading";
 import { ManagementMain } from "@/features/tenant/management/components/ManagementShell";
 import { readStaffEventNavigationAccess } from "@/features/tenant/management/headerAccess";
-import { eventSettingsPath } from "@/features/tenant/management/routes";
+import { eventGraphPath } from "@/features/tenant/management/routes";
 import { getTenantName } from "@/features/tenant/management/tenantName";
 import { observationPath } from "@/features/tenant/observation/routes";
 import { ConnectedEdges } from "@/features/tenant/webrtc/components/ConnectedEdges";
@@ -40,8 +40,8 @@ export default async function TenantObservationDevices({
         title={t("title", { tenantName })}
         navigation={
           access.canViewObservationDevices ? (
-            <Link href={eventSettingsPath(eventId)} variant="ghost" size="sm">
-              {tManagement("eventWorkspace.settings")}
+            <Link href={eventGraphPath(eventId)} variant="ghost" size="sm">
+              {tManagement("eventWorkspace.graph")}
             </Link>
           ) : undefined
         }

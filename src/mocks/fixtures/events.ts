@@ -6,7 +6,7 @@ import { sampleGuideMapGraph } from "./guest";
 
 /**
  * 開発サーバーのモックに足せるイベントの見本。
- * kcg-test：「イベント設定・ルート図」が KCG本館のグラフ（案内マップの見本が結び付いているもの）のイベント。
+ * kcg-test：「ルート図」が KCG本館のグラフ（案内マップの見本が結び付いているもの）のイベント。
  * ルート図を先に作ってから案内マップを作る流れを、見本の地図で試せる
  */
 export const KCG_TEST_EVENT: TenantEvent = {

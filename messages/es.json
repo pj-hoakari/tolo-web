@@ -26,7 +26,8 @@
   },
   "Management": {
     "back": "Volver",
-    "title": "{tenantName} Configuración y mapa del evento",
+    "title": "{tenantName} Configuración del evento",
+    "graphTitle": "{tenantName} Mapa de rutas",
     "graphEditTitle": "{tenantName} Editor del diagrama de rutas",
     "backLink": "Volver a administración",
     "observationDevicesLink": "Dispositivos de observación",
@@ -68,7 +69,8 @@
     "eventWorkspace": {
       "backToTenant": "Volver a la gestión del inquilino",
       "unavailable": "Este evento no está disponible.",
-      "settings": "Configuración y mapa del evento",
+      "settings": "Configuración del evento",
+      "graph": "Mapa de rutas",
       "staff": "Gestión del personal del evento",
       "guest": "Abrir página de invitados",
       "title": "Gestión del evento",
@@ -89,11 +91,16 @@
       "failed": "No se pudo crear el evento.",
       "tenantUnavailable": "No se pueden crear eventos en este inquilino. Es posible que el inquilino esté archivado.",
       "tenantNotFound": "No se encontró el inquilino.",
-      "created": "Se creó «{name}». Su tipo de evento aún no está configurado.",
+      "created": "Se creó «{name}».",
       "setEventType": "Configurar el tipo de evento",
       "open": "Crear evento",
       "cancel": "Cancelar",
-      "success": "Evento creado."
+      "success": "Evento creado.",
+      "settingsFailed": "Se creó «{name}», pero no se pudo guardar su configuración de observación. Su tipo de evento aún no está configurado.",
+      "next": "Siguiente",
+      "back": "Atrás",
+      "stepDetails": "1. Datos básicos",
+      "stepObservation": "2. Configuración de observación"
     },
     "list": {
       "heading": "Eventos",
@@ -186,14 +193,12 @@
       "until": "Hasta {end}"
     },
     "edit": {
-      "open": "Editar",
-      "button": "Editar {name}",
-      "title": "Editar evento",
+      "heading": "Datos del evento",
       "submit": "Guardar",
-      "cancel": "Cancelar",
       "failed": "No se pudo guardar el evento.",
       "unavailable": "El evento o el inquilino se archivó, por lo que no se pudo editar. Vuelve a cargar la lista.",
-      "forbidden": "No tienes permiso para editar este evento."
+      "forbidden": "No tienes permiso para editar este evento.",
+      "saved": "Se guardaron los datos del evento."
     }
   },
   "Graph": {

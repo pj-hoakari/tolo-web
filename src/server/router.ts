@@ -111,6 +111,7 @@ import {
   EVENT_TYPES,
   type EventType,
   type ObservationSettings,
+  UNSET_OBSERVATION_SETTINGS,
 } from "@/features/tenant/management/settings/type";
 import { isSingleOrigin } from "@/lib/control/tenant";
 import {
@@ -502,12 +503,6 @@ async function revokeCameraGrants(eventId: string): Promise<void> {
 const PROTO_EVENT_TYPES: Record<EventType, ProtoEventType> = {
   shortTerm: ProtoEventType.SHORT_TERM,
   longTerm: ProtoEventType.LONG_TERM,
-};
-
-const UNSET_OBSERVATION_SETTINGS: ObservationSettings = {
-  historyWindowDays: 30,
-  eventType: null,
-  restrictionProposalsEnabled: false,
 };
 
 function toObservationSettings(

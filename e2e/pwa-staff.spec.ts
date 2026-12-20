@@ -128,7 +128,7 @@ for (const mode of ["browser", "standalone"] as const) {
       page,
       context,
     }) => {
-      await page.goto("/event/test/management/settings");
+      await page.goto("/event/test/management/graph");
       await expect(page.getByTestId("rf__node-ph_booth")).toBeVisible();
       await expect(
         page.getByRole("link", { name: ja.Management.observationDevicesLink }),
@@ -179,7 +179,7 @@ test("English offline instructions and browser back restoration do not expose pr
 test("PWA code creates no offline caches; the only test worker is MSW", async ({
   page,
 }) => {
-  await page.goto("/event/test/management/settings");
+  await page.goto("/event/test/management/graph");
   await expect(page.getByTestId("rf__node-ph_booth")).toBeVisible();
   const storage = await page.evaluate(async () => {
     const registrations = await navigator.serviceWorker.getRegistrations();
@@ -215,6 +215,7 @@ test("protected HTML is not reusable as an HTTP cached page", async ({
     "/management/members",
     "/event/test/management",
     "/event/test/management/settings",
+    "/event/test/management/graph",
     "/event/test/management/graph/edit",
     "/event/test/management/guide-map/edit",
     "/event/test/observation",
@@ -236,7 +237,7 @@ test("an API failure with a network connection is not mislabeled as offline", as
       JSON.stringify({ getGraphError: true }),
     ),
   );
-  await page.goto("/event/test/management/settings");
+  await page.goto("/event/test/management/graph");
   await expect(
     page.getByText(ja.Graph.load.error, { exact: true }),
   ).toBeVisible();
