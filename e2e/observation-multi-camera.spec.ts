@@ -47,15 +47,18 @@ test.beforeEach(async ({ page, context }) => {
   await setUpUnlockCode(page, "1234");
 });
 
-test("ESP カメラが紐づく観測ページでは PC カメラを選べない", async ({
+test("ESP カメラが紐づく観測ページでは ESP カメラを使い、PC カメラを使えない理由を示す", async ({
   page,
 }) => {
+  await expect(page.getByText("映像ソース: ESP カメラ")).toBeVisible();
   await expect(
-    page.getByRole("radio", { name: "ESP カメラ", exact: true }),
-  ).toBeChecked();
+    page.getByText(
+      "ESP カメラが紐づいているため、この PC のカメラは使えません",
+    ),
+  ).toBeVisible();
   await expect(
-    page.getByRole("radio", { name: "この PC のカメラ", exact: true }),
-  ).toBeDisabled();
+    page.getByRole("radio", { name: /ESP カメラ|この PC のカメラ/ }),
+  ).toHaveCount(0);
 });
 
 test("モックモードの2台のカメラを自動接続しタブで切り替えて合成映像を表示する", async ({

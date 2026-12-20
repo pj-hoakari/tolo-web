@@ -8,7 +8,6 @@ import { useStaffStorageScope } from "@/components/pwa/staff-storage-provider";
 import { Alert, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { DetectionLineCreationModeToggle } from "@/features/tenant/detection/components/DetectionLineActions";
 import {
   createDetectionStores,
@@ -53,6 +52,7 @@ import {
   type CrowdVideoSourceFactory,
   createCameraVideoSource,
 } from "../utils/videoSource";
+import { BurstTurnPanel } from "./BurstTurnPanel";
 import { CameraConnectionAuthorizationNotice } from "./CameraConnectionAuthorizationNotice";
 import { CrowdDetectionControls } from "./CrowdDetectionControls";
 import { CrowdDetectionView } from "./CrowdDetectionView";
@@ -459,6 +459,8 @@ export function CrowdDetection({
     [hasLinkedCameras],
   );
 
+  const selectedIsBurst =
+    videoSource?.kind === "stream" && videoSource.burst !== undefined;
   const cameraErrors =
     effectiveMode === "esp"
       ? sourceStates.filter((state) => state.status === "error")
@@ -533,11 +535,12 @@ export function CrowdDetection({
           localSourcesDisabled={hasLinkedCameras}
         />
       )}
-      <CameraSourceSelector
-        mode={effectiveMode}
-        loading={camerasStatus === "loading"}
-        failed={cameraListFailed}
-      />
+      {!cameraListFailed && (
+        <CameraSourceNotice
+          mode={effectiveMode}
+          loading={camerasStatus === "loading"}
+        />
+      )}
       {!cameraListFailed &&
         (effectiveMode === "local" ? (
           <CrowdDetectionControls
@@ -622,6 +625,9 @@ export function CrowdDetection({
           </TabsList>
         </Tabs>
       )}
+      {selectedKey && selectedIsBurst && (
+        <BurstTurnPanel turn={burstTurns[selectedKey] ?? null} />
+      )}
       {cameraErrors.map((state) => {
         const camera = cameras.find(
           (entry) => entry.edgeDeviceId === state.key,
@@ -659,7 +665,13 @@ export function CrowdDetection({
         settingsStore={selectedSettingsStore}
         resultStore={resultStore}
         viewStateStore={selectedViewStateStore}
-        showDetectionStatus={effectiveMode !== "esp"}
+        statusPanel={
+          selectedIsBurst
+            ? "none"
+            : effectiveMode === "esp"
+              ? "metrics"
+              : "full"
+        }
         observationPoints={lineObservationPoints}
       />
       <BroadcastIndicator active={active} edgeId={edgeId} />
@@ -667,68 +679,30 @@ export function CrowdDetection({
   );
 }
 
-function CameraSourceSelector({
+function CameraSourceNotice({
   mode,
   loading,
-  failed,
 }: {
   mode: SourceMode | null;
   loading: boolean;
-  failed: boolean;
 }) {
   const t = useTranslations("Observation.cameraSource");
-  const description = loading
-    ? t("loading")
-    : mode === "esp"
-      ? t("espAvailable")
-      : mode === "local"
-        ? t("localAvailable")
-        : null;
-
+  if (loading) {
+    return (
+      <p className="w-full max-w-3xl text-sm text-muted-foreground">
+        {t("loading")}
+      </p>
+    );
+  }
+  if (mode === null) {
+    return null;
+  }
   return (
-    <div className="flex w-full max-w-3xl flex-col gap-2">
-      <span className="text-sm font-medium">{t("label")}</span>
-      <ToggleGroup
-        aria-label={t("label")}
-        selectionMode="single"
-        selectedKeys={mode ? [mode] : []}
-        onSelectionChange={() => {}}
-        className="w-full justify-start"
-      >
-        <ToggleGroupItem
-          id="esp"
-          aria-label={t("esp")}
-          isDisabled={mode !== "esp"}
-          className="h-auto min-h-9 min-w-0 flex-1 shrink justify-start py-1.5 whitespace-normal"
-        >
-          <span className="flex flex-col items-start gap-0.5">
-            <span>{t("esp")}</span>
-            {!loading && !failed && mode !== "esp" && (
-              <span className="text-xs font-normal text-muted-foreground">
-                {t("espUnavailable")}
-              </span>
-            )}
-          </span>
-        </ToggleGroupItem>
-        <ToggleGroupItem
-          id="local"
-          aria-label={t("local")}
-          isDisabled={mode !== "local"}
-          className="h-auto min-h-9 min-w-0 flex-1 shrink justify-start py-1.5 whitespace-normal"
-        >
-          <span className="flex flex-col items-start gap-0.5">
-            <span>{t("local")}</span>
-            {!loading && !failed && mode === "esp" && (
-              <span className="text-xs font-normal text-muted-foreground">
-                {t("localUnavailable")}
-              </span>
-            )}
-          </span>
-        </ToggleGroupItem>
-      </ToggleGroup>
-      {!failed && description && (
-        <p className="text-sm text-muted-foreground">{description}</p>
-      )}
+    <div className="flex w-full max-w-3xl flex-col gap-0.5 text-sm">
+      <p className="font-medium">{t("current", { source: t(mode) })}</p>
+      <p className="text-muted-foreground">
+        {mode === "esp" ? t("localUnavailable") : t("espUnavailable")}
+      </p>
     </div>
   );
 }

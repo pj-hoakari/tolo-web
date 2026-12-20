@@ -896,14 +896,12 @@
       "label": "카메라"
     },
     "cameraSource": {
-      "label": "영상 소스",
       "esp": "ESP 카메라",
       "local": "이 PC의 카메라",
-      "espAvailable": "연결된 ESP 카메라의 영상을 사용합니다",
-      "localAvailable": "이 기기의 카메라를 사용합니다",
       "espUnavailable": "ESP 카메라가 연결되어 있지 않습니다",
       "localUnavailable": "ESP 카메라가 연결되어 있어 이 PC의 카메라는 사용할 수 없습니다",
-      "loading": "영상 소스를 확인하는 중…"
+      "loading": "영상 소스를 확인하는 중…",
+      "current": "영상 소스: {source}"
     },
     "status": {
       "detection": "검출 상태: {status}",
@@ -979,7 +977,7 @@
       "ready": "최신",
       "error": "오류",
       "errorDetail": "{camera}: {error}",
-      "noFrames": "프레임 없음, 재연결 중",
+      "noFrames": "프레임을 받지 못함",
       "people": "{people}명",
       "labelWithPeople": "{camera}: {status}, {people}"
     },
@@ -989,6 +987,27 @@
       "clear": "Clear records",
       "clearConfirm": "Clear {count} records on this device? Records you have not exported will be lost.",
       "writeFailed": "Could not record measurements on this device. Export the records, then clear them."
+    },
+    "burst": {
+      "title": "최근 버스트",
+      "waiting": "첫 버스트를 기다리는 중",
+      "updated": "마지막 업데이트 {time}",
+      "frames": "프레임별 인원",
+      "frame": "{index}번째 프레임: {people}명",
+      "missingFrame": "수신되지 않은 프레임",
+      "partial": "요청한 {requested}장 중 {missing}장이 도착하지 않았습니다",
+      "empty": "프레임이 한 장도 도착하지 않았습니다",
+      "received": "수신",
+      "receivedValue": "{received}/{requested}장",
+      "receivedValueWithSent": "{received}/{requested}장 (카메라 전송 {sent}장)",
+      "people": "인원 ({count}장 평균)",
+      "interval": "촬영 간격",
+      "intervalValue": "{min}~{max} ms",
+      "milliseconds": "{value} ms",
+      "wait": "요청부터 수신까지",
+      "inference": "추론 시간",
+      "round": "업데이트 간격 (1회전)",
+      "seconds": "{seconds}초"
     }
   },
   "ObservationDevices": {

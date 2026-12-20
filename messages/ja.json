@@ -896,14 +896,12 @@
       "label": "カメラ"
     },
     "cameraSource": {
-      "label": "映像ソース",
       "esp": "ESP カメラ",
       "local": "この PC のカメラ",
-      "espAvailable": "ESP カメラの映像を使います",
-      "localAvailable": "この端末のカメラを使います",
       "espUnavailable": "ESP カメラが紐づいていません",
       "localUnavailable": "ESP カメラが紐づいているため、この PC のカメラは使えません",
-      "loading": "映像ソースを確認中…"
+      "loading": "映像ソースを確認中…",
+      "current": "映像ソース: {source}"
     },
     "status": {
       "detection": "検出状態: {status}",
@@ -979,7 +977,7 @@
       "ready": "最新",
       "error": "エラー",
       "errorDetail": "{camera}: {error}",
-      "noFrames": "フレームが届かず再接続中",
+      "noFrames": "フレームが届きませんでした",
       "people": "{people} 人",
       "labelWithPeople": "{camera}: {status}、{people}"
     },
@@ -989,6 +987,27 @@
       "clear": "記録を消す",
       "clearConfirm": "端末の記録 {count} 件を消します。書き出していない記録は失われます。",
       "writeFailed": "計測値を端末に記録できませんでした。記録を書き出してから消してください。"
+    },
+    "burst": {
+      "title": "直近のバースト",
+      "waiting": "最初のバーストを待っています",
+      "updated": "最終更新 {time}",
+      "frames": "フレームごとの人数",
+      "frame": "{index} 枚目: {people} 人",
+      "missingFrame": "届かなかったフレーム",
+      "partial": "要求した {requested} 枚のうち {missing} 枚が届きませんでした",
+      "empty": "フレームが 1 枚も届きませんでした",
+      "received": "受信",
+      "receivedValue": "{received}/{requested} 枚",
+      "receivedValueWithSent": "{received}/{requested} 枚（カメラが送ったのは {sent} 枚）",
+      "people": "人数（{count} 枚の平均）",
+      "interval": "撮影間隔",
+      "intervalValue": "{min}〜{max} ms",
+      "milliseconds": "{value} ms",
+      "wait": "要求から受信まで",
+      "inference": "推論時間",
+      "round": "更新間隔（1 周）",
+      "seconds": "{seconds} 秒"
     }
   },
   "ObservationDevices": {

@@ -896,14 +896,12 @@
       "label": "Camera"
     },
     "cameraSource": {
-      "label": "Video source",
       "esp": "ESP camera",
       "local": "This PC's camera",
-      "espAvailable": "Use the linked ESP camera",
-      "localAvailable": "Use this device camera",
       "espUnavailable": "No ESP camera is linked",
       "localUnavailable": "This PC's camera cannot be used because an ESP camera is linked",
-      "loading": "Checking the video source…"
+      "loading": "Checking the video source…",
+      "current": "Video source: {source}"
     },
     "status": {
       "detection": "Detection status: {status}",
@@ -979,7 +977,7 @@
       "ready": "Latest",
       "error": "Error",
       "errorDetail": "{camera}: {error}",
-      "noFrames": "No frames, reconnecting",
+      "noFrames": "No frames received",
       "people": "{people} people",
       "labelWithPeople": "{camera}: {status}, {people}"
     },
@@ -989,6 +987,27 @@
       "clear": "Clear records",
       "clearConfirm": "Clear {count} records on this device? Records you have not exported will be lost.",
       "writeFailed": "Could not record measurements on this device. Export the records, then clear them."
+    },
+    "burst": {
+      "title": "Latest burst",
+      "waiting": "Waiting for the first burst",
+      "updated": "Updated {time}",
+      "frames": "People per frame",
+      "frame": "Frame {index}: {people} people",
+      "missingFrame": "Frame not received",
+      "partial": "{missing} of the {requested} requested frames did not arrive",
+      "empty": "No frames arrived",
+      "received": "Received",
+      "receivedValue": "{received}/{requested} frames",
+      "receivedValueWithSent": "{received}/{requested} frames (camera sent {sent})",
+      "people": "People (average of {count} frames)",
+      "interval": "Capture interval",
+      "intervalValue": "{min}–{max} ms",
+      "milliseconds": "{value} ms",
+      "wait": "Request to receipt",
+      "inference": "Inference time",
+      "round": "Update interval (one round)",
+      "seconds": "{seconds} s"
     }
   },
   "ObservationDevices": {

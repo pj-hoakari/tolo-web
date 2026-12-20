@@ -896,14 +896,12 @@
       "label": "Cámara"
     },
     "cameraSource": {
-      "label": "Fuente de vídeo",
       "esp": "Cámara ESP",
       "local": "Cámara de este PC",
-      "espAvailable": "Usar la cámara ESP vinculada",
-      "localAvailable": "Usar la cámara de este dispositivo",
       "espUnavailable": "No hay ninguna cámara ESP vinculada",
       "localUnavailable": "La cámara de este PC no se puede usar porque hay una cámara ESP vinculada",
-      "loading": "Comprobando la fuente de vídeo…"
+      "loading": "Comprobando la fuente de vídeo…",
+      "current": "Fuente de vídeo: {source}"
     },
     "status": {
       "detection": "Estado de detección: {status}",
@@ -979,7 +977,7 @@
       "ready": "Actualizado",
       "error": "Error",
       "errorDetail": "{camera}: {error}",
-      "noFrames": "Sin fotogramas, reconectando",
+      "noFrames": "No se recibieron fotogramas",
       "people": "{people} personas",
       "labelWithPeople": "{camera}: {status}, {people}"
     },
@@ -989,6 +987,27 @@
       "clear": "Clear records",
       "clearConfirm": "Clear {count} records on this device? Records you have not exported will be lost.",
       "writeFailed": "Could not record measurements on this device. Export the records, then clear them."
+    },
+    "burst": {
+      "title": "Última ráfaga",
+      "waiting": "Esperando la primera ráfaga",
+      "updated": "Actualizado {time}",
+      "frames": "Personas por fotograma",
+      "frame": "Fotograma {index}: {people} personas",
+      "missingFrame": "Fotograma no recibido",
+      "partial": "No llegaron {missing} de los {requested} fotogramas solicitados",
+      "empty": "No llegó ningún fotograma",
+      "received": "Recibidos",
+      "receivedValue": "{received}/{requested} fotogramas",
+      "receivedValueWithSent": "{received}/{requested} fotogramas (la cámara envió {sent})",
+      "people": "Personas (media de {count} fotogramas)",
+      "interval": "Intervalo de captura",
+      "intervalValue": "{min}–{max} ms",
+      "milliseconds": "{value} ms",
+      "wait": "De la solicitud a la recepción",
+      "inference": "Tiempo de inferencia",
+      "round": "Intervalo de actualización (una vuelta)",
+      "seconds": "{seconds} s"
     }
   },
   "ObservationDevices": {

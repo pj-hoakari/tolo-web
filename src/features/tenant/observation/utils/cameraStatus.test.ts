@@ -31,11 +31,11 @@ describe("resolveCameraStatusKey", () => {
     ["stale", true],
     ["waiting", true],
   ] as const)(
-    "フレームが届かなかったバーストのあと %s の間は再接続中と表示する",
+    "フレームが届かなかったバーストのあと %s の間はフレームが届かなかったと表示する",
     (phase, stale) => {
       expect(
         label(resolveCameraStatusKey({ phase, stale, lastOutcome: "empty" })),
-      ).toBe("フレームが届かず再接続中");
+      ).toBe("フレームが届きませんでした");
     },
   );
 

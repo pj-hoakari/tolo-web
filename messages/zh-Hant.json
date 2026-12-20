@@ -896,14 +896,12 @@
       "label": "攝影機"
     },
     "cameraSource": {
-      "label": "影片來源",
       "esp": "ESP 攝影機",
       "local": "此 PC 的攝影機",
-      "espAvailable": "使用已關聯的 ESP 攝影機",
-      "localAvailable": "使用此裝置的攝影機",
       "espUnavailable": "未關聯 ESP 攝影機",
       "localUnavailable": "已關聯 ESP 攝影機，因此無法使用此 PC 的攝影機",
-      "loading": "正在檢查影片來源…"
+      "loading": "正在檢查影片來源…",
+      "current": "影片來源：{source}"
     },
     "status": {
       "detection": "偵測狀態：{status}",
@@ -979,7 +977,7 @@
       "ready": "最新",
       "error": "錯誤",
       "errorDetail": "{camera}: {error}",
-      "noFrames": "未收到影格，正在重新連線",
+      "noFrames": "未收到影格",
       "people": "{people} 人",
       "labelWithPeople": "{camera}: {status}，{people}"
     },
@@ -989,6 +987,27 @@
       "clear": "Clear records",
       "clearConfirm": "Clear {count} records on this device? Records you have not exported will be lost.",
       "writeFailed": "Could not record measurements on this device. Export the records, then clear them."
+    },
+    "burst": {
+      "title": "最近一次連拍",
+      "waiting": "正在等待第一次連拍",
+      "updated": "最後更新 {time}",
+      "frames": "每個影格的人數",
+      "frame": "第 {index} 個影格：{people} 人",
+      "missingFrame": "未收到的影格",
+      "partial": "要求的 {requested} 個影格中有 {missing} 個未送達",
+      "empty": "沒有收到任何影格",
+      "received": "接收",
+      "receivedValue": "{received}/{requested} 個影格",
+      "receivedValueWithSent": "{received}/{requested} 個影格（攝影機傳送了 {sent} 個）",
+      "people": "人數（{count} 個影格的平均）",
+      "interval": "拍攝間隔",
+      "intervalValue": "{min}～{max} ms",
+      "milliseconds": "{value} ms",
+      "wait": "從請求到接收",
+      "inference": "推論時間",
+      "round": "更新間隔（一輪）",
+      "seconds": "{seconds} 秒"
     }
   },
   "ObservationDevices": {
