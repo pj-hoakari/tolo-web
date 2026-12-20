@@ -184,7 +184,7 @@ test.describe("ルート図エディタ", () => {
   });
 });
 
-test.describe("イベント設定", () => {
+test.describe("観測点と観測設定", () => {
   test.skip(!writableEventId, writableSkipReason);
 
   const graphPath = `/event/${writableEventId}/management/graph`;
