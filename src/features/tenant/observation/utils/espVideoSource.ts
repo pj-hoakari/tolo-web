@@ -56,6 +56,7 @@ const RECONNECT_BASE_MS = 2_000;
 const RECONNECT_MAX_MS = 15_000;
 const ANSWER_TIMEOUT_MS = 20_000;
 const CONNECT_TIMEOUT_MS = 25_000;
+const CHANNEL_STALL_MS = 12_000;
 const DISCONNECT_GRACE_MS = 5_000;
 
 type PendingBurst = {
@@ -242,6 +243,7 @@ class EspCameraLink {
     let connectTimer: ReturnType<typeof setTimeout> | null = null;
     let disconnectedTimer: ReturnType<typeof setTimeout> | null = null;
     let pingTimer: ReturnType<typeof setInterval> | null = null;
+    let channelTimer: ReturnType<typeof setInterval> | null = null;
     let burstId = 0;
     let burst: PendingBurst | null = null;
     let lastFrameId: number | null = null;
@@ -275,10 +277,12 @@ class EspCameraLink {
       if (connectTimer !== null) clearTimeout(connectTimer);
       if (disconnectedTimer !== null) clearTimeout(disconnectedTimer);
       if (pingTimer !== null) clearInterval(pingTimer);
+      if (channelTimer !== null) clearInterval(channelTimer);
       answerTimer = null;
       connectTimer = null;
       disconnectedTimer = null;
       pingTimer = null;
+      channelTimer = null;
       settleBurst([]);
       if (burstHandle && this.burstCurrent === burstHandle) {
         this.burstCurrent = null;
@@ -361,7 +365,7 @@ class EspCameraLink {
             }
             const frames = framesInBurst(current);
             settleBurst(frames);
-            if (!current.end && frames.length === 0) {
+            if (frames.length === 0) {
               console.warn("[esp-camera] no burst frames; reconnecting");
               finish(true);
             }
@@ -622,6 +626,21 @@ class EspCameraLink {
           finish(true);
         }
       }, CONNECT_TIMEOUT_MS);
+      let readyAt = performance.now();
+      channelTimer = setInterval(() => {
+        if (
+          !sessionActive ||
+          peer.connectionState !== "connected" ||
+          burstHandle?.isReady()
+        ) {
+          readyAt = performance.now();
+          return;
+        }
+        if (performance.now() - readyAt > CHANNEL_STALL_MS) {
+          console.warn("[esp-camera] data channels not open; reconnecting");
+          finish(true);
+        }
+      }, 2_000);
     } catch (error) {
       console.error("[esp-camera] セッションの確立に失敗しました", error);
       if (this.closed || generation !== this.generation) {

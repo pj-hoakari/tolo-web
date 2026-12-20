@@ -327,4 +327,52 @@ describe("ESP camera burst requests", () => {
     expect(peers).toHaveLength(2);
     source.close();
   });
+
+  it("reconnects when END arrives but its frames do not", async () => {
+    const { source, burst, peers, sendControl } = await openBurstCamera();
+
+    const result = burst.request(5, 200);
+    sendControl("END:1:5:1:5");
+    await vi.advanceTimersByTimeAsync(5_000);
+
+    await expect(result).resolves.toEqual([]);
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(peers).toHaveLength(2);
+    source.close();
+  });
+
+  it("reconnects when jpeg does not open on a connected peer", async () => {
+    const peers: EventTarget[] = [];
+    class Peer extends EventTarget {
+      connectionState = "new";
+      iceGatheringState = "complete";
+      localDescription = { type: "offer", sdp: "offer" };
+      createDataChannel = vi.fn(
+        (label: string) => new FakeChannel(label) as unknown as RTCDataChannel,
+      );
+      close = vi.fn();
+      createOffer = vi.fn(async () => this.localDescription);
+      setLocalDescription = vi.fn(async () => {});
+      constructor() {
+        super();
+        peers.push(this);
+      }
+    }
+    vi.stubGlobal("RTCPeerConnection", Peer);
+    const source = createEspCameraVideoSource({
+      ...options,
+      requestConnection: vi.fn().mockResolvedValue(connection),
+    });
+    await source.open();
+    await vi.advanceTimersByTimeAsync(0);
+    const [peer] = peers as Peer[];
+    peer.connectionState = "connected";
+    peer.dispatchEvent(new Event("connectionstatechange"));
+
+    await vi.advanceTimersByTimeAsync(12_000);
+    expect(peers).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(4_000);
+    expect(peers).toHaveLength(2);
+    source.close();
+  });
 });
