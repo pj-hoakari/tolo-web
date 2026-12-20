@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import type { MockRouterOverrides } from "@/mocks/router";
 import { expect, test } from "./demo-actor";
 import {
@@ -9,16 +9,40 @@ import {
   writableSkipReason,
 } from "./target";
 
+const kcgOtherStairs = "e_d83b7f18";
 const kcgElevator = "e_8b773b4d";
 
 const main = (page: Page) => page.getByRole("main");
 const routeCards = (page: Page) =>
   main(page).getByRole("region", { name: "通路の状態" }).getByRole("listitem");
 
+const mapRoute = (page: Page, id: string) =>
+  main(page).getByTestId(`rf__edge-${id}`);
+const mapPanel = (page: Page) =>
+  main(page).getByRole("complementary", { name: "選んだ場所の詳細と操作" });
+
+const routeSpot = (route: Locator) =>
+  route
+    .locator(".react-flow__edge-interaction")
+    .evaluate((el: SVGPathElement) => {
+      const matrix = el.getScreenCTM();
+      if (!matrix) throw new Error("ルートの位置が分かりません");
+      const length = el.getTotalLength();
+      for (const t of [0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8]) {
+        const { x, y } = el
+          .getPointAtLength(length * t)
+          .matrixTransform(matrix);
+        if (el.parentElement?.contains(document.elementFromPoint(x, y)))
+          return { x, y };
+      }
+      throw new Error("ルートを押せる場所がありません");
+    });
+
 const openConsole = async (
   page: Page,
   id: string | undefined,
   overrides?: MockRouterOverrides,
+  { showAllRoutes = true }: { showAllRoutes?: boolean } = {},
 ) => {
   if (overrides) {
     await page.addInitScript((value) => {
@@ -29,6 +53,11 @@ const openConsole = async (
   await expect(
     page.getByRole("heading", { name: "流れの提案と通路の状態" }).first(),
   ).toBeVisible();
+  if (!showAllRoutes) {
+    await expect(mapRoute(page, kcgOtherStairs)).toBeVisible();
+    await page.mouse.move(720, 460);
+    return;
+  }
   const showAll = main(page).getByRole("button", {
     name: /すべての通路を表示/,
   });
@@ -42,23 +71,34 @@ test.describe("書き換えるデモ", () => {
   test.skip(!!remoteBaseURL, mockOnlySkipReason);
 
   test("1. 誘導の提案を採用する", async ({ page, demo }) => {
-    await openConsole(page, writableEventId);
-    const proposal = main(page)
-      .getByRole("region", { name: "今の提案" })
+    await openConsole(page, writableEventId, undefined, {
+      showAllRoutes: false,
+    });
+    const route = mapRoute(page, kcgOtherStairs);
+    await demo.wait(1000);
+    const spot = await routeSpot(route);
+    await demo.glide(spot.x, spot.y, 900);
+    await demo.wait(600);
+    await demo.clickAt(spot.x, spot.y);
+    const proposal = mapPanel(page)
       .getByRole("listitem")
-      .filter({ hasText: "一方通行にする" })
-      .first();
-    await demo.wait(1500);
+      .filter({ hasText: "一方通行にする" });
+    await expect(proposal).toBeVisible();
+    await demo.wait(800);
+    const selected = await routeSpot(route);
+    await demo.glide(selected.x, selected.y, 500);
+    for (let i = 0; i < 5; i++) {
+      await page.mouse.wheel(0, -120);
+      await demo.wait(120);
+    }
+    await demo.wait(1000);
     await demo.hover(proposal, 700);
-    await demo.wait(1200);
+    await demo.wait(800);
     await demo.press(proposal.getByRole("button", { name: "採用する" }));
     await expect(proposal).toContainText("採用済み");
-    await demo.wait(1500);
-    const changed = routeCards(page).filter({
-      has: page.getByRole("button", { name: "両通行に戻す" }),
-    });
-    await expect(changed).toHaveCount(1);
-    await demo.hover(changed, 800);
+    await demo.wait(600);
+    const adopted = await routeSpot(route);
+    await demo.glide(adopted.x, adopted.y + 60, 900);
     await demo.wait(2500);
   });
 

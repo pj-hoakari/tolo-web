@@ -1379,6 +1379,7 @@
       "badge": {
         "proposed": "제안 있음",
         "closed": "통행 금지",
+        "oneWay": "일방통행",
         "danger": "위험"
       }
     }

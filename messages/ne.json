@@ -1379,6 +1379,7 @@
       "badge": {
         "proposed": "प्रस्ताव",
         "closed": "बन्द",
+        "oneWay": "एकतर्फी",
         "danger": "खतरा"
       }
     }

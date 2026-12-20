@@ -74,6 +74,9 @@ export function GraphEdge({
         : "url(#graph-arrow)";
   const badges = [
     flow?.closed ? { text: t("badge.closed"), tone: "bg-card" } : null,
+    flow?.direction && flow.direction !== "bothWays"
+      ? { text: t("badge.oneWay"), tone: "bg-card" }
+      : null,
     flow?.danger
       ? { text: t("badge.danger"), tone: "bg-destructive text-white" }
       : null,

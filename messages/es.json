@@ -1379,6 +1379,7 @@
       "badge": {
         "proposed": "Propuesta",
         "closed": "Cerrado",
+        "oneWay": "Sentido único",
         "danger": "Peligro"
       }
     }
