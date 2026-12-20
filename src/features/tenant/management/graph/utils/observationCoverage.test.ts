@@ -1,0 +1,49 @@
+import { describe, expect, it } from "vitest";
+import type { GraphEdgeType } from "../type";
+import { deriveObservationCoverage } from "./observationCoverage";
+
+function edge(
+  id: string,
+  source: string,
+  target: string,
+  observationPointIds?: string[],
+): GraphEdgeType {
+  return {
+    id,
+    source,
+    target,
+    type: "graph",
+    data: { direction: "both", observationPointIds },
+  };
+}
+
+describe("deriveObservationCoverage", () => {
+  it("接続ルートのうち観測のあるものを 1、ないものを 0.5 として平均する", () => {
+    const coverage = deriveObservationCoverage([
+      edge("e1", "hub", "a", ["cam-1"]),
+      edge("e2", "hub", "b", []),
+      edge("e3", "hub", "c"),
+      edge("e4", "a", "b", ["cam-2", "cam-3"]),
+    ]);
+
+    expect(coverage.get("hub")).toEqual({
+      observedRoutes: 1,
+      totalRoutes: 3,
+      ratio: 2 / 3,
+    });
+    expect(coverage.get("a")).toEqual({
+      observedRoutes: 2,
+      totalRoutes: 2,
+      ratio: 1,
+    });
+    expect(coverage.get("c")).toEqual({
+      observedRoutes: 0,
+      totalRoutes: 1,
+      ratio: 0.5,
+    });
+  });
+
+  it("ルートのないポイントは含めない", () => {
+    expect(deriveObservationCoverage([]).size).toBe(0);
+  });
+});

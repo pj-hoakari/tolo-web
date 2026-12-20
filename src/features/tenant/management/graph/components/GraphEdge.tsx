@@ -35,6 +35,7 @@ export function GraphEdge({
   selected,
 }: EdgeProps<GraphEdgeType>) {
   const t = useTranslations("FlowConsole.map");
+  const tCoverage = useTranslations("Graph.observationCoverage");
   const [path, labelX, labelY] = getBezierPath({
     sourceX,
     sourceY,
@@ -75,6 +76,12 @@ export function GraphEdge({
       ? {
           text: t("badge.proposed"),
           tone: "bg-primary text-primary-foreground",
+        }
+      : null,
+    data?.unobserved
+      ? {
+          text: tCoverage("unobservedRoute"),
+          tone: "border-amber-600 bg-card text-amber-700 dark:text-amber-400",
         }
       : null,
   ].filter((b) => b !== null);

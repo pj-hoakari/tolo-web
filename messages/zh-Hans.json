@@ -218,6 +218,20 @@
       "empty": "请选择要关联观测点的节点或路径。",
       "editHint": "节点 / 路径的增删和类型修改请在编辑页面进行。"
     },
+    "observationCoverage": {
+      "title": "观测可信度（按布置预估的值）",
+      "description": "flow-control 用于推算的可信度中，由观测点布置决定的部分。节点相连的路径中，有观测点的按 100%、没有的按 50% 计，再取平均。实际可信度还会因再现误差和缺测而进一步降低。",
+      "observedRoutes": "有观测点的路径：{observed} / {total}",
+      "weakPoints": "{count, plural, =0 {所有节点相连的路径都已观测} other {连有未观测路径的节点：# 个}}",
+      "badge": "观测 {observed}/{total} · {ratio, number, percent}",
+      "unobservedRoute": "未观测",
+      "node": "相连的 {total} 条路径中有 {observed} 条已观测（{ratio, number, percent}）。",
+      "nodeWithoutRoutes": "此节点没有相连的路径。",
+      "nodeHint": "关联到节点的观测点用于观测滞留，不计入此值。要提高可信度，请为相连的路径关联观测点。",
+      "edgeObserved": "此路径已有观测点。",
+      "edgeUnobserved": "为此路径关联观测点后，两端节点的可信度将如下提高。",
+      "edgePreview": "{label}：{before, number, percent} → {after, number, percent}"
+    },
     "observationPoints": {
       "title": "观测点",
       "titleWithCount": "观测点（{count}）",

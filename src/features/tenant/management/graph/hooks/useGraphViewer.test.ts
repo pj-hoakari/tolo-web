@@ -206,3 +206,37 @@ describe("useGraphViewer: 選択", () => {
     expect(result.current.links.selectedEdge).toBeUndefined();
   });
 });
+
+describe("useGraphViewer: 観測の信頼度", () => {
+  it("ルートへの紐づけに応じて、ポイントの観測カバレッジとルートの未観測を描画用に注入する", () => {
+    const { result } = renderHook(() => useGraphViewer(initialGraph()), {
+      wrapper: IntlTestProvider,
+    });
+
+    expect(
+      pointDataOf(result.current.canvas.nodes.find((n) => n.id === "n1"))
+        ?.observationCoverage,
+    ).toEqual({ observedRoutes: 0, totalRoutes: 1, ratio: 0.5 });
+    expect(result.current.canvas.edges[0].data?.unobserved).toBe(true);
+
+    act(() => {
+      result.current.links.onLinkEdge("e1", ["cam-b"]);
+    });
+
+    expect(
+      pointDataOf(result.current.canvas.nodes.find((n) => n.id === "n2"))
+        ?.observationCoverage,
+    ).toEqual({ observedRoutes: 1, totalRoutes: 1, ratio: 1 });
+    expect(result.current.canvas.edges[0].data?.unobserved).toBeUndefined();
+  });
+
+  it("描画用の値は保存用データに含めない", () => {
+    const { result } = renderHook(() => useGraphViewer(initialGraph()), {
+      wrapper: IntlTestProvider,
+    });
+
+    const data = result.current.getGraphData();
+    expect(pointDataOf(data.nodes[0])?.observationCoverage).toBeUndefined();
+    expect(data.edges[0].data?.unobserved).toBeUndefined();
+  });
+});

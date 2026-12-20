@@ -218,6 +218,20 @@
       "empty": "請選擇要關聯觀測點的節點或路徑。",
       "editHint": "節點 / 路徑的新增、刪除與類型變更請在編輯頁面進行。"
     },
+    "observationCoverage": {
+      "title": "觀測可信度（依配置預估的值）",
+      "description": "flow-control 用於推算的可信度中，由觀測點配置決定的部分。節點相連的路徑中，有觀測點的以 100%、沒有的以 50% 計，再取平均。實際可信度還會因重現誤差與缺測而進一步降低。",
+      "observedRoutes": "有觀測點的路徑：{observed} / {total}",
+      "weakPoints": "{count, plural, =0 {所有節點相連的路徑都已觀測} other {連有未觀測路徑的節點：# 個}}",
+      "badge": "觀測 {observed}/{total} · {ratio, number, percent}",
+      "unobservedRoute": "未觀測",
+      "node": "相連的 {total} 條路徑中有 {observed} 條已觀測（{ratio, number, percent}）。",
+      "nodeWithoutRoutes": "此節點沒有相連的路徑。",
+      "nodeHint": "關聯到節點的觀測點用於觀測滯留，不計入此值。要提高可信度，請為相連的路徑關聯觀測點。",
+      "edgeObserved": "此路徑已有觀測點。",
+      "edgeUnobserved": "為此路徑關聯觀測點後，兩端節點的可信度將如下提高。",
+      "edgePreview": "{label}：{before, number, percent} → {after, number, percent}"
+    },
     "observationPoints": {
       "title": "觀測點",
       "titleWithCount": "觀測點（{count}）",

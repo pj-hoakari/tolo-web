@@ -218,6 +218,20 @@
       "empty": "Selecciona un punto o una ruta para vincular puntos de observación.",
       "editHint": "Los puntos y las rutas se añaden, se eliminan y cambian de tipo en la página de edición."
     },
+    "observationCoverage": {
+      "title": "Confianza de observación (prevista según la ubicación)",
+      "description": "Parte de la confianza que flow-control usa en sus estimaciones y que depende de dónde se colocan los puntos de observación. Cada ruta conectada a un punto cuenta como 100% si tiene un punto de observación y 50% si no, y se calcula el promedio. La confianza real baja aún más con el error de reproducción y las observaciones que faltan.",
+      "observedRoutes": "Rutas con puntos de observación: {observed} / {total}",
+      "weakPoints": "{count, plural, =0 {Todos los puntos tienen observadas todas sus rutas conectadas} one {Puntos conectados a una ruta sin observar: #} other {Puntos conectados a una ruta sin observar: #}}",
+      "badge": "Observadas {observed}/{total} · {ratio, number, percent}",
+      "unobservedRoute": "Sin observar",
+      "node": "Se observan {observed} de {total} rutas conectadas ({ratio, number, percent}).",
+      "nodeWithoutRoutes": "Este punto no tiene rutas conectadas.",
+      "nodeHint": "Los puntos de observación vinculados a un punto miden la acumulación y no cuentan aquí. Vincula puntos de observación a las rutas conectadas para subir la confianza.",
+      "edgeObserved": "Esta ruta tiene puntos de observación.",
+      "edgeUnobserved": "Si vinculas un punto de observación a esta ruta, la confianza de sus extremos sube así.",
+      "edgePreview": "{label}: {before, number, percent} → {after, number, percent}"
+    },
     "observationPoints": {
       "title": "Puntos de observación",
       "titleWithCount": "Puntos de observación ({count})",

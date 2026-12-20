@@ -218,6 +218,20 @@
       "empty": "観測点を紐づけるポイントまたはルートを選択してください。",
       "editHint": "ポイント / ルートの追加・削除やタイプの変更は編集ページで行います。"
     },
+    "observationCoverage": {
+      "title": "観測の信頼度（配置から見込める値）",
+      "description": "flow-control が推定に使う信頼度のうち、観測点の配置で決まる部分です。ポイントにつながるルートのうち、観測点のあるものを 100%、ないものを 50% として平均します。実際の信頼度は、観測値の再現の精度や欠測でさらに下がります。",
+      "observedRoutes": "観測点のあるルート: {observed} / {total}",
+      "weakPoints": "{count, plural, =0 {すべてのポイントで、つながるルートを観測しています} other {観測点のないルートがつながるポイント: # 件}}",
+      "badge": "観測 {observed}/{total}・{ratio, number, percent}",
+      "unobservedRoute": "未観測",
+      "node": "つながるルート {total} 本のうち {observed} 本を観測しています（{ratio, number, percent}）。",
+      "nodeWithoutRoutes": "このポイントにはルートがつながっていません。",
+      "nodeHint": "ポイントに紐づけた観測点は滞留の観測に使われ、この値には入りません。信頼度を上げるには、つながるルートに観測点を紐づけてください。",
+      "edgeObserved": "このルートには観測点があります。",
+      "edgeUnobserved": "このルートに観測点を紐づけると、両端のポイントの信頼度が次のように上がります。",
+      "edgePreview": "{label}: {before, number, percent} → {after, number, percent}"
+    },
     "observationPoints": {
       "title": "観測点",
       "titleWithCount": "観測点（{count}）",

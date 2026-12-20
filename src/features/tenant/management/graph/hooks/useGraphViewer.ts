@@ -8,6 +8,10 @@ import { toGraphData } from "../serialize";
 import type { GraphData } from "../type";
 import { isExternalNode, isPointNode } from "../type";
 import { countLabeledNodes } from "../utils/labels";
+import {
+  deriveObservationCoverage,
+  isObservedRoute,
+} from "../utils/observationCoverage";
 import { useGraphElements } from "./useGraphElements";
 import { useGraphSelection } from "./useGraphSelection";
 import { useLabelLocale } from "./useLabelLocale";
@@ -40,14 +44,31 @@ export function useGraphViewer(initial: GraphData): GraphViewerApi {
   const [labelLocale, setLabelLocale] = useLabelLocale();
 
   const {
-    nodes,
-    edges,
+    nodes: elementNodes,
+    edges: elementEdges,
     source,
     changeNodes,
     changeEdges,
     updateNodeData,
     updateEdgeData,
   } = useGraphElements(initial, labelLocale);
+
+  const { nodes, edges } = useMemo(() => {
+    const coverage = deriveObservationCoverage(elementEdges);
+    return {
+      nodes: elementNodes.map((n) => {
+        const observationCoverage = coverage.get(n.id);
+        return isPointNode(n) && observationCoverage
+          ? { ...n, data: { ...n.data, observationCoverage } }
+          : n;
+      }),
+      edges: elementEdges.map((e) =>
+        e.data && !isObservedRoute(e)
+          ? { ...e, data: { ...e.data, unobserved: true } }
+          : e,
+      ),
+    };
+  }, [elementNodes, elementEdges]);
 
   const { selection, selectNode, selectEdge, clearSelection } =
     useGraphSelection();

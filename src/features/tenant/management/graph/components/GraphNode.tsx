@@ -36,7 +36,9 @@ export function GraphNode({
   const tNotice = useTranslations("Graph.notices");
   const tNode = useTranslations("Graph.node");
   const tFlow = useTranslations("FlowConsole.map");
+  const tCoverage = useTranslations("Graph.observationCoverage");
   const flow = data.flow;
+  const coverage = data.observationCoverage;
   const updateNodeInternals = useUpdateNodeInternals();
   const labelEditing = useContext(GraphNodeLabelEditingContext);
   const easyConnectMode = useContext(GraphNodeEasyConnectContext);
@@ -108,6 +110,25 @@ export function GraphNode({
               {tFlow("badge.danger")}
             </span>
           ) : null}
+        </div>
+      ) : null}
+      {coverage ? (
+        <div className="pointer-events-none absolute -bottom-2 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap">
+          <span
+            className={`rounded-full border px-2 py-0.5 text-[10px] font-medium ${
+              coverage.observedRoutes === coverage.totalRoutes
+                ? "bg-card text-muted-foreground"
+                : coverage.observedRoutes === 0
+                  ? "border-amber-600 bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300"
+                  : "border-amber-600 bg-card text-amber-700 dark:text-amber-400"
+            }`}
+          >
+            {tCoverage("badge", {
+              observed: coverage.observedRoutes,
+              total: coverage.totalRoutes,
+              ratio: coverage.ratio,
+            })}
+          </span>
         </div>
       ) : null}
       {external ? null : (
