@@ -49,7 +49,7 @@ test("1. イベント管理", async ({ page, demo }) => {
 test("2. ルート図", async ({ page, demo }) => {
   await page.goto(`${managementPath}/settings`);
   await expect(
-    page.getByRole("heading", { level: 2, name: /管理ページ$/ }),
+    page.getByRole("heading", { level: 2, name: /イベント設定・ルート図$/ }),
   ).toBeVisible();
   const nodes = page.getByTestId(/^rf__node-/);
   await expect(nodes.first()).toBeVisible();

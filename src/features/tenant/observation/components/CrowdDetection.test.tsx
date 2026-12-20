@@ -18,6 +18,8 @@ import {
 import { connectAsSender } from "@/features/tenant/webrtc/utils/webrtcSender";
 import { createStaffStorageScope } from "@/lib/pwa/staff-storage";
 import { IntlTestProvider } from "@/test/IntlTestProvider";
+import type { BurstTurn } from "../utils/burstTurn";
+import type { VideoSourceDescriptor } from "../utils/videoSource";
 import { CrowdDetection } from "./CrowdDetection";
 
 const storageScope = createStaffStorageScope("tenant", {
@@ -47,6 +49,8 @@ const mocks = vi.hoisted(() => {
     refreshedList: false,
     noCameras: false,
     points: null as { observationPointId: string; name: string }[] | null,
+    videoSource: null as VideoSourceDescriptor | null,
+    burstTurns: {} as Record<string, BurstTurn>,
   };
 });
 vi.mock("firebase/firestore", () => ({ onSnapshot: vi.fn() }));
@@ -101,6 +105,7 @@ vi.mock("../hooks/useCrowdVideoSources", async () => {
       return {
         selectedKey,
         selectSource,
+        videoSource: mocks.videoSource,
         status: "detecting",
         sourceStates: mocks.sourceStates,
         retryCamera: mocks.retryCamera,
@@ -115,13 +120,20 @@ vi.mock("../hooks/useMultiCameraDetectionLoop", async () => {
   return {
     useMultiCameraDetectionLoop: ({
       onBroadcastStreamChange,
+      onBurstTurn,
     }: {
       onBroadcastStreamChange: (stream: MediaStream) => void;
+      onBurstTurn: (key: string, turn: BurstTurn) => void;
     }) => {
       useEffect(
         () => onBroadcastStreamChange(mocks.stream),
         [onBroadcastStreamChange],
       );
+      useEffect(() => {
+        for (const [key, turn] of Object.entries(mocks.burstTurns)) {
+          onBurstTurn(key, turn);
+        }
+      }, [onBurstTurn]);
     },
   };
 });
@@ -160,6 +172,8 @@ afterEach(() => {
   mocks.refreshedList = false;
   mocks.noCameras = false;
   mocks.points = null;
+  mocks.videoSource = null;
+  mocks.burstTurns = {};
 });
 
 it("does not offer the local camera when the camera list fails", () => {
@@ -181,7 +195,7 @@ it("does not offer the local camera when the camera list fails", () => {
   expect(screen.queryByRole("button", { name: "カメラを起動" })).toBeNull();
 });
 
-it("ESP カメラが紐づくページでは ESP を選び、PC カメラを無効にする", () => {
+it("ESP カメラが紐づくページでは ESP カメラを使うことと、PC カメラを使えない理由を示す", () => {
   render(
     <CrowdDetection
       canReport={false}
@@ -191,19 +205,18 @@ it("ESP カメラが紐づくページでは ESP を選び、PC カメラを無�
     />,
     { wrapper: CrowdDetectionTestProvider },
   );
+  expect(screen.getByText("使うカメラ: ESP カメラ")).toBeDefined();
   expect(
-    screen
-      .getByRole("radio", { name: /ESP カメラ/ })
-      .getAttribute("aria-checked"),
-  ).toBe("true");
+    screen.getByText(
+      "ESP カメラが紐づいているため、この PC のカメラは使えません",
+    ),
+  ).toBeDefined();
   expect(
-    screen
-      .getByRole("radio", { name: /この PC のカメラ/ })
-      .hasAttribute("disabled"),
-  ).toBe(true);
+    screen.queryByRole("radio", { name: /ESP カメラ|この PC のカメラ/ }),
+  ).toBeNull();
 });
 
-it("ESP カメラが紐づかないページでは PC カメラを選び、ESP を無効にする", () => {
+it("ESP カメラが紐づかないページでは PC カメラを使うことと、その理由を示す", () => {
   mocks.noCameras = true;
   render(
     <CrowdDetection
@@ -214,14 +227,56 @@ it("ESP カメラが紐づかないページでは PC カメラを選び、ESP �
     />,
     { wrapper: CrowdDetectionTestProvider },
   );
+  expect(screen.getByText("使うカメラ: この PC のカメラ")).toBeDefined();
+  expect(screen.getByText("ESP カメラが紐づいていません")).toBeDefined();
+});
+
+it("shows each camera's latest burst in its tab and the selected camera's burst below the tabs", () => {
+  mocks.videoSource = {
+    kind: "stream",
+    stream: mocks.stream,
+    burst: {
+      isReady: () => true,
+      request: async () => ({ kind: "notSent", reason: "inactive" }),
+    },
+  };
+  const turn = {
+    requested: 5,
+    roundMs: null,
+    finishedAt: Date.now(),
+  };
+  mocks.burstTurns = {
+    one: {
+      ...turn,
+      outcome: "partial",
+      people: [2, 3, 3],
+      meanPeople: 8 / 3,
+    },
+    two: { ...turn, outcome: "empty", people: [] },
+  };
+  render(
+    <CrowdDetection
+      canReport={false}
+      tenantId="tenant"
+      eventId="event"
+      edgeDeviceId="page"
+    />,
+    { wrapper: CrowdDetectionTestProvider },
+  );
   expect(
-    screen.getByRole("radio", { name: "ESP カメラ" }).hasAttribute("disabled"),
-  ).toBe(true);
+    screen.getByRole("tab", { name: "Camera one: 待機中、2.7 人" }),
+  ).toBeDefined();
   expect(
-    screen
-      .getByRole("radio", { name: /この PC のカメラ/ })
-      .getAttribute("aria-checked"),
-  ).toBe("true");
+    screen.getByRole("tab", { name: "Camera two: 写真が届きませんでした" }),
+  ).toBeDefined();
+  const panel = screen.getByRole("region", { name: "直近の撮影" });
+  expect(panel.textContent).toContain("写真 5 枚のうち 2 枚が届きませんでした");
+  expect(panel.textContent).toContain("3/5 枚");
+
+  fireEvent.click(screen.getByRole("tab", { name: /Camera two/ }));
+  expect(
+    screen.getByRole("region", { name: "直近の撮影" }).textContent,
+  ).toContain("写真が 1 枚も届きませんでした");
 });
 
 it("sends and receives settings for the selected ESP camera across tab switches", async () => {

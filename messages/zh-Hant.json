@@ -26,7 +26,7 @@
   },
   "Management": {
     "back": "返回",
-    "title": "{tenantName} 管理頁面",
+    "title": "{tenantName} 活動設定和路線圖",
     "graphEditTitle": "{tenantName} 路徑圖編輯",
     "backLink": "返回管理頁面",
     "observationDevicesLink": "觀測裝置管理",
@@ -896,14 +896,12 @@
       "label": "攝影機"
     },
     "cameraSource": {
-      "label": "影片來源",
       "esp": "ESP 攝影機",
       "local": "此 PC 的攝影機",
-      "espAvailable": "使用已關聯的 ESP 攝影機",
-      "localAvailable": "使用此裝置的攝影機",
       "espUnavailable": "未關聯 ESP 攝影機",
       "localUnavailable": "已關聯 ESP 攝影機，因此無法使用此 PC 的攝影機",
-      "loading": "正在檢查影片來源…"
+      "loading": "正在確認要使用哪台攝影機…",
+      "current": "使用的攝影機：{source}"
     },
     "status": {
       "detection": "偵測狀態：{status}",
@@ -975,10 +973,13 @@
       "waiting": "等待中",
       "stale": "沒有影片",
       "capturing": "拍攝中",
-      "inferring": "偵測中",
-      "ready": "偵測中",
+      "inferring": "正在計算人數",
+      "ready": "已更新",
       "error": "錯誤",
-      "errorDetail": "{camera}: {error}"
+      "errorDetail": "{camera}: {error}",
+      "noFrames": "沒有收到照片",
+      "people": "{people} 人",
+      "labelWithPeople": "{camera}: {status}，{people}"
     },
     "records": {
       "summary": "Recorded on this device: {count} (unsent {unsent})",
@@ -986,11 +987,25 @@
       "clear": "Clear records",
       "clearConfirm": "Clear {count} records on this device? Records you have not exported will be lost.",
       "writeFailed": "Could not record measurements on this device. Export the records, then clear them."
+    },
+    "burst": {
+      "title": "最近的照片",
+      "waiting": "正在等待第一批照片",
+      "updated": "最後更新 {time}",
+      "frames": "每張照片的人數",
+      "frame": "第 {index} 張：{people} 人",
+      "missingFrame": "未收到的照片",
+      "partial": "{requested} 張照片中有 {missing} 張未收到",
+      "empty": "一張照片也沒有收到",
+      "received": "收到的照片",
+      "receivedValue": "{received}/{requested} 張",
+      "people": "拍到的人數（平均）",
+      "round": "更新間隔",
+      "everySeconds": "每 {seconds} 秒"
     }
   },
   "ObservationDevices": {
-    "title": "{tenantName} 觀測裝置管理",
-    "managementLink": "管理頁面"
+    "title": "{tenantName} 觀測裝置管理"
   },
   "Guest": {
     "pageSubtitle": "訪客頁面",

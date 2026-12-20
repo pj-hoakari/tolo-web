@@ -102,6 +102,19 @@ test("観測デバイス管理ページから同じイベントのイベント�
   ).toBeVisible();
 });
 
+test("観測デバイス管理ページから同じイベントのイベント設定・ルート図を開ける", async ({
+  page,
+}) => {
+  await page.getByRole("link", { name: "イベント設定・ルート図" }).click();
+  await expect(page).toHaveURL("/event/test/management/settings");
+  await expect(
+    page.getByRole("heading", {
+      level: 2,
+      name: "テストテナント イベント設定・ルート図",
+    }),
+  ).toBeVisible();
+});
+
 test("観測デバイス管理ページを開くとオフラインのものを含む観測デバイスの一覧が表示される", async ({
   page,
 }) => {

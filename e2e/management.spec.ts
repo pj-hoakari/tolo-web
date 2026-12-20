@@ -47,7 +47,7 @@ test.beforeEach(async ({ page }) => {
   await expect(
     page.getByRole("heading", {
       level: 2,
-      name: "テストテナント 管理ページ",
+      name: "テストテナント イベント設定・ルート図",
     }),
   ).toBeVisible();
 });

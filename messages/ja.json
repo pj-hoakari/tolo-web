@@ -26,7 +26,7 @@
   },
   "Management": {
     "back": "戻る",
-    "title": "{tenantName} 管理ページ",
+    "title": "{tenantName} イベント設定・ルート図",
     "graphEditTitle": "{tenantName} ルート図編集",
     "backLink": "管理ページへ戻る",
     "observationDevicesLink": "観測デバイス管理",
@@ -896,14 +896,12 @@
       "label": "カメラ"
     },
     "cameraSource": {
-      "label": "映像ソース",
       "esp": "ESP カメラ",
       "local": "この PC のカメラ",
-      "espAvailable": "ESP カメラの映像を使います",
-      "localAvailable": "この端末のカメラを使います",
       "espUnavailable": "ESP カメラが紐づいていません",
       "localUnavailable": "ESP カメラが紐づいているため、この PC のカメラは使えません",
-      "loading": "映像ソースを確認中…"
+      "loading": "使うカメラを確認中…",
+      "current": "使うカメラ: {source}"
     },
     "status": {
       "detection": "検出状態: {status}",
@@ -975,10 +973,13 @@
       "waiting": "待機中",
       "stale": "映像が届いていません",
       "capturing": "撮影中",
-      "inferring": "検出中",
-      "ready": "検出中",
+      "inferring": "人数を数えています",
+      "ready": "更新済み",
       "error": "エラー",
-      "errorDetail": "{camera}: {error}"
+      "errorDetail": "{camera}: {error}",
+      "noFrames": "写真が届きませんでした",
+      "people": "{people} 人",
+      "labelWithPeople": "{camera}: {status}、{people}"
     },
     "records": {
       "summary": "端末の記録: {count} 件（未送信 {unsent} 件）",
@@ -986,11 +987,25 @@
       "clear": "記録を消す",
       "clearConfirm": "端末の記録 {count} 件を消します。書き出していない記録は失われます。",
       "writeFailed": "計測値を端末に記録できませんでした。記録を書き出してから消してください。"
+    },
+    "burst": {
+      "title": "直近の撮影",
+      "waiting": "最初の撮影を待っています",
+      "updated": "最終更新 {time}",
+      "frames": "写真ごとの人数",
+      "frame": "{index} 枚目: {people} 人",
+      "missingFrame": "届かなかった写真",
+      "partial": "写真 {requested} 枚のうち {missing} 枚が届きませんでした",
+      "empty": "写真が 1 枚も届きませんでした",
+      "received": "届いた写真",
+      "receivedValue": "{received}/{requested} 枚",
+      "people": "写っている人数（平均）",
+      "round": "更新の間隔",
+      "everySeconds": "{seconds} 秒ごと"
     }
   },
   "ObservationDevices": {
-    "title": "{tenantName} 観測デバイス管理",
-    "managementLink": "管理ページ"
+    "title": "{tenantName} 観測デバイス管理"
   },
   "Guest": {
     "pageSubtitle": "ゲストページ",

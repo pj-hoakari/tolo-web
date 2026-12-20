@@ -4,9 +4,22 @@ export type DeviceBurstFrame = {
   readonly capturedAt: number;
 };
 
+export type DeviceBurstReceived = {
+  readonly kind: "completed" | "timedOut" | "disconnected";
+  readonly frames: DeviceBurstFrame[];
+  readonly requested: number;
+};
+
+export type DeviceBurstResult =
+  | DeviceBurstReceived
+  | {
+      readonly kind: "notSent";
+      readonly reason: "inactive" | "busy" | "channelClosed" | "sendFailed";
+    };
+
 export type DeviceBurst = {
   isReady(): boolean;
-  request(count: number, intervalMs: number): Promise<DeviceBurstFrame[]>;
+  request(count: number, intervalMs: number): Promise<DeviceBurstResult>;
 };
 
 export type VideoSourceDescriptor =

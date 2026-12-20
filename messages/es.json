@@ -26,7 +26,7 @@
   },
   "Management": {
     "back": "Volver",
-    "title": "{tenantName} Administración",
+    "title": "{tenantName} Configuración y mapa del evento",
     "graphEditTitle": "{tenantName} Editor del diagrama de rutas",
     "backLink": "Volver a administración",
     "observationDevicesLink": "Dispositivos de observación",
@@ -896,14 +896,12 @@
       "label": "Cámara"
     },
     "cameraSource": {
-      "label": "Fuente de vídeo",
       "esp": "Cámara ESP",
       "local": "Cámara de este PC",
-      "espAvailable": "Usar la cámara ESP vinculada",
-      "localAvailable": "Usar la cámara de este dispositivo",
       "espUnavailable": "No hay ninguna cámara ESP vinculada",
       "localUnavailable": "La cámara de este PC no se puede usar porque hay una cámara ESP vinculada",
-      "loading": "Comprobando la fuente de vídeo…"
+      "loading": "Comprobando qué cámara usar…",
+      "current": "Cámara en uso: {source}"
     },
     "status": {
       "detection": "Estado de detección: {status}",
@@ -975,10 +973,13 @@
       "waiting": "En espera",
       "stale": "Sin vídeo",
       "capturing": "Capturando",
-      "inferring": "Detectando",
-      "ready": "Detectando",
+      "inferring": "Contando personas",
+      "ready": "Actualizado",
       "error": "Error",
-      "errorDetail": "{camera}: {error}"
+      "errorDetail": "{camera}: {error}",
+      "noFrames": "No llegaron fotos",
+      "people": "{people} personas",
+      "labelWithPeople": "{camera}: {status}, {people}"
     },
     "records": {
       "summary": "Recorded on this device: {count} (unsent {unsent})",
@@ -986,11 +987,25 @@
       "clear": "Clear records",
       "clearConfirm": "Clear {count} records on this device? Records you have not exported will be lost.",
       "writeFailed": "Could not record measurements on this device. Export the records, then clear them."
+    },
+    "burst": {
+      "title": "Últimas fotos",
+      "waiting": "Esperando las primeras fotos",
+      "updated": "Actualizado {time}",
+      "frames": "Personas en cada foto",
+      "frame": "Foto {index}: {people} personas",
+      "missingFrame": "Foto no recibida",
+      "partial": "No llegaron {missing} de {requested} fotos",
+      "empty": "No llegó ninguna foto",
+      "received": "Fotos recibidas",
+      "receivedValue": "{received}/{requested}",
+      "people": "Personas a la vista (media)",
+      "round": "Actualización",
+      "everySeconds": "Cada {seconds} s"
     }
   },
   "ObservationDevices": {
-    "title": "{tenantName} Dispositivos de observación",
-    "managementLink": "Administración"
+    "title": "{tenantName} Dispositivos de observación"
   },
   "Guest": {
     "pageSubtitle": "Página del visitante",

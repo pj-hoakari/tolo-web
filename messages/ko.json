@@ -26,7 +26,7 @@
   },
   "Management": {
     "back": "뒤로",
-    "title": "{tenantName} 관리 페이지",
+    "title": "{tenantName} 이벤트 설정 및 경로 지도",
     "graphEditTitle": "{tenantName} 경로도 편집",
     "backLink": "관리 페이지로 돌아가기",
     "observationDevicesLink": "관측 장치 관리",
@@ -896,14 +896,12 @@
       "label": "카메라"
     },
     "cameraSource": {
-      "label": "영상 소스",
       "esp": "ESP 카메라",
       "local": "이 PC의 카메라",
-      "espAvailable": "연결된 ESP 카메라의 영상을 사용합니다",
-      "localAvailable": "이 기기의 카메라를 사용합니다",
       "espUnavailable": "ESP 카메라가 연결되어 있지 않습니다",
       "localUnavailable": "ESP 카메라가 연결되어 있어 이 PC의 카메라는 사용할 수 없습니다",
-      "loading": "영상 소스를 확인하는 중…"
+      "loading": "사용할 카메라를 확인하는 중…",
+      "current": "사용하는 카메라: {source}"
     },
     "status": {
       "detection": "검출 상태: {status}",
@@ -975,10 +973,13 @@
       "waiting": "대기 중",
       "stale": "영상 없음",
       "capturing": "촬영 중",
-      "inferring": "감지 중",
-      "ready": "감지 중",
+      "inferring": "인원을 세는 중",
+      "ready": "업데이트됨",
       "error": "오류",
-      "errorDetail": "{camera}: {error}"
+      "errorDetail": "{camera}: {error}",
+      "noFrames": "사진이 도착하지 않았습니다",
+      "people": "{people}명",
+      "labelWithPeople": "{camera}: {status}, {people}"
     },
     "records": {
       "summary": "Recorded on this device: {count} (unsent {unsent})",
@@ -986,11 +987,25 @@
       "clear": "Clear records",
       "clearConfirm": "Clear {count} records on this device? Records you have not exported will be lost.",
       "writeFailed": "Could not record measurements on this device. Export the records, then clear them."
+    },
+    "burst": {
+      "title": "최근 촬영",
+      "waiting": "첫 촬영을 기다리는 중",
+      "updated": "마지막 업데이트 {time}",
+      "frames": "사진별 인원",
+      "frame": "{index}번째 사진: {people}명",
+      "missingFrame": "도착하지 않은 사진",
+      "partial": "사진 {requested}장 중 {missing}장이 도착하지 않았습니다",
+      "empty": "사진이 한 장도 도착하지 않았습니다",
+      "received": "도착한 사진",
+      "receivedValue": "{received}/{requested}장",
+      "people": "찍힌 인원 (평균)",
+      "round": "업데이트 간격",
+      "everySeconds": "{seconds}초마다"
     }
   },
   "ObservationDevices": {
-    "title": "{tenantName} 관측 장치 관리",
-    "managementLink": "관리 페이지"
+    "title": "{tenantName} 관측 장치 관리"
   },
   "Guest": {
     "pageSubtitle": "게스트 페이지",

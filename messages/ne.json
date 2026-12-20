@@ -26,7 +26,7 @@
   },
   "Management": {
     "back": "पछाडि",
-    "title": "{tenantName} व्यवस्थापन पृष्ठ",
+    "title": "{tenantName} इभेन्ट सेटिङ र मार्ग नक्सा",
     "graphEditTitle": "{tenantName} मार्ग रेखाचित्र सम्पादन",
     "backLink": "व्यवस्थापन पृष्ठमा फर्कनुहोस्",
     "observationDevicesLink": "अवलोकन उपकरण व्यवस्थापन",
@@ -896,14 +896,12 @@
       "label": "क्यामेरा"
     },
     "cameraSource": {
-      "label": "भिडियो स्रोत",
       "esp": "ESP क्यामेरा",
       "local": "यो PC को क्यामेरा",
-      "espAvailable": "जोडिएको ESP क्यामेराको भिडियो प्रयोग गर्नुहोस्",
-      "localAvailable": "यो यन्त्रको क्यामेरा प्रयोग गर्नुहोस्",
       "espUnavailable": "ESP क्यामेरा जोडिएको छैन",
       "localUnavailable": "ESP क्यामेरा जोडिएको हुनाले यो PC को क्यामेरा प्रयोग गर्न सकिँदैन",
-      "loading": "भिडियो स्रोत जाँच्दै…"
+      "loading": "कुन क्यामेरा प्रयोग गर्ने जाँच्दै…",
+      "current": "प्रयोगमा रहेको क्यामेरा: {source}"
     },
     "status": {
       "detection": "पहिचान स्थिति: {status}",
@@ -975,10 +973,13 @@
       "waiting": "प्रतीक्षामा",
       "stale": "भिडियो आएको छैन",
       "capturing": "क्याप्चर गर्दै",
-      "inferring": "पहिचान गर्दै",
-      "ready": "पहिचान गर्दै",
+      "inferring": "मानिस गन्दै",
+      "ready": "अद्यावधिक भयो",
       "error": "त्रुटि",
-      "errorDetail": "{camera}: {error}"
+      "errorDetail": "{camera}: {error}",
+      "noFrames": "फोटो आएन",
+      "people": "{people} जना",
+      "labelWithPeople": "{camera}: {status}, {people}"
     },
     "records": {
       "summary": "Recorded on this device: {count} (unsent {unsent})",
@@ -986,11 +987,25 @@
       "clear": "Clear records",
       "clearConfirm": "Clear {count} records on this device? Records you have not exported will be lost.",
       "writeFailed": "Could not record measurements on this device. Export the records, then clear them."
+    },
+    "burst": {
+      "title": "पछिल्ला फोटो",
+      "waiting": "पहिलो फोटोको प्रतीक्षा गर्दै",
+      "updated": "पछिल्लो अद्यावधिक {time}",
+      "frames": "प्रत्येक फोटोमा मानिस",
+      "frame": "फोटो {index}: {people} जना",
+      "missingFrame": "नआएको फोटो",
+      "partial": "{requested} फोटोमध्ये {missing} फोटो आएनन्",
+      "empty": "एउटा पनि फोटो आएन",
+      "received": "आएका फोटो",
+      "receivedValue": "{received}/{requested} फोटो",
+      "people": "देखिएका मानिस (औसत)",
+      "round": "अद्यावधिक अन्तराल",
+      "everySeconds": "हरेक {seconds} सेकेन्डमा"
     }
   },
   "ObservationDevices": {
-    "title": "{tenantName} अवलोकन उपकरण व्यवस्थापन",
-    "managementLink": "व्यवस्थापन पृष्ठ"
+    "title": "{tenantName} अवलोकन उपकरण व्यवस्थापन"
   },
   "Guest": {
     "pageSubtitle": "पाहुना पृष्ठ",

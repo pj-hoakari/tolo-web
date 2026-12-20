@@ -8,6 +8,7 @@ import {
   detectCapturedCrowdFrame,
   resetCrowdTracking,
 } from "../utils/detectCrowd";
+import type { DeviceBurstResult } from "../utils/videoSource";
 import {
   type MultiCameraDetectionLoopParams,
   useMultiCameraDetectionLoop,
@@ -82,6 +83,7 @@ describe("useMultiCameraDetectionLoop", () => {
         cameraViewStateStores: new Map(),
         cameraResultStores: new Map(),
         onCameraPhase,
+        onBurstTurn: vi.fn(),
         onBroadcastStreamChange: vi.fn(),
         onDetectionFrame: vi.fn(),
       };
@@ -138,6 +140,7 @@ it("keeps the working camera video, tracking state and cumulative results when a
     cameraViewStateStores: new Map(),
     cameraResultStores: new Map([["good", camera.resultStore]]),
     onCameraPhase: vi.fn(),
+    onBurstTurn: vi.fn(),
     onBroadcastStreamChange: vi.fn(),
     onDetectionFrame: vi.fn(),
   };
@@ -165,21 +168,12 @@ it("keeps the working camera video, tracking state and cumulative results when a
   expect(document.querySelectorAll("video")).toHaveLength(2);
 });
 
-it("requests a burst from a burst camera and infers its frames", async () => {
+function burstCameraParams(
+  request: () => Promise<DeviceBurstResult>,
+): MultiCameraDetectionLoopParams {
   const stores = createDetectionStores();
   const camera = createDetectionStores();
-  const bitmaps = [{ close: vi.fn() }, { close: vi.fn() }];
-  vi.stubGlobal(
-    "createImageBitmap",
-    vi.fn().mockResolvedValueOnce(bitmaps[0]).mockResolvedValueOnce(bitmaps[1]),
-  );
-  const bytes = new Uint8Array([255, 216, 255, 217]);
-  const request = vi.fn(async () => [
-    { id: 1, bytes, capturedAt: 1_000 },
-    { id: 2, bytes, capturedAt: 1_230 },
-  ]);
-  const onCameraPhase = vi.fn();
-  const params: MultiCameraDetectionLoopParams = {
+  return {
     ...stores,
     sources: new Map([
       [
@@ -198,10 +192,34 @@ it("requests a burst from a burst camera and infers its frames", async () => {
     cameraSettingsStores: new Map([["esp", camera.settingsStore]]),
     cameraViewStateStores: new Map(),
     cameraResultStores: new Map([["esp", camera.resultStore]]),
-    onCameraPhase,
+    onCameraPhase: vi.fn(),
+    onBurstTurn: vi.fn(),
     onBroadcastStreamChange: vi.fn(),
     onDetectionFrame: vi.fn(),
   };
+}
+
+it("requests a burst from a burst camera, infers its frames and reports the turn", async () => {
+  const bitmaps = [{ close: vi.fn() }, { close: vi.fn() }];
+  vi.stubGlobal(
+    "createImageBitmap",
+    vi.fn().mockResolvedValueOnce(bitmaps[0]).mockResolvedValueOnce(bitmaps[1]),
+  );
+  vi.mocked(detectCapturedCrowdFrame)
+    .mockResolvedValueOnce({ detections: [{}, {}], lineCounts: {} } as never)
+    .mockResolvedValueOnce({ detections: [{}], lineCounts: {} } as never);
+  const bytes = new Uint8Array([255, 216, 255, 217]);
+  const request = vi.fn(
+    async (): Promise<DeviceBurstResult> => ({
+      kind: "timedOut",
+      frames: [
+        { id: 1, bytes, capturedAt: 1_000 },
+        { id: 2, bytes, capturedAt: 1_230 },
+      ],
+      requested: 5,
+    }),
+  );
+  const params = burstCameraParams(request);
   renderHook((props) => useMultiCameraDetectionLoop(props), {
     initialProps: params,
   });
@@ -213,6 +231,52 @@ it("requests a burst from a burst camera and infers its frames", async () => {
   ).toEqual(bitmaps);
   for (const bitmap of bitmaps) expect(bitmap.close).toHaveBeenCalledOnce();
   expect(detectCapturedCrowdFrame).toHaveBeenCalledTimes(2);
-  expect(onCameraPhase).toHaveBeenCalledWith("esp", "ready", undefined);
+  expect(params.onCameraPhase).toHaveBeenCalledWith("esp", "ready", undefined);
+  expect(params.onBurstTurn).toHaveBeenCalledExactlyOnceWith(
+    "esp",
+    expect.objectContaining({
+      outcome: "partial",
+      requested: 5,
+      people: [2, 1],
+      meanPeople: 1.5,
+      roundMs: null,
+    }),
+  );
   vi.unstubAllGlobals();
+});
+
+it("reports an empty turn when a burst brings no frames", async () => {
+  const request = vi.fn(
+    async (): Promise<DeviceBurstResult> => ({
+      kind: "timedOut",
+      frames: [],
+      requested: 5,
+    }),
+  );
+  const params = burstCameraParams(request);
+  renderHook((props) => useMultiCameraDetectionLoop(props), {
+    initialProps: params,
+  });
+  await act(async () => {});
+
+  expect(detectCapturedCrowdFrame).not.toHaveBeenCalled();
+  expect(params.onCameraPhase).toHaveBeenCalledWith("esp", "stale", undefined);
+  expect(params.onBurstTurn).toHaveBeenCalledExactlyOnceWith(
+    "esp",
+    expect.objectContaining({ outcome: "empty", people: [] }),
+  );
+});
+
+it("keeps the previous turn when a burst could not be sent", async () => {
+  const params = burstCameraParams(async () => ({
+    kind: "notSent",
+    reason: "channelClosed",
+  }));
+  renderHook((props) => useMultiCameraDetectionLoop(props), {
+    initialProps: params,
+  });
+  await act(async () => {});
+
+  expect(params.onCameraPhase).toHaveBeenCalledWith("esp", "stale", undefined);
+  expect(params.onBurstTurn).not.toHaveBeenCalled();
 });

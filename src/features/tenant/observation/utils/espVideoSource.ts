@@ -33,7 +33,8 @@ import {
 import type {
   CrowdVideoSource,
   DeviceBurst,
-  DeviceBurstFrame,
+  DeviceBurstReceived,
+  DeviceBurstResult,
   VideoSourceDescriptor,
 } from "./videoSource";
 
@@ -61,10 +62,11 @@ const DISCONNECT_GRACE_MS = 5_000;
 
 type PendingBurst = {
   after: number | null;
+  requested: number;
   frames: AssembledJpeg[];
   end: EspBurstEnd | null;
   timer: ReturnType<typeof setTimeout>;
-  resolve: (frames: DeviceBurstFrame[]) => void;
+  resolve: (result: DeviceBurstResult) => void;
 };
 
 function isAfter(id: number, previous: number): boolean {
@@ -187,7 +189,8 @@ class EspCameraLink {
       burst: {
         isReady: () => this.burstCurrent?.isReady() ?? false,
         request: (count, intervalMs) =>
-          this.burstCurrent?.request(count, intervalMs) ?? Promise.resolve([]),
+          this.burstCurrent?.request(count, intervalMs) ??
+          Promise.resolve({ kind: "notSent", reason: "inactive" }),
       },
     };
   }
@@ -252,16 +255,21 @@ class EspCameraLink {
     let pending: AssembledJpeg | null = null;
     let finished = false;
 
-    const settleBurst = (frames: AssembledJpeg[]): void => {
+    const settleBurst = (
+      kind: DeviceBurstReceived["kind"],
+      frames: AssembledJpeg[],
+    ): void => {
       const current = burst;
       if (!current) {
         return;
       }
       burst = null;
       clearTimeout(current.timer);
-      current.resolve(
-        [...frames].sort((a, b) => (a.capturedAt - b.capturedAt) | 0),
-      );
+      current.resolve({
+        kind,
+        frames: [...frames].sort((a, b) => (a.capturedAt - b.capturedAt) | 0),
+        requested: current.requested,
+      });
     };
 
     let cancel: (() => void) | null = null;
@@ -283,7 +291,7 @@ class EspCameraLink {
       disconnectedTimer = null;
       pingTimer = null;
       channelTimer = null;
-      settleBurst([]);
+      settleBurst("disconnected", []);
       if (burstHandle && this.burstCurrent === burstHandle) {
         this.burstCurrent = null;
       }
@@ -336,25 +344,37 @@ class EspCameraLink {
       }
       const frames = framesInBurst(burst);
       if (frames.length >= burst.end.sent) {
-        settleBurst(frames);
+        settleBurst("completed", frames);
       }
     };
+
+    const notSent = (
+      reason: Extract<DeviceBurstResult, { kind: "notSent" }>["reason"],
+    ): Promise<DeviceBurstResult> =>
+      Promise.resolve({ kind: "notSent", reason });
 
     const requestBurst = (
       count: number,
       intervalMs: number,
-    ): Promise<DeviceBurstFrame[]> => {
-      if (!sessionActive || burst || jpegChannel?.readyState !== "open") {
-        return Promise.resolve([]);
+    ): Promise<DeviceBurstResult> => {
+      if (!sessionActive) {
+        return notSent("inactive");
+      }
+      if (burst) {
+        return notSent("busy");
+      }
+      if (jpegChannel?.readyState !== "open") {
+        return notSent("channelClosed");
       }
       const nextBurstId = burstId >= 0xffffffff ? 1 : burstId + 1;
       if (!sendControl(formatEspBurstRequest(nextBurstId, count, intervalMs))) {
-        return Promise.resolve([]);
+        return notSent("sendFailed");
       }
       burstId = nextBurstId;
       return new Promise((resolve) => {
         burst = {
           after: lastFrameId,
+          requested: count,
           frames: [],
           end: null,
           resolve,
@@ -364,7 +384,7 @@ class EspCameraLink {
               return;
             }
             const frames = framesInBurst(current);
-            settleBurst(frames);
+            settleBurst("timedOut", frames);
             if (frames.length === 0) {
               console.warn("[esp-camera] no burst frames; reconnecting");
               finish(true);
