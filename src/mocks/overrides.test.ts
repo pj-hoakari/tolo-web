@@ -7,10 +7,12 @@ import { layoutFixture } from "./fixtures/graphLayout";
 import { sampleGuideMapGraph } from "./fixtures/guest";
 import {
   MOCK_EVENTS_KEY,
+  readEventPageComponents,
   readMockEvents,
   readMockOverrides,
   readSavedGuideMap,
   SAVED_GUIDE_MAP_KEY,
+  writeEventPageComponents,
   writeSavedGuideMap,
 } from "./overrides";
 import { createMockRouter, DEFAULT_MOCK_EVENTS } from "./router";
@@ -102,6 +104,41 @@ describe("readMockOverrides", () => {
         "",
       ),
     ).toBeUndefined();
+  });
+});
+
+describe("イベントのゲストページの構成", () => {
+  it("保存した構成をイベントのページだけに返し、書き残して読み戻せる", async () => {
+    const values: Record<string, string> = {};
+    const router = createMockRouter({
+      guestComponents: ["queues"],
+      onEventPageComponentsSaved: (byEvent) =>
+        writeEventPageComponents(
+          {
+            setItem: (key, value) => {
+              values[key] = value;
+            },
+          },
+          byEvent,
+        ),
+    });
+    const open = (qrLocationId: string) =>
+      call(router.guest.openGuestPage, {
+        eventId: "e1",
+        qrLocationId,
+        sessionId: "",
+      });
+
+    await call(router.guest.updateEventPageComponents, {
+      eventId: "e1",
+      components: ["crowd", "guideMap"],
+    });
+
+    expect(await open("")).toEqual({ components: ["crowd", "guideMap"] });
+    expect(await open("gate-east")).toEqual({ components: ["queues"] });
+    expect(readEventPageComponents(storage(values))).toEqual({
+      e1: ["crowd", "guideMap"],
+    });
   });
 });
 

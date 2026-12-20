@@ -29,9 +29,11 @@
     "title": "{tenantName} 活動設定",
     "graphTitle": "{tenantName} 路線圖",
     "graphEditTitle": "{tenantName} 路徑圖編輯",
+    "guestPageEditTitle": "{tenantName} 訪客頁面編輯",
     "backLink": "返回管理頁面",
     "observationDevicesLink": "觀測裝置管理",
     "guideMapEditLink": "編輯導覽地圖",
+    "guestPageEditLink": "編輯訪客頁面",
     "filters": {
       "reset": "重設篩選",
       "results": "顯示 {shown} / {total} 項"
@@ -64,6 +66,30 @@
       "label": "提出通行限制建議",
       "description": "開啟後，當擁擠無法緩解時，可能會建議封閉通道或限制流入。是否採納建議由工作人員決定。"
     }
+  },
+  "GuestPageSettings": {
+    "description": "設定活動整體訪客頁面顯示的項目及其順序。拖曳卡片即可調整順序。",
+    "loading": "載入中…",
+    "loadFailed": "無法取得訪客頁面顯示設定。",
+    "retry": "重新載入",
+    "components": {
+      "guideMap": "導覽地圖",
+      "queues": "排隊等候時間",
+      "crowd": "擁擠情況",
+      "staffMessages": "工作人員通知"
+    },
+    "staffMessagesNote": "開啟後，訪客可從頁首的鈴鐺查看通知。",
+    "preview": "訪客頁面預覽",
+    "sample": "顯示範例",
+    "dragHandle": "調整{name}的順序",
+    "remove": "移除{name}",
+    "add": "新增項目",
+    "empty": "沒有要顯示的項目。",
+    "noneShown": "請至少顯示一個項目。",
+    "save": "儲存",
+    "saved": "已儲存訪客頁面顯示設定。",
+    "failed": "無法儲存訪客頁面顯示設定。",
+    "invalid": "請至少選擇一個要顯示的項目。"
   },
   "TenantManagement": {
     "eventWorkspace": {

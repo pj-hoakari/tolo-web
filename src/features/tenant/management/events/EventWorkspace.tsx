@@ -4,6 +4,7 @@ import {
   Activity,
   CircleAlert,
   ExternalLink,
+  LayoutList,
   Map as MapIcon,
   Radio,
   Route,
@@ -21,6 +22,7 @@ import {
   eventMembersPath,
   eventSettingsPath,
   flowConsolePath,
+  guestPageEditPath,
 } from "../routes";
 import { ArchiveEventDialog } from "./ArchiveEventDialog";
 import { EventSchedule } from "./EventSchedule";
@@ -86,6 +88,11 @@ export function EventWorkspace({
             href: guideMapEditPath(id),
             label: tManagement("guideMapEditLink"),
             icon: MapIcon,
+          },
+          {
+            href: guestPageEditPath(id),
+            label: tManagement("guestPageEditLink"),
+            icon: LayoutList,
           },
         ]
       : []),

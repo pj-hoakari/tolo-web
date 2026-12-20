@@ -97,15 +97,38 @@ function GuideMap({ eventId, qrLocationId }: GuestInfoComponentProps) {
         </p>
       </InfoCard>
     );
-  return <GuideMapContent eventId={eventId} guideMap={guideMap.data} />;
+  return <LiveGuideMap eventId={eventId} guideMap={guideMap.data} />;
 }
 
-function GuideMapContent({
+function LiveGuideMap({
   eventId,
-  guideMap: { graph, layout, currentPointId },
+  guideMap,
 }: {
   eventId: string;
   guideMap: GuestGuideMap;
+}) {
+  const locale = useLocale();
+  // 混雑状況（混雑状況カードと同じ Guest Service の GetCrowd）。グラフ ID で地図のオブジェクトに引き直す
+  const crowdPolling = useGuestPolling(
+    useCallback(
+      () => orpc.guest.getCrowd({ eventId, language: locale }),
+      [eventId, locale],
+    ),
+  );
+  return (
+    <GuideMapContent
+      guideMap={guideMap}
+      crowd={crowdPolling.status === "ready" ? crowdPolling.data.crowd : []}
+    />
+  );
+}
+
+export function GuideMapContent({
+  guideMap: { graph, layout, currentPointId },
+  crowd: crowdEntries,
+}: {
+  guideMap: GuestGuideMap;
+  crowd: CrowdEntry[];
 }) {
   const t = useTranslations("Guest.guideMap");
   const tFloor = useTranslations("Guest.floor");
@@ -171,15 +194,6 @@ function GuideMapContent({
   /** 起動時に表示するフロア（現在地のフロア） */
   const startFloor = start?.groupId ?? doc.groups[0]?.groupId;
 
-  // 混雑状況（混雑状況カードと同じ Guest Service の GetCrowd）。グラフ ID で地図のオブジェクトに引き直す
-  const crowdPolling = useGuestPolling(
-    useCallback(
-      () => orpc.guest.getCrowd({ eventId, language: locale }),
-      [eventId, locale],
-    ),
-  );
-  const crowdEntries: CrowdEntry[] =
-    crowdPolling.status === "ready" ? crowdPolling.data.crowd : [];
   const liveCrowd = crowdByObject(doc.objects, crowdEntries);
   const liveCrowdKey = crowdKey(liveCrowd);
   // biome-ignore lint/correctness/useExhaustiveDependencies: 中身（liveCrowdKey）が変わったときだけ作り直す

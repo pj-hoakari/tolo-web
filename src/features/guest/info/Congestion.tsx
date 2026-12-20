@@ -3,7 +3,8 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback } from "react";
 import { orpc } from "@/lib/orpc";
-import { useGuestPolling } from "../useGuestPolling";
+import type { GuestCrowdSnapshot } from "@/server/router";
+import { type GuestPolling, useGuestPolling } from "../useGuestPolling";
 import { type CongestionArea, CongestionView } from "./CongestionView";
 import { groupCrowdByFloor } from "./groupCrowd";
 import { showOnGuideMap, useGuideMapPointIds } from "./guideMapLinkStore";
@@ -11,7 +12,6 @@ import { defineGuestInfoComponent, type GuestInfoComponentProps } from "./type";
 
 function Congestion({ eventId }: GuestInfoComponentProps) {
   // TODO: エリアをタップして詳細（人数など）を表示する対応は将来追加。
-  const t = useTranslations("Guest");
   const locale = useLocale();
   const crowd = useGuestPolling(
     useCallback(
@@ -19,6 +19,16 @@ function Congestion({ eventId }: GuestInfoComponentProps) {
       [eventId, locale],
     ),
   );
+  return <CongestionContent crowd={crowd} />;
+}
+
+export function CongestionContent({
+  crowd,
+}: {
+  crowd: GuestPolling<GuestCrowdSnapshot>;
+}) {
+  const t = useTranslations("Guest");
+  const locale = useLocale();
 
   // 同じ場所・同じ段階で階だけ違うものは 1 行にまとめる（例：1F〜6F エレベーター前）
   const groups = groupCrowdByFloor(
@@ -82,6 +92,4 @@ function Congestion({ eventId }: GuestInfoComponentProps) {
   );
 }
 
-export default defineGuestInfoComponent("congestion", Congestion, {
-  pageComponent: "crowd",
-});
+export default defineGuestInfoComponent("congestion", Congestion);

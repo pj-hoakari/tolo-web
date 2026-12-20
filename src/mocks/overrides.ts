@@ -1,3 +1,4 @@
+import type { GuestPageComponent } from "@/features/guest/pageComponents";
 import type { SavedGuideMap } from "@/server/router";
 import { mockEventFixture } from "./fixtures/events";
 import { flowConsoleFixture } from "./fixtures/flowConsole";
@@ -30,6 +31,28 @@ export function writeSavedGuideMap(
   } catch {
     // 残せなくても、開いている間は保存した地図を返す
   }
+}
+
+export const EVENT_PAGE_COMPONENTS_KEY = "msw:event-page-components";
+
+export function readEventPageComponents(
+  storage: Pick<Storage, "getItem">,
+): Record<string, GuestPageComponent[]> | undefined {
+  try {
+    const stored = storage.getItem(EVENT_PAGE_COMPONENTS_KEY);
+    return stored ? JSON.parse(stored) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+export function writeEventPageComponents(
+  storage: Pick<Storage, "setItem">,
+  byEvent: Record<string, GuestPageComponent[]>,
+) {
+  try {
+    storage.setItem(EVENT_PAGE_COMPONENTS_KEY, JSON.stringify(byEvent));
+  } catch {}
 }
 
 /** モック専用。既存の差し替え設定を優先し、手動再現用URLも同じRPC経由で扱う。 */

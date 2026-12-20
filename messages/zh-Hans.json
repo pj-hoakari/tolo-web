@@ -29,9 +29,11 @@
     "title": "{tenantName} 活动设置",
     "graphTitle": "{tenantName} 路线图",
     "graphEditTitle": "{tenantName} 路径图编辑",
+    "guestPageEditTitle": "{tenantName} 访客页面编辑",
     "backLink": "返回管理页面",
     "observationDevicesLink": "观测设备管理",
     "guideMapEditLink": "编辑导览地图",
+    "guestPageEditLink": "编辑访客页面",
     "filters": {
       "reset": "重置筛选",
       "results": "显示 {shown} / {total} 项"
@@ -64,6 +66,30 @@
       "label": "提出通行限制建议",
       "description": "开启后，当拥堵无法缓解时，可能会建议封闭通道或限制流入。是否采纳建议由工作人员决定。"
     }
+  },
+  "GuestPageSettings": {
+    "description": "设置活动整体访客页面显示的项目及其顺序。拖动卡片即可调整顺序。",
+    "loading": "加载中…",
+    "loadFailed": "无法获取访客页面显示设置。",
+    "retry": "重新加载",
+    "components": {
+      "guideMap": "导览地图",
+      "queues": "排队等候时间",
+      "crowd": "拥挤情况",
+      "staffMessages": "工作人员通知"
+    },
+    "staffMessagesNote": "开启后，访客可从页眉的铃铛查看通知。",
+    "preview": "访客页面预览",
+    "sample": "显示示例",
+    "dragHandle": "调整{name}的顺序",
+    "remove": "移除{name}",
+    "add": "添加项目",
+    "empty": "没有要显示的项目。",
+    "noneShown": "请至少显示一个项目。",
+    "save": "保存",
+    "saved": "已保存访客页面显示设置。",
+    "failed": "无法保存访客页面显示设置。",
+    "invalid": "请至少选择一个要显示的项目。"
   },
   "TenantManagement": {
     "eventWorkspace": {

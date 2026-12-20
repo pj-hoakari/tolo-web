@@ -32,3 +32,7 @@ export function graphEditPath(eventId: string): string {
 export function flowConsolePath(eventId: string): string {
   return `${managementPath(eventId)}/console`;
 }
+
+export function guestPageEditPath(eventId: string): string {
+  return `${managementPath(eventId)}/guest-page/edit`;
+}

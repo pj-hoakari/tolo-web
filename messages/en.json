@@ -29,9 +29,11 @@
     "title": "{tenantName} Event settings",
     "graphTitle": "{tenantName} Route map",
     "graphEditTitle": "{tenantName} Route diagram editor",
+    "guestPageEditTitle": "{tenantName} Guest page editor",
     "backLink": "Back to management",
     "observationDevicesLink": "Observation devices",
     "guideMapEditLink": "Edit guide map",
+    "guestPageEditLink": "Edit guest page",
     "filters": {
       "reset": "Reset filters",
       "results": "Showing {shown} of {total}"
@@ -64,6 +66,30 @@
       "label": "Propose route restrictions",
       "description": "When on, the flow judgement may propose closing a route or limiting its inflow when congestion does not clear. Staff decide whether to adopt each proposal."
     }
+  },
+  "GuestPageSettings": {
+    "description": "Choose which items the event-wide guest page shows and in what order. Drag the cards to reorder them.",
+    "loading": "Loading…",
+    "loadFailed": "Could not load the guest page settings.",
+    "retry": "Reload",
+    "components": {
+      "guideMap": "Guide map",
+      "queues": "Queue wait times",
+      "crowd": "Crowd levels",
+      "staffMessages": "Staff announcements"
+    },
+    "staffMessagesNote": "When on, guests read announcements from the bell in the header.",
+    "preview": "Guest page preview",
+    "sample": "Sample",
+    "dragHandle": "Reorder {name}",
+    "remove": "Remove {name}",
+    "add": "Add item",
+    "empty": "No items are shown.",
+    "noneShown": "Show at least one item.",
+    "save": "Save",
+    "saved": "Saved the guest page settings.",
+    "failed": "Could not save the guest page settings.",
+    "invalid": "Select at least one item to show."
   },
   "TenantManagement": {
     "eventWorkspace": {

@@ -29,9 +29,11 @@
     "title": "{tenantName} Configuración del evento",
     "graphTitle": "{tenantName} Mapa de rutas",
     "graphEditTitle": "{tenantName} Editor del diagrama de rutas",
+    "guestPageEditTitle": "{tenantName} Editor de la página de visitantes",
     "backLink": "Volver a administración",
     "observationDevicesLink": "Dispositivos de observación",
     "guideMapEditLink": "Editar mapa de orientación",
+    "guestPageEditLink": "Editar página de visitantes",
     "filters": {
       "reset": "Restablecer filtros",
       "results": "Mostrando {shown} de {total}"
@@ -64,6 +66,30 @@
       "label": "Proponer restricciones de paso",
       "description": "Si se activa, el análisis del flujo puede proponer cerrar una ruta o limitar su entrada cuando la congestión no se despeja. El personal decide si adopta cada propuesta."
     }
+  },
+  "GuestPageSettings": {
+    "description": "Elige qué elementos muestra la página de visitantes del evento y en qué orden. Arrastra las tarjetas para reordenarlas.",
+    "loading": "Cargando…",
+    "loadFailed": "No se pudo cargar la configuración de la página de visitantes.",
+    "retry": "Recargar",
+    "components": {
+      "guideMap": "Mapa guía",
+      "queues": "Tiempos de espera de las filas",
+      "crowd": "Nivel de aglomeración",
+      "staffMessages": "Avisos del personal"
+    },
+    "staffMessagesNote": "Si está activado, los visitantes leen los avisos desde la campana del encabezado.",
+    "preview": "Vista previa de la página de visitantes",
+    "sample": "Ejemplo",
+    "dragHandle": "Reordenar {name}",
+    "remove": "Quitar {name}",
+    "add": "Añadir elemento",
+    "empty": "No se muestra ningún elemento.",
+    "noneShown": "Muestra al menos un elemento.",
+    "save": "Guardar",
+    "saved": "Se guardó la configuración de la página de visitantes.",
+    "failed": "No se pudo guardar la configuración de la página de visitantes.",
+    "invalid": "Selecciona al menos un elemento para mostrar."
   },
   "TenantManagement": {
     "eventWorkspace": {

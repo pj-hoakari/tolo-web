@@ -122,6 +122,17 @@ test("ページ構成に含まれない混雑状況とお知らせは表示さ�
   await expect(staffMessageBell(page)).toHaveCount(0);
 });
 
+test("ページ構成の順に情報セクションが並ぶ", async ({ page }) => {
+  await openGuestPage(page, "/event/test/guest", {
+    guestComponents: ["crowd", "queues", "guideMap"],
+  });
+
+  await expect(guideMapCard(page)).toBeVisible();
+  await expect(
+    page.getByRole("main").getByRole("heading", { level: 2 }),
+  ).toHaveText(["混雑状況", "行列の待ち時間", "案内マップ"]);
+});
+
 test("行列ごとに切り上げた待ち時間とおすすめの入口だけが表示される", async ({
   page,
 }) => {
