@@ -70,9 +70,7 @@ export interface FlowFallback {
 export type RouteDirection = "bothWays" | "fromTo" | "toFrom";
 
 export type FlowDirectionChange =
-  | "convertOneWay"
-  | "releaseOneWay"
-  | "flipOneWay";
+  "convertOneWay" | "releaseOneWay" | "flipOneWay";
 
 export interface FlowDirectionProposal {
   routeId: string;
