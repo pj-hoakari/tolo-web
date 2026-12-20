@@ -900,8 +900,8 @@
       "local": "此 PC 的摄像头",
       "espUnavailable": "未关联 ESP 摄像头",
       "localUnavailable": "已关联 ESP 摄像头，因此无法使用此 PC 的摄像头",
-      "loading": "正在检查视频来源…",
-      "current": "视频来源：{source}"
+      "loading": "正在确认使用哪个摄像头…",
+      "current": "使用的摄像头：{source}"
     },
     "status": {
       "detection": "检测状态：{status}",
@@ -973,11 +973,11 @@
       "waiting": "等待中",
       "stale": "没有视频",
       "capturing": "拍摄中",
-      "inferring": "推理中",
-      "ready": "最新",
+      "inferring": "正在数人数",
+      "ready": "已更新",
       "error": "错误",
       "errorDetail": "{camera}: {error}",
-      "noFrames": "未收到帧",
+      "noFrames": "没有收到照片",
       "people": "{people} 人",
       "labelWithPeople": "{camera}: {status}，{people}"
     },
@@ -989,25 +989,19 @@
       "writeFailed": "Could not record measurements on this device. Export the records, then clear them."
     },
     "burst": {
-      "title": "最近一次连拍",
-      "waiting": "正在等待第一次连拍",
+      "title": "最近的照片",
+      "waiting": "正在等待第一批照片",
       "updated": "最后更新 {time}",
-      "frames": "每帧人数",
-      "frame": "第 {index} 帧：{people} 人",
-      "missingFrame": "未收到的帧",
-      "partial": "请求的 {requested} 帧中有 {missing} 帧未到达",
-      "empty": "没有收到任何帧",
-      "received": "接收",
-      "receivedValue": "{received}/{requested} 帧",
-      "receivedValueWithSent": "{received}/{requested} 帧（摄像头发送了 {sent} 帧）",
-      "people": "人数（{count} 帧平均）",
-      "interval": "拍摄间隔",
-      "intervalValue": "{min}～{max} ms",
-      "milliseconds": "{value} ms",
-      "wait": "从请求到接收",
-      "inference": "推理时间",
-      "round": "更新间隔（一轮）",
-      "seconds": "{seconds} 秒"
+      "frames": "每张照片的人数",
+      "frame": "第 {index} 张：{people} 人",
+      "missingFrame": "未收到的照片",
+      "partial": "{requested} 张照片中有 {missing} 张未收到",
+      "empty": "一张照片也没有收到",
+      "received": "收到的照片",
+      "receivedValue": "{received}/{requested} 张",
+      "people": "拍到的人数（平均）",
+      "round": "更新间隔",
+      "everySeconds": "每 {seconds} 秒"
     }
   },
   "ObservationDevices": {

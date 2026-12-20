@@ -900,8 +900,8 @@
       "local": "Cámara de este PC",
       "espUnavailable": "No hay ninguna cámara ESP vinculada",
       "localUnavailable": "La cámara de este PC no se puede usar porque hay una cámara ESP vinculada",
-      "loading": "Comprobando la fuente de vídeo…",
-      "current": "Fuente de vídeo: {source}"
+      "loading": "Comprobando qué cámara usar…",
+      "current": "Cámara en uso: {source}"
     },
     "status": {
       "detection": "Estado de detección: {status}",
@@ -973,11 +973,11 @@
       "waiting": "En espera",
       "stale": "Sin vídeo",
       "capturing": "Capturando",
-      "inferring": "Infiriendo",
+      "inferring": "Contando personas",
       "ready": "Actualizado",
       "error": "Error",
       "errorDetail": "{camera}: {error}",
-      "noFrames": "No se recibieron fotogramas",
+      "noFrames": "No llegaron fotos",
       "people": "{people} personas",
       "labelWithPeople": "{camera}: {status}, {people}"
     },
@@ -989,25 +989,19 @@
       "writeFailed": "Could not record measurements on this device. Export the records, then clear them."
     },
     "burst": {
-      "title": "Última ráfaga",
-      "waiting": "Esperando la primera ráfaga",
+      "title": "Últimas fotos",
+      "waiting": "Esperando las primeras fotos",
       "updated": "Actualizado {time}",
-      "frames": "Personas por fotograma",
-      "frame": "Fotograma {index}: {people} personas",
-      "missingFrame": "Fotograma no recibido",
-      "partial": "No llegaron {missing} de los {requested} fotogramas solicitados",
-      "empty": "No llegó ningún fotograma",
-      "received": "Recibidos",
-      "receivedValue": "{received}/{requested} fotogramas",
-      "receivedValueWithSent": "{received}/{requested} fotogramas (la cámara envió {sent})",
-      "people": "Personas (media de {count} fotogramas)",
-      "interval": "Intervalo de captura",
-      "intervalValue": "{min}–{max} ms",
-      "milliseconds": "{value} ms",
-      "wait": "De la solicitud a la recepción",
-      "inference": "Tiempo de inferencia",
-      "round": "Intervalo de actualización (una vuelta)",
-      "seconds": "{seconds} s"
+      "frames": "Personas en cada foto",
+      "frame": "Foto {index}: {people} personas",
+      "missingFrame": "Foto no recibida",
+      "partial": "No llegaron {missing} de {requested} fotos",
+      "empty": "No llegó ninguna foto",
+      "received": "Fotos recibidas",
+      "receivedValue": "{received}/{requested}",
+      "people": "Personas a la vista (media)",
+      "round": "Actualización",
+      "everySeconds": "Cada {seconds} s"
     }
   },
   "ObservationDevices": {

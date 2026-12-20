@@ -91,9 +91,12 @@ const openObservationPage = async (page: Page) => {
       { timeout: 20_000 },
     )
     .toBeGreaterThan(0);
-  await expect(cameraTabs(page).first()).toContainText(/推論中|最新/, {
-    timeout: 20_000,
-  });
+  await expect(cameraTabs(page).first()).toContainText(
+    /人数を数えています|更新済み/,
+    {
+      timeout: 20_000,
+    },
+  );
 };
 
 const onCanvas = async (page: Page, u: number, v: number) => {
@@ -160,9 +163,12 @@ test("2. カメラの映像を見る", async ({ page, demo }) => {
     "true",
   );
   await expect(cameraTabs(page).nth(1)).toContainText(secondCamera);
-  await expect(cameraTabs(page).nth(1)).toContainText(/推論中|最新/, {
-    timeout: 20_000,
-  });
+  await expect(cameraTabs(page).nth(1)).toContainText(
+    /人数を数えています|更新済み/,
+    {
+      timeout: 20_000,
+    },
+  );
   await demo.wait(3500);
 
   await demo.press(cameraTabs(page).first());

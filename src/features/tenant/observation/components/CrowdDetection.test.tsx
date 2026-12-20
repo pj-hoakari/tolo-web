@@ -205,7 +205,7 @@ it("ESP カメラが紐づくページでは ESP カメラを使うことと、P
     />,
     { wrapper: CrowdDetectionTestProvider },
   );
-  expect(screen.getByText("映像ソース: ESP カメラ")).toBeDefined();
+  expect(screen.getByText("使うカメラ: ESP カメラ")).toBeDefined();
   expect(
     screen.getByText(
       "ESP カメラが紐づいているため、この PC のカメラは使えません",
@@ -227,7 +227,7 @@ it("ESP カメラが紐づかないページでは PC カメラを使うこと�
     />,
     { wrapper: CrowdDetectionTestProvider },
   );
-  expect(screen.getByText("映像ソース: この PC のカメラ")).toBeDefined();
+  expect(screen.getByText("使うカメラ: この PC のカメラ")).toBeDefined();
   expect(screen.getByText("ESP カメラが紐づいていません")).toBeDefined();
 });
 
@@ -242,8 +242,6 @@ it("shows each camera's latest burst in its tab and the selected camera's burst 
   };
   const turn = {
     requested: 5,
-    sent: 5,
-    waitMs: 5_000,
     roundMs: null,
     finishedAt: Date.now(),
   };
@@ -253,8 +251,6 @@ it("shows each camera's latest burst in its tab and the selected camera's burst 
       outcome: "partial",
       people: [2, 3, 3],
       meanPeople: 8 / 3,
-      captureIntervalMs: { min: 172, max: 230 },
-      inferenceMs: 300,
     },
     two: { ...turn, outcome: "empty", people: [] },
   };
@@ -271,19 +267,16 @@ it("shows each camera's latest burst in its tab and the selected camera's burst 
     screen.getByRole("tab", { name: "Camera one: 待機中、2.7 人" }),
   ).toBeDefined();
   expect(
-    screen.getByRole("tab", { name: "Camera two: フレームが届きませんでした" }),
+    screen.getByRole("tab", { name: "Camera two: 写真が届きませんでした" }),
   ).toBeDefined();
-  const panel = screen.getByRole("region", { name: "直近のバースト" });
-  expect(panel.textContent).toContain(
-    "要求した 5 枚のうち 2 枚が届きませんでした",
-  );
-  expect(panel.textContent).toContain("3/5 枚（カメラが送ったのは 5 枚）");
-  expect(panel.textContent).toContain("172〜230 ms");
+  const panel = screen.getByRole("region", { name: "直近の撮影" });
+  expect(panel.textContent).toContain("写真 5 枚のうち 2 枚が届きませんでした");
+  expect(panel.textContent).toContain("3/5 枚");
 
   fireEvent.click(screen.getByRole("tab", { name: /Camera two/ }));
   expect(
-    screen.getByRole("region", { name: "直近のバースト" }).textContent,
-  ).toContain("フレームが 1 枚も届きませんでした");
+    screen.getByRole("region", { name: "直近の撮影" }).textContent,
+  ).toContain("写真が 1 枚も届きませんでした");
 });
 
 it("sends and receives settings for the selected ESP camera across tab switches", async () => {

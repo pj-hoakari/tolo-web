@@ -298,8 +298,6 @@ describe("ESP camera burst requests", () => {
         expect.objectContaining({ id: 13, capturedAt: 1_400 }),
       ],
       requested: 3,
-      sent: 3,
-      waitMs: 0,
     });
     source.close();
   });
@@ -317,8 +315,6 @@ describe("ESP camera burst requests", () => {
       kind: "timedOut",
       frames: [{ id: 1 }, { id: 2 }],
       requested: 5,
-      sent: null,
-      waitMs: 5_000,
     });
     expect(peers).toHaveLength(1);
 
@@ -336,7 +332,6 @@ describe("ESP camera burst requests", () => {
     await expect(result).resolves.toMatchObject({
       kind: "timedOut",
       frames: [],
-      sent: null,
     });
     expect(burst.isReady()).toBe(false);
     await expect(burst.request(5, 200)).resolves.toEqual({
@@ -358,7 +353,6 @@ describe("ESP camera burst requests", () => {
     await expect(result).resolves.toMatchObject({
       kind: "timedOut",
       frames: [],
-      sent: 5,
     });
     await vi.advanceTimersByTimeAsync(2_000);
     expect(peers).toHaveLength(2);

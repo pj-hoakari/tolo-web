@@ -900,8 +900,8 @@
       "local": "この PC のカメラ",
       "espUnavailable": "ESP カメラが紐づいていません",
       "localUnavailable": "ESP カメラが紐づいているため、この PC のカメラは使えません",
-      "loading": "映像ソースを確認中…",
-      "current": "映像ソース: {source}"
+      "loading": "使うカメラを確認中…",
+      "current": "使うカメラ: {source}"
     },
     "status": {
       "detection": "検出状態: {status}",
@@ -973,11 +973,11 @@
       "waiting": "待機中",
       "stale": "映像が届いていません",
       "capturing": "撮影中",
-      "inferring": "推論中",
-      "ready": "最新",
+      "inferring": "人数を数えています",
+      "ready": "更新済み",
       "error": "エラー",
       "errorDetail": "{camera}: {error}",
-      "noFrames": "フレームが届きませんでした",
+      "noFrames": "写真が届きませんでした",
       "people": "{people} 人",
       "labelWithPeople": "{camera}: {status}、{people}"
     },
@@ -989,25 +989,19 @@
       "writeFailed": "計測値を端末に記録できませんでした。記録を書き出してから消してください。"
     },
     "burst": {
-      "title": "直近のバースト",
-      "waiting": "最初のバーストを待っています",
+      "title": "直近の撮影",
+      "waiting": "最初の撮影を待っています",
       "updated": "最終更新 {time}",
-      "frames": "フレームごとの人数",
+      "frames": "写真ごとの人数",
       "frame": "{index} 枚目: {people} 人",
-      "missingFrame": "届かなかったフレーム",
-      "partial": "要求した {requested} 枚のうち {missing} 枚が届きませんでした",
-      "empty": "フレームが 1 枚も届きませんでした",
-      "received": "受信",
+      "missingFrame": "届かなかった写真",
+      "partial": "写真 {requested} 枚のうち {missing} 枚が届きませんでした",
+      "empty": "写真が 1 枚も届きませんでした",
+      "received": "届いた写真",
       "receivedValue": "{received}/{requested} 枚",
-      "receivedValueWithSent": "{received}/{requested} 枚（カメラが送ったのは {sent} 枚）",
-      "people": "人数（{count} 枚の平均）",
-      "interval": "撮影間隔",
-      "intervalValue": "{min}〜{max} ms",
-      "milliseconds": "{value} ms",
-      "wait": "要求から受信まで",
-      "inference": "推論時間",
-      "round": "更新間隔（1 周）",
-      "seconds": "{seconds} 秒"
+      "people": "写っている人数（平均）",
+      "round": "更新の間隔",
+      "everySeconds": "{seconds} 秒ごと"
     }
   },
   "ObservationDevices": {

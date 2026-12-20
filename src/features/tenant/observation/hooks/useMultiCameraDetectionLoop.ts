@@ -508,7 +508,6 @@ export function useMultiCameraDetectionLoop({
       key: string,
       burst: DeviceBurstReceived,
       people: readonly number[],
-      inferenceMs: number,
     ) => {
       if (cancelled) {
         return;
@@ -519,7 +518,6 @@ export function useMultiCameraDetectionLoop({
         buildBurstTurn({
           burst,
           people,
-          inferenceMs,
           finishedAt,
           previousFinishedAt: lastTurnAt.get(key) ?? null,
         }),
@@ -539,7 +537,6 @@ export function useMultiCameraDetectionLoop({
       let turn: {
         burst: DeviceBurstReceived;
         people: number[];
-        startedAt: number;
       } | null = null;
       scheduledCameras.push({
         key,
@@ -565,13 +562,9 @@ export function useMultiCameraDetectionLoop({
                 }
               }
               if (captured.length === 0) {
-                finishTurn(key, result, [], 0);
+                finishTurn(key, result, []);
               } else {
-                turn = {
-                  burst: result,
-                  people: [],
-                  startedAt: performance.now(),
-                };
+                turn = { burst: result, people: [] };
               }
               return captured;
             }
@@ -610,12 +603,7 @@ export function useMultiCameraDetectionLoop({
           if (turn) {
             turn.people.push(frame.detections.length);
             if (turn.people.length === turn.burst.frames.length) {
-              finishTurn(
-                key,
-                turn.burst,
-                turn.people,
-                performance.now() - turn.startedAt,
-              );
+              finishTurn(key, turn.burst, turn.people);
               turn = null;
             }
           }

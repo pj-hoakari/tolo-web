@@ -900,8 +900,8 @@
       "local": "此 PC 的攝影機",
       "espUnavailable": "未關聯 ESP 攝影機",
       "localUnavailable": "已關聯 ESP 攝影機，因此無法使用此 PC 的攝影機",
-      "loading": "正在檢查影片來源…",
-      "current": "影片來源：{source}"
+      "loading": "正在確認要使用哪台攝影機…",
+      "current": "使用的攝影機：{source}"
     },
     "status": {
       "detection": "偵測狀態：{status}",
@@ -973,11 +973,11 @@
       "waiting": "等待中",
       "stale": "沒有影片",
       "capturing": "拍攝中",
-      "inferring": "推論中",
-      "ready": "最新",
+      "inferring": "正在計算人數",
+      "ready": "已更新",
       "error": "錯誤",
       "errorDetail": "{camera}: {error}",
-      "noFrames": "未收到影格",
+      "noFrames": "沒有收到照片",
       "people": "{people} 人",
       "labelWithPeople": "{camera}: {status}，{people}"
     },
@@ -989,25 +989,19 @@
       "writeFailed": "Could not record measurements on this device. Export the records, then clear them."
     },
     "burst": {
-      "title": "最近一次連拍",
-      "waiting": "正在等待第一次連拍",
+      "title": "最近的照片",
+      "waiting": "正在等待第一批照片",
       "updated": "最後更新 {time}",
-      "frames": "每個影格的人數",
-      "frame": "第 {index} 個影格：{people} 人",
-      "missingFrame": "未收到的影格",
-      "partial": "要求的 {requested} 個影格中有 {missing} 個未送達",
-      "empty": "沒有收到任何影格",
-      "received": "接收",
-      "receivedValue": "{received}/{requested} 個影格",
-      "receivedValueWithSent": "{received}/{requested} 個影格（攝影機傳送了 {sent} 個）",
-      "people": "人數（{count} 個影格的平均）",
-      "interval": "拍攝間隔",
-      "intervalValue": "{min}～{max} ms",
-      "milliseconds": "{value} ms",
-      "wait": "從請求到接收",
-      "inference": "推論時間",
-      "round": "更新間隔（一輪）",
-      "seconds": "{seconds} 秒"
+      "frames": "每張照片的人數",
+      "frame": "第 {index} 張：{people} 人",
+      "missingFrame": "未收到的照片",
+      "partial": "{requested} 張照片中有 {missing} 張未收到",
+      "empty": "一張照片也沒有收到",
+      "received": "收到的照片",
+      "receivedValue": "{received}/{requested} 張",
+      "people": "拍到的人數（平均）",
+      "round": "更新間隔",
+      "everySeconds": "每 {seconds} 秒"
     }
   },
   "ObservationDevices": {

@@ -900,8 +900,8 @@
       "local": "यो PC को क्यामेरा",
       "espUnavailable": "ESP क्यामेरा जोडिएको छैन",
       "localUnavailable": "ESP क्यामेरा जोडिएको हुनाले यो PC को क्यामेरा प्रयोग गर्न सकिँदैन",
-      "loading": "भिडियो स्रोत जाँच्दै…",
-      "current": "भिडियो स्रोत: {source}"
+      "loading": "कुन क्यामेरा प्रयोग गर्ने जाँच्दै…",
+      "current": "प्रयोगमा रहेको क्यामेरा: {source}"
     },
     "status": {
       "detection": "पहिचान स्थिति: {status}",
@@ -973,11 +973,11 @@
       "waiting": "प्रतीक्षामा",
       "stale": "भिडियो आएको छैन",
       "capturing": "क्याप्चर गर्दै",
-      "inferring": "अनुमान गर्दै",
-      "ready": "पछिल्लो",
+      "inferring": "मानिस गन्दै",
+      "ready": "अद्यावधिक भयो",
       "error": "त्रुटि",
       "errorDetail": "{camera}: {error}",
-      "noFrames": "फ्रेम प्राप्त भएन",
+      "noFrames": "फोटो आएन",
       "people": "{people} जना",
       "labelWithPeople": "{camera}: {status}, {people}"
     },
@@ -989,25 +989,19 @@
       "writeFailed": "Could not record measurements on this device. Export the records, then clear them."
     },
     "burst": {
-      "title": "पछिल्लो बर्स्ट",
-      "waiting": "पहिलो बर्स्टको प्रतीक्षा गर्दै",
+      "title": "पछिल्ला फोटो",
+      "waiting": "पहिलो फोटोको प्रतीक्षा गर्दै",
       "updated": "पछिल्लो अद्यावधिक {time}",
-      "frames": "प्रत्येक फ्रेमका मानिस",
-      "frame": "फ्रेम {index}: {people} जना",
-      "missingFrame": "प्राप्त नभएको फ्रेम",
-      "partial": "अनुरोध गरिएका {requested} फ्रेममध्ये {missing} फ्रेम आएनन्",
-      "empty": "एउटा पनि फ्रेम आएन",
-      "received": "प्राप्त",
-      "receivedValue": "{received}/{requested} फ्रेम",
-      "receivedValueWithSent": "{received}/{requested} फ्रेम (क्यामेराले {sent} पठायो)",
-      "people": "मानिस ({count} फ्रेमको औसत)",
-      "interval": "क्याप्चर अन्तराल",
-      "intervalValue": "{min}–{max} ms",
-      "milliseconds": "{value} ms",
-      "wait": "अनुरोधदेखि प्राप्तिसम्म",
-      "inference": "अनुमान समय",
-      "round": "अद्यावधिक अन्तराल (एक चक्र)",
-      "seconds": "{seconds} सेकेन्ड"
+      "frames": "प्रत्येक फोटोमा मानिस",
+      "frame": "फोटो {index}: {people} जना",
+      "missingFrame": "नआएको फोटो",
+      "partial": "{requested} फोटोमध्ये {missing} फोटो आएनन्",
+      "empty": "एउटा पनि फोटो आएन",
+      "received": "आएका फोटो",
+      "receivedValue": "{received}/{requested} फोटो",
+      "people": "देखिएका मानिस (औसत)",
+      "round": "अद्यावधिक अन्तराल",
+      "everySeconds": "हरेक {seconds} सेकेन्डमा"
     }
   },
   "ObservationDevices": {

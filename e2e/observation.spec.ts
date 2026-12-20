@@ -172,7 +172,7 @@ test("ESP カメラが紐づいていない観測ページは PC カメラを使
 }) => {
   await setUpUnlockCode(page, "1234");
 
-  await expect(page.getByText("映像ソース: この PC のカメラ")).toBeVisible();
+  await expect(page.getByText("使うカメラ: この PC のカメラ")).toBeVisible();
   await expect(page.getByText("ESP カメラが紐づいていません")).toBeVisible();
   await expect(
     page.getByRole("radio", { name: /ESP カメラ|この PC のカメラ/ }),
@@ -816,7 +816,9 @@ test.describe("計測値の送信", () => {
       .poll(
         async () => {
           const labels = await page.getByRole("tab").allTextContents();
-          return labels.some((label) => /撮影中|推論中|最新/.test(label));
+          return labels.some((label) =>
+            /撮影中|人数を数えています|更新済み/.test(label),
+          );
         },
         { timeout: 20_000 },
       )

@@ -8,8 +8,8 @@ const label = (key: keyof typeof messages.Observation.cameraStatus) =>
 describe("resolveCameraStatusKey", () => {
   it.each([
     ["capturing", "撮影中"],
-    ["inferring", "推論中"],
-    ["ready", "最新"],
+    ["inferring", "人数を数えています"],
+    ["ready", "更新済み"],
     ["waiting", "待機中"],
     ["stale", "映像が届いていません"],
     ["error", "エラー"],
@@ -35,7 +35,7 @@ describe("resolveCameraStatusKey", () => {
     (phase, stale) => {
       expect(
         label(resolveCameraStatusKey({ phase, stale, lastOutcome: "empty" })),
-      ).toBe("フレームが届きませんでした");
+      ).toBe("写真が届きませんでした");
     },
   );
 

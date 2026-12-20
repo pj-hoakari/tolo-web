@@ -27,7 +27,9 @@ const videoStreamId = (page: Page) =>
 
 const hasCapturingOrDetectingStatus = async (page: Page) => {
   const labels = await page.getByRole("tab").allTextContents();
-  return labels.some((label) => /撮影中|推論中|最新/.test(label));
+  return labels.some((label) =>
+    /撮影中|人数を数えています|更新済み/.test(label),
+  );
 };
 
 test.beforeEach(async ({ page, context }) => {
@@ -50,7 +52,7 @@ test.beforeEach(async ({ page, context }) => {
 test("ESP カメラが紐づく観測ページでは ESP カメラを使い、PC カメラを使えない理由を示す", async ({
   page,
 }) => {
-  await expect(page.getByText("映像ソース: ESP カメラ")).toBeVisible();
+  await expect(page.getByText("使うカメラ: ESP カメラ")).toBeVisible();
   await expect(
     page.getByText(
       "ESP カメラが紐づいているため、この PC のカメラは使えません",

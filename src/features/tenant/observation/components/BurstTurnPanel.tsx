@@ -47,10 +47,6 @@ function BurstTurnDetails({ turn }: { turn: BurstTurn }) {
     { length: Math.max(turn.requested, received) },
     (_, index) => ({ position: index + 1, people: turn.people.at(index) }),
   );
-  const seconds = (ms: number) =>
-    t("seconds", {
-      seconds: format.number(ms / 1_000, { maximumFractionDigits: 1 }),
-    });
 
   return (
     <>
@@ -98,46 +94,29 @@ function BurstTurnDetails({ turn }: { turn: BurstTurn }) {
       <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:grid-cols-3">
         <BurstStat
           label={t("received")}
-          value={
-            turn.sent !== null &&
-            (turn.sent !== received || turn.sent !== turn.requested)
-              ? t("receivedValueWithSent", {
-                  received,
-                  requested: turn.requested,
-                  sent: turn.sent,
-                })
-              : t("receivedValue", { received, requested: turn.requested })
-          }
+          value={t("receivedValue", { received, requested: turn.requested })}
         />
         {turn.outcome !== "empty" && (
-          <>
-            <BurstStat
-              label={t("people", { count: received })}
-              value={tCameraStatus("people", {
-                people: format.number(turn.meanPeople, {
-                  maximumFractionDigits: 1,
-                }),
-              })}
-            />
-            <BurstStat
-              label={t("interval")}
-              value={
-                turn.captureIntervalMs === null
-                  ? "-"
-                  : turn.captureIntervalMs.min === turn.captureIntervalMs.max
-                    ? t("milliseconds", { value: turn.captureIntervalMs.min })
-                    : t("intervalValue", turn.captureIntervalMs)
-              }
-            />
-          </>
-        )}
-        <BurstStat label={t("wait")} value={seconds(turn.waitMs)} />
-        {turn.outcome !== "empty" && (
-          <BurstStat label={t("inference")} value={seconds(turn.inferenceMs)} />
+          <BurstStat
+            label={t("people")}
+            value={tCameraStatus("people", {
+              people: format.number(turn.meanPeople, {
+                maximumFractionDigits: 1,
+              }),
+            })}
+          />
         )}
         <BurstStat
           label={t("round")}
-          value={turn.roundMs === null ? "-" : seconds(turn.roundMs)}
+          value={
+            turn.roundMs === null
+              ? "-"
+              : t("everySeconds", {
+                  seconds: format.number(turn.roundMs / 1_000, {
+                    maximumFractionDigits: 1,
+                  }),
+                })
+          }
         />
       </dl>
     </>

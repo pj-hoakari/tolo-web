@@ -217,8 +217,6 @@ it("requests a burst from a burst camera, infers its frames and reports the turn
         { id: 2, bytes, capturedAt: 1_230 },
       ],
       requested: 5,
-      sent: null,
-      waitMs: 5_000,
     }),
   );
   const params = burstCameraParams(request);
@@ -241,8 +239,6 @@ it("requests a burst from a burst camera, infers its frames and reports the turn
       requested: 5,
       people: [2, 1],
       meanPeople: 1.5,
-      captureIntervalMs: { min: 230, max: 230 },
-      waitMs: 5_000,
       roundMs: null,
     }),
   );
@@ -255,8 +251,6 @@ it("reports an empty turn when a burst brings no frames", async () => {
       kind: "timedOut",
       frames: [],
       requested: 5,
-      sent: null,
-      waitMs: 5_000,
     }),
   );
   const params = burstCameraParams(request);

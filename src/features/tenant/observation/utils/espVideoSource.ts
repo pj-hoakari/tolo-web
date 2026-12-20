@@ -63,7 +63,6 @@ const DISCONNECT_GRACE_MS = 5_000;
 type PendingBurst = {
   after: number | null;
   requested: number;
-  requestedAt: number;
   frames: AssembledJpeg[];
   end: EspBurstEnd | null;
   timer: ReturnType<typeof setTimeout>;
@@ -270,8 +269,6 @@ class EspCameraLink {
         kind,
         frames: [...frames].sort((a, b) => (a.capturedAt - b.capturedAt) | 0),
         requested: current.requested,
-        sent: current.end?.sent ?? null,
-        waitMs: performance.now() - current.requestedAt,
       });
     };
 
@@ -369,7 +366,6 @@ class EspCameraLink {
       if (jpegChannel?.readyState !== "open") {
         return notSent("channelClosed");
       }
-      const requestedAt = performance.now();
       const nextBurstId = burstId >= 0xffffffff ? 1 : burstId + 1;
       if (!sendControl(formatEspBurstRequest(nextBurstId, count, intervalMs))) {
         return notSent("sendFailed");
@@ -379,7 +375,6 @@ class EspCameraLink {
         burst = {
           after: lastFrameId,
           requested: count,
-          requestedAt,
           frames: [],
           end: null,
           resolve,

@@ -8,8 +8,6 @@ export type DeviceBurstReceived = {
   readonly kind: "completed" | "timedOut" | "disconnected";
   readonly frames: DeviceBurstFrame[];
   readonly requested: number;
-  readonly sent: number | null;
-  readonly waitMs: number;
 };
 
 export type DeviceBurstResult =
