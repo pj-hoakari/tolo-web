@@ -298,7 +298,7 @@ test("⌘S（Ctrl+S）で、右上の保存と同じく保存する（名前を�
     (JSON.parse(stored ?? "{}") as SavedGuideMap).layout.objects,
   ).toContainEqual(expect.objectContaining({ title: { ja: "会議室" } }));
   // 保存ポイントは作らない（保存ポイントは「ファイル」の「保存ポイント」から作る）
-  await page.getByRole("button", { name: "ファイル" }).click();
+  await page.getByRole("button", { name: "ファイル", exact: true }).click();
   await page.getByRole("menuitem", { name: /^保存ポイント/ }).click();
   await expect(
     page.getByRole("dialog", { name: "保存ポイント" }),
@@ -324,7 +324,7 @@ test("開くと、イベントのグラフを取って地図に結び付ける",
   expect((await request).postDataJSON()).toEqual({
     json: { eventId: "test" },
   });
-  // 一時保存した地図に、KCG本館の誘導グラフ（階段・エレベーター・廊下など 23 か所）が入る
+  // 一時保存した地図に、KCG本館の誘導グラフ（階段・エレベーター・廊下など 28 か所）が入る
   await expect
     .poll(() =>
       page.evaluate((key) => {
@@ -337,7 +337,7 @@ test("開くと、イベントのグラフを取って地図に結び付ける",
         return book?.pages[0]?.doc.graph?.points.length ?? 0;
       }, bookKey),
     )
-    .toBe(23);
+    .toBe(28);
 });
 
 test("保存した地図を読み込めないと知らせ、もう一度読み込める", async ({
@@ -423,7 +423,6 @@ test("マップのタブを整理：選んだタブだけを、名前と件数�
   for (let i = 0; i < 3; i++) {
     await page.getByRole("button", { name: "ファイル", exact: true }).click();
     await page.getByRole("menuitem", { name: /^新規作成/ }).click();
-    await page.getByRole("button", { name: /^建物（階あり）/ }).click();
   }
   await expect(mapTabs).toHaveCount(4);
 
@@ -471,7 +470,6 @@ test("マップが多くても、書き出すマップを選ぶ画面は画面�
   for (let i = 0; i < 10; i++) {
     await page.getByRole("button", { name: "ファイル", exact: true }).click();
     await page.getByRole("menuitem", { name: /^新規作成/ }).click();
-    await page.getByRole("button", { name: /^建物（階あり）/ }).click();
   }
   await page.getByRole("button", { name: "書き出す", exact: true }).click();
 
@@ -603,7 +601,7 @@ test("チェック：指摘が 0 件でも、混雑とのつなぎの状況を�
   const check = page.getByRole("dialog", { name: /チェック/ });
   await expect(check).toContainText("問題は見つかりませんでした。");
   await expect(check).toContainText(
-    "地図と結び付いていないもの：ポイント 6件・ルート 28件",
+    "地図と結び付いていないもの：ポイント 6件・ルート 37件",
   );
 
   await check
@@ -717,7 +715,6 @@ for (const width of [1280, 390]) {
           .getByRole("button", { name: "ファイル", exact: true })
           .click();
         await page.getByRole("menuitem", { name: /^新規作成/ }).click();
-        await page.getByRole("button", { name: /^建物（階あり）/ }).click();
         // 足したタブ（表示中）の名前を変える
         const added = mapTabs.and(page.locator("[aria-selected=true]"));
         await added.dblclick();
@@ -753,3 +750,350 @@ for (const width of [1280, 390]) {
     }
   });
 }
+
+test("名前の大きさ・幅をスライダーで変えたあと、⌘Z で元に戻し、⌘⇧Z でやり直せる", async ({
+  page,
+}) => {
+  await open(page);
+  const roomTool = page.getByRole("button", { name: "部屋・区画" });
+  await roomTool.click();
+  await expect(roomTool).toHaveAttribute("aria-pressed", "true");
+  await drawRoom(page, [178, 151], [382, 241]);
+  const name = page.getByRole("textbox", { name: "名前", exact: true });
+  await tabTo(page, name);
+  await page.keyboard.insertText("会議室");
+  await expect(name).toHaveValue("会議室");
+
+  // 名前の大きさ：つまみにフォーカスを残したまま ⌘Z を押す
+  const labelSize = page.getByRole("slider", { name: "名前の大きさ" });
+  await tabTo(page, labelSize);
+  await expect(labelSize).toHaveValue("100");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowRight");
+  await expect(labelSize).toHaveValue("110");
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect(labelSize).toHaveValue("100");
+  await expect(labelSize).toBeFocused();
+  await page.keyboard.press("ControlOrMeta+Shift+z");
+  await expect(labelSize).toHaveValue("110");
+  // 名前は消えない（名前の入力とは別の手順として戻る）
+  await expect(name).toHaveValue("会議室");
+
+  // 幅：同じく、つまみにフォーカスがあっても戻せる
+  const width = page.getByRole("slider", { name: "幅", exact: true });
+  await tabTo(page, width);
+  const before = await width.inputValue();
+  await page.keyboard.press("ArrowRight");
+  await expect(width).not.toHaveValue(before);
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect(width).toHaveValue(before);
+});
+
+test("色は「基本の色」と、トイレ・飲食などの種類の色を、開かなくても全部出す", async ({
+  page,
+}) => {
+  await open(page);
+  const roomTool = page.getByRole("button", { name: "部屋・区画" });
+  await roomTool.click();
+  await expect(roomTool).toHaveAttribute("aria-pressed", "true");
+  await drawRoom(page, [178, 151], [382, 241]);
+  const side = page.locator("aside");
+  await expect(side.getByRole("button", { name: /^種類を選ぶ/ })).toHaveCount(
+    0,
+  );
+  const toilet = side.getByRole("button", {
+    name: "トイレ（男女）",
+    exact: true,
+  });
+  await expect(toilet).toBeVisible();
+  await toilet.click();
+  // 種類の色を選んだあとも、基本の色は出たまま（いつでも戻せる）
+  await expect(toilet).toBeVisible();
+  await expect(side.getByText("基本の色", { exact: true })).toBeVisible();
+});
+
+test("右の設定の長い説明はチップ（ⓘ）にたたみ、押すと開いて Esc で閉じる（選んでいる物はそのまま）", async ({
+  page,
+}) => {
+  await open(page);
+  const roomTool = page.getByRole("button", { name: "部屋・区画" });
+  await roomTool.click();
+  await expect(roomTool).toHaveAttribute("aria-pressed", "true");
+  await drawRoom(page, [178, 151], [382, 241]);
+  const side = page.locator("aside");
+  const text = "普通の部屋は「基本の色」から選びます";
+  // 説明は、はじめは出さない
+  await expect(page.getByText(text)).toHaveCount(0);
+  const tip = side.getByRole("button", { name: "色の説明" });
+  await tabTo(page, tip);
+  await page.keyboard.press("Enter");
+  const dialog = page.getByRole("dialog", { name: "色の説明" });
+  await expect(dialog).toContainText(text);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await expect(tip).toBeFocused();
+  // 選んでいる部屋の設定は出たまま
+  await expect(
+    side.getByRole("textbox", { name: "名前", exact: true }),
+  ).toBeVisible();
+  // 案内から外す の説明もチップ
+  await expect(page.getByText("案内したくない場所に使います")).toHaveCount(0);
+  await side.getByRole("button", { name: "案内から外すの説明" }).click();
+  await expect(
+    page.getByRole("dialog", { name: "案内から外すの説明" }),
+  ).toContainText("案内したくない場所に使います");
+});
+
+test("名前の右の鍵のボタンで固定・解除でき、説明の見出しに「任意」の注記は出さない", async ({
+  page,
+}) => {
+  await open(page);
+  const roomTool = page.getByRole("button", { name: "部屋・区画" });
+  await roomTool.click();
+  await expect(roomTool).toHaveAttribute("aria-pressed", "true");
+  await drawRoom(page, [178, 151], [382, 241]);
+  const side = page.locator("aside");
+  await expect(side.getByText("（任意・タップで表示）")).toHaveCount(0);
+  await expect(
+    side.getByRole("textbox", { name: "説明", exact: true }),
+  ).toBeVisible();
+
+  const lock = side.getByRole("button", {
+    name: "固定する（動かないようにする）",
+  });
+  await tabTo(page, lock);
+  await page.keyboard.press("Enter");
+  const locked = side.getByRole("button", { name: "固定中（押すと外す）" });
+  await expect(locked).toHaveAttribute("aria-pressed", "true");
+  // 固定中は削除できない
+  await expect(side.getByRole("button", { name: "削除" })).toBeDisabled();
+  await page.keyboard.press("Enter");
+  await expect(lock).toHaveAttribute("aria-pressed", "false");
+  await expect(side.getByRole("button", { name: "削除" })).toBeEnabled();
+  // くわしい設定には、固定はもう無い（形だけ）
+  await side.getByRole("button", { name: /^くわしい設定/ }).click();
+  await expect(side.getByRole("radio", { name: "四角い区画" })).toBeVisible();
+  await expect(side.getByRole("button", { name: /^固定/ })).toHaveCount(1);
+});
+
+test("ファイルのメニューは名前と説明の印だけを並べ、カーソルを合わせた項目の説明を横に出す。新規作成はすぐ白紙のタブを作り、始め方は白紙とファイルの 2 つ", async ({
+  page,
+}) => {
+  await open(page);
+  await expect(floorTab(page, "6Fホール")).toBeVisible();
+  const file = page.getByRole("button", { name: "ファイル", exact: true });
+  await file.click();
+  const newItem = page.getByRole("menuitem", { name: "新規作成" });
+  await expect(newItem).toBeVisible();
+  // 説明は読み上げ用の説明として持つ
+  await expect(newItem).toHaveAccessibleDescription(
+    /白紙のマップを新しいタブで作ります/,
+  );
+  // カーソルを合わせた項目の説明だけを、横に出す
+  const bubble = page.locator("body > [data-studio-popup][aria-hidden]");
+  await page.getByRole("menuitem", { name: "作り方の見本を見る" }).hover();
+  await expect(bubble).toHaveText(
+    /案内マップの作り方の例（KCG本館）を、新しいタブで開きます/,
+  );
+  await expect(bubble).toHaveCount(1);
+  await newItem.hover();
+  await expect(bubble).toHaveText(/白紙のマップを新しいタブで作ります/);
+  // 矢印キーで移ったときも出る
+  await page.keyboard.press("ArrowDown");
+  await expect(bubble).toHaveText(
+    /案内マップの作り方の例（KCG本館）を、新しいタブで開きます/,
+  );
+  await page.keyboard.press("ArrowUp");
+  await expect(bubble).toHaveText(/白紙のマップを新しいタブで作ります/);
+  // 説明のチップ（ボタン）は、ファイルの横には置かない
+  await expect(
+    page.getByRole("button", { name: "ファイルの説明" }),
+  ).toHaveCount(0);
+
+  // 新規作成：階あり・階なしを聞かずに、白紙のタブ（1F）を作る
+  await newItem.click();
+  await expect(
+    page.getByRole("tablist", { name: "マップのタブ" }).getByRole("tab"),
+  ).toHaveCount(2);
+  await expect(floorTab(page, "1F")).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+
+  // 始め方のカード：見本から始めるは無く、白紙から作る・ファイルを読み込むの 2 つ
+  const start = page.getByRole("region", { name: "案内マップを作りましょう" });
+  await expect(
+    start.getByRole("button", { name: /^白紙から作る/ }),
+  ).toBeVisible();
+  await expect(
+    start.getByRole("button", { name: /^ファイルを読み込む/ }),
+  ).toBeVisible();
+  await expect(start.getByRole("button", { name: /見本/ })).toHaveCount(0);
+  await expect(
+    start.getByRole("button", { name: /階のない|建物を/ }),
+  ).toHaveCount(0);
+  await start.getByRole("button", { name: /^白紙から作る/ }).click();
+  await expect(start).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "部屋・区画" }),
+  ).toHaveAttribute("aria-pressed", "true");
+});
+
+test("マップのタブにカーソルを合わせると右上に × が出て、確かめてから削除する（タブで Delete キーでも）", async ({
+  page,
+}) => {
+  await open(page);
+  await expect(floorTab(page, "6Fホール")).toBeVisible();
+  const mapTabs = page
+    .getByRole("tablist", { name: "マップのタブ" })
+    .getByRole("tab");
+  // タブが 1 つのときは × を出さない（最後の 1 つは消せない）
+  await mapTabs.first().hover();
+  await expect(page.getByRole("button", { name: /のタブを削除$/ })).toHaveCount(
+    0,
+  );
+
+  await page.getByRole("button", { name: "新しいマップのタブを追加" }).click();
+  await expect(mapTabs).toHaveCount(2);
+  const second = mapTabs.nth(1);
+  const secondName = (await second.textContent())?.trim() ?? "";
+  const close = page.getByRole("button", {
+    name: `「${secondName}」のタブを削除`,
+  });
+  // カーソルを合わせたときだけ見える
+  await mapTabs.first().hover();
+  await expect(close).toHaveCSS("opacity", "0");
+  await second.hover();
+  await expect(close).toHaveCSS("opacity", "1");
+
+  // キャンセルすると消えない
+  await close.click();
+  const confirm = page.getByRole("alertdialog");
+  await expect(confirm).toContainText(
+    `「${secondName}」のタブを削除します。よろしいですか？`,
+  );
+  await confirm.getByRole("button", { name: "キャンセル" }).click();
+  await expect(mapTabs).toHaveCount(2);
+
+  // 削除するを押すと消える
+  await second.hover();
+  await close.click();
+  await page
+    .getByRole("alertdialog")
+    .getByRole("button", { name: "削除する" })
+    .click();
+  await expect(mapTabs).toHaveCount(1);
+
+  // キーボード：タブにフォーカスして Delete でも、同じ確認が出る
+  await page.getByRole("button", { name: "新しいマップのタブを追加" }).click();
+  await expect(mapTabs).toHaveCount(2);
+  await mapTabs.nth(1).focus();
+  await page.keyboard.press("Delete");
+  await expect(page.getByRole("alertdialog")).toBeVisible();
+  await page
+    .getByRole("alertdialog")
+    .getByRole("button", { name: "削除する" })
+    .click();
+  await expect(mapTabs).toHaveCount(1);
+});
+
+test("作り方の見本は、いつも新しいタブで開き、見本の案内の帯は出さない。見本のタブを保存・書き出すときは確かめる", async ({
+  page,
+}) => {
+  await open(page);
+  await expect(floorTab(page, "6Fホール")).toBeVisible();
+  const mapTabs = page
+    .getByRole("tablist", { name: "マップのタブ" })
+    .getByRole("tab");
+  const file = page.getByRole("button", { name: "ファイル", exact: true });
+  // 白紙のタブにいても、見本はそのタブを置き換えず、新しいタブで開く
+  await file.click();
+  await page.getByRole("menuitem", { name: "新規作成" }).click();
+  await expect(mapTabs).toHaveCount(2);
+  await file.click();
+  await page.getByRole("menuitem", { name: "作り方の見本を見る" }).click();
+  await expect(mapTabs).toHaveCount(3);
+  await expect(
+    page.getByRole("tab", { name: "見本（KCG本館）", exact: true }),
+  ).toHaveAttribute("aria-selected", "true");
+
+  // 見本の案内の帯（見どころ）は出さない
+  await expect(page.getByRole("region", { name: "作り方の見本" })).toHaveCount(
+    0,
+  );
+
+  // 見本のタブを保存するときは確かめる（キャンセルすると保存しない）
+  await saveButton(page).click();
+  const confirm = page.getByRole("alertdialog");
+  await expect(confirm).toContainText(
+    "これは作り方の見本です。このまま保存すると",
+  );
+  await confirm.getByRole("button", { name: "キャンセル" }).click();
+  await expect(saveButton(page)).not.toHaveAccessibleName("保存しました");
+  // ⌘S でも同じ
+  await page.keyboard.press("ControlOrMeta+s");
+  await expect(page.getByRole("alertdialog")).toContainText(
+    "これは作り方の見本です",
+  );
+  await page
+    .getByRole("alertdialog")
+    .getByRole("button", { name: "キャンセル" })
+    .click();
+
+  // 書き出すときも、見本のタブを選ぶと確かめる
+  await page.getByRole("button", { name: "書き出す", exact: true }).click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: /見本（KCG本館）/ })
+    .click();
+  await expect(page.getByRole("alertdialog")).toContainText(
+    "これは作り方の見本です。書き出したファイル",
+  );
+  await page
+    .getByRole("alertdialog")
+    .getByRole("button", { name: "キャンセル" })
+    .click();
+
+  // 自分のマップのタブに戻れる
+  await mapTabs.first().click();
+  await expect(mapTabs.first()).toHaveAttribute("aria-selected", "true");
+});
+
+test("作り方の見本のタブだけ、地図の物にカーソルを合わせると、その作り方が出る", async ({
+  page,
+}) => {
+  await open(page);
+  await expect(floorTab(page, "6Fホール")).toBeVisible();
+  const howTo = page.locator("[data-sample-howto]");
+  const panelOf = (floor: string) =>
+    page.getByRole("tabpanel", { name: floor, exact: true });
+
+  // 自分のマップのタブでは出さない
+  await floorTab(page, "3F").click();
+  await panelOf("3F").getByText("男子トイレ", { exact: true }).hover();
+  await expect(howTo).toHaveCount(0);
+
+  await page.getByRole("button", { name: "ファイル", exact: true }).click();
+  await page.getByRole("menuitem", { name: "作り方の見本を見る" }).click();
+  await floorTab(page, "3F").click();
+
+  // 種類の色の部屋：道具・名前・色の選び方
+  await panelOf("3F").getByText("男子トイレ", { exact: true }).hover();
+  await expect(howTo).toContainText("作り方：男子トイレ（種類の色）");
+  await expect(howTo).toContainText("「部屋・区画」（R）");
+  await expect(howTo).toContainText("「色」で「トイレ（男性）」を選びます");
+
+  // 文字
+  await panelOf("3F").getByText("KCG本館３F", { exact: true }).hover();
+  await expect(howTo).toContainText("作り方：文字");
+
+  // 地図の外に出ると消える
+  await page.mouse.move(5, 5);
+  await expect(howTo).toHaveCount(0);
+
+  // プレビュー中は出さない
+  await page
+    .getByRole("radiogroup", { name: "表示の切り替え" })
+    .getByRole("radio", { name: "プレビュー" })
+    .click();
+  await panelOf("3F").getByText("男子トイレ", { exact: true }).hover();
+  await expect(howTo).toHaveCount(0);
+});

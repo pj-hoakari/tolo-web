@@ -20,6 +20,7 @@ import { BUNDLE } from "../../utils/shared";
 import { BundleCard } from "../parts/BundleCard";
 import { ColorSwatch } from "../parts/ColorSwatch";
 import { ExcludeToggle } from "../parts/ExcludeToggle";
+import { InfoTip } from "../parts/InfoTip";
 import { ScaleSlider } from "../parts/ScaleSlider";
 import { SizeSlider } from "../parts/SizeSlider";
 
@@ -114,21 +115,23 @@ export function MultiSelectPanel({
       ) : (
         allConnectors && (
           // 並んだエレベーターなどを 1 つのグループにして、設定をまとめる（スタジオの中だけ）
-          <div>
+          <div className="flex items-center gap-1">
             <Button
               variant="outline"
               size="sm"
               onPress={() => bundleConnectors(selectedIds)}
-              className="h-auto w-full justify-start gap-1.5 px-2 py-1.5 text-xs font-normal"
+              className="h-auto min-w-0 flex-1 justify-start gap-1.5 px-2 py-1.5 text-xs font-normal"
             >
               <Group className="size-3.5" style={{ color: BUNDLE }} />
               {t("グループにする（設定をまとめる）")}
             </Button>
-            <p className="mt-1 leading-relaxed text-muted-foreground">
-              {t(
-                "並んだエレベーターなどをまとめて、名前・種類・大きさなどを一緒に変えられるようにします。保存してもお客さんの画面には出ません。",
-              )}
-            </p>
+            <InfoTip label={t("グループにする")}>
+              <p>
+                {t(
+                  "並んだエレベーターなどをまとめて、名前・種類・大きさなどを一緒に変えられるようにします。保存してもお客さんの画面には出ません。",
+                )}
+              </p>
+            </InfoTip>
           </div>
         )
       )}

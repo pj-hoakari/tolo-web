@@ -74,8 +74,6 @@ function studio(page: Page, demo: DemoActor) {
     );
     await demo.wait(600);
     await demo.press(page.getByRole("menuitem", { name: /^新規作成/ }));
-    await demo.wait(900);
-    await demo.press(page.getByRole("button", { name: /^建物（階あり）/ }));
     await expect(floorTab(page, "1F")).toBeVisible();
     await expect(floorTab(page, "2F")).toHaveCount(0);
     await demo.wait(1200);
@@ -118,8 +116,6 @@ test("1. 白紙の地図を作る", async ({ page, demo }) => {
 
   await room([120, 100], [280, 220], "受付");
   // 受付は「受付・案内」の種類にする（色とマークが付き、お客さんの画面と同じ見た目になる）
-  await demo.press(page.getByRole("button", { name: /^種類を選ぶ/ }));
-  await demo.wait(500);
   await demo.press(
     page.getByRole("button", { name: "受付・案内", exact: true }),
   );
@@ -130,8 +126,6 @@ test("1. 白紙の地図を作る", async ({ page, demo }) => {
   await room([520, 100], [680, 220], "102教室");
   await deselect();
   await room([720, 100], [840, 220], "トイレ");
-  await demo.press(page.getByRole("button", { name: /^種類を選ぶ/ }));
-  await demo.wait(500);
   await demo.press(
     page.getByRole("button", { name: "トイレ（男女）", exact: true }),
   );

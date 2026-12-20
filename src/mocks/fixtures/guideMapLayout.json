@@ -45,13 +45,14 @@
       "shape": "pin",
       "w": 120,
       "h": 48,
-      "title": {
-        "ja": "エレベーター"
-      },
       "connector": "elevator",
       "link": "l-d78ab481-e2f5-45a8-a01d-01e631c901cd",
       "direction": "both",
-      "markerSize": 40,
+      "markW": 40,
+      "markH": 40,
+      "title": {
+        "ja": "エレベーター"
+      },
       "pointId": "n_fc14f2f4"
     },
     {
@@ -64,13 +65,14 @@
       "shape": "pin",
       "w": 120,
       "h": 48,
-      "title": {
-        "ja": "エレベーター"
-      },
       "connector": "elevator",
       "link": "l-9e0c7c01-e497-488f-bfe6-4d26a1aac6b8",
       "direction": "both",
-      "markerSize": 40,
+      "markW": 40,
+      "markH": 40,
+      "title": {
+        "ja": "エレベーター"
+      },
       "pointId": "n_fc14f2f4"
     },
     {
@@ -83,13 +85,14 @@
       "shape": "pin",
       "w": 120,
       "h": 48,
-      "title": {
-        "ja": "エレベーター"
-      },
       "connector": "elevator",
       "link": "l-d40046bb-8d67-49aa-9c40-629593d2e34e",
       "direction": "both",
-      "markerSize": 40,
+      "markW": 40,
+      "markH": 40,
+      "title": {
+        "ja": "エレベーター"
+      },
       "pointId": "n_fc14f2f4"
     },
     {
@@ -114,13 +117,14 @@
       "shape": "pin",
       "w": 120,
       "h": 48,
-      "title": {
-        "ja": "エレベーター"
-      },
       "connector": "elevator",
       "link": "l-d78ab481-e2f5-45a8-a01d-01e631c901cd",
       "direction": "both",
-      "markerSize": 40,
+      "markW": 40,
+      "markH": 40,
+      "title": {
+        "ja": "エレベーター"
+      },
       "pointId": "n_a55dd9ce"
     },
     {
@@ -133,13 +137,14 @@
       "shape": "pin",
       "w": 120,
       "h": 48,
-      "title": {
-        "ja": "エレベーター"
-      },
       "connector": "elevator",
       "link": "l-9e0c7c01-e497-488f-bfe6-4d26a1aac6b8",
       "direction": "both",
-      "markerSize": 40,
+      "markW": 40,
+      "markH": 40,
+      "title": {
+        "ja": "エレベーター"
+      },
       "pointId": "n_a55dd9ce"
     },
     {
@@ -152,13 +157,14 @@
       "shape": "pin",
       "w": 120,
       "h": 48,
-      "title": {
-        "ja": "エレベーター"
-      },
       "connector": "elevator",
       "link": "l-d40046bb-8d67-49aa-9c40-629593d2e34e",
       "direction": "both",
-      "markerSize": 40,
+      "markW": 40,
+      "markH": 40,
+      "title": {
+        "ja": "エレベーター"
+      },
       "pointId": "n_a55dd9ce"
     },
     {
@@ -166,52 +172,52 @@
       "kind": "place",
       "groupId": "g_73abacb8",
       "color": "room",
-      "x": 870,
+      "x": 875.0891215861344,
       "y": 171,
       "shape": "rect",
       "w": 660,
       "h": 134,
+      "pin": true,
+      "closed": true,
       "title": {
-        "ja": "204",
-        "en": "Room 204"
-      },
-      "pin": true
+        "ja": "教室",
+        "en": "Classroom"
+      }
     },
     {
       "id": "s-0171d677-85b8-4b2f-92e6-993c8e08b796",
       "kind": "place",
       "groupId": "g_73abacb8",
       "color": "info",
-      "x": 880,
+      "x": 987.97265625,
       "y": 500,
       "shape": "rect",
-      "w": 680,
+      "w": 484.0546875,
       "h": 160,
+      "pin": true,
       "title": {
         "ja": "職員室",
         "en": "Staff room"
-      },
-      "pin": true
+      }
     },
     {
       "id": "c-3333c895-fe04-43e4-911f-6d6b0006309a",
       "kind": "place",
       "groupId": "g_0eb36458",
       "color": "indigo",
-      "x": 1282.640625,
+      "x": 1279.2265625,
       "y": 500,
       "shape": "pin",
       "w": 120,
       "h": 48,
-      "title": {
-        "ja": "階段"
-      },
       "connector": "stairs",
       "link": "l-32c7e460-ccd3-4326-88b2-11c513222fd0",
       "direction": "both",
-      "markerSize": 64,
-      "markW": 100,
+      "markW": 98.84375,
       "markH": 160,
+      "title": {
+        "ja": "階段"
+      },
       "pointId": "n_0b71bfbc"
     },
     {
@@ -219,20 +225,19 @@
       "kind": "place",
       "groupId": "g_73abacb8",
       "color": "indigo",
-      "x": 1282.640625,
+      "x": 1279.2265625,
       "y": 500,
       "shape": "pin",
       "w": 120,
       "h": 48,
-      "title": {
-        "ja": "階段"
-      },
       "connector": "stairs",
       "link": "l-32c7e460-ccd3-4326-88b2-11c513222fd0",
       "direction": "both",
-      "markerSize": 64,
-      "markW": 100,
+      "markW": 98.84375,
       "markH": 160,
+      "title": {
+        "ja": "階段"
+      },
       "pointId": "n_da06017a"
     },
     {
@@ -252,6 +257,7 @@
       "kind": "area",
       "groupId": "g_a3cd32be",
       "color": "building",
+      "closed": false,
       "points": [
         {
           "x": 540,
@@ -269,10 +275,7 @@
           "x": 540,
           "y": 580
         }
-      ],
-      "title": {
-        "ja": "本館"
-      }
+      ]
     },
     {
       "id": "c-2abeb175-ebfe-438d-b258-9383db080d25",
@@ -284,13 +287,14 @@
       "shape": "pin",
       "w": 120,
       "h": 48,
-      "title": {
-        "ja": "エレベーター"
-      },
       "connector": "elevator",
       "link": "l-d78ab481-e2f5-45a8-a01d-01e631c901cd",
       "direction": "both",
-      "markerSize": 40,
+      "markW": 40,
+      "markH": 40,
+      "title": {
+        "ja": "エレベーター"
+      },
       "pointId": "n_8922e3d4"
     },
     {
@@ -303,13 +307,14 @@
       "shape": "pin",
       "w": 120,
       "h": 48,
-      "title": {
-        "ja": "エレベーター"
-      },
       "connector": "elevator",
       "link": "l-9e0c7c01-e497-488f-bfe6-4d26a1aac6b8",
       "direction": "both",
-      "markerSize": 40,
+      "markW": 40,
+      "markH": 40,
+      "title": {
+        "ja": "エレベーター"
+      },
       "pointId": "n_8922e3d4"
     },
     {
@@ -322,13 +327,14 @@
       "shape": "pin",
       "w": 120,
       "h": 48,
-      "title": {
-        "ja": "エレベーター"
-      },
       "connector": "elevator",
       "link": "l-d40046bb-8d67-49aa-9c40-629593d2e34e",
       "direction": "both",
-      "markerSize": 40,
+      "markW": 40,
+      "markH": 40,
+      "title": {
+        "ja": "エレベーター"
+      },
       "pointId": "n_8922e3d4"
     },
     {
@@ -336,20 +342,19 @@
       "kind": "place",
       "groupId": "g_a3cd32be",
       "color": "indigo",
-      "x": 1282.640625,
+      "x": 1279.2265625,
       "y": 500,
       "shape": "pin",
       "w": 120,
       "h": 48,
-      "title": {
-        "ja": "階段"
-      },
       "connector": "stairs",
       "link": "l-32c7e460-ccd3-4326-88b2-11c513222fd0",
       "direction": "both",
-      "markerSize": 64,
-      "markW": 100,
+      "markW": 98.84375,
       "markH": 160,
+      "title": {
+        "ja": "階段"
+      },
       "pointId": "n_8500641a"
     },
     {
@@ -357,16 +362,16 @@
       "kind": "place",
       "groupId": "g_a3cd32be",
       "color": "toilet-men",
-      "x": 761.21875,
+      "x": 796.21875,
       "y": 500,
       "shape": "rect",
       "w": 101.15625,
       "h": 160,
+      "pin": true,
       "title": {
         "ja": "男子トイレ",
         "en": "Men's restroom"
-      },
-      "pin": true
+      }
     },
     {
       "id": "p-0940659b-5d99-49aa-8fac-fe962255a810",
@@ -378,27 +383,28 @@
       "shape": "rect",
       "w": 120,
       "h": 160,
+      "pin": true,
+      "closed": true,
       "title": {
         "ja": "教室",
         "en": "Classroom"
-      },
-      "pin": true
+      }
     },
     {
       "id": "p-9f74ec93-6aae-4ab6-807d-2f873dac9cd2",
       "kind": "place",
       "groupId": "g_a3cd32be",
       "color": "toilet-women",
-      "x": 1387.140625,
+      "x": 1385.14453125,
       "y": 500,
       "shape": "rect",
-      "w": 100,
+      "w": 103.9921875,
       "h": 160,
+      "pin": true,
       "title": {
         "ja": "女子トイレ",
         "en": "Women's restroom"
-      },
-      "pin": true
+      }
     },
     {
       "id": "p-cf8119bd-95a4-49b1-af55-29cb65217637",
@@ -406,79 +412,82 @@
       "groupId": "g_a3cd32be",
       "color": "room",
       "x": 1457.6953125,
-      "y": 198,
+      "y": 194,
       "shape": "rect",
       "w": 195.390625,
       "h": 180,
+      "pin": true,
+      "closed": true,
       "title": {
-        "ja": "302",
-        "en": "Room 302"
-      },
-      "pin": true
+        "ja": "教室",
+        "en": "Classroom"
+      }
     },
     {
       "id": "p-0c024aef-4260-42f8-bf4b-e57344f6be82",
       "kind": "place",
       "groupId": "g_a3cd32be",
       "color": "room",
-      "x": 1066.576171875,
-      "y": 198,
+      "x": 1065.291294642857,
+      "y": 194,
       "shape": "rect",
       "w": 346.5429687499999,
       "h": 180,
+      "pin": true,
       "title": {
-        "ja": "３０６",
-        "en": "Room 306"
-      },
-      "pin": true
+        "ja": "マジック体験",
+        "en": "Magic show"
+      }
     },
     {
       "id": "p-0526a53c-d1e8-4724-9054-3b8e522175ef",
       "kind": "place",
       "groupId": "g_a3cd32be",
       "color": "room",
-      "x": 713.380859375,
-      "y": 198,
+      "x": 716.8427734375,
+      "y": 194,
       "shape": "rect",
-      "w": 333.23828125,
+      "w": 345.357421875,
       "h": 180,
+      "pin": true,
       "title": {
-        "ja": "３０８",
-        "en": "Room 308"
-      },
-      "pin": true
+        "ja": "フランクフルト・ポテトフライ",
+        "en": "Sausages & fries"
+      }
     },
     {
       "id": "p-fcdd66e7-d248-455d-87c9-92a158ea9b06",
       "kind": "place",
       "groupId": "g_a3cd32be",
       "color": "room",
-      "x": 1095.314453125,
+      "x": 1098.05078125,
       "y": 500,
       "shape": "rect",
-      "w": 245.74609375,
+      "w": 256.56640625,
       "h": 160,
+      "pin": true,
+      "closed": true,
       "title": {
-        "ja": "３０３",
-        "en": "Room 303"
-      },
-      "pin": true
+        "ja": "教室",
+        "en": "Classroom"
+      }
     },
     {
       "id": "p-e3f72c0f-d20b-4fc5-89cc-64bdab518c58",
       "kind": "place",
       "groupId": "g_a3cd32be",
       "color": "room",
-      "x": 623.30078125,
+      "x": 590.98046875,
       "y": 500,
       "shape": "rect",
-      "w": 158.2734375,
+      "w": 93.6328125,
       "h": 160,
+      "pin": true,
+      "closed": true,
       "title": {
-        "ja": "３０９",
-        "en": "Room 309"
-      },
-      "pin": true
+        "ja": "教室",
+        "en": "Classroom"
+      }
     },
     {
       "id": "a-d9ab47f4-5088-4779-a107-3ea1e518e05a",
@@ -502,16 +511,14 @@
           "x": 540,
           "y": 580
         }
-      ],
-      "title": {
-        "ja": "本館"
-      }
+      ]
     },
     {
       "id": "a-78b51219-3594-4497-930b-d0d8f0e9fdf0",
       "kind": "area",
       "groupId": "g_0eb36458",
       "color": "building",
+      "closed": false,
       "points": [
         {
           "x": 540,
@@ -529,26 +536,23 @@
           "x": 540,
           "y": 580
         }
-      ],
-      "title": {
-        "ja": "本館"
-      }
+      ]
     },
     {
       "id": "p-d05e11a5-2c15-495e-b5ef-5ecde65753e0",
       "kind": "place",
       "groupId": "g_73abacb8",
       "color": "toilet",
-      "x": 1452.640625,
+      "x": 1444.2265625,
       "y": 500,
       "shape": "rect",
-      "w": 214.71875,
+      "w": 221.546875,
       "h": 160,
+      "pin": true,
       "title": {
         "ja": "男子・女子トイレ",
         "en": "Restrooms"
-      },
-      "pin": true
+      }
     },
     {
       "id": "t-ac8738f8-5c40-445a-a510-9a4c3e283bb4",
@@ -584,10 +588,7 @@
           "x": 540,
           "y": 580
         }
-      ],
-      "title": {
-        "ja": "本館"
-      }
+      ]
     },
     {
       "id": "c-0dcf414d-4249-4d3a-834a-56eca04efb81",
@@ -599,13 +600,14 @@
       "shape": "pin",
       "w": 120,
       "h": 48,
-      "title": {
-        "ja": "エレベーター"
-      },
       "connector": "elevator",
       "link": "l-d78ab481-e2f5-45a8-a01d-01e631c901cd",
       "direction": "both",
-      "markerSize": 40,
+      "markW": 40,
+      "markH": 40,
+      "title": {
+        "ja": "エレベーター"
+      },
       "pointId": "n_2785462e"
     },
     {
@@ -618,13 +620,14 @@
       "shape": "pin",
       "w": 120,
       "h": 48,
-      "title": {
-        "ja": "エレベーター"
-      },
       "connector": "elevator",
       "link": "l-9e0c7c01-e497-488f-bfe6-4d26a1aac6b8",
       "direction": "both",
-      "markerSize": 40,
+      "markW": 40,
+      "markH": 40,
+      "title": {
+        "ja": "エレベーター"
+      },
       "pointId": "n_2785462e"
     },
     {
@@ -637,13 +640,14 @@
       "shape": "pin",
       "w": 120,
       "h": 48,
-      "title": {
-        "ja": "エレベーター"
-      },
       "connector": "elevator",
       "link": "l-d40046bb-8d67-49aa-9c40-629593d2e34e",
       "direction": "both",
-      "markerSize": 40,
+      "markW": 40,
+      "markH": 40,
+      "title": {
+        "ja": "エレベーター"
+      },
       "pointId": "n_2785462e"
     },
     {
@@ -651,20 +655,19 @@
       "kind": "place",
       "groupId": "g_c6f20eff",
       "color": "indigo",
-      "x": 1282.640625,
+      "x": 1279.2265625,
       "y": 500,
       "shape": "pin",
       "w": 120,
       "h": 48,
-      "title": {
-        "ja": "階段"
-      },
       "connector": "stairs",
       "link": "l-32c7e460-ccd3-4326-88b2-11c513222fd0",
       "direction": "both",
-      "markerSize": 64,
-      "markW": 100,
+      "markW": 98.84375,
       "markH": 160,
+      "title": {
+        "ja": "階段"
+      },
       "pointId": "n_173ff218"
     },
     {
@@ -672,31 +675,32 @@
       "kind": "place",
       "groupId": "g_c6f20eff",
       "color": "toilet-men",
-      "x": 1384.59375,
+      "x": 1384.015625,
       "y": 500,
       "shape": "rect",
-      "w": 85.1875,
+      "w": 102.3125,
       "h": 160,
+      "pin": true,
       "title": {
         "ja": "男子トイレ",
         "en": "Men's restroom"
-      },
-      "pin": true
+      }
     },
     {
       "id": "p-c73b81d7-c1db-458d-8ebf-ed84c759cabd",
       "kind": "place",
       "groupId": "g_c6f20eff",
       "color": "rest",
-      "x": 1495.390625,
+      "x": 1497.38671875,
       "y": 500,
       "shape": "rect",
-      "w": 120,
+      "w": 116.0078125,
       "h": 160,
-      "title": {
-        "ja": "ラウンジ"
-      },
       "pin": true,
+      "title": {
+        "ja": "ラウンジ",
+        "en": "Lounge"
+      },
       "pointId": "n_6f8f9cc6"
     },
     {
@@ -704,16 +708,16 @@
       "kind": "place",
       "groupId": "g_c6f20eff",
       "color": "toilet-women",
-      "x": 760.640625,
+      "x": 796.4765625,
       "y": 500,
       "shape": "rect",
-      "w": 100,
+      "w": 107.984375,
       "h": 160,
+      "pin": true,
       "title": {
         "ja": "女子トイレ",
         "en": "Women's restroom"
-      },
-      "pin": true
+      }
     },
     {
       "id": "p-ff723c68-e3ac-4d44-ae9f-1d171d139978",
@@ -721,143 +725,146 @@
       "groupId": "g_c6f20eff",
       "color": "rest",
       "x": 1457.6953125,
-      "y": 198,
+      "y": 194,
       "shape": "rect",
       "w": 195.390625,
       "h": 180,
+      "pin": true,
       "title": {
         "ja": "ラウンジ",
         "en": "Lounge"
-      },
-      "pin": true
+      }
     },
     {
       "id": "p-d99ac63a-1cc7-4b3d-9860-7659fe5e8878",
       "kind": "place",
       "groupId": "g_c6f20eff",
       "color": "room",
-      "x": 1170.791015625,
-      "y": 198,
+      "x": 1163.2919921875,
+      "y": 194,
       "shape": "rect",
-      "w": 158.2734375,
-      "h": 179.99999999999997,
+      "w": 173.271484375,
+      "h": 180,
+      "pin": true,
       "title": {
-        "ja": "４０５",
-        "en": "Room 405"
-      },
-      "pin": true
+        "ja": "プログラミング体験",
+        "en": "Try programming"
+      }
     },
     {
       "id": "p-f2f9769d-0865-4163-8d45-f0131f9bae9e",
       "kind": "place",
       "groupId": "g_c6f20eff",
       "color": "room",
-      "x": 997.51953125,
-      "y": 198,
+      "x": 990.0205078125,
+      "y": 194,
       "shape": "rect",
-      "w": 158.2734375,
+      "w": 173.271484375,
       "h": 180,
+      "pin": true,
       "title": {
-        "ja": "４０４",
-        "en": "Room 404"
-      },
-      "pin": true
+        "ja": "VR体験",
+        "en": "VR experience"
+      }
     },
     {
       "id": "p-3d82f608-d3d1-41db-af42-8af2cc2d3740",
       "kind": "place",
       "groupId": "g_c6f20eff",
       "color": "room",
-      "x": 824.248046875,
-      "y": 198,
+      "x": 816.7490234375,
+      "y": 194,
       "shape": "rect",
-      "w": 158.2734375,
+      "w": 173.271484375,
       "h": 180,
+      "pin": true,
+      "closed": true,
       "title": {
-        "ja": "４０３",
-        "en": "Room 403"
-      },
-      "pin": true
+        "ja": "教室",
+        "en": "Classroom"
+      }
     },
     {
       "id": "p-a34ac401-2c34-44f4-88b0-b03596264650",
       "kind": "place",
       "groupId": "g_c6f20eff",
       "color": "room",
-      "x": 643.4775390625,
-      "y": 198,
+      "x": 637.138671875,
+      "y": 194,
       "shape": "rect",
-      "w": 173.271484375,
+      "w": 185.94921875,
       "h": 180,
+      "pin": true,
+      "closed": true,
       "title": {
-        "ja": "４０２",
-        "en": "Room 402"
-      },
-      "pin": true
+        "ja": "教室",
+        "en": "Classroom"
+      }
     },
     {
       "id": "p-1b8f3644-fd54-462b-a375-311b2b1a52ee",
       "kind": "place",
       "groupId": "g_c6f20eff",
       "color": "room",
-      "x": 1146.45703125,
+      "x": 1144.4609375,
       "y": 500,
       "shape": "rect",
-      "w": 158.2734375,
+      "w": 162.265625,
       "h": 160,
+      "pin": true,
       "title": {
-        "ja": "４０８",
-        "en": "Room 408"
-      },
-      "pin": true
+        "ja": "輪投げ",
+        "en": "Ring toss"
+      }
     },
     {
       "id": "p-f9f4a369-f4b3-4715-86ef-14dfc15fa329",
       "kind": "place",
       "groupId": "g_c6f20eff",
       "color": "room",
-      "x": 939.55859375,
+      "x": 958.33203125,
       "y": 500,
       "shape": "rect",
-      "w": 239.1171875,
+      "w": 207.3046875,
       "h": 160,
+      "pin": true,
       "title": {
-        "ja": "４０７",
-        "en": "Room 407"
-      },
-      "pin": true
+        "ja": "ボードゲーム大会",
+        "en": "Board game tournament"
+      }
     },
     {
       "id": "p-60a7b846-6f22-4e4c-8dd6-eedd1e7b9cfb",
       "kind": "place",
       "groupId": "g_c6f20eff",
       "color": "room",
-      "x": 623.30078125,
+      "x": 591.125,
       "y": 500,
       "shape": "rect",
-      "w": 158.2734375,
+      "w": 93.921875,
       "h": 160,
+      "pin": true,
+      "closed": true,
       "title": {
         "ja": "４０１",
         "en": "Room 401"
-      },
-      "pin": true
+      }
     },
     {
       "id": "p-b0d8f522-d95b-451c-8c6b-330e7e5b076c",
       "kind": "place",
       "groupId": "g_a3cd32be",
       "color": "info",
-      "x": 892.119140625,
+      "x": 908.2822265625,
       "y": 500,
       "shape": "rect",
-      "w": 144.23828125,
+      "w": 120,
       "h": 160,
+      "pin": true,
       "title": {
         "ja": "職員室",
         "en": "Staff room"
-      },
-      "pin": true
+      }
     },
     {
       "id": "t-2e3c272c-cb1a-4174-86b0-dc37c00a4eee",
@@ -893,10 +900,7 @@
           "x": 540,
           "y": 580
         }
-      ],
-      "title": {
-        "ja": "本館"
-      }
+      ]
     },
     {
       "id": "c-8390f93f-fec9-4768-a99c-b04bc3f06358",
@@ -908,13 +912,14 @@
       "shape": "pin",
       "w": 120,
       "h": 48,
-      "title": {
-        "ja": "エレベーター"
-      },
       "connector": "elevator",
       "link": "l-d78ab481-e2f5-45a8-a01d-01e631c901cd",
       "direction": "both",
-      "markerSize": 40,
+      "markW": 40,
+      "markH": 40,
+      "title": {
+        "ja": "エレベーター"
+      },
       "pointId": "n_341fadee"
     },
     {
@@ -927,13 +932,14 @@
       "shape": "pin",
       "w": 120,
       "h": 48,
-      "title": {
-        "ja": "エレベーター"
-      },
       "connector": "elevator",
       "link": "l-9e0c7c01-e497-488f-bfe6-4d26a1aac6b8",
       "direction": "both",
-      "markerSize": 40,
+      "markW": 40,
+      "markH": 40,
+      "title": {
+        "ja": "エレベーター"
+      },
       "pointId": "n_341fadee"
     },
     {
@@ -946,13 +952,14 @@
       "shape": "pin",
       "w": 120,
       "h": 48,
-      "title": {
-        "ja": "エレベーター"
-      },
       "connector": "elevator",
       "link": "l-d40046bb-8d67-49aa-9c40-629593d2e34e",
       "direction": "both",
-      "markerSize": 40,
+      "markW": 40,
+      "markH": 40,
+      "title": {
+        "ja": "エレベーター"
+      },
       "pointId": "n_341fadee"
     },
     {
@@ -960,20 +967,19 @@
       "kind": "place",
       "groupId": "g_2ea28f93",
       "color": "indigo",
-      "x": 1282.640625,
+      "x": 1279.2265625,
       "y": 500,
       "shape": "pin",
       "w": 120,
       "h": 48,
-      "title": {
-        "ja": "階段"
-      },
       "connector": "stairs",
       "link": "l-32c7e460-ccd3-4326-88b2-11c513222fd0",
       "direction": "both",
-      "markerSize": 64,
-      "markW": 100,
+      "markW": 98.84375,
       "markH": 160,
+      "title": {
+        "ja": "階段"
+      },
       "pointId": "n_f64642b3"
     },
     {
@@ -981,16 +987,16 @@
       "kind": "place",
       "groupId": "g_2ea28f93",
       "color": "toilet-men",
-      "x": 1387.140625,
+      "x": 1384.296875,
       "y": 500,
       "shape": "rect",
-      "w": 101.15625,
+      "w": 106.84375,
       "h": 160,
+      "pin": true,
       "title": {
         "ja": "男子トイレ",
         "en": "Men's restroom"
-      },
-      "pin": true
+      }
     },
     {
       "id": "p-363a48df-9dbd-454b-8f62-9ddff82a34e4",
@@ -1002,27 +1008,28 @@
       "shape": "rect",
       "w": 120,
       "h": 160,
+      "pin": true,
+      "closed": true,
       "title": {
-        "ja": "502",
-        "en": "Room 502"
-      },
-      "pin": true
+        "ja": "教室",
+        "en": "Classroom"
+      }
     },
     {
       "id": "p-949ecffa-f2bd-4dff-a226-cd3cebd252bb",
       "kind": "place",
       "groupId": "g_2ea28f93",
       "color": "toilet-women",
-      "x": 766.078125,
+      "x": 793.3671875,
       "y": 500,
       "shape": "rect",
       "w": 100,
       "h": 160,
+      "pin": true,
       "title": {
         "ja": "女子トイレ",
         "en": "Women's restroom"
-      },
-      "pin": true
+      }
     },
     {
       "id": "p-921a9bed-6883-4c9a-9336-6aa638d1ad9c",
@@ -1030,15 +1037,16 @@
       "groupId": "g_2ea28f93",
       "color": "room",
       "x": 1457.6953125,
-      "y": 198,
+      "y": 194,
       "shape": "rect",
       "w": 195.390625,
       "h": 180,
+      "pin": true,
+      "closed": true,
       "title": {
-        "ja": "501",
-        "en": "Room 501"
-      },
-      "pin": true
+        "ja": "教室",
+        "en": "Classroom"
+      }
     },
     {
       "id": "p-9e2c71b9-a40f-4733-adf8-33ff04137a0c",
@@ -1046,63 +1054,67 @@
       "groupId": "g_2ea28f93",
       "color": "room",
       "x": 1152.7197265625,
-      "y": 198,
+      "y": 194,
       "shape": "rect",
       "w": 174.255859375,
       "h": 180,
+      "pin": true,
+      "closed": true,
       "title": {
-        "ja": "５０８",
-        "en": "Room 508"
-      },
-      "pin": true
+        "ja": "教室",
+        "en": "Classroom"
+      }
     },
     {
       "id": "p-6c2be06a-3c21-486f-bb97-490754e4ae4c",
       "kind": "place",
       "groupId": "g_2ea28f93",
       "color": "room",
-      "x": 1025.515625,
+      "x": 1037.43359375,
       "y": 500,
       "shape": "rect",
-      "w": 391.59375,
+      "w": 380.2890625,
       "h": 160,
+      "pin": true,
+      "closed": true,
       "title": {
-        "ja": "５０３",
-        "en": "Room 503"
-      },
-      "pin": true
+        "ja": "教室",
+        "en": "Classroom"
+      }
     },
     {
       "id": "p-6c26d7e3-1f04-4add-9696-f6e7e56d897a",
       "kind": "place",
       "groupId": "g_2ea28f93",
       "color": "room",
-      "x": 623.30078125,
+      "x": 592.1171875,
       "y": 500,
       "shape": "rect",
-      "w": 158.2734375,
+      "w": 92.515625,
       "h": 160,
+      "pin": true,
+      "closed": true,
       "title": {
-        "ja": "５０４",
-        "en": "Room 504"
-      },
-      "pin": true
+        "ja": "教室",
+        "en": "Classroom"
+      }
     },
     {
       "id": "p-9762644c-01b4-44de-8bc4-af3d2b66bc0f",
       "kind": "place",
       "groupId": "g_2ea28f93",
       "color": "room",
-      "x": 972.7958984375,
-      "y": 198,
+      "x": 974.98193359375,
+      "y": 194,
       "shape": "rect",
-      "w": 174.255859375,
+      "w": 175,
       "h": 180,
+      "pin": true,
+      "closed": true,
       "title": {
-        "ja": "５０７",
-        "en": "Room 507"
-      },
-      "pin": true
+        "ja": "教室",
+        "en": "Classroom"
+      }
     },
     {
       "id": "p-2e92a788-a703-4587-8cdb-c2aa631881b5",
@@ -1110,15 +1122,16 @@
       "groupId": "g_2ea28f93",
       "color": "room",
       "x": 792.8720703125,
-      "y": 198,
+      "y": 194,
       "shape": "rect",
-      "w": 174.255859375,
+      "w": 183,
       "h": 180,
+      "pin": true,
+      "closed": true,
       "title": {
-        "ja": "５０６",
-        "en": "Room 506"
-      },
-      "pin": true
+        "ja": "教室",
+        "en": "Classroom"
+      }
     },
     {
       "id": "p-baa7c426-b16d-45fa-9eb5-6ed7e1af9f09",
@@ -1126,15 +1139,16 @@
       "groupId": "g_2ea28f93",
       "color": "room",
       "x": 622.1201171875,
-      "y": 198,
+      "y": 194,
       "shape": "rect",
       "w": 155.912109375,
       "h": 180,
+      "pin": true,
+      "closed": true,
       "title": {
-        "ja": "５０５",
-        "en": "Room 505"
-      },
-      "pin": true
+        "ja": "教室",
+        "en": "Classroom"
+      }
     },
     {
       "id": "t-7c9b50c9-1803-467a-b8da-a03d2f77d808",
@@ -1145,7 +1159,7 @@
       "y": 60,
       "size": 22,
       "title": {
-        "ja": "KCG本館５F"
+        "ja": "KCG本館６F"
       }
     },
     {
@@ -1170,10 +1184,7 @@
           "x": 540,
           "y": 580
         }
-      ],
-      "title": {
-        "ja": "本館"
-      }
+      ]
     },
     {
       "id": "c-2c07f844-f15a-4658-b9f5-8969201f0247",
@@ -1185,13 +1196,14 @@
       "shape": "pin",
       "w": 120,
       "h": 48,
-      "title": {
-        "ja": "エレベーター"
-      },
       "connector": "elevator",
       "link": "l-d78ab481-e2f5-45a8-a01d-01e631c901cd",
       "direction": "both",
-      "markerSize": 40,
+      "markW": 40,
+      "markH": 40,
+      "title": {
+        "ja": "エレベーター"
+      },
       "pointId": "n_0dfb7c9e"
     },
     {
@@ -1204,13 +1216,14 @@
       "shape": "pin",
       "w": 120,
       "h": 48,
-      "title": {
-        "ja": "エレベーター"
-      },
       "connector": "elevator",
       "link": "l-9e0c7c01-e497-488f-bfe6-4d26a1aac6b8",
       "direction": "both",
-      "markerSize": 40,
+      "markW": 40,
+      "markH": 40,
+      "title": {
+        "ja": "エレベーター"
+      },
       "pointId": "n_0dfb7c9e"
     },
     {
@@ -1223,13 +1236,14 @@
       "shape": "pin",
       "w": 120,
       "h": 48,
-      "title": {
-        "ja": "エレベーター"
-      },
       "connector": "elevator",
       "link": "l-d40046bb-8d67-49aa-9c40-629593d2e34e",
       "direction": "both",
-      "markerSize": 40,
+      "markW": 40,
+      "markH": 40,
+      "title": {
+        "ja": "エレベーター"
+      },
       "pointId": "n_0dfb7c9e"
     },
     {
@@ -1237,20 +1251,19 @@
       "kind": "place",
       "groupId": "g_6db0e5cb",
       "color": "indigo",
-      "x": 1282.640625,
+      "x": 1279.2265625,
       "y": 500,
       "shape": "pin",
       "w": 120,
       "h": 48,
-      "title": {
-        "ja": "階段"
-      },
       "connector": "stairs",
       "link": "l-32c7e460-ccd3-4326-88b2-11c513222fd0",
       "direction": "both",
-      "markerSize": 64,
-      "markW": 100,
+      "markW": 98.84375,
       "markH": 160,
+      "title": {
+        "ja": "階段"
+      },
       "pointId": "n_99fe5704"
     },
     {
@@ -1258,32 +1271,32 @@
       "kind": "place",
       "groupId": "g_6db0e5cb",
       "color": "toilet-men",
-      "x": 1120,
-      "y": 128,
+      "x": 1123.6379661239496,
+      "y": 133.82288931197476,
       "shape": "rect",
       "w": 120,
       "h": 60,
+      "pin": true,
       "title": {
         "ja": "男子トイレ",
         "en": "Men's restroom"
-      },
-      "pin": true
+      }
     },
     {
       "id": "p-02f74849-07ec-48e5-a8ba-3eab9f1ce867",
       "kind": "place",
       "groupId": "g_6db0e5cb",
       "color": "toilet-women",
-      "x": 1120,
-      "y": 550,
+      "x": 1123.7941668855042,
+      "y": 544.8541885504201,
       "shape": "rect",
       "w": 120,
       "h": 60,
+      "pin": true,
       "title": {
         "ja": "女子トイレ",
         "en": "Women's restroom"
-      },
-      "pin": true
+      }
     },
     {
       "id": "c-2e81b8a7-041f-42be-9279-e31e60120bbe",
@@ -1295,14 +1308,14 @@
       "shape": "pin",
       "w": 120,
       "h": 48,
-      "title": {
-        "ja": "階段"
-      },
       "connector": "stairs",
       "link": "l-fa83f622-2a18-470d-961e-47cfd76140e9",
       "direction": "both",
       "markW": 230,
       "markH": 134,
+      "title": {
+        "ja": "階段"
+      },
       "pointId": "n_a150fd44"
     },
     {
@@ -1315,14 +1328,14 @@
       "shape": "pin",
       "w": 120,
       "h": 48,
-      "title": {
-        "ja": "階段"
-      },
       "connector": "stairs",
       "link": "l-fa83f622-2a18-470d-961e-47cfd76140e9",
       "direction": "both",
       "markW": 230,
       "markH": 134,
+      "title": {
+        "ja": "階段"
+      },
       "pointId": "n_00f19cc9"
     },
     {
@@ -1331,7 +1344,7 @@
       "groupId": "g_0eb36458",
       "color": "room",
       "x": 640,
-      "y": 360,
+      "y": 329,
       "shape": "pin",
       "w": 120,
       "h": 48,
@@ -1345,16 +1358,117 @@
       "kind": "place",
       "groupId": "g_6db0e5cb",
       "color": "room",
-      "x": 800,
-      "y": 339,
+      "x": 798.4345292804621,
+      "y": 341.417648700105,
       "shape": "rect",
-      "w": 520,
-      "h": 482,
-      "title": {
-        "ja": "ホール"
-      },
+      "w": 510,
+      "h": 476.1771106880252,
       "pin": true,
+      "title": {
+        "ja": "ゲーム大会",
+        "en": "Game tournament"
+      },
       "pointId": "n_ca0bb1fc"
+    },
+    {
+      "id": "c-a613ce6d-48f0-44fb-9e92-f1a3f1aa23b1",
+      "kind": "place",
+      "groupId": "g_a3cd32be",
+      "color": "indigo",
+      "x": 691.71875,
+      "y": 500,
+      "shape": "pin",
+      "w": 120,
+      "h": 48,
+      "connector": "stairs",
+      "link": "l-9a9236f8-0110-403f-9516-f1e5fa304774",
+      "direction": "both",
+      "markW": 98.84375,
+      "markH": 160,
+      "title": {
+        "ja": "階段"
+      },
+      "pointId": "n_5a1c0e03"
+    },
+    {
+      "id": "c-284c181c-53ec-4f74-974f-633f5db1fbcd",
+      "kind": "place",
+      "groupId": "g_0eb36458",
+      "color": "indigo",
+      "x": 691.71875,
+      "y": 500,
+      "shape": "pin",
+      "w": 120,
+      "h": 48,
+      "connector": "stairs",
+      "link": "l-9a9236f8-0110-403f-9516-f1e5fa304774",
+      "direction": "both",
+      "markW": 98.84375,
+      "markH": 160,
+      "title": {
+        "ja": "階段"
+      },
+      "pointId": "n_5a1c0e01"
+    },
+    {
+      "id": "c-6a7a3477-7bcf-40d3-9e97-50c025c3239c",
+      "kind": "place",
+      "groupId": "g_73abacb8",
+      "color": "indigo",
+      "x": 691.71875,
+      "y": 500,
+      "shape": "pin",
+      "w": 120,
+      "h": 48,
+      "connector": "stairs",
+      "link": "l-9a9236f8-0110-403f-9516-f1e5fa304774",
+      "direction": "both",
+      "markW": 98.84375,
+      "markH": 160,
+      "title": {
+        "ja": "階段"
+      },
+      "pointId": "n_5a1c0e02"
+    },
+    {
+      "id": "c-efdd4595-f0a5-4d97-9762-98e8972b1ee5",
+      "kind": "place",
+      "groupId": "g_c6f20eff",
+      "color": "indigo",
+      "x": 691.71875,
+      "y": 500,
+      "shape": "pin",
+      "w": 120,
+      "h": 48,
+      "connector": "stairs",
+      "link": "l-9a9236f8-0110-403f-9516-f1e5fa304774",
+      "direction": "both",
+      "markW": 98.84375,
+      "markH": 160,
+      "title": {
+        "ja": "階段"
+      },
+      "pointId": "n_5a1c0e04"
+    },
+    {
+      "id": "c-0d64b23e-1bec-4ffb-92fd-8623fd9fb9d8",
+      "kind": "place",
+      "groupId": "g_2ea28f93",
+      "color": "indigo",
+      "x": 691.71875,
+      "y": 500,
+      "shape": "pin",
+      "w": 120,
+      "h": 48,
+      "connector": "stairs",
+      "link": "l-9a9236f8-0110-403f-9516-f1e5fa304774",
+      "direction": "both",
+      "markW": 98.84375,
+      "markH": 160,
+      "title": {
+        "ja": "階段"
+      },
+      "pointId": "n_5a1c0e05"
     }
   ],
   "startId": "p-b4e872bc-1e95-4cbe-bbbe-dd3f8e3a3a24"

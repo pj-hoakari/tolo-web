@@ -3,6 +3,7 @@
 import { EyeOff } from "lucide-react";
 import { Toggle } from "@/components/ui/toggle";
 import { useI18n } from "../../i18n/i18n";
+import { InfoTip } from "./InfoTip";
 
 // 案内から外すボタン（使っていない教室・テナント募集中など）。
 // 外した場所は地図には出すが、お客さんの目的地には出さない（データでは closed）。
@@ -21,12 +22,12 @@ export function ExcludeToggle({
   const { t } = useI18n();
   const countLabel = count && count > 1 ? t("（{n}件）", { n: count }) : "";
   return (
-    <div>
+    <div className="flex items-center gap-1">
       <Toggle
         variant="outline"
         isSelected={excluded}
         onChange={onChange}
-        className="selected:border-primary selected:bg-accent selected:text-primary h-auto w-full justify-start gap-1.5 px-2 py-1.5 text-xs font-normal"
+        className="selected:border-primary selected:bg-accent selected:text-primary h-auto min-w-0 flex-1 justify-start gap-1.5 px-2 py-1.5 text-xs font-normal"
       >
         <EyeOff className="size-3.5" />
         {excluded
@@ -34,15 +35,19 @@ export function ExcludeToggle({
           : t("案内から外す")}
         {countLabel}
       </Toggle>
-      <p className="mt-1 leading-relaxed text-muted-foreground">
-        {excluded
-          ? t(
-              "地図には出しますが、お客さんの目的地には出しません。誘導のプレビューとチェックでも使いません。",
-            )
-          : t(
-              "使っていない教室・テナント募集中など、案内したくない場所に使います。",
-            )}
-      </p>
+      {/* 説明はチップにたたむ（押すと開く） */}
+      <InfoTip label={t("案内から外す")}>
+        <p>
+          {t(
+            "使っていない教室・テナント募集中など、案内したくない場所に使います。",
+          )}
+        </p>
+        <p>
+          {t(
+            "地図には出しますが、お客さんの目的地には出しません。誘導のプレビューとチェックでも使いません。",
+          )}
+        </p>
+      </InfoTip>
     </div>
   );
 }

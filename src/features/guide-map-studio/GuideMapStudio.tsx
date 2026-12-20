@@ -29,12 +29,12 @@ import { FloorBar } from "./components/canvas/FloorBar";
 import { MapObjectLayer } from "./components/canvas/MapObjectLayer";
 import { MapStatusBar } from "./components/canvas/MapStatusBar";
 import { MapZoneLayer } from "./components/canvas/MapZoneLayer";
+import { SampleHowTo, useHowTo } from "./components/canvas/SampleHowTo";
 import { StartCard } from "./components/canvas/StartCard";
 import { CheckDialog } from "./components/dialogs/CheckDialog";
 import { useConfirm } from "./components/dialogs/ConfirmDialog";
 import { ExportPickerDialog } from "./components/dialogs/ExportPickerDialog";
 import { GraphLinkDialog } from "./components/dialogs/GraphLinkDialog";
-import { NewMapDialog } from "./components/dialogs/NewMapDialog";
 import { PagesManageDialog } from "./components/dialogs/PagesManageDialog";
 import { PlacesListDialog } from "./components/dialogs/PlacesListDialog";
 import { SnapshotsDialog } from "./components/dialogs/SnapshotsDialog";
@@ -128,8 +128,6 @@ export function GuideMapStudio({ eventId, leading }: GuideMapStudioProps) {
     setLinkTab,
     linkUnlinkedOnly,
     setLinkUnlinkedOnly,
-    newMapOpen,
-    setNewMapOpen,
     listOpen,
     setListOpen,
     listFilter,
@@ -269,6 +267,20 @@ export function GuideMapStudio({ eventId, leading }: GuideMapStudioProps) {
     setRouteGoal,
     setPreviewCrowd,
   });
+  // タブの右上の × ／タブで Delete：確かめてから、そのタブを削除する（消したあとは数秒だけ「元に戻す」も出る）
+  const closePage = async (id: string) => {
+    const i = pages.findIndex((p) => p.id === id);
+    if (i < 0 || pages.length <= 1) return;
+    const name = pageName(pages[i], i);
+    if (
+      !(await confirm(
+        t("「{name}」のタブを削除します。よろしいですか？", { name }),
+        { confirmLabel: t("削除する"), destructive: true },
+      ))
+    )
+      return;
+    deletePage(id);
+  };
   const { exportPageDoc, handleImport, loadSample, printFloors } =
     useExportImport(s, { pageName, openDoc, attachGraph, notify });
   // チェック（一覧・地図の上の印・上の帯の数）
@@ -293,14 +305,30 @@ export function GuideMapStudio({ eventId, leading }: GuideMapStudioProps) {
     isBlank,
     onExport: exportPageDoc,
   });
+  // 作り方の見本のタブか（見本は「このように作る」を見せるためのもので、そのまま使う地図ではない）
+  const isSamplePage = (id: string) =>
+    Boolean(pages.find((p) => p.id === id)?.sample);
+  const activeIsSample = isSamplePage(activePageId);
+  // 見本のタブを書き出す前に確かめる（書き出したファイルを tolo-web に読み込むと、お客さんの画面に見本が出るため）
+  const confirmSampleExport = async (id: string) =>
+    !isSamplePage(id) ||
+    (await confirm(
+      t(
+        "これは作り方の見本です。書き出したファイルを tolo-web に読み込むと、お客さんの画面に KCG本館の地図が出ます。書き出しますか？",
+      ),
+      { confirmLabel: t("書き出す") },
+    ));
   // 書き出す前に、行けない場所などが無いかチェックする（問題が無ければそのまま書き出す）
-  const handleExport = () => {
-    if (pages.length <= 1) runCheck(activePageId, true);
-    else setExportPicker(true);
+  const handleExport = async () => {
+    if (pages.length > 1) {
+      setExportPicker(true);
+      return;
+    }
+    if (await confirmSampleExport(activePageId)) runCheck(activePageId, true);
   };
-  const exportPage = (id: string) => {
+  const exportPage = async (id: string) => {
     setExportPicker(false);
-    runCheck(id, true);
+    if (await confirmSampleExport(id)) runCheck(id, true);
   };
   const exportAnyway = () => {
     if (!check) return;
@@ -319,6 +347,20 @@ export function GuideMapStudio({ eventId, leading }: GuideMapStudioProps) {
       notify,
       confirm,
     });
+  // 右上の「保存」・⌘S：見本のタブのときは、お客さんの画面に見本が出てしまうので確かめてから保存する
+  const saveToServer = async () => {
+    if (
+      activeIsSample &&
+      !(await confirm(
+        t(
+          "これは作り方の見本です。このまま保存すると、お客さんの画面に KCG本館の地図が出ます。保存しますか？",
+        ),
+        { confirmLabel: t("保存する") },
+      ))
+    )
+      return;
+    await handleServerSave();
+  };
   const {
     openHistory,
     saveManualSnapshot,
@@ -407,6 +449,7 @@ export function GuideMapStudio({ eventId, leading }: GuideMapStudioProps) {
     saveViewPrefs({ side: open });
   };
   const {
+    objectAt,
     onWorldDown,
     onWorldContextMenu,
     onVertexDown,
@@ -421,10 +464,55 @@ export function GuideMapStudio({ eventId, leading }: GuideMapStudioProps) {
     worldCursor,
     resizable,
   } = useCanvasPointer(s, { addObject, commitHistory });
+  // 作り方の見本のタブだけ：カーソルを合わせた物の「作り方」を、カーソルのそばに出す（マウスのとき・編集中だけ）。
+  // カードの位置は、カーソルが動くたびに直接動かす（画面全体を描き直さないため）
+  const howToOf = useHowTo();
+  const [howToId, setHowToId] = React.useState<string | null>(null);
+  const howToRef = React.useRef<HTMLDivElement>(null);
+  const howToPos = React.useRef({ x: 0, y: 0 });
+  const placeHowTo = () => {
+    const el = howToRef.current;
+    if (!el) return;
+    const { x, y } = howToPos.current;
+    const gap = 16;
+    const left =
+      x + gap + el.offsetWidth > window.innerWidth
+        ? x - gap - el.offsetWidth
+        : x + gap;
+    const top =
+      y + gap + el.offsetHeight > window.innerHeight
+        ? y - gap - el.offsetHeight
+        : y + gap;
+    el.style.transform = `translate(${Math.max(8, left)}px, ${Math.max(8, top)}px)`;
+  };
+  // biome-ignore lint/correctness/useExhaustiveDependencies: 出す物が変わったとき（カードの大きさが変わる）に置き直す
+  React.useLayoutEffect(() => {
+    placeHowTo();
+  }, [howToId]);
+  const onCanvasMove = (e: React.PointerEvent) => {
+    onMove(e);
+    if (
+      !activeIsSample ||
+      preview ||
+      dragRef.current ||
+      e.pointerType !== "mouse"
+    ) {
+      if (howToId) setHowToId(null);
+      return;
+    }
+    howToPos.current = { x: e.clientX, y: e.clientY };
+    const id = objectAt(e) ?? null;
+    if (id !== howToId) setHowToId(id);
+    else placeHowTo();
+  };
+  const howToObject =
+    howToId && activeIsSample && !preview
+      ? doc.objects.find((o) => o.id === howToId)
+      : undefined;
   useStudioKeys(s, {
     confirmOpen,
     check,
-    saveToServer: handleServerSave,
+    saveToServer,
     undo,
     redo,
     copySelected,
@@ -482,12 +570,13 @@ export function GuideMapStudio({ eventId, leading }: GuideMapStudioProps) {
           pageName={pageName}
           isBlank={isBlank}
           goPage={goPage}
+          newPage={newPage}
           renamePage={renamePage}
           movePage={movePage}
           loadSample={loadSample}
           printFloors={printFloors}
           syncWithServer={syncWithServer}
-          handleServerSave={handleServerSave}
+          handleServerSave={saveToServer}
           unsavedToServer={unsavedToServer}
           openHistory={openHistory}
           runCheck={runCheck}
@@ -497,6 +586,7 @@ export function GuideMapStudio({ eventId, leading }: GuideMapStudioProps) {
           redo={redo}
           handleExport={handleExport}
           onManagePages={() => setPagesManageOpen(true)}
+          onClosePage={(id) => void closePage(id)}
           leading={leading}
         />
         {/* 作業場：道具・地図・右の設定。画面いっぱいに広げるが、大きな画面では広がりすぎないよう最大幅を決める */}
@@ -567,11 +657,17 @@ export function GuideMapStudio({ eventId, leading }: GuideMapStudioProps) {
                     // 地図の外側の余白（グリッドが見えている所）でも、置く・選ぶ・動かすができるように、操作はこの広い面で受ける。
                     // 座標は地図（worldRef）の左上を基準に計算するので、余白ではマイナスの位置になる
                     data-keep-selection
-                    onPointerDown={onWorldDown}
-                    onPointerMove={onMove}
+                    onPointerDown={(e) => {
+                      setHowToId(null);
+                      onWorldDown(e);
+                    }}
+                    onPointerMove={onCanvasMove}
                     onPointerUp={onUp}
                     onPointerCancel={onUp}
-                    onPointerLeave={() => rulersOn && showCursor(null)}
+                    onPointerLeave={() => {
+                      if (rulersOn) showCursor(null);
+                      setHowToId(null);
+                    }}
                     onContextMenu={onWorldContextMenu}
                     className={cn("touch-none select-none", worldCursor)}
                   >
@@ -607,26 +703,15 @@ export function GuideMapStudio({ eventId, leading }: GuideMapStudioProps) {
                     </div>
                   </div>
                 </div>
-                {/* 始め方のカード：白紙の地図のときだけ。何かを描く・見本を開く・閉じると消える */}
+                {/* 始め方のカード：白紙の地図のときだけ。何かを描く・閉じると消える */}
                 {hydrated &&
                   !preview &&
                   isBlank(doc) &&
                   !startClosed.has(activePageId) && (
                     <StartCard
-                      onSample={() => void loadSample()}
-                      onBuilding={() => {
+                      onBlank={() => {
                         setStartClosed((s) => new Set(s).add(activePageId));
                         setTool("rect");
-                      }}
-                      onSingle={() => {
-                        setStartClosed((s) => new Set(s).add(activePageId));
-                        setDoc((d) => ({
-                          ...d,
-                          floors: d.floors.map((f) => ({
-                            ...f,
-                            name: t("会場"),
-                          })),
-                        }));
                       }}
                       onImport={() => importRef.current?.click()}
                       onHelp={() => setHelpOpen(true)}
@@ -635,6 +720,12 @@ export function GuideMapStudio({ eventId, leading }: GuideMapStudioProps) {
                       }
                     />
                   )}
+                {howToObject && (
+                  <SampleHowTo
+                    howTo={howToOf(howToObject, doc)}
+                    tipRef={howToRef}
+                  />
+                )}
                 <CheckFocusBanner
                   s={s}
                   runCheck={runCheck}
@@ -758,9 +849,6 @@ export function GuideMapStudio({ eventId, leading }: GuideMapStudioProps) {
       )}
 
       {/* 新規作成：どんなマップを作るか選ぶ */}
-      {newMapOpen && (
-        <NewMapDialog onPick={newPage} onClose={() => setNewMapOpen(false)} />
-      )}
 
       {/* tolo-web のグラフとのつなぎ */}
       {linkOpen && (

@@ -1,12 +1,13 @@
 "use client";
 
-import { Square } from "lucide-react";
+import { Lock, LockOpen, Square } from "lucide-react";
 import {
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
+import { Toggle } from "@/components/ui/toggle";
 import { cn } from "@/lib/utils";
 import type { useEditOps } from "../../hooks/useEditOps";
 import type { RoutePreview } from "../../hooks/useRoutePreview";
@@ -24,6 +25,7 @@ import {
 import { BundleCard } from "../parts/BundleCard";
 import { CopyToFloorFold } from "../parts/CopyToFloorFold";
 import { FoldSection } from "../parts/FoldSection";
+import { Hint } from "../parts/Hint";
 import { PositionFields } from "../parts/PositionFields";
 import { ConnectorIcon } from "../parts/StudioIcons";
 import { TOOLS } from "../toolbar/tools";
@@ -137,6 +139,33 @@ export function ObjectPanel({
                 </span>
               </span>
             )}
+            {/* 固定（動かない・消せないようにする）。名前の右の鍵のボタンで切り替える（地図の鍵の印と同じ形） */}
+            <Hint
+              text={
+                selected.locked
+                  ? t("固定中（押すと外す）")
+                  : t("固定する（動かないようにする）")
+              }
+            >
+              <Toggle
+                variant="outline"
+                size="sm"
+                isSelected={Boolean(selected.locked)}
+                onChange={(on) => lockSelected(memberIds, on)}
+                aria-label={
+                  selected.locked
+                    ? t("固定中（押すと外す）")
+                    : t("固定する（動かないようにする）")
+                }
+                className="selected:border-primary selected:bg-accent selected:text-primary ml-auto size-8 shrink-0 rounded-md p-0"
+              >
+                {selected.locked ? (
+                  <Lock className="size-4" />
+                ) : (
+                  <LockOpen className="size-4" />
+                )}
+              </Toggle>
+            </Hint>
           </div>
         );
       })()}
@@ -159,7 +188,6 @@ export function ObjectPanel({
         part="basic"
         key={`b-${selected.id}`}
         object={selected}
-        onLock={(on) => lockSelected(memberIds, on)}
         onChange={(patch) =>
           grouped
             ? patchSelected(memberIds, patch)
@@ -287,48 +315,41 @@ export function ObjectPanel({
         )}
       </div>
 
-      {/* くわしい設定（開け閉めできる。開いたかどうかは覚えておく） */}
-      <AccordionItem
-        isExpanded={advancedOpen}
-        onExpandedChange={(open) => {
-          setAdvancedOpen(open);
-          saveViewPrefs({ advanced: open });
-        }}
-        className="mt-4 min-w-0 rounded-md border text-xs"
-      >
-        <AccordionTrigger className="gap-1.5 rounded-md px-2.5 py-2 text-left text-xs font-normal hover:bg-accent hover:no-underline">
-          <span className="font-medium">{t("くわしい設定")}</span>
-          <span className="min-w-0 flex-1 truncate text-muted-foreground">
-            {t("形、固定 など")}
-          </span>
-        </AccordionTrigger>
-        {/* 中で設定されているものは、閉じていても印で分かるように */}
-        {!advancedOpen && selected.locked && (
-          <div className="flex flex-wrap gap-1 px-2.5 pb-2">
-            <span className="rounded bg-accent px-1.5 py-0.5">
-              {t("固定中")}
+      {/* くわしい設定（開け閉めできる。開いたかどうかは覚えておく）。中は形の設定だけなので、形を持つ物のときだけ出す */}
+      {selected.kind === "place" && !isConnector(selected) && (
+        <AccordionItem
+          isExpanded={advancedOpen}
+          onExpandedChange={(open) => {
+            setAdvancedOpen(open);
+            saveViewPrefs({ advanced: open });
+          }}
+          className="mt-4 min-w-0 rounded-md border text-xs"
+        >
+          <AccordionTrigger className="gap-1.5 rounded-md px-2.5 py-2 text-left text-xs font-normal hover:bg-accent hover:no-underline">
+            <span className="font-medium">{t("くわしい設定")}</span>
+            <span className="min-w-0 flex-1 truncate text-muted-foreground">
+              {t("形・目印（ピン）")}
             </span>
-          </div>
-        )}
-        <AccordionContent className="text-xs">
-          <div className="space-y-3 border-t px-2.5 pt-3">
-            <PropertyPanel
-              part="advanced"
-              key={`a-${selected.id}`}
-              object={selected}
-              onLock={(on) => lockSelected(memberIds, on)}
-              onChange={(patch) =>
-                grouped
-                  ? patchSelected(memberIds, patch)
-                  : updateObject(selected.id, patch)
-              }
-              onDelete={() => deleteObject(selected.id)}
-              onDuplicate={() => duplicateSelected([selected.id])}
-              onPreview={() => setShowInfo(true)}
-            />
-          </div>
-        </AccordionContent>
-      </AccordionItem>
+          </AccordionTrigger>
+          <AccordionContent className="text-xs">
+            <div className="space-y-3 border-t px-2.5 pt-3">
+              <PropertyPanel
+                part="advanced"
+                key={`a-${selected.id}`}
+                object={selected}
+                onChange={(patch) =>
+                  grouped
+                    ? patchSelected(memberIds, patch)
+                    : updateObject(selected.id, patch)
+                }
+                onDelete={() => deleteObject(selected.id)}
+                onDuplicate={() => duplicateSelected([selected.id])}
+                onPreview={() => setShowInfo(true)}
+              />
+            </div>
+          </AccordionContent>
+        </AccordionItem>
+      )}
     </>
   );
 }

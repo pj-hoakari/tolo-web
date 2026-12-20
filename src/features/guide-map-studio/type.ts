@@ -148,5 +148,11 @@ export type PaletteKey =
   | "building";
 
 // スタジオのタブ1枚分。タブはスタジオの中だけのもので、書き出すのは doc（GuideMapDoc）だけ。
-export type StudioPage = { id: string; name: string; doc: GuideMapDoc };
+export type StudioPage = {
+  id: string;
+  name: string;
+  doc: GuideMapDoc;
+  /** 作り方の見本として開いたタブ（見どころの帯を出し、保存・書き出しの前に確かめる）。複製したタブには付けない */
+  sample?: boolean;
+};
 export type StudioBook = { pages: StudioPage[]; activePageId: string };

@@ -96,7 +96,6 @@ export function useStudioState() {
   const [linkOpen, setLinkOpen] = React.useState(false); // tolo-web のグラフとのつなぎ（一覧）
   const [linkTab, setLinkTab] = React.useState<LinkTab>("points");
   const [linkUnlinkedOnly, setLinkUnlinkedOnly] = React.useState(false);
-  const [newMapOpen, setNewMapOpen] = React.useState(false); // 新規作成で、建物（階あり）か会場（階なし）かを選ぶ
   const [listOpen, setListOpen] = React.useState(false); // 場所の一覧表
   const [listFilter, setListFilter] = React.useState<PlacesFilter>({
     floor: "",
@@ -234,8 +233,6 @@ export function useStudioState() {
     setLinkTab,
     linkUnlinkedOnly,
     setLinkUnlinkedOnly,
-    newMapOpen,
-    setNewMapOpen,
     listOpen,
     setListOpen,
     listFilter,
