@@ -705,6 +705,7 @@
       "deviceError": "The device returned an error: {error}",
       "authorizationRejected": "The device authorization failed.",
       "authorizationTimeout": "Timed out while waiting for the authorization result.",
+      "authorizationExpired": "The user code has expired. Please try again.",
       "timeout": "The device did not respond. Check the connection and retry.",
       "failed": "Provisioning failed. Check the connection and retry.",
       "notConnected": "The serial port is not open. Start again.",

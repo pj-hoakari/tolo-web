@@ -35,12 +35,16 @@ import {
   PROVISIONING_BAUD_RATE,
 } from "./protocol";
 import {
+  AUTHORIZATION_POLL_FAILED,
+  AUTHORIZATION_RETRY_DELAY_MS,
+  AUTHORIZATION_START_RETRIES,
   CAPABILITIES_TIMEOUT_MS,
   DEFAULT_TIMEOUT_MS,
   DeviceReportedError,
   delay,
   type ProvisioningSessionState,
   RECONNECT_DELAY_MS,
+  RETRYABLE_AUTHORIZATION_START_ERRORS,
   waitForMessage,
 } from "./session";
 import {
@@ -60,6 +64,7 @@ type Options = {
   timeoutMs?: number;
   /** 切断後にポートを開き直すまでの待ち時間（テストで 0 にする） */
   reconnectDelayMs?: number;
+  authorizationRetryDelayMs?: number;
   /** Redacts secrets that a device error might echo back. */
   redact?: (message: string) => string;
 };
@@ -73,6 +78,7 @@ export function useCameraProvisioning({
   transport: transportProp,
   timeoutMs = DEFAULT_TIMEOUT_MS,
   reconnectDelayMs = RECONNECT_DELAY_MS,
+  authorizationRetryDelayMs = AUTHORIZATION_RETRY_DELAY_MS,
   redact = (message) => message,
 }: Options) {
   const t = useTranslations("Webrtc.cameraProvision");
@@ -156,12 +162,33 @@ export function useCameraProvisioning({
     {
       autoReconnect,
       retryCode = true,
-    }: { autoReconnect: boolean; retryCode?: boolean },
+      startRetries = AUTHORIZATION_START_RETRIES,
+    }: { autoReconnect: boolean; retryCode?: boolean; startRetries?: number },
   ): Promise<DeviceAuthorizationMessage | null> {
     try {
-      return await waitForMessage(channel, "device_authorization", timeoutMs);
+      return await waitForMessage(channel, "device_authorization", timeoutMs, [
+        AUTHORIZATION_POLL_FAILED,
+      ]);
     } catch (error) {
       if (runId !== runIdRef.current) return null;
+      if (
+        error instanceof DeviceReportedError &&
+        RETRYABLE_AUTHORIZATION_START_ERRORS.includes(error.message) &&
+        startRetries > 0 &&
+        transport.isOpen()
+      ) {
+        await delay(authorizationRetryDelayMs);
+        if (runId !== runIdRef.current) return null;
+        await transport.writeLine(
+          encodeDeviceMessage({ type: "device_authorization" }),
+        );
+        if (runId !== runIdRef.current) return null;
+        return waitForAuthorizationCode(runId, channel, {
+          autoReconnect,
+          retryCode,
+          startRetries: startRetries - 1,
+        });
+      }
       if (error instanceof ProvisioningTimeoutError) {
         if (retryCode && transport.isOpen()) {
           await transport.writeLine(
@@ -171,6 +198,7 @@ export function useCameraProvisioning({
           return waitForAuthorizationCode(runId, channel, {
             autoReconnect,
             retryCode: false,
+            startRetries,
           });
         }
         setState({ kind: "manual" });
@@ -427,6 +455,7 @@ export function useCameraProvisioning({
       channel,
       "authorization_result",
       timeoutMs,
+      [AUTHORIZATION_POLL_FAILED],
     );
     if (runId !== runIdRef.current) return;
     if (!result.ok) {

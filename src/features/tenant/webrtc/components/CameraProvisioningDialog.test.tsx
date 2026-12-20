@@ -126,6 +126,7 @@ function renderDialog(
       transport={transport}
       timeoutMs={timeoutMs}
       reconnectDelayMs={0}
+      authorizationRetryDelayMs={0}
       triggerLabel="設定を開く"
       reapproval={options.reapproval}
     />,
@@ -325,6 +326,108 @@ describe("CameraProvisioningDialog", () => {
     );
     await screen.findByRole("button", { name: "承認する" });
     expect(approvals).toEqual([]);
+  });
+
+  it.each(["device authorization start failed", "expired_token"])(
+    "requests a new code after the device reports %s",
+    async (error) => {
+      const transport = new FakeTransport();
+      const approvals = recordApprovals();
+      transport.push(message({ type: "config_result", ok: true }));
+      transport.push(message({ type: "error", error }));
+      transport.push(
+        message({ type: "device_authorization", user_code: "ABCD-EFGH" }),
+      );
+
+      renderDialog(transport);
+      openDialog();
+      fillWifi();
+      start();
+
+      await screen.findByRole("button", { name: "承認する" });
+      expect(
+        transport.written.filter(
+          (line) => JSON.parse(line).type === "device_authorization",
+        ),
+      ).toHaveLength(1);
+      expect(approvals).toEqual([]);
+    },
+  );
+
+  it("gives up after the device keeps failing to start authorization", async () => {
+    const transport = new FakeTransport();
+    transport.push(message({ type: "config_result", ok: true }));
+    for (let i = 0; i < 4; i++) {
+      transport.push(
+        message({ type: "error", error: "device authorization start failed" }),
+      );
+    }
+
+    renderDialog(transport);
+    openDialog();
+    fillWifi();
+    start();
+
+    expect(
+      await screen.findByText(
+        "端末からエラーが返されました: device authorization start failed",
+      ),
+    ).toBeTruthy();
+    expect(
+      transport.written.filter(
+        (line) => JSON.parse(line).type === "device_authorization",
+      ),
+    ).toHaveLength(3);
+  });
+
+  it("keeps waiting for the result while the device retries a failed poll", async () => {
+    const transport = new FakeTransport();
+    const approvals = recordApprovals();
+    transport.push(message({ type: "config_result", ok: true }));
+    transport.push(
+      message({ type: "device_authorization", user_code: "ABCD-EFGH" }),
+    );
+    transport.push(
+      message({ type: "error", error: "device authorization poll failed" }),
+    );
+    transport.push(message({ type: "authorization_result", ok: true }));
+
+    renderDialog(transport);
+    openDialog();
+    fillWifi();
+    start();
+    await screen.findByRole("button", { name: "承認する" });
+    fireEvent.click(screen.getByRole("button", { name: "承認する" }));
+
+    expect(
+      await screen.findByText(/初期設定が完了しました/, {}, { timeout: 3_000 }),
+    ).toBeTruthy();
+    expect(approvals).toEqual([
+      { eventId: "e", edgeDeviceId, userCode: "ABCD-EFGH" },
+    ]);
+  });
+
+  it("reports an expired code while waiting for the result", async () => {
+    const transport = new FakeTransport();
+    recordApprovals();
+    transport.push(message({ type: "config_result", ok: true }));
+    transport.push(
+      message({ type: "device_authorization", user_code: "ABCD-EFGH" }),
+    );
+    transport.push(message({ type: "error", error: "expired_token" }));
+
+    renderDialog(transport);
+    openDialog();
+    fillWifi();
+    start();
+    await screen.findByRole("button", { name: "承認する" });
+    fireEvent.click(screen.getByRole("button", { name: "承認する" }));
+
+    expect(
+      await screen.findByText(
+        "ユーザーコードの有効期限が切れました。もう一度やり直してください。",
+      ),
+    ).toBeTruthy();
   });
 
   it("reopens the port automatically when the device reboots after the config result", async () => {
