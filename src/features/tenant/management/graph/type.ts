@@ -1,5 +1,6 @@
 import type { Edge, Node, NodeOrigin } from "@xyflow/react";
 import type { NoticeMessageKey } from "./nodeTypes";
+import type { ObservationCoverage } from "./utils/observationCoverage";
 
 /**
  * ポイントノードのアンカー（origin）。position はノードの中心を指す。
@@ -79,6 +80,7 @@ export type GraphNodeData = {
    */
   notices?: GraphNotice[];
   flow?: FlowPointMark;
+  observationCoverage?: ObservationCoverage;
 };
 
 export type FlowCrowdLevel = "low" | "mid" | "high";
@@ -112,6 +114,8 @@ export type GraphEdgeData = {
   directionChangeable?: boolean;
   capacityHint?: number;
   flow?: FlowRouteMark;
+  unobserved?: boolean;
+  observationCoverage?: number;
 };
 
 export type GraphNodeType = Node<GraphNodeData, "graph">;

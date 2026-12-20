@@ -8,6 +8,7 @@ import {
 } from "@xyflow/react";
 import { useTranslations } from "next-intl";
 import type { FlowCrowdLevel, GraphEdgeType } from "../type";
+import { coverageColor } from "../utils/observationCoverage";
 
 // GraphCanvas.css
 const STROKE = "var(--graph-edge-stroke)";
@@ -45,27 +46,32 @@ export function GraphEdge({
   });
 
   const flow = data?.flow;
+  const coverage = data?.observationCoverage;
   const both = flow?.direction
     ? flow.direction === "bothWays"
     : (data?.direction ?? "both") === "both";
   const backward = flow?.direction === "toFrom";
   const stroke =
-    selected && !flow
-      ? STROKE_SELECTED
-      : flow?.danger
-        ? DANGER_STROKE
-        : flow?.crowd && !flow.closed
-          ? CROWD_STROKE[flow.crowd]
-          : STROKE;
+    coverage !== undefined
+      ? coverageColor(coverage)
+      : selected && !flow
+        ? STROKE_SELECTED
+        : flow?.danger
+          ? DANGER_STROKE
+          : flow?.crowd && !flow.closed
+            ? CROWD_STROKE[flow.crowd]
+            : STROKE;
   const strokeWidth =
-    (flow?.danger || (flow?.crowd && !flow.closed) ? 4 : 2) +
-    (selected ? 0.5 : 0);
-  const halo = selected && flow !== undefined;
-  const marker = flow
-    ? "url(#graph-arrow-flow)"
-    : selected
-      ? "url(#graph-arrow-selected)"
-      : "url(#graph-arrow)";
+    (flow?.danger || (flow?.crowd && !flow.closed) || coverage !== undefined
+      ? 4
+      : 2) + (selected ? 0.5 : 0);
+  const halo = selected && (flow !== undefined || coverage !== undefined);
+  const marker =
+    flow || coverage !== undefined
+      ? "url(#graph-arrow-flow)"
+      : selected
+        ? "url(#graph-arrow-selected)"
+        : "url(#graph-arrow)";
   const badges = [
     flow?.closed ? { text: t("badge.closed"), tone: "bg-card" } : null,
     flow?.danger
@@ -100,7 +106,7 @@ export function GraphEdge({
         style={{
           stroke,
           strokeWidth,
-          strokeDasharray: flow?.closed ? "6 4" : undefined,
+          strokeDasharray: flow?.closed || data?.unobserved ? "6 4" : undefined,
         }}
       />
       {/* ルート上を定期的に通過する円アイコン

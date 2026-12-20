@@ -218,6 +218,21 @@
       "empty": "관측점을 연결할 지점 또는 경로를 선택하세요.",
       "editHint": "지점 / 경로의 추가·삭제와 유형 변경은 편집 페이지에서 할 수 있습니다."
     },
+    "observationCoverage": {
+      "title": "관측 신뢰도(배치로 예상되는 값)",
+      "description": "flow-control가 추정에 쓰는 신뢰도 중 관측점 배치로 정해지는 부분입니다. 지점에 연결된 경로 중 관측점이 있는 경로를 100%, 없는 경로를 50%로 보고 평균합니다. 실제 신뢰도는 재현 오차와 결측으로 더 낮아집니다.",
+      "observedRoutes": "관측점이 있는 경로: {observed} / {total}",
+      "weakPoints": "{count, plural, =0 {모든 지점에서 연결된 경로를 관측하고 있습니다} other {관측점이 없는 경로가 연결된 지점: #개}}",
+      "badge": "관측 {observed}/{total} · {ratio, number, percent}",
+      "legendRoute": "경로의 색은 양 끝 지점 중 낮은 쪽의 값입니다.",
+      "legendDashed": "점선: 관측점이 없는 경로",
+      "node": "연결된 경로 {total}개 중 {observed}개를 관측하고 있습니다({ratio, number, percent}).",
+      "nodeWithoutRoutes": "이 지점에는 연결된 경로가 없습니다.",
+      "nodeHint": "지점에 연결한 관측점은 정체 관측에 쓰이며 이 값에는 포함되지 않습니다. 신뢰도를 높이려면 연결된 경로에 관측점을 연결하세요.",
+      "edgeObserved": "이 경로에는 관측점이 있습니다.",
+      "edgeUnobserved": "이 경로에 관측점을 연결하면 양 끝 지점의 신뢰도가 다음과 같이 올라갑니다.",
+      "edgePreview": "{label}: {before, number, percent} → {after, number, percent}"
+    },
     "observationPoints": {
       "title": "관측점",
       "titleWithCount": "관측점 ({count})",
