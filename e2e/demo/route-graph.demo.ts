@@ -27,16 +27,16 @@ const pressNode = async (
   await demo.clickAt(box.x + 10, box.y + 10, options);
 };
 
-const edgeMiddle = (target: Locator) =>
+const edgeMiddle = (target: Locator, at = 0.5) =>
   target
     .locator(".react-flow__edge-interaction")
-    .evaluate((el: SVGPathElement) => {
-      const point = el.getPointAtLength(el.getTotalLength() / 2);
+    .evaluate((el: SVGPathElement, at) => {
+      const point = el.getPointAtLength(el.getTotalLength() * at);
       const matrix = el.getScreenCTM();
       if (!matrix) throw new Error("ルートの位置が分かりません");
       const screen = point.matrixTransform(matrix);
       return { x: screen.x, y: screen.y };
-    });
+    }, at);
 
 const pressEdge = async (
   demo: DemoActor,
@@ -295,5 +295,57 @@ test.describe("イベント設定", () => {
       "観測設定を保存しました。",
     );
     await demo.wait(1800);
+  });
+
+  test("7. 信頼度を見ながらルートに観測点を紐づける", async ({
+    page,
+    demo,
+  }) => {
+    test.skip(!!remoteBaseURL, mockOnlySkipReason);
+    const hub = node(page, "n_5a1c0e03");
+    await hub.scrollIntoViewIfNeeded();
+    const box = await hub.boundingBox();
+    if (!box) throw new Error("ポイントが画面にありません");
+    await demo.glide(box.x + box.width / 2, box.y + box.height / 2, 700);
+    for (let i = 0; i < 9; i++) {
+      await page.mouse.wheel(0, -120);
+      await demo.wait(80);
+    }
+    await demo.wait(1200);
+
+    const summary = panel(page).getByText(/^観測点のあるルート:/);
+    await demo.hover(summary, 1200);
+
+    const observationPoints = panel(page).getByRole("group", {
+      name: "観測点",
+    });
+    const linkRoute = async (id: string, at: number, preview: RegExp) => {
+      const { x, y } = await edgeMiddle(edge(page, id), at);
+      await demo.clickAt(x, y);
+      await expect(panel(page)).toContainText(preview);
+      await demo.hover(panel(page).getByText(preview), 1800);
+      const value = await observationPoints
+        .getByRole("checkbox", { checked: false, disabled: false })
+        .first()
+        .getAttribute("value");
+      const row = observationPoints
+        .locator("label")
+        .filter({ has: page.locator(`input[value="${value}"]`) });
+      await demo.press(row);
+      await expect(row.getByRole("checkbox")).toBeChecked();
+      await expect(panel(page)).toContainText(
+        "このルートには観測点があります。",
+      );
+      await demo.wait(1500);
+    };
+
+    await linkRoute("e_5a1c0e13", 0.5, /廊下: 50% → 67%/);
+    await linkRoute("e_5a1c0e23", 0.15, /階段: 67% → 83%/);
+
+    await pressNode(demo, hub);
+    await expect(panel(page)).toContainText(
+      "つながるルート 3 本のうち 2 本を観測しています（83%）。",
+    );
+    await demo.wait(2000);
   });
 });
