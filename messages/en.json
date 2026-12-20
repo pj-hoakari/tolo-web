@@ -64,6 +64,27 @@
       "description": "When on, the flow judgement may propose closing a route or limiting its inflow when congestion does not clear. Staff decide whether to adopt each proposal."
     }
   },
+  "GuestPageSettings": {
+    "heading": "Guest page display",
+    "description": "Choose which items the event-wide guest page shows and in what order. Unchecked items are hidden.",
+    "loading": "Loading…",
+    "loadFailed": "Could not load the guest page settings.",
+    "retry": "Reload",
+    "components": {
+      "guideMap": "Guide map",
+      "queues": "Queue wait times",
+      "crowd": "Crowd levels",
+      "staffMessages": "Staff announcements"
+    },
+    "staffMessagesNote": "Announcements appear as the bell in the header, so their position does not affect the page.",
+    "moveUp": "Move {name} up",
+    "moveDown": "Move {name} down",
+    "noneShown": "Show at least one item.",
+    "save": "Save",
+    "saved": "Saved the guest page settings.",
+    "failed": "Could not save the guest page settings.",
+    "invalid": "Select at least one item to show."
+  },
   "TenantManagement": {
     "eventWorkspace": {
       "backToTenant": "Back to tenant management",

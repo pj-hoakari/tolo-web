@@ -64,6 +64,4 @@ function Queues({ eventId }: GuestInfoComponentProps) {
   );
 }
 
-export default defineGuestInfoComponent("queues", Queues, {
-  pageComponent: "queues",
-});
+export default defineGuestInfoComponent("queues", Queues);

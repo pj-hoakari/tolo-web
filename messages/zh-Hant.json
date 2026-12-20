@@ -64,6 +64,27 @@
       "description": "開啟後，當擁擠無法緩解時，可能會建議封閉通道或限制流入。是否採納建議由工作人員決定。"
     }
   },
+  "GuestPageSettings": {
+    "heading": "訪客頁面顯示",
+    "description": "設定活動整體訪客頁面顯示的項目及其順序。未勾選的項目不顯示。",
+    "loading": "載入中…",
+    "loadFailed": "無法取得訪客頁面顯示設定。",
+    "retry": "重新載入",
+    "components": {
+      "guideMap": "導覽地圖",
+      "queues": "排隊等候時間",
+      "crowd": "擁擠情況",
+      "staffMessages": "工作人員通知"
+    },
+    "staffMessagesNote": "通知顯示在頁首的鈴鐺中，因此順序不影響顯示。",
+    "moveUp": "將{name}上移",
+    "moveDown": "將{name}下移",
+    "noneShown": "請至少顯示一個項目。",
+    "save": "儲存",
+    "saved": "已儲存訪客頁面顯示設定。",
+    "failed": "無法儲存訪客頁面顯示設定。",
+    "invalid": "請至少選擇一個要顯示的項目。"
+  },
   "TenantManagement": {
     "eventWorkspace": {
       "backToTenant": "返回租戶管理",

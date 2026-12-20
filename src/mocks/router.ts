@@ -18,6 +18,7 @@ import { PLACEHOLDER_GRAPH } from "@/features/graph/placeholderGraph";
 import { guideMapLayoutSchema } from "@/features/guest/info/guideMapLayoutSchema";
 import {
   DEFAULT_GUEST_PAGE_COMPONENTS,
+  GUEST_PAGE_COMPONENTS,
   type GuestPageComponent,
 } from "@/features/guest/pageComponents";
 import {
@@ -142,6 +143,11 @@ export type MockRouterOverrides = {
   acceptInvitationError?: CommonORPCErrorCode;
   grantEventRoleError?: CommonORPCErrorCode;
   guestComponents?: GuestPageComponent[];
+  eventPageComponentsByEvent?: Record<string, GuestPageComponent[]>;
+  onEventPageComponentsSaved?: (
+    byEvent: Record<string, GuestPageComponent[]>,
+  ) => void;
+  updateEventPageComponentsError?: CommonORPCErrorCode;
   guideMap?: GuestGuideMap;
   getGuideMapError?: boolean;
   transitionEventStatusError?: CommonORPCErrorCode;
@@ -243,6 +249,9 @@ export function createMockRouter(overrides: MockRouterOverrides = {}) {
     acceptInvitationError,
     grantEventRoleError,
     guestComponents = [...DEFAULT_GUEST_PAGE_COMPONENTS],
+    eventPageComponentsByEvent = {},
+    onEventPageComponentsSaved,
+    updateEventPageComponentsError,
     guideMap,
     getGuideMapError = false,
     transitionEventStatusError,
@@ -273,6 +282,9 @@ export function createMockRouter(overrides: MockRouterOverrides = {}) {
       d.edgeDeviceId === edgeDeviceId ? { ...d, authorizationState } : d,
     );
   };
+  const eventPageComponents = new Map<string, GuestPageComponent[]>(
+    Object.entries(structuredClone(eventPageComponentsByEvent)),
+  );
   const observationSettings = new Map<string, ObservationSettings>(
     Object.entries(structuredClone(observationSettingsByEvent)),
   );
@@ -1013,9 +1025,42 @@ export function createMockRouter(overrides: MockRouterOverrides = {}) {
           }),
         )
         .handler(
-          async (): Promise<{ components: GuestPageComponent[] }> => ({
-            components: guestComponents,
+          async ({ input }): Promise<{ components: GuestPageComponent[] }> => ({
+            components:
+              (!input.qrLocationId && eventPageComponents.get(input.eventId)) ||
+              guestComponents,
           }),
+        ),
+      getEventPageComponents: os
+        .input(z.object({ eventId: z.string().min(1) }))
+        .handler(
+          async ({ input }): Promise<{ components: GuestPageComponent[] }> => ({
+            components:
+              eventPageComponents.get(input.eventId) ?? guestComponents,
+          }),
+        ),
+      updateEventPageComponents: os
+        .input(
+          z.object({
+            eventId: z.string().min(1),
+            components: z.array(z.enum(GUEST_PAGE_COMPONENTS)).min(1),
+          }),
+        )
+        .handler(
+          async ({
+            input: { eventId, components },
+          }): Promise<{ components: GuestPageComponent[] }> => {
+            if (updateEventPageComponentsError !== undefined) {
+              throw new ORPCError(updateEventPageComponentsError, {
+                message: MOCK_SERVER_MESSAGE,
+              });
+            }
+            eventPageComponents.set(eventId, components);
+            onEventPageComponentsSaved?.(
+              Object.fromEntries(eventPageComponents),
+            );
+            return { components };
+          },
         ),
       getCrowd: os
         .input(z.object({ eventId: z.string().min(1), language: z.string() }))

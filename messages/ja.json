@@ -64,6 +64,27 @@
       "description": "有効にすると、混雑が解けないときに、通路の通行止めや流入の制限が提案されることがあります。提案を採用するかどうかはスタッフが決めます。"
     }
   },
+  "GuestPageSettings": {
+    "heading": "ゲストページの表示",
+    "description": "イベント全体のゲストページに出す項目と、その並び順を決めます。チェックを外した項目は表示しません。",
+    "loading": "読み込み中…",
+    "loadFailed": "ゲストページの表示設定を取得できませんでした。",
+    "retry": "再読み込み",
+    "components": {
+      "guideMap": "案内マップ",
+      "queues": "行列の待ち時間",
+      "crowd": "混雑状況",
+      "staffMessages": "スタッフからのお知らせ"
+    },
+    "staffMessagesNote": "お知らせはヘッダーのベルに出るので、並び順は表示に影響しません。",
+    "moveUp": "{name}を上へ移動",
+    "moveDown": "{name}を下へ移動",
+    "noneShown": "1 つ以上の項目を表示してください。",
+    "save": "保存",
+    "saved": "ゲストページの表示設定を保存しました。",
+    "failed": "ゲストページの表示設定を保存できませんでした。",
+    "invalid": "表示する項目を 1 つ以上選んでください。"
+  },
   "TenantManagement": {
     "eventWorkspace": {
       "backToTenant": "テナント管理へ戻る",

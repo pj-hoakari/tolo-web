@@ -64,6 +64,27 @@
       "description": "开启后，当拥堵无法缓解时，可能会建议封闭通道或限制流入。是否采纳建议由工作人员决定。"
     }
   },
+  "GuestPageSettings": {
+    "heading": "访客页面显示",
+    "description": "设置活动整体访客页面显示的项目及其顺序。未勾选的项目不显示。",
+    "loading": "加载中…",
+    "loadFailed": "无法获取访客页面显示设置。",
+    "retry": "重新加载",
+    "components": {
+      "guideMap": "导览地图",
+      "queues": "排队等候时间",
+      "crowd": "拥挤情况",
+      "staffMessages": "工作人员通知"
+    },
+    "staffMessagesNote": "通知显示在页眉的铃铛中，因此顺序不影响显示。",
+    "moveUp": "将{name}上移",
+    "moveDown": "将{name}下移",
+    "noneShown": "请至少显示一个项目。",
+    "save": "保存",
+    "saved": "已保存访客页面显示设置。",
+    "failed": "无法保存访客页面显示设置。",
+    "invalid": "请至少选择一个要显示的项目。"
+  },
   "TenantManagement": {
     "eventWorkspace": {
       "backToTenant": "返回租户管理",

@@ -64,6 +64,27 @@
       "description": "Si se activa, el análisis del flujo puede proponer cerrar una ruta o limitar su entrada cuando la congestión no se despeja. El personal decide si adopta cada propuesta."
     }
   },
+  "GuestPageSettings": {
+    "heading": "Visualización de la página de visitantes",
+    "description": "Elige qué elementos muestra la página de visitantes del evento y en qué orden. Los elementos sin marcar no se muestran.",
+    "loading": "Cargando…",
+    "loadFailed": "No se pudo cargar la configuración de la página de visitantes.",
+    "retry": "Recargar",
+    "components": {
+      "guideMap": "Mapa guía",
+      "queues": "Tiempos de espera de las filas",
+      "crowd": "Nivel de aglomeración",
+      "staffMessages": "Avisos del personal"
+    },
+    "staffMessagesNote": "Los avisos aparecen en la campana del encabezado, así que su posición no afecta a la página.",
+    "moveUp": "Subir {name}",
+    "moveDown": "Bajar {name}",
+    "noneShown": "Muestra al menos un elemento.",
+    "save": "Guardar",
+    "saved": "Se guardó la configuración de la página de visitantes.",
+    "failed": "No se pudo guardar la configuración de la página de visitantes.",
+    "invalid": "Selecciona al menos un elemento para mostrar."
+  },
   "TenantManagement": {
     "eventWorkspace": {
       "backToTenant": "Volver a la gestión del inquilino",

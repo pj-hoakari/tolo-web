@@ -82,6 +82,4 @@ function Congestion({ eventId }: GuestInfoComponentProps) {
   );
 }
 
-export default defineGuestInfoComponent("congestion", Congestion, {
-  pageComponent: "crowd",
-});
+export default defineGuestInfoComponent("congestion", Congestion);
