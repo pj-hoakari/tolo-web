@@ -1,18 +1,16 @@
 /**
  * M5StampS3 カメラの `control` DataChannel で使うバースト契約。
  *
- * ESP は依頼された枚数だけ撮影して送るため、観測ページは `BURST` を
- * 繰り返し送る。ESP は 20 秒メッセージが届かないと peer を閉じるので、
- * バーストの合間にも `PING` を送る。
+ * ESP は依頼された枚数だけ撮影して送るため、観測ページはカメラの順番が
+ * 来るたびに `BURST` を送る。ESP は 20 秒メッセージが届かないと peer を
+ * 閉じるので、バーストの合間にも `PING` を送る。
  */
-export const ESP_BURST_FRAME_COUNT = 20;
-export const ESP_BURST_INTERVAL_MS = 200;
 export const ESP_BURST_PING_INTERVAL_MS = 3_000;
 /**
- * `END` を取りこぼしたときに次のバーストへ進むまでの待ち時間。
- * 観測ページのフレーム停止判定（12 秒）より短くしておく。
+ * バーストの依頼から完了までを待つ時間。`END` を取りこぼしたときは、
+ * それまでに届いたフレームで打ち切る。
  */
-export const ESP_BURST_END_TIMEOUT_MS = 10_000;
+export const ESP_BURST_END_TIMEOUT_MS = 5_000;
 
 export type EspBurstEnd = {
   id: number;
@@ -23,8 +21,8 @@ export type EspBurstEnd = {
 
 export function formatEspBurstRequest(
   id: number,
-  count = ESP_BURST_FRAME_COUNT,
-  intervalMs = ESP_BURST_INTERVAL_MS,
+  count: number,
+  intervalMs: number,
 ): string {
   return `BURST:${id}:${count}:${intervalMs}`;
 }

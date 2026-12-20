@@ -142,7 +142,7 @@ export type MultiCameraDetectionLoopParams = {
   /** 開いた全カメラの映像ソース。選択中以外も検出に使う。 */
   sources: ReadonlyMap<string, VideoSourceDescriptor>;
   selectedKey: string | null;
-  /** カメラの映像が新しく届いているか。false のカメラは取得も推論も飛ばす。 */
+  /** カメラの映像が新しく届いているか。false のカメラは取得も推論も飛ばす（バーストで取得するカメラを除く）。 */
   isFresh: (key: string) => boolean;
   overlayCanvasRef: RefObject<HTMLCanvasElement | null>;
   lineCanvasRef?: RefObject<HTMLCanvasElement | null>;
@@ -455,7 +455,8 @@ export function useMultiCameraDetectionLoop({
 
     const updateCameraResult = (
       key: string,
-      video: HTMLVideoElement,
+      width: number,
+      height: number,
       frame: CrowdDetectionFrame,
       countingLines: DetectionOverlayLine[],
     ) => {
@@ -481,8 +482,8 @@ export function useMultiCameraDetectionLoop({
       const overlayFrame = toDetectionOverlayFrame(
         frame,
         countingLines,
-        video.videoWidth,
-        video.videoHeight,
+        width,
+        height,
       );
       latestOverlayFramesRef.current.set(key, overlayFrame);
 
@@ -500,11 +501,31 @@ export function useMultiCameraDetectionLoop({
       if (!state) {
         continue;
       }
+      const descriptor = sources.get(key);
+      const burst =
+        descriptor?.kind === "stream" ? descriptor.burst : undefined;
       scheduledCameras.push({
         key,
-        isReady: () => isVideoReady(video),
-        isFresh: () => isFresh(key),
+        isReady: burst ? () => burst.isReady() : () => isVideoReady(video),
+        isFresh: burst ? undefined : () => isFresh(key),
         capture: () => captureCrowdFrame(video, state),
+        captureBurst: burst
+          ? async (frameCount, frameIntervalMs) => {
+              const frames = await burst.request(frameCount, frameIntervalMs);
+              const captured: CapturedCrowdFrame[] = [];
+              for (const frame of frames) {
+                const bitmap = await createImageBitmap(
+                  new Blob([frame.bytes], { type: "image/jpeg" }),
+                );
+                try {
+                  captured.push(captureCrowdFrame(bitmap, state));
+                } finally {
+                  bitmap.close();
+                }
+              }
+              return captured;
+            }
+          : undefined,
         infer: async (captured) => {
           if (cancelled) {
             return;
@@ -514,10 +535,11 @@ export function useMultiCameraDetectionLoop({
             cameraSettingsStores,
             settingsStore,
           ).getState();
+          const { sourceWidth, sourceHeight } = captured.params;
           const detectionOptions = toCameraDetectionOptions(
             currentSettings,
-            video.videoWidth,
-            video.videoHeight,
+            sourceWidth,
+            sourceHeight,
           );
           const frame = await detectCapturedCrowdFrame(
             captured,
@@ -528,7 +550,13 @@ export function useMultiCameraDetectionLoop({
           if (cancelled) {
             return;
           }
-          updateCameraResult(key, video, frame, detectionOptions.countingLines);
+          updateCameraResult(
+            key,
+            sourceWidth,
+            sourceHeight,
+            frame,
+            detectionOptions.countingLines,
+          );
         },
         onPhase: (phase, error) => {
           if (!cancelled) {
