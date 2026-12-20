@@ -190,11 +190,11 @@ export function footPoint({
  * スケジューラが「5 枚取得してから推論する」順序を守れるようにする。
  */
 export function captureCrowdFrame(
-  video: HTMLVideoElement,
+  source: CanvasImageSource,
   state: CrowdDetectionState = defaultState,
 ): CapturedCrowdFrame {
   state.capturer ??= createLetterboxCapturer({ inputSize: INPUT_SIZE });
-  return state.capturer.capture(video);
+  return state.capturer.capture(source);
 }
 
 export async function detectCapturedCrowdFrame(

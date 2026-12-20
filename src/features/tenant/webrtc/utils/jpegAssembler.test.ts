@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { JPEG_CHUNK, JPEG_MAX_FRAME, JpegAssembler } from "./jpegAssembler";
 
-function packet(id: number, jpeg: Uint8Array, offset: number): ArrayBuffer {
+function packet(
+  id: number,
+  jpeg: Uint8Array,
+  offset: number,
+  capturedAt = 0,
+): ArrayBuffer {
   const length = Math.min(JPEG_CHUNK, jpeg.length - offset);
   const buffer = new ArrayBuffer(20 + length);
   const view = new DataView(buffer);
@@ -9,6 +14,7 @@ function packet(id: number, jpeg: Uint8Array, offset: number): ArrayBuffer {
   view.setUint32(4, id, true);
   view.setUint32(8, jpeg.length, true);
   view.setUint32(12, offset, true);
+  view.setUint32(16, capturedAt, true);
   new Uint8Array(buffer, 20).set(jpeg.subarray(offset, offset + length));
   return buffer;
 }
@@ -86,5 +92,14 @@ describe("JpegAssembler", () => {
     );
     expect(assembler.push(packet(0, bytes, 0), 1)?.id).toBe(0);
     expect(assembler.push(packet(0xffffffff, bytes, 0), 2)).toBeNull();
+  });
+
+  it("JPG1 の時刻欄を撮影時刻として返す", () => {
+    const assembler = new JpegAssembler();
+    const bytes = jpeg(JPEG_CHUNK + 10);
+    assembler.push(packet(3, bytes, JPEG_CHUNK, 0xfffffff0), 0);
+    expect(assembler.push(packet(3, bytes, 0, 0xfffffff0), 1)?.capturedAt).toBe(
+      0xfffffff0,
+    );
   });
 });

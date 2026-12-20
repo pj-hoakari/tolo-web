@@ -1,5 +1,20 @@
+export type DeviceBurstFrame = {
+  readonly id: number;
+  readonly bytes: Uint8Array<ArrayBuffer>;
+  readonly capturedAt: number;
+};
+
+export type DeviceBurst = {
+  isReady(): boolean;
+  request(count: number, intervalMs: number): Promise<DeviceBurstFrame[]>;
+};
+
 export type VideoSourceDescriptor =
-  | { readonly kind: "stream"; readonly stream: MediaStream }
+  | {
+      readonly kind: "stream";
+      readonly stream: MediaStream;
+      readonly burst?: DeviceBurst;
+    }
   | {
       readonly kind: "objectUrl";
       readonly url: string;
