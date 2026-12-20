@@ -54,7 +54,7 @@ type Props = {
   eventId: string;
 };
 
-export function GuestPageSettingsSection({ eventId }: Props) {
+export function GuestPageEditor({ eventId }: Props) {
   const t = useTranslations("GuestPageSettings");
   const [load, setLoad] = useState<Load>({ status: "loading" });
   const [request, setRequest] = useState({ eventId });
@@ -75,13 +75,7 @@ export function GuestPageSettingsSection({ eventId }: Props) {
   }, [request]);
 
   return (
-    <section
-      aria-labelledby="guest-page-settings-heading"
-      className="flex flex-col gap-3 rounded-lg border p-4"
-    >
-      <h3 id="guest-page-settings-heading" className="text-lg font-semibold">
-        {t("heading")}
-      </h3>
+    <div className="mx-auto flex w-full max-w-sm flex-col gap-3">
       <p className="text-sm text-muted-foreground">{t("description")}</p>
       {load.status === "loading" && (
         <p className="text-sm text-muted-foreground">{t("loading")}</p>
@@ -105,13 +99,13 @@ export function GuestPageSettingsSection({ eventId }: Props) {
         </Alert>
       )}
       {load.status === "ready" && (
-        <GuestPageSettingsForm eventId={eventId} saved={load.components} />
+        <GuestPageForm eventId={eventId} saved={load.components} />
       )}
-    </section>
+    </div>
   );
 }
 
-function GuestPageSettingsForm({
+function GuestPageForm({
   eventId,
   saved,
 }: {
@@ -160,7 +154,27 @@ function GuestPageSettingsForm({
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-      <div className="mx-auto flex w-full max-w-sm flex-col overflow-hidden rounded-2xl border bg-muted/40">
+      <div className="sticky top-0 z-10 flex flex-wrap items-center gap-x-3 gap-y-1 bg-background py-2">
+        <Button type="submit" isDisabled={saving || components.length === 0}>
+          {t("save")}
+        </Button>
+        {components.length === 0 && (
+          <p role="status" className="text-sm text-destructive">
+            {t("noneShown")}
+          </p>
+        )}
+        {save.kind === "saved" && (
+          <p role="status" className="text-sm text-muted-foreground">
+            {t("saved")}
+          </p>
+        )}
+        {save.kind === "failed" && (
+          <p role="alert" className="text-sm text-destructive">
+            {save.message}
+          </p>
+        )}
+      </div>
+      <div className="flex flex-col overflow-hidden rounded-2xl border bg-muted/40">
         <div className="flex items-center gap-2 border-b bg-background px-3 py-2">
           <Skeleton className="h-4 flex-1" />
           {layout.staffMessages && (
@@ -248,28 +262,6 @@ function GuestPageSettingsForm({
           )}
         </div>
       </div>
-      {components.length === 0 && (
-        <p role="status" className="text-sm text-destructive">
-          {t("noneShown")}
-        </p>
-      )}
-      <Button
-        type="submit"
-        isDisabled={saving || components.length === 0}
-        className="self-start"
-      >
-        {t("save")}
-      </Button>
-      {save.kind === "saved" && (
-        <p role="status" className="text-sm text-muted-foreground">
-          {t("saved")}
-        </p>
-      )}
-      {save.kind === "failed" && (
-        <p role="alert" className="text-sm text-destructive">
-          {save.message}
-        </p>
-      )}
     </form>
   );
 }

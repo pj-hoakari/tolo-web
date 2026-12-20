@@ -5,6 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { Viewer } from "@/server/auth";
 import { IntlTestProvider } from "@/test/IntlTestProvider";
 import TenantGraphEdit from "./(management)/event/[eventId]/management/graph/edit/page";
+import TenantGuestPageEdit from "./(management)/event/[eventId]/management/guest-page/edit/page";
 import TenantGuideMapEdit from "./(management)/event/[eventId]/management/guide-map/edit/page";
 import EventMembers from "./(management)/event/[eventId]/management/members/page";
 import EventManagement from "./(management)/event/[eventId]/management/page";
@@ -55,6 +56,10 @@ it.each([
   ["/event/e1/management/members", () => EventMembers({ params })],
   ["/event/e1/management/graph/edit", () => TenantGraphEdit({ params })],
   ["/event/e1/management/guide-map/edit", () => TenantGuideMapEdit({ params })],
+  [
+    "/event/e1/management/guest-page/edit",
+    () => TenantGuestPageEdit({ params }),
+  ],
   [
     "/event/e1/observation",
     () =>

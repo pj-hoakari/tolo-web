@@ -28,9 +28,11 @@
     "back": "पछाडि",
     "title": "{tenantName} इभेन्ट सेटिङ र मार्ग नक्सा",
     "graphEditTitle": "{tenantName} मार्ग रेखाचित्र सम्पादन",
+    "guestPageEditTitle": "{tenantName} अतिथि पृष्ठ सम्पादन",
     "backLink": "व्यवस्थापन पृष्ठमा फर्कनुहोस्",
     "observationDevicesLink": "अवलोकन उपकरण व्यवस्थापन",
     "guideMapEditLink": "निर्देशन नक्सा सम्पादन गर्नुहोस्",
+    "guestPageEditLink": "अतिथि पृष्ठ सम्पादन गर्नुहोस्",
     "filters": {
       "reset": "फिल्टर रिसेट गर्नुहोस्",
       "results": "{total} मध्ये {shown} देखाइँदैछ"
@@ -65,7 +67,6 @@
     }
   },
   "GuestPageSettings": {
-    "heading": "अतिथि पृष्ठ प्रदर्शन",
     "description": "सम्पूर्ण कार्यक्रमको अतिथि पृष्ठमा देखाउने वस्तुहरू र तिनको क्रम छान्नुहोस्। क्रम बदल्न कार्डहरू तान्नुहोस्।",
     "loading": "लोड हुँदैछ…",
     "loadFailed": "अतिथि पृष्ठको प्रदर्शन सेटिङ ल्याउन सकिएन।",

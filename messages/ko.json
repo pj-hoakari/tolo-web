@@ -28,9 +28,11 @@
     "back": "뒤로",
     "title": "{tenantName} 이벤트 설정 및 경로 지도",
     "graphEditTitle": "{tenantName} 경로도 편집",
+    "guestPageEditTitle": "{tenantName} 게스트 페이지 편집",
     "backLink": "관리 페이지로 돌아가기",
     "observationDevicesLink": "관측 장치 관리",
     "guideMapEditLink": "안내 지도 편집",
+    "guestPageEditLink": "게스트 페이지 편집",
     "filters": {
       "reset": "필터 초기화",
       "results": "{total}개 중 {shown}개 표시"
@@ -65,7 +67,6 @@
     }
   },
   "GuestPageSettings": {
-    "heading": "게스트 페이지 표시",
     "description": "이벤트 전체 게스트 페이지에 표시할 항목과 순서를 정합니다. 카드를 드래그하여 순서를 바꿀 수 있습니다.",
     "loading": "불러오는 중…",
     "loadFailed": "게스트 페이지 표시 설정을 불러오지 못했습니다.",

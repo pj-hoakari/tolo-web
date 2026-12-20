@@ -9,7 +9,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { IntlTestProvider } from "@/test/IntlTestProvider";
-import { GuestPageSettingsSection } from "./GuestPageSettingsSection";
+import { GuestPageEditor } from "./GuestPageEditor";
 
 const api = vi.hoisted(() => ({
   updateEventPageComponents: vi.fn(),
@@ -25,8 +25,8 @@ vi.mock("@/lib/orpc", () => ({
   },
 }));
 
-const renderSection = () =>
-  render(<GuestPageSettingsSection eventId="e" />, {
+const renderEditor = () =>
+  render(<GuestPageEditor eventId="e" />, {
     wrapper: IntlTestProvider,
   });
 
@@ -37,9 +37,9 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-describe("GuestPageSettingsSection", () => {
+describe("GuestPageEditor", () => {
   it("saves the cards in the order shown and staff messages when the bell is on", async () => {
-    renderSection();
+    renderEditor();
 
     fireEvent.click(
       await screen.findByRole("button", { name: "案内マップを外す" }),
@@ -62,14 +62,14 @@ describe("GuestPageSettingsSection", () => {
   });
 
   it("offers to add only when a card is off the page", async () => {
-    renderSection();
+    renderEditor();
 
     await screen.findByRole("button", { name: "混雑状況を外す" });
     expect(screen.queryByRole("button", { name: "項目を追加" })).toBeNull();
   });
 
   it("cannot save when no card is shown and the bell is off", async () => {
-    renderSection();
+    renderEditor();
 
     for (const name of ["案内マップ", "行列の待ち時間", "混雑状況"]) {
       fireEvent.click(

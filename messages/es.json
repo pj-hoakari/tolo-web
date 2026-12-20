@@ -28,9 +28,11 @@
     "back": "Volver",
     "title": "{tenantName} Configuración y mapa del evento",
     "graphEditTitle": "{tenantName} Editor del diagrama de rutas",
+    "guestPageEditTitle": "{tenantName} Editor de la página de visitantes",
     "backLink": "Volver a administración",
     "observationDevicesLink": "Dispositivos de observación",
     "guideMapEditLink": "Editar mapa de orientación",
+    "guestPageEditLink": "Editar página de visitantes",
     "filters": {
       "reset": "Restablecer filtros",
       "results": "Mostrando {shown} de {total}"
@@ -65,7 +67,6 @@
     }
   },
   "GuestPageSettings": {
-    "heading": "Visualización de la página de visitantes",
     "description": "Elige qué elementos muestra la página de visitantes del evento y en qué orden. Arrastra las tarjetas para reordenarlas.",
     "loading": "Cargando…",
     "loadFailed": "No se pudo cargar la configuración de la página de visitantes.",

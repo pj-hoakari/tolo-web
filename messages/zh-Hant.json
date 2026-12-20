@@ -28,9 +28,11 @@
     "back": "返回",
     "title": "{tenantName} 活動設定和路線圖",
     "graphEditTitle": "{tenantName} 路徑圖編輯",
+    "guestPageEditTitle": "{tenantName} 訪客頁面編輯",
     "backLink": "返回管理頁面",
     "observationDevicesLink": "觀測裝置管理",
     "guideMapEditLink": "編輯導覽地圖",
+    "guestPageEditLink": "編輯訪客頁面",
     "filters": {
       "reset": "重設篩選",
       "results": "顯示 {shown} / {total} 項"
@@ -65,7 +67,6 @@
     }
   },
   "GuestPageSettings": {
-    "heading": "訪客頁面顯示",
     "description": "設定活動整體訪客頁面顯示的項目及其順序。拖曳卡片即可調整順序。",
     "loading": "載入中…",
     "loadFailed": "無法取得訪客頁面顯示設定。",

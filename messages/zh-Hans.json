@@ -28,9 +28,11 @@
     "back": "返回",
     "title": "{tenantName} 活动设置和路线图",
     "graphEditTitle": "{tenantName} 路径图编辑",
+    "guestPageEditTitle": "{tenantName} 访客页面编辑",
     "backLink": "返回管理页面",
     "observationDevicesLink": "观测设备管理",
     "guideMapEditLink": "编辑导览地图",
+    "guestPageEditLink": "编辑访客页面",
     "filters": {
       "reset": "重置筛选",
       "results": "显示 {shown} / {total} 项"
@@ -65,7 +67,6 @@
     }
   },
   "GuestPageSettings": {
-    "heading": "访客页面显示",
     "description": "设置活动整体访客页面显示的项目及其顺序。拖动卡片即可调整顺序。",
     "loading": "加载中…",
     "loadFailed": "无法获取访客页面显示设置。",
