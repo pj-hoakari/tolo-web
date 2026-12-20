@@ -47,12 +47,14 @@ export default async function TenantManagement({
       <ManagementMain className="flex min-h-0 w-full flex-1 flex-col gap-2 px-4 py-2 md:px-2">
         <div className="grid grid-cols-1 gap-2 lg:grid-cols-2">
           <ObservationSettingsSection key={eventId} eventId={eventId} />
-          <GuestPageSettingsSection
-            key={`guest-${eventId}`}
-            eventId={eventId}
-          />
+          <div className="lg:min-h-80 lg:overflow-y-auto lg:contain-size">
+            <GuestPageSettingsSection
+              key={`guest-${eventId}`}
+              eventId={eventId}
+            />
+          </div>
         </div>
-        <div className="min-h-0 w-full flex-1 overflow-hidden rounded-lg border border-border bg-background max-md:h-[80dvh] max-md:flex-none">
+        <div className="min-h-0 w-full flex-1 overflow-hidden rounded-lg border border-border bg-background max-lg:h-[80dvh] max-lg:flex-none">
           <GraphViewer
             tenantId={tenantId}
             eventId={eventId}

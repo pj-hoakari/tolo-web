@@ -38,33 +38,46 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("GuestPageSettingsSection", () => {
-  it("saves only the shown components in the order the list shows", async () => {
+  it("saves the cards in the order shown and staff messages when the bell is on", async () => {
     renderSection();
 
     fireEvent.click(
-      await screen.findByRole("button", { name: "混雑状況を上へ移動" }),
+      await screen.findByRole("button", { name: "案内マップを外す" }),
     );
-    fireEvent.click(screen.getByRole("checkbox", { name: "案内マップ" }));
+    fireEvent.click(screen.getByRole("button", { name: "項目を追加" }));
     fireEvent.click(
-      screen.getByRole("checkbox", { name: "スタッフからのお知らせ" }),
+      await screen.findByRole("menuitem", { name: "案内マップ" }),
+    );
+    fireEvent.click(
+      screen.getByRole("switch", { name: "スタッフからのお知らせ" }),
     );
     fireEvent.click(screen.getByRole("button", { name: "保存" }));
 
     await waitFor(() =>
       expect(api.updateEventPageComponents).toHaveBeenCalledWith({
         eventId: "e",
-        components: ["crowd", "queues", "staffMessages"],
+        components: ["queues", "crowd", "guideMap", "staffMessages"],
       }),
     );
   });
 
-  it("cannot save when every component is hidden", async () => {
+  it("offers to add only when a card is off the page", async () => {
+    renderSection();
+
+    await screen.findByRole("button", { name: "混雑状況を外す" });
+    expect(screen.queryByRole("button", { name: "項目を追加" })).toBeNull();
+  });
+
+  it("cannot save when no card is shown and the bell is off", async () => {
     renderSection();
 
     for (const name of ["案内マップ", "行列の待ち時間", "混雑状況"]) {
-      fireEvent.click(await screen.findByRole("checkbox", { name }));
+      fireEvent.click(
+        await screen.findByRole("button", { name: `${name}を外す` }),
+      );
     }
 
+    expect(screen.getByText("表示する項目がありません。")).toBeTruthy();
     expect(
       screen.getByRole("button", { name: "保存" }).hasAttribute("disabled"),
     ).toBe(true);

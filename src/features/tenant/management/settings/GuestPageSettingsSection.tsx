@@ -1,19 +1,36 @@
 "use client";
 
-import { ArrowDown, ArrowUp, CircleAlert } from "lucide-react";
+import { Bell, CircleAlert, Plus, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { type FormEvent, useEffect, useState } from "react";
+import { type FormEvent, useEffect, useId, useState } from "react";
+import { useDragAndDrop } from "react-aria-components";
 import { Alert, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { CheckboxField } from "@/components/ui/checkbox-field";
+import {
+  DropdownMenu,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  GridList,
+  GridListDragHandle,
+  GridListDropIndicator,
+  GridListItem,
+} from "@/components/ui/grid-list";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Switch } from "@/components/ui/switch";
 import type { GuestPageComponent } from "@/features/guest/pageComponents";
 import { type ErrorMessageKeys, errorMessageKey } from "@/lib/errorMessageKey";
 import { orpc } from "@/lib/orpc";
 import {
-  type EventPageComponentRow,
-  moveRow,
-  setShown,
-  toRows,
+  addCard,
+  type GuestPageCard,
+  type GuestPageLayout,
+  missingCards,
+  moveCards,
+  removeCard,
+  setStaffMessages,
+  toLayout,
   toSaved,
 } from "./eventPageComponents";
 
@@ -102,12 +119,30 @@ function GuestPageSettingsForm({
   saved: GuestPageComponent[];
 }) {
   const t = useTranslations("GuestPageSettings");
-  const [rows, setRows] = useState<EventPageComponentRow[]>(() =>
-    toRows(saved),
-  );
+  const staffMessagesLabelId = useId();
+  const staffMessagesNoteId = useId();
+  const [layout, setLayout] = useState<GuestPageLayout>(() => toLayout(saved));
   const [save, setSave] = useState<Save>({ kind: "idle" });
   const saving = save.kind === "saving";
-  const components = toSaved(rows);
+  const components = toSaved(layout);
+  const missing = missingCards(layout);
+
+  const { dragAndDropHooks } = useDragAndDrop({
+    getItems: (keys) => [...keys].map((key) => ({ "text/plain": `${key}` })),
+    onReorder: ({ keys, target }) => {
+      if (target.dropPosition === "on") return;
+      const position = target.dropPosition;
+      setLayout((current) => {
+        const to = current.cards.find((card) => card === target.key);
+        if (to === undefined) return current;
+        const moving = current.cards.filter((card) => keys.has(card));
+        return moveCards(current, moving, to, position);
+      });
+    },
+    renderDropIndicator: (target) => <GridListDropIndicator target={target} />,
+    pointerDragSource: "handle",
+    isDisabled: saving,
+  });
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -125,54 +160,94 @@ function GuestPageSettingsForm({
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-      <ol className="flex flex-col divide-y rounded-md border">
-        {rows.map((row, index) => {
-          const name = t(`components.${row.component}`);
-          return (
-            <li
-              key={row.component}
-              className="flex items-center gap-3 px-3 py-2"
-            >
-              <div className="flex flex-1 flex-col gap-0.5">
-                <CheckboxField
-                  isSelected={row.shown}
-                  onChange={(shown) =>
-                    setRows((current) => setShown(current, index, shown))
-                  }
-                  isDisabled={saving}
-                >
-                  {name}
-                </CheckboxField>
-                {row.component === "staffMessages" && (
-                  <p className="pl-6 text-sm text-muted-foreground">
-                    {t("staffMessagesNote")}
-                  </p>
-                )}
-              </div>
+      <div className="mx-auto flex w-full max-w-sm flex-col overflow-hidden rounded-2xl border bg-muted/40">
+        <div className="flex items-center gap-2 border-b bg-background px-3 py-2">
+          <Skeleton className="h-4 flex-1" />
+          {layout.staffMessages && (
+            <Bell aria-hidden className="size-4 text-muted-foreground" />
+          )}
+        </div>
+        <div className="flex flex-col gap-0.5 border-b bg-background px-3 py-2">
+          <div className="flex items-center gap-2">
+            <Switch
+              isSelected={layout.staffMessages}
+              onChange={(on) =>
+                setLayout((current) => setStaffMessages(current, on))
+              }
+              isDisabled={saving}
+              aria-labelledby={staffMessagesLabelId}
+              aria-describedby={staffMessagesNoteId}
+            />
+            <span id={staffMessagesLabelId} className="text-sm font-medium">
+              {t("components.staffMessages")}
+            </span>
+          </div>
+          <p id={staffMessagesNoteId} className="text-xs text-muted-foreground">
+            {t("staffMessagesNote")}
+          </p>
+        </div>
+        <div className="flex flex-col gap-2 p-3">
+          <GridList
+            aria-label={t("preview")}
+            dragAndDropHooks={dragAndDropHooks}
+            renderEmptyState={() => (
+              <p className="py-4 text-center text-sm text-muted-foreground">
+                {t("empty")}
+              </p>
+            )}
+          >
+            {layout.cards.map((card) => {
+              const name = t(`components.${card}`);
+              return (
+                <GridListItem key={card} id={card} textValue={name}>
+                  <div className="flex items-center gap-1 px-1 pt-1">
+                    <GridListDragHandle
+                      aria-label={t("dragHandle", { name })}
+                    />
+                    <span className="flex-1 text-sm font-semibold">{name}</span>
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label={t("remove", { name })}
+                      isDisabled={saving}
+                      onPress={() =>
+                        setLayout((current) => removeCard(current, card))
+                      }
+                    >
+                      <X aria-hidden />
+                    </Button>
+                  </div>
+                  <CardPreview card={card} />
+                </GridListItem>
+              );
+            })}
+          </GridList>
+          {missing.length > 0 && (
+            <DropdownMenuTrigger>
               <Button
                 variant="outline"
-                size="icon-sm"
-                aria-label={t("moveUp", { name })}
-                isDisabled={saving || index === 0}
-                onPress={() =>
-                  setRows((current) => moveRow(current, index, -1))
-                }
+                className="w-full border-dashed"
+                isDisabled={saving}
               >
-                <ArrowUp aria-hidden />
+                <Plus aria-hidden />
+                {t("add")}
               </Button>
-              <Button
-                variant="outline"
-                size="icon-sm"
-                aria-label={t("moveDown", { name })}
-                isDisabled={saving || index === rows.length - 1}
-                onPress={() => setRows((current) => moveRow(current, index, 1))}
+              <DropdownMenu
+                onAction={(key) => {
+                  const card = missing.find((c) => c === key);
+                  if (card) setLayout((current) => addCard(current, card));
+                }}
               >
-                <ArrowDown aria-hidden />
-              </Button>
-            </li>
-          );
-        })}
-      </ol>
+                {missing.map((card) => (
+                  <DropdownMenuItem key={card} id={card}>
+                    {t(`components.${card}`)}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenu>
+            </DropdownMenuTrigger>
+          )}
+        </div>
+      </div>
       {components.length === 0 && (
         <p role="status" className="text-sm text-destructive">
           {t("noneShown")}
@@ -196,5 +271,37 @@ function GuestPageSettingsForm({
         </p>
       )}
     </form>
+  );
+}
+
+function CardPreview({ card }: { card: GuestPageCard }) {
+  if (card === "guideMap") {
+    return (
+      <div className="p-3 pt-2">
+        <Skeleton className="h-16 w-full" />
+      </div>
+    );
+  }
+  if (card === "queues") {
+    return (
+      <div className="flex flex-col gap-2 p-3 pt-2">
+        {[0, 1].map((row) => (
+          <div key={row} className="flex items-center gap-2">
+            <Skeleton className="h-3 flex-1" />
+            <Skeleton className="h-5 w-12" />
+          </div>
+        ))}
+      </div>
+    );
+  }
+  return (
+    <div className="flex flex-col gap-2 p-3 pt-2">
+      {[0, 1, 2].map((row) => (
+        <div key={row} className="flex items-center gap-2">
+          <Skeleton className="h-3 flex-1" />
+          <Skeleton className="h-4 w-10 rounded-full" />
+        </div>
+      ))}
+    </div>
   );
 }
