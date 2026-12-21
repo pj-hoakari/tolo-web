@@ -2,6 +2,7 @@ import type { Page } from "@playwright/test";
 import { type DemoActor, expect, test } from "./demo-actor";
 import {
   eventId,
+  managementPath,
   mockOnlySkipReason,
   remoteBaseURL,
   writableEventId,
@@ -124,6 +125,72 @@ test.describe("モックの混雑・行列・お知らせで撮るデモ", () =>
       page.getByRole("list", { name: "道順" }).getByRole("listitem").first(),
     ).toContainText("4F：");
     await demo.wait(3000);
+  });
+
+  test("7. ゲストページの項目と並び順を変える", async ({ page, demo }) => {
+    const handle = (name: string) =>
+      page.getByRole("button", { name: `${name}を並べ替える` });
+    const scroll = async (dy: number) => {
+      for (let i = 0; i < 12; i++) {
+        await page.mouse.wheel(0, dy / 12);
+        await demo.wait(40);
+      }
+      await demo.wait(500);
+    };
+    await page.goto(managementPath);
+    await page.mouse.move(720, 460);
+    await demo.wait(1200);
+    await demo.press(page.getByRole("link", { name: "ゲストページを編集" }));
+    const preview = page.getByRole("grid", {
+      name: "ゲストページのプレビュー",
+    });
+    await expect(preview.getByRole("row")).toHaveText([
+      /案内マップ/,
+      /行列の待ち時間/,
+      /混雑状況/,
+    ]);
+    await demo.wait(1500);
+    await scroll(620);
+    const from = await handle("混雑状況").boundingBox();
+    const to = await handle("行列の待ち時間").boundingBox();
+    if (!from || !to) throw new Error("ドラッグハンドルが画面にありません");
+    await demo.drag(
+      { x: from.x + from.width / 2, y: from.y + from.height / 2 },
+      { x: to.x + to.width / 2, y: to.y - 8 },
+      1200,
+    );
+    await expect(preview.getByRole("row")).toHaveText([
+      /案内マップ/,
+      /混雑状況/,
+      /行列の待ち時間/,
+    ]);
+    await demo.wait(1200);
+    await scroll(-620);
+    await demo.press(page.getByRole("button", { name: "案内マップを外す" }));
+    await expect(preview.getByRole("row")).toHaveCount(2);
+    await demo.wait(1000);
+    await demo.press(page.getByRole("button", { name: "項目を追加" }));
+    await demo.wait(600);
+    await demo.press(page.getByRole("menuitem", { name: "案内マップ" }));
+    await expect(preview.getByRole("row")).toHaveText([
+      /混雑状況/,
+      /行列の待ち時間/,
+      /案内マップ/,
+    ]);
+    await demo.wait(1200);
+    await demo.press(page.getByRole("button", { name: "保存" }));
+    await expect(
+      page.getByText("ゲストページの表示設定を保存しました。"),
+    ).toBeVisible();
+    await demo.wait(1500);
+    await page.goto(`/event/${eventId}/guest`);
+    await expect(
+      page.getByRole("main").getByRole("heading", { level: 2 }),
+    ).toHaveText(["混雑状況", "行列の待ち時間", "案内マップ"]);
+    await page.mouse.move(720, 460);
+    await demo.wait(2000);
+    await scroll(900);
+    await demo.wait(1500);
   });
 });
 
