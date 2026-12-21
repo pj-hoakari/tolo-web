@@ -48,7 +48,7 @@ type Base = {
   title?: string;
   description?: string; // 任意。あればタップで情報カードに表示、無ければ出さない。
   color: string; // パレットキー（PALETTE のいずれか）
-  closed?: boolean; // 通行止め（混雑など）。経路探索ではここを通らない／障害物扱いにする。
+  closed?: boolean; // 場所だけ：案内から外す（使っていない教室など。地図には出すが、お客さんの目的地には出さない）
   graphPointId?: string; // 会場グラフ（tolo-web のグラフ編集）のポイント ID。混雑状況と結び付けて混雑回避ルートに使う
   graphRouteId?: string; // 会場グラフのルート（通路）ID。廊下などのエリア・線に付ける
   locked?: boolean; // 固定（スタジオで動かしたり消したりできないようにする。お客さんの画面には関係しない）

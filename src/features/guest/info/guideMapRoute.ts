@@ -4,7 +4,6 @@
  * - 壁を避けて、縦横だけの直角な線で出発→目的地をつなぐ（曲がる回数はできるだけ少なく）
  * - 通路の中央寄りを通るよう、壁に近い所ほど通りにくくする
  * - 出発と目的地が同じエリア（建物など）の中にあれば、そのエリアの外には出ない
- * - closed（通行止め）のエリアは障害物として扱う
  * - 混雑（crowd）を渡すと、混んでいるエリア・通路・場所のまわりは通りにくくし、危険（danger）の所は通らない（混雑回避ルート）
  */
 
@@ -166,8 +165,6 @@ function buildObstacles(objects: MapObject[], start: Pt, goal: Pt) {
       if (insideBox(start, o.x, o.y, w, h) || insideBox(goal, o.x, o.y, w, h))
         continue;
       obs.push({ kind: "rect", cx: o.x, cy: o.y, hw: w / 2, hh: h / 2 });
-    } else if (o.kind === "area" && o.closed) {
-      obs.push({ kind: "poly", points: o.points });
     }
   }
   return obs;

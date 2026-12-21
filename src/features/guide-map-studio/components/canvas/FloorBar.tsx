@@ -63,7 +63,17 @@ export function FloorBar({
   const { t, connectorName } = useI18n();
   return (
     <div className="flex min-h-12 shrink-0 items-center gap-2 border-b px-3 py-2">
-      <div className="flex h-9 min-w-0 shrink items-center gap-1">
+      {/* プレビュー中は、ゲストページと同じ地図（階の切り替えもその中）を出すので、階のタブは隠して、何を見ているかだけ出す */}
+      {preview && (
+        <p className="min-w-0 truncate text-xs text-muted-foreground">
+          {t("ゲストページの案内マップと同じ表示です")}
+        </p>
+      )}
+      <div
+        className={
+          preview ? "hidden" : "flex h-9 min-w-0 shrink items-center gap-1"
+        }
+      >
         <SheetTabList
           label={t("階のタブ")}
           tabs={doc.floors.map((f) => ({
@@ -151,14 +161,18 @@ export function FloorBar({
           </span>
         </>
       )}
-      {/* 名前で探す（⌘F） */}
-      <MapSearch
-        doc={doc}
-        inputRef={searchRef}
-        floorName={floorName}
-        nameOf={titleOf}
-        onFocusObject={focusObject}
-      />
+      {/* 名前で探す（⌘F）。プレビュー中は、ゲストページの地図の中で目的地を選ぶので出さない */}
+      {preview ? (
+        <span className="ml-auto" />
+      ) : (
+        <MapSearch
+          doc={doc}
+          inputRef={searchRef}
+          floorName={floorName}
+          nameOf={titleOf}
+          onFocusObject={focusObject}
+        />
+      )}
       {/* 編集 ⇄ プレビュー 切り替え */}
       <ToggleGroup
         aria-label={t("表示の切り替え")}

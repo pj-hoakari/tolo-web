@@ -9,7 +9,7 @@ import {
 import { cn } from "@/lib/utils";
 import { useI18n } from "../../i18n/i18n";
 import type { Floor, PaletteKey } from "../../type";
-import { PALETTE, PALETTE_KEYS } from "../../utils/guideMapDoc";
+import { PALETTE, PALETTE_KEYS, swatchStyle } from "../../utils/guideMapDoc";
 import { PopupMenu } from "../parts/PopupMenu";
 import { KindIcon } from "../parts/StudioIcons";
 
@@ -156,7 +156,7 @@ export function ObjectMenu({
               "size-5 justify-center rounded-md border p-0 focus:bg-transparent focus:ring-2 focus:ring-ring",
               selectedColor === k && "ring-2 ring-primary ring-offset-1",
             )}
-            style={{ background: PALETTE[k].fill }}
+            style={swatchStyle(k)}
           >
             <KindIcon kind={k} />
           </DropdownMenuItem>

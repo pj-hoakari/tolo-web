@@ -1108,7 +1108,6 @@
       "rideStep": "{via}：{from} → {to}",
       "noRoute": "找不到前往此目的地的路線",
       "zoomOutHint": "拖曳移動 · 點按查看全圖",
-      "closed": "（禁止通行）",
       "crowdAvoided": "這是避開擁擠區域的路線",
       "crowdRerouted": "由於擁擠情況改變，已變更路線",
       "crowdThroughDanger": "必須經過因擁擠而危險的區域才能到達。請依照工作人員的引導",

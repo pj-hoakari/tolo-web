@@ -88,11 +88,29 @@ describe("案内マップエディタで選んだ種類（色の項目）", () =
   });
 
   it("範囲だけの色はその色（部屋・目印の色とは別の変数）", () => {
-    expect(areaPalette("area-green")).toEqual({
-      fill: "var(--guest-map-area-green-fill)",
-      stroke: "var(--guest-map-area-green-stroke)",
-      ink: "var(--guest-map-area-green-ink)",
+    expect(areaPalette("area-sage")).toEqual({
+      fill: "var(--guest-map-area-sage-fill)",
+      stroke: "var(--guest-map-area-sage-stroke)",
+      ink: "var(--guest-map-area-sage-ink)",
     });
+  });
+
+  it("前の範囲の色（はっきりした緑・桃など）は、近い今の色で描く", () => {
+    expect(areaPalette("area-green").fill).toBe(
+      "var(--guest-map-area-sage-fill)",
+    );
+    expect(areaPalette("area-teal").fill).toBe(
+      "var(--guest-map-area-mist-fill)",
+    );
+    expect(areaPalette("area-blue").fill).toBe(
+      "var(--guest-map-area-mauve-fill)",
+    );
+    expect(areaPalette("area-orange").fill).toBe(
+      "var(--guest-map-area-sand-fill)",
+    );
+    expect(areaPalette("area-pink").fill).toBe(
+      "var(--guest-map-area-brick-fill)",
+    );
   });
 
   it("エリアは種類の色、部屋と建物の外枠は中立色", () => {
@@ -187,9 +205,8 @@ describe("buildingAreasOf", () => {
     ).toEqual([]);
   });
 
-  it("通行止めにした外枠は、外枠として描かない", () => {
-    expect(
-      buildingAreasOf([{ ...area("closed", 100, "building"), closed: true }]),
-    ).toEqual([]);
+  it("範囲の通行止めはやめたので、前に通行止めにした外枠も、外枠として描く", () => {
+    const outline = { ...area("closed", 100, "building"), closed: true };
+    expect(buildingAreasOf([outline])).toEqual([outline]);
   });
 });

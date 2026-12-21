@@ -1108,7 +1108,6 @@
       "rideStep": "{via}: {from} → {to}",
       "noRoute": "No se encontró una ruta a este destino",
       "zoomOutHint": "Arrastra para mover · toca para ver todo",
-      "closed": " (cerrado)",
       "crowdAvoided": "Esta ruta evita las zonas concurridas",
       "crowdRerouted": "La ruta ha cambiado porque cambió el nivel de aglomeración",
       "crowdThroughDanger": "Esta ruta pasa por una zona peligrosamente concurrida. Siga las indicaciones del personal",

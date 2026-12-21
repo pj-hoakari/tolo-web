@@ -304,12 +304,6 @@ export function MiniMap({ doc, floor, zoom, view, onJump }: MiniMapProps) {
 // 面：選んだ色をごく薄く（8%）だけ面の色に重ねる／線：選んだ色を少し落ち着かせる（ライト・ダークどちらでも馴染む）
 // 部屋の面：選んだ色を少しだけ、部屋の色（--studio-room。お客さんの画面の部屋と同じ）に混ぜる。
 // 種類（トイレ・飲食など）の色がひと目で分かるよう、12% 混ぜる
-export const objFill = (color: string) =>
-  `color-mix(in srgb, ${color} 12%, var(--studio-room))`;
-
-export const objLine = (color: string) =>
-  `color-mix(in srgb, ${color} 70%, var(--studio-divider))`;
-
 // 表示だけ全角の英数字を半角にする（データはそのまま）
 const toHalfWidth = (s: string) =>
   s.replace(/[０-９Ａ-Ｚａ-ｚ－]/g, (c) =>

@@ -69,7 +69,7 @@ export function MapSearch({
           id: o.id,
           name: isConnector(o) ? nameOf(o.id) : (o.title ?? ""),
           floor: floorName(o.floor),
-          color: paletteOf(shownColorOf(o)).fill,
+          color: paletteOf(shownColorOf(o)).stroke,
         }))
     : [];
   const go = (id: string) => {

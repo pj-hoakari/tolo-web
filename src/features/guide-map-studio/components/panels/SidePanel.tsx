@@ -26,7 +26,6 @@ export function SidePanel({
   colorSelected,
   setGeometry,
   lockSelected,
-  closedSelected,
   patchSelected,
   sizeSelected,
   duplicateSelected,
@@ -58,7 +57,6 @@ export function SidePanel({
   colorSelected: ReturnType<typeof useEditOps>["colorSelected"];
   setGeometry: ReturnType<typeof useEditOps>["setGeometry"];
   lockSelected: ReturnType<typeof useEditOps>["lockSelected"];
-  closedSelected: ReturnType<typeof useEditOps>["closedSelected"];
   patchSelected: ReturnType<typeof useEditOps>["patchSelected"];
   sizeSelected: ReturnType<typeof useEditOps>["sizeSelected"];
   duplicateSelected: ReturnType<typeof useEditOps>["duplicateSelected"];
@@ -162,7 +160,7 @@ export function SidePanel({
                 </h2>
                 <p className="text-xs leading-relaxed text-muted-foreground">
                   {t(
-                    "お客さんから見たときの表示です。説明を書いた項目は、タップすると説明が出ます。戻るときは地図の上の「編集」を押します。",
+                    "ゲストページの「案内マップ」と同じ表示です。目的地を選ぶと、お客さんと同じ道順が出ます。戻るときは地図の上の「編集」を押します。",
                   )}
                 </p>
               </div>
@@ -210,7 +208,6 @@ export function SidePanel({
                     deleteSelected={deleteSelected}
                     colorSelected={colorSelected}
                     lockSelected={lockSelected}
-                    closedSelected={closedSelected}
                     patchSelected={patchSelected}
                     setGeometry={setGeometry}
                     sizeSelected={sizeSelected}

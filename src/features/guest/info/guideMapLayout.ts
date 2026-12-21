@@ -29,7 +29,7 @@ type Base = {
   photo?: string;
   /** パレットキー（PALETTE_KEYS のいずれか） */
   color: string;
-  /** 通行止め。経路探索では通らない */
+  /** 場所だけ：案内から外した場所（使っていない教室など）。地図には出すが、目的地には出さない */
   closed?: boolean;
   /** グラフ（グラフ編集）のポイント ID。混雑状況と結び付けて混雑回避ルートに使う */
   pointId?: string;

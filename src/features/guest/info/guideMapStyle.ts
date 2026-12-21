@@ -182,23 +182,39 @@ export function placePalette(
 }
 
 /**
- * 範囲（区域）だけの色。部屋・目印の色と見分けられるよう、色合いをずらし、縁の線を濃くしてある。
- * 案内マップエディタの範囲の色えらびに並べる（色の値は globals.css の --guest-map-area-*）
+ * 範囲（区域）だけの色。地図の生成り色になじむ、くすんだ色にしてあり、部屋の種類の色（トイレの青・桃、飲食の山吹など）とも
+ * 見分けられる。案内マップエディタの範囲の色えらびに並べる（色の値は globals.css の --guest-map-area-*）
  */
 export const AREA_COLORS = [
-  "area-green",
-  "area-teal",
-  "area-blue",
-  "area-orange",
-  "area-pink",
+  "area-sage",
+  "area-mist",
+  "area-sand",
+  "area-brick",
+  "area-mauve",
   "area-stone",
 ] as const;
 export type AreaColor = (typeof AREA_COLORS)[number];
+
+/**
+ * 前の範囲の色（はっきりした緑・青緑・青・だいだい・桃）。もう選べないが、前に保存した地図に入っているので、
+ * 近い今の色で描く（エディタで開き直したときも、今の色に置き換える）
+ */
+const LEGACY_AREA_COLORS: Record<string, AreaColor> = {
+  "area-green": "area-sage",
+  "area-teal": "area-mist",
+  "area-blue": "area-mauve",
+  "area-orange": "area-sand",
+  "area-pink": "area-brick",
+};
+/** 前の範囲の色なら、今の色に置き換える（それ以外はそのまま） */
+export const currentAreaColor = (color: string): string =>
+  LEGACY_AREA_COLORS[color] ?? color;
 export const isAreaColor = (color: string): color is AreaColor =>
   (AREA_COLORS as readonly string[]).includes(color);
 
 /** エリア（芝生広場など）の描画色。範囲だけの色ならその色、標準の色・部屋・建物の外枠なら中立色、種類なら種類の色 */
-export function areaPalette(color: string): MapPalette {
+export function areaPalette(colorKey: string): MapPalette {
+  const color = currentAreaColor(colorKey);
   if (isAreaColor(color))
     return {
       fill: `var(--guest-map-${color}-fill)`,
@@ -242,9 +258,6 @@ export function splitName(name: string): [string, string] {
 export function buildingAreasOf(objects: MapObject[]) {
   return objects.filter(
     (o): o is Extract<MapObject, { kind: "area" }> =>
-      o.kind === "area" &&
-      o.points.length >= 3 &&
-      !o.closed &&
-      o.color === BUILDING_KIND,
+      o.kind === "area" && o.points.length >= 3 && o.color === BUILDING_KIND,
   );
 }

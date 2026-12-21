@@ -95,7 +95,8 @@ export function KindIcon({ kind }: { kind: PaletteKey }) {
   return (
     <span
       aria-hidden
-      className="pointer-events-none flex size-full items-center justify-center text-white"
+      // マークの色は、見本の色（地図と同じ ink）を受け継ぐ
+      className="pointer-events-none flex size-full items-center justify-center"
     >
       <Icon className="size-[68%]" />
     </span>

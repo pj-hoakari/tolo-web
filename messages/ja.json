@@ -1108,7 +1108,6 @@
       "rideStep": "{via}で {from} → {to}",
       "noRoute": "この目的地への経路が見つかりませんでした",
       "zoomOutHint": "ドラッグで移動・タップで全体表示",
-      "closed": "（通行止め）",
       "crowdAvoided": "混雑している所を避けたルートです",
       "crowdRerouted": "混雑状況が変わったため、ルートを変更しました",
       "crowdThroughDanger": "混雑で危険な場所を通らないと行けません。スタッフの案内に従ってください",
