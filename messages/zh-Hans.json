@@ -241,7 +241,7 @@
   "Graph": {
     "viewer": {
       "title": "路径图",
-      "edit": "编辑图",
+      "edit": "编辑路径图",
       "save": "保存"
     },
     "nodeType": {
@@ -265,9 +265,8 @@
       "description": "flow-control 用于推算的可信度中，由观测点布置决定的部分。节点相连的路径中，有观测点的按 100%、没有的按 50% 计，再取平均。实际可信度还会因再现误差和缺测而进一步降低。",
       "observedRoutes": "有观测点的路径：{observed} / {total}",
       "weakPoints": "{count, plural, =0 {所有节点相连的路径都已观测} other {连有未观测路径的节点：# 个}}",
-      "badge": "观测 {observed}/{total} · {ratio, number, percent}",
+      "badge": "观测 {observed}/{total}",
       "legendRoute": "路径的颜色表示两端节点中较低的值。",
-      "legendDashed": "虚线：没有观测点的路径",
       "node": "相连的 {total} 条路径中有 {observed} 条已观测（{ratio, number, percent}）。",
       "nodeWithoutRoutes": "此节点没有相连的路径。",
       "nodeHint": "关联到节点的观测点用于观测滞留，不计入此值。要提高可信度，请为相连的路径关联观测点。",
@@ -480,6 +479,19 @@
       "next": "下一步",
       "finishNow": "按当前设置创建",
       "finish": "创建路线图"
+    },
+    "legend": {
+      "title": "图例",
+      "bothWays": "可双向通行",
+      "oneWay": "只能沿箭头方向通行",
+      "observed": "有观测点的路径",
+      "unobserved": "没有观测点的路径",
+      "nodeType": {
+        "GOAL": "目的地（要去的地方）",
+        "GOAL_TRANSIT_MIXED": "可停留（会停下的地方）",
+        "TRANSIT_ONLY": "仅通行（通道）",
+        "EXTERNAL": "外部（会场外）"
+      }
     }
   },
   "FlowState": {
@@ -1463,9 +1475,11 @@
       "badge": {
         "proposed": "有提案",
         "closed": "禁止通行",
-        "oneWay": "单向通行",
         "danger": "危险"
-      }
+      },
+      "attention": "需要确认的地点（{count}）",
+      "attentionNone": "目前没有需要确认的地点",
+      "clear": "取消选择"
     }
   }
 }

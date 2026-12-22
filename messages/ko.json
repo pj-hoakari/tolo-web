@@ -241,7 +241,7 @@
   "Graph": {
     "viewer": {
       "title": "경로도",
-      "edit": "그래프 편집",
+      "edit": "경로도 편집",
       "save": "저장"
     },
     "nodeType": {
@@ -265,9 +265,8 @@
       "description": "flow-control가 추정에 쓰는 신뢰도 중 관측점 배치로 정해지는 부분입니다. 지점에 연결된 경로 중 관측점이 있는 경로를 100%, 없는 경로를 50%로 보고 평균합니다. 실제 신뢰도는 재현 오차와 결측으로 더 낮아집니다.",
       "observedRoutes": "관측점이 있는 경로: {observed} / {total}",
       "weakPoints": "{count, plural, =0 {모든 지점에서 연결된 경로를 관측하고 있습니다} other {관측점이 없는 경로가 연결된 지점: #개}}",
-      "badge": "관측 {observed}/{total} · {ratio, number, percent}",
+      "badge": "관측 {observed}/{total}",
       "legendRoute": "경로의 색은 양 끝 지점 중 낮은 쪽의 값입니다.",
-      "legendDashed": "점선: 관측점이 없는 경로",
       "node": "연결된 경로 {total}개 중 {observed}개를 관측하고 있습니다({ratio, number, percent}).",
       "nodeWithoutRoutes": "이 지점에는 연결된 경로가 없습니다.",
       "nodeHint": "지점에 연결한 관측점은 정체 관측에 쓰이며 이 값에는 포함되지 않습니다. 신뢰도를 높이려면 연결된 경로에 관측점을 연결하세요.",
@@ -480,6 +479,19 @@
       "next": "다음",
       "finishNow": "지금까지 설정으로 만들기",
       "finish": "경로도 만들기"
+    },
+    "legend": {
+      "title": "범례",
+      "bothWays": "양방향 통행 가능",
+      "oneWay": "화살표 방향으로만 통행 가능",
+      "observed": "관측점이 있는 경로",
+      "unobserved": "관측점이 없는 경로",
+      "nodeType": {
+        "GOAL": "목적지(가는 곳)",
+        "GOAL_TRANSIT_MIXED": "체류 가능(멈춰 서는 곳)",
+        "TRANSIT_ONLY": "통과 전용(지나가는 길)",
+        "EXTERNAL": "외부(행사장 밖)"
+      }
     }
   },
   "FlowState": {
@@ -1463,9 +1475,11 @@
       "badge": {
         "proposed": "제안 있음",
         "closed": "통행 금지",
-        "oneWay": "일방통행",
         "danger": "위험"
-      }
+      },
+      "attention": "확인이 필요한 장소({count})",
+      "attentionNone": "지금 확인이 필요한 장소가 없습니다",
+      "clear": "선택 해제"
     }
   }
 }

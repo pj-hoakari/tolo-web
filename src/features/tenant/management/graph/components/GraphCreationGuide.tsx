@@ -1,6 +1,14 @@
 "use client";
 
-import { Plus, Trash2 } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowLeftRight,
+  ArrowRight,
+  type LucideIcon,
+  Minus,
+  Plus,
+  Trash2,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -27,11 +35,11 @@ import {
 import { EXTERNAL_NODE_ID } from "../utils/graphMutations";
 import { newId } from "../utils/idGen";
 
-const LINKS: { id: GuideLink }[] = [
-  { id: "none" },
-  { id: "both" },
-  { id: "outgoing" },
-  { id: "incoming" },
+const LINKS: { id: GuideLink; Icon: LucideIcon }[] = [
+  { id: "none", Icon: Minus },
+  { id: "both", Icon: ArrowLeftRight },
+  { id: "outgoing", Icon: ArrowRight },
+  { id: "incoming", Icon: ArrowLeft },
 ];
 
 type Step = { kind: "points" } | { kind: "routes"; index: number };
@@ -139,10 +147,19 @@ export function GraphCreationGuide({
             total: points.length,
           })}
         </DialogDescription>
+        <div
+          aria-hidden
+          className="h-1.5 overflow-hidden rounded-full bg-foreground/15"
+        >
+          <div
+            className="h-full rounded-full bg-primary"
+            style={{ width: `${((step.index + 1) / points.length) * 100}%` }}
+          />
+        </div>
       </DialogHeader>
       <div className="flex max-h-[50vh] flex-col gap-3 overflow-y-auto">
         {others.map((other) => (
-          <FormSelect<{ id: GuideLink }>
+          <FormSelect<(typeof LINKS)[number]>
             key={other.id}
             label={other.label.trim()}
             items={LINKS}
@@ -153,7 +170,12 @@ export function GraphCreationGuide({
               )
             }
           >
-            {({ id }) => <SelectItem id={id}>{t(`link.${id}`)}</SelectItem>}
+            {({ id, Icon }) => (
+              <SelectItem id={id} textValue={t(`link.${id}`)}>
+                <Icon aria-hidden />
+                {t(`link.${id}`)}
+              </SelectItem>
+            )}
           </FormSelect>
         ))}
       </div>

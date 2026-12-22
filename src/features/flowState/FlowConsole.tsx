@@ -1,8 +1,8 @@
 "use client";
 
-import { CircleAlert } from "lucide-react";
+import { ChevronRight, CircleAlert, X } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import {
   AccordionContent,
   AccordionItem,
@@ -17,13 +17,21 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { GridList, GridListItem } from "@/components/ui/grid-list";
 import { fetchPublishedGraph, useGraph } from "@/features/graph";
 import { useGuestPolling } from "@/features/guest/useGuestPolling";
-import { CROWD_STROKE } from "@/features/tenant/management/graph/components/GraphEdge";
+import {
+  FlowStatusBadge,
+  flowStatuses,
+} from "@/features/tenant/management/graph/components/FlowStatusBadge";
+import { GraphLegend } from "@/features/tenant/management/graph/components/GraphLegend";
+import { isPointNode } from "@/features/tenant/management/graph/type";
 import { orpc } from "@/lib/orpc";
+import { cn } from "@/lib/utils";
 import { FlowCyclePanel } from "./FlowCyclePanel";
 import { FlowRouteMap } from "./FlowRouteMap";
 import {
+  attentionTargets,
   type ConsoleRestriction,
   type ConsoleRoute,
   flowConsoleView,
@@ -59,6 +67,7 @@ export function FlowConsole({
   const [raising, setRaising] = useState<FlowTarget | null>(null);
   const [closing, setClosing] = useState<string | null>(null);
   const [selected, setSelected] = useState<FlowTarget | null>(null);
+  const mapRef = useRef<HTMLElement>(null);
   const crowd = useGuestPolling(
     useCallback(
       () => orpc.guest.getCrowd({ eventId, language: locale }),
@@ -79,7 +88,10 @@ export function FlowConsole({
         variant="link"
         className="h-auto p-0 text-left font-medium whitespace-normal"
         aria-label={t("map.show", { target: text })}
-        onPress={() => setSelected({ kind: "route", id: routeId })}
+        onPress={() => {
+          setSelected({ kind: "route", id: routeId });
+          mapRef.current?.scrollIntoView?.({ block: "start" });
+        }}
       >
         {text}
       </Button>
@@ -132,14 +144,28 @@ export function FlowConsole({
       orpc.observation.toggleDangerFlag({ eventId, target, active }),
     );
 
-  const proposalItem = (proposal: FlowDirectionProposal, adopted: boolean) => (
+  const panelProposalClass =
+    "flex-col items-stretch border-2 border-(--graph-proposal) bg-(--graph-proposal)/5";
+
+  const proposalItem = (
+    proposal: FlowDirectionProposal,
+    adopted: boolean,
+    inPanel = false,
+  ) => (
     <li
       key={proposal.routeId}
-      className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border px-3 py-2"
+      className={cn(
+        "flex flex-wrap items-center gap-x-3 gap-y-2 rounded-md border px-3 py-2",
+        inPanel && panelProposalClass,
+      )}
     >
       <span className="min-w-0 flex-1">
-        {routeName(proposal.routeId)}
-        {": "}
+        {inPanel ? null : (
+          <>
+            {routeName(proposal.routeId)}
+            {": "}
+          </>
+        )}
         {t(`change.${proposal.change}`, {
           direction: directionText(
             proposal.routeId,
@@ -167,19 +193,24 @@ export function FlowConsole({
     </li>
   );
 
-  const restrictionItem = ({
-    proposal: p,
-    limitPercent,
-    closed,
-    canAdoptClose,
-  }: ConsoleRestriction) => (
+  const restrictionItem = (
+    { proposal: p, limitPercent, closed, canAdoptClose }: ConsoleRestriction,
+    inPanel = false,
+  ) => (
     <li
       key={`${p.routeId}:${p.action}`}
-      className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border px-3 py-2"
+      className={cn(
+        "flex flex-wrap items-center gap-x-3 gap-y-2 rounded-md border px-3 py-2",
+        inPanel && panelProposalClass,
+      )}
     >
       <span className="min-w-0 flex-1">
-        {routeName(p.routeId)}
-        {": "}
+        {inPanel ? null : (
+          <>
+            {routeName(p.routeId)}
+            {": "}
+          </>
+        )}
         {limitPercent !== null
           ? t("restriction.limitRatio", {
               percent: limitPercent,
@@ -207,19 +238,21 @@ export function FlowConsole({
     </li>
   );
 
-  const routeBody = (route: ConsoleRoute) => {
+  const routeBody = (route: ConsoleRoute, inPanel = false) => {
     const { control } = route;
     const target: FlowTarget = { kind: "route", id: control.routeId };
     return (
       <>
-        <p className="flex flex-wrap items-center gap-2 font-medium">
-          {name(target)}
-          {control.closure ? (
-            <span className="rounded-md bg-destructive/10 px-2 py-0.5 text-xs text-destructive">
-              {t("restriction.closedBadge")}
-            </span>
-          ) : null}
-        </p>
+        {inPanel ? null : (
+          <p className="flex flex-wrap items-center gap-2 font-medium">
+            {name(target)}
+            {control.closure ? (
+              <span className="rounded-md bg-destructive/10 px-2 py-0.5 text-xs text-destructive">
+                {t("restriction.closedBadge")}
+              </span>
+            ) : null}
+          </p>
+        )}
         {control.closure ? (
           <p className="text-destructive">{closureText(control.closure)}</p>
         ) : null}
@@ -336,33 +369,103 @@ export function FlowConsole({
         })
       : t("restriction.closed");
 
-  const crowdText = (target: FlowTarget) => {
-    const mark =
-      target.kind === "route"
-        ? marks.routes.get(target.id)
-        : marks.points.get(target.id);
-    return mark?.crowd
-      ? t("map.crowd", { level: t(`map.level.${mark.crowd}`) })
-      : t("map.crowdUnknown");
+  const markOf = (target: FlowTarget) =>
+    target.kind === "route"
+      ? marks.routes.get(target.id)
+      : marks.points.get(target.id);
+
+  const attention = attentionTargets(marks).filter(({ kind, id }) =>
+    kind === "route"
+      ? onMap(id)
+      : graph?.nodes.some((n) => n.id === id && isPointNode(n)),
+  );
+
+  const attentionList = (
+    <>
+      <p className="rounded-md bg-muted px-3 py-2">{t("map.hint")}</p>
+      {attention.length > 0 ? (
+        <>
+          <h3 className="font-semibold">
+            {t("map.attention", { count: attention.length })}
+          </h3>
+          <GridList
+            aria-label={t("map.attention", { count: attention.length })}
+          >
+            {attention.map((target) => (
+              <GridListItem
+                key={`${target.kind}:${target.id}`}
+                id={`${target.kind}:${target.id}`}
+                textValue={name(target)}
+                onAction={() => setSelected(target)}
+                className="flex cursor-pointer items-center gap-2 px-3 py-2 hover:bg-accent"
+              >
+                <span className="flex min-w-0 flex-1 flex-col gap-1">
+                  <span className="font-medium">{name(target)}</span>
+                  <span className="flex flex-wrap gap-1">
+                    {flowStatuses(markOf(target)).map((status) => (
+                      <FlowStatusBadge key={status} status={status} />
+                    ))}
+                  </span>
+                </span>
+                <ChevronRight
+                  aria-hidden
+                  className="size-4 shrink-0 text-muted-foreground"
+                />
+              </GridListItem>
+            ))}
+          </GridList>
+        </>
+      ) : view.routeStateAvailable && crowd.status === "ready" ? (
+        <p className="text-muted-foreground">{t("map.attentionNone")}</p>
+      ) : null}
+    </>
+  );
+
+  const selectionHeader = (target: FlowTarget) => {
+    const mark = markOf(target);
+    return (
+      <div className="flex flex-col gap-2">
+        <div className="flex items-start gap-2">
+          <h3 className="min-w-0 flex-1 text-base font-semibold">
+            {name(target)}
+          </h3>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={t("map.clear")}
+            onPress={() => setSelected(null)}
+          >
+            <X aria-hidden />
+          </Button>
+        </div>
+        <div className="flex flex-wrap items-center gap-1">
+          {flowStatuses(mark).map((status) => (
+            <FlowStatusBadge key={status} status={status} />
+          ))}
+          {mark?.crowd ? null : (
+            <span className="text-muted-foreground">
+              {t("map.crowdUnknown")}
+            </span>
+          )}
+        </div>
+      </div>
+    );
   };
 
   const selectionPanel = () => {
-    if (!selected) {
-      return <p className="text-muted-foreground">{t("map.hint")}</p>;
-    }
+    if (!selected) return attentionList;
     if (selected.kind === "point") {
       const flag = view.otherDangerFlags.find(
         (f) => f.target.kind === "point" && f.target.id === selected.id,
       );
       return (
-        <div className="flex flex-col gap-1 rounded-md border px-3 py-2">
-          <p className="font-medium">{name(selected)}</p>
-          <p>{crowdText(selected)}</p>
+        <>
+          {selectionHeader(selected)}
           {flag ? <p className="text-destructive">{flagText(flag)}</p> : null}
-          <div className="mt-1 flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2">
             {flagButton(selected, flag !== undefined)}
           </div>
-        </div>
+        </>
       );
     }
     const route = view.routes.find((r) => r.control.routeId === selected.id);
@@ -375,21 +478,21 @@ export function FlowConsole({
     const detours = view.detours.filter((d) => d.originRouteId === selected.id);
     return (
       <>
+        {selectionHeader(selected)}
         {proposal || restrictions.length > 0 || detours.length > 0 ? (
           <ul className="flex flex-col gap-2">
-            {proposal ? proposalItem(proposal, route?.adopted ?? false) : null}
-            {restrictions.map(restrictionItem)}
+            {proposal
+              ? proposalItem(proposal, route?.adopted ?? false, true)
+              : null}
+            {restrictions.map((r) => restrictionItem(r, true))}
             {detours.map(detourItem)}
           </ul>
         ) : null}
-        <div className="flex flex-col gap-1 rounded-md border px-3 py-2">
-          {route ? (
-            routeBody(route)
-          ) : (
-            <p className="font-medium">{name(selected)}</p>
-          )}
-          <p>{crowdText(selected)}</p>
-        </div>
+        {route ? (
+          <div className="flex flex-col gap-1 rounded-md border px-3 py-2">
+            {routeBody(route, true)}
+          </div>
+        ) : null}
       </>
     );
   };
@@ -421,7 +524,7 @@ export function FlowConsole({
   ];
 
   return (
-    <div className="flex w-full max-w-6xl flex-col gap-6">
+    <div className="flex w-full max-w-[100rem] flex-col gap-6">
       {flow.failed ? (
         <Alert variant="destructive">
           <CircleAlert aria-hidden />
@@ -515,41 +618,15 @@ export function FlowConsole({
       )}
       {flow.loaded && graph ? (
         <section
+          ref={mapRef}
           aria-labelledby="flow-console-map"
-          className="flex flex-col gap-2 text-sm"
+          className="flex scroll-mt-4 flex-col gap-2 text-sm"
         >
           <h2 id="flow-console-map" className="text-lg font-semibold">
             {t("map.title")}
           </h2>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-            {(["low", "mid", "high"] as const).map((level) => (
-              <span key={level} className="flex items-center gap-1">
-                <span
-                  aria-hidden
-                  className="h-1 w-5 rounded-full"
-                  style={{ background: CROWD_STROKE[level] }}
-                />
-                {t("map.crowd", { level: t(`map.level.${level}`) })}
-              </span>
-            ))}
-            <span className="flex items-center gap-1">
-              <span
-                aria-hidden
-                className="h-1 w-5 rounded-full bg-destructive"
-              />
-              {t("map.badge.danger")}
-            </span>
-            <span className="flex items-center gap-1">
-              <span
-                aria-hidden
-                className="h-0 w-5 border-t-2 border-dashed border-muted-foreground"
-              />
-              {t("map.badge.closed")}
-            </span>
-            <span className="rounded-full bg-primary px-2 py-0.5 text-[10px] font-medium text-primary-foreground">
-              {t("map.badge.proposed")}
-            </span>
-            <span>
+          <GraphLegend mode="flow">
+            <li className="text-muted-foreground">
               {crowd.status === "ready" && crowd.data.takenAt
                 ? t("map.crowdAt", {
                     time: format.dateTime(new Date(crowd.data.takenAt), {
@@ -559,8 +636,8 @@ export function FlowConsole({
                 : crowd.status === "error"
                   ? t("map.crowdFailed")
                   : null}
-            </span>
-          </div>
+            </li>
+          </GraphLegend>
           <div className="flex gap-3 max-md:flex-col">
             <div className="flex h-[50svh] min-h-72 overflow-hidden rounded-md border md:h-[65vh] md:flex-1">
               <FlowRouteMap
@@ -572,7 +649,7 @@ export function FlowConsole({
             </div>
             <aside
               aria-label={t("map.panel")}
-              className="flex flex-col gap-2 md:w-80"
+              className="flex flex-col gap-3 rounded-md border bg-card p-3 md:h-[65vh] md:min-h-72 md:w-80 md:overflow-y-auto"
             >
               {selectionPanel()}
             </aside>
@@ -610,7 +687,7 @@ export function FlowConsole({
             ) : null}
             {view.restrictions.length > 0 ? (
               <ul className="flex flex-col gap-2">
-                {view.restrictions.map(restrictionItem)}
+                {view.restrictions.map((r) => restrictionItem(r))}
               </ul>
             ) : null}
             {view.detours.length > 0 ? (

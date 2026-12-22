@@ -59,10 +59,10 @@ test("管理ページの観測デバイス管理リンクを押すと観測デ�
   ).toBeVisible();
 });
 
-test("グラフを編集リンクを押すとルート図編集ページに移動する", async ({
+test("ルート図を編集リンクを押すとルート図編集ページに移動する", async ({
   page,
 }) => {
-  await page.getByRole("link", { name: "グラフを編集" }).click();
+  await page.getByRole("link", { name: "ルート図を編集" }).click();
   await expect(page).toHaveURL("/event/test/management/graph/edit");
   await expect(
     page.getByRole("heading", {

@@ -19,7 +19,13 @@ import {
   ReactFlow,
   useViewport,
 } from "@xyflow/react";
-import { useCallback, useMemo, useRef, useState } from "react";
+import {
+  type CSSProperties,
+  useCallback,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import type { Locale } from "@/i18n/locale";
 import { useCanvasContextMenu } from "../hooks/useCanvasContextMenu";
 import type { EasyConnectApi } from "../hooks/useEasyConnect";
@@ -66,6 +72,9 @@ const GROUP_MINIMAP_COLOR = "#d4d4d8";
 // 下限で止まり、端のノードが画面外に残る。
 const MIN_ZOOM = 0.01;
 export const FIT_VIEW_OPTIONS = { padding: "8.3%", minZoom: MIN_ZOOM } as const;
+
+const READABLE_ZOOM = 0.9;
+const MAX_BADGE_SCALE = 1.4;
 
 /** グラフ構造そのものを編集するためのハンドラ一式 */
 export type GraphCanvasEditing = {
@@ -294,7 +303,17 @@ export function GraphCanvas({
   );
 
   return (
-    <div className="relative min-h-0 flex-1 bg-secondary">
+    <div
+      className="relative min-h-0 flex-1 bg-secondary"
+      style={
+        {
+          "--graph-badge-scale": Math.min(
+            MAX_BADGE_SCALE,
+            Math.max(1, READABLE_ZOOM / viewport.zoom),
+          ),
+        } as CSSProperties
+      }
+    >
       <GraphEdgeMarkers />
       {contextMenu.canvasMenu && editing ? (
         <GraphCanvasContextMenu
@@ -469,13 +488,14 @@ export function GraphCanvas({
               ) : null}
               <Background gap={20} size={1} />
               <Controls
-                position="bottom-right"
+                position="bottom-left"
                 showInteractive={editable}
                 fitViewOptions={FIT_VIEW_OPTIONS}
               />
               {showMiniMap ? (
                 <MiniMap
                   className="max-md:hidden"
+                  style={{ width: 140, height: 100 }}
                   pannable
                   zoomable
                   nodeColor={(n: GraphCanvasNode) =>

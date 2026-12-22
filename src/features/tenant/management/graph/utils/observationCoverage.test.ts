@@ -70,9 +70,9 @@ describe("routeCoverage", () => {
 
 describe("coverageColor", () => {
   it("50% から 100% を、低い側の色から高い側の色への混合の割合に写す", () => {
-    expect(coverageColor(0.5)).toContain("var(--guest-calm) 0%");
-    expect(coverageColor(0.75)).toContain("var(--guest-calm) 50%");
-    expect(coverageColor(1)).toContain("var(--guest-calm) 100%");
+    expect(coverageColor(0.5)).toContain("var(--graph-crowd-low) 0%");
+    expect(coverageColor(0.75)).toContain("var(--graph-crowd-low) 50%");
+    expect(coverageColor(1)).toContain("var(--graph-crowd-low) 100%");
   });
 });
 

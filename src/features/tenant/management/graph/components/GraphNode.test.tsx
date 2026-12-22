@@ -45,8 +45,8 @@ describe("GraphNode", () => {
     const badgeIcon = badge?.querySelector("svg");
     expect(frame?.classList.contains("bg-card")).toBe(true);
     expect(frame?.classList.contains("border-border")).toBe(true);
-    expect(badge?.classList.contains("-top-1")).toBe(true);
-    expect(badge?.classList.contains("-left-1")).toBe(true);
+    expect(badge?.classList.contains("-top-3")).toBe(true);
+    expect(badge?.classList.contains("-left-2")).toBe(true);
     expect(badge?.classList.contains("rounded-full")).toBe(true);
     expect(badge?.classList.contains("bg-card")).toBe(true);
     expect(badge?.classList.contains("shadow-sm")).toBe(false);
@@ -55,9 +55,7 @@ describe("GraphNode", () => {
     expect(labelButton.classList.contains("w-fit")).toBe(true);
     expect(labelButton.classList.contains("w-full")).toBe(false);
     expect(labelButton.classList.contains("text-left")).toBe(true);
-    expect(screen.getByText("目的地").classList.contains("text-[10px]")).toBe(
-      true,
-    );
+    expect(screen.getByText("目的地").classList.contains("text-xs")).toBe(true);
     fireEvent.click(labelButton);
 
     const input = screen.getByRole("textbox", {

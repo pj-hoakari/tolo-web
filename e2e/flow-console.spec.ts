@@ -255,6 +255,22 @@ test("見本のデータを URL で指定すると、混雑と提案がルート
   await expect(map.getByText("提案あり").first()).toBeVisible();
   await expect(map.getByText("通行止め").first()).toBeVisible();
   await expect(map.getByText("混雑 高").first()).toBeVisible();
+
+  const panel = map.getByRole("complementary", {
+    name: "選んだ場所の詳細と操作",
+  });
+  await panel
+    .getByRole("grid", { name: /確認が必要な場所/ })
+    .getByRole("row", { name: "エントランスホール → ブースA" })
+    .click();
+  await expect(
+    panel.getByRole("heading", { name: "エントランスホール → ブースA" }),
+  ).toBeVisible();
+  await expect(panel.getByRole("button", { name: "採用する" })).toBeVisible();
+  await panel.getByRole("button", { name: "選択を外す" }).click();
+  await expect(
+    panel.getByRole("grid", { name: /確認が必要な場所/ }),
+  ).toBeVisible();
 });
 
 test.describe("flow-control の判定の理由", () => {

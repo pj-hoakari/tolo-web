@@ -139,7 +139,7 @@ test("イベント管理から現在のイベントの機能を開ける", async
       .getByRole("banner")
       .getByRole("button", { name: "イベント管理へ戻る" }),
   ).toBeVisible();
-  await page.getByRole("link", { name: "グラフを編集" }).click();
+  await page.getByRole("link", { name: "ルート図を編集" }).click();
   await expect(page).toHaveURL(`${event}/management/graph/edit`);
   await page.getByRole("button", { name: "イベント管理へ戻る" }).click();
   await expect(page).toHaveURL(`${event}/management`);
