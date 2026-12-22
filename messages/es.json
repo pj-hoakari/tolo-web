@@ -93,6 +93,17 @@
   },
   "TenantManagement": {
     "eventWorkspace": {
+      "setup": "Preparación del evento",
+      "operations": "Operaciones del día",
+      "staffCount": "Personal",
+      "devices": "Dispositivos",
+      "online": "En línea",
+      "people": "{count}",
+      "units": "{count}",
+      "offline": "{count, plural, one {# dispositivo sin conexión.} other {# dispositivos sin conexión.}}",
+      "unknown": "{count, plural, one {# dispositivo con estado desconocido.} other {# dispositivos con estado desconocido.}}",
+      "check": "Ver dispositivos",
+      "loadFailed": "No disponible",
       "backToTenant": "Volver a la gestión del inquilino",
       "unavailable": "Este evento no está disponible.",
       "settings": "Configuración del evento",

@@ -28,7 +28,9 @@ export default async function EventManagement({
   ]);
   return (
     <ManagementMain className="mx-auto w-full max-w-5xl px-4 py-5 sm:px-6">
-      <h1 className="text-2xl font-bold">{t("eventWorkspace.title")}</h1>
+      <h1 className="mb-1 text-sm font-medium text-muted-foreground">
+        {t("eventWorkspace.title")}
+      </h1>
       <EventWorkspace
         key={eventId}
         tenantId={tenantId}

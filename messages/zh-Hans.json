@@ -93,6 +93,17 @@
   },
   "TenantManagement": {
     "eventWorkspace": {
+      "setup": "活动准备",
+      "operations": "现场运营",
+      "staffCount": "工作人员",
+      "devices": "观测设备",
+      "online": "已连接",
+      "people": "{count} 人",
+      "units": "{count} 台",
+      "offline": "有 {count} 台设备未连接。",
+      "unknown": "有 {count} 台设备连接状态未知。",
+      "check": "查看设备",
+      "loadFailed": "获取失败",
       "backToTenant": "返回租户管理",
       "unavailable": "无法显示此活动。",
       "settings": "活动设置",
