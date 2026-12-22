@@ -39,6 +39,7 @@ export const AUTHORIZATION_POLL_FAILED = "device authorization poll failed";
 export const RETRYABLE_AUTHORIZATION_START_ERRORS: readonly string[] = [
   "device authorization start failed",
   "expired_token",
+  "authorization_queue_full_or_unavailable",
 ];
 
 export function delay(ms: number): Promise<void> {

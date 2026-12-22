@@ -35,6 +35,7 @@ class FakeTransport implements SerialTransport {
   failedReopens = 0;
   replacedBy: string | null = null;
   ignoredStatusCommands = 0;
+  unavailableAuthorizations = 0;
   private readonly queued: string[] = [];
   private readers: PendingReader[] = [];
   private openState = false;
@@ -84,6 +85,15 @@ class FakeTransport implements SerialTransport {
       );
     }
     if (type === "device_authorization") {
+      if (this.unavailableAuthorizations-- > 0) {
+        this.push(
+          message({
+            type: "error",
+            error: "authorization_queue_full_or_unavailable",
+          }),
+        );
+        return;
+      }
       this.push(
         message({
           type: "device_authorization",
@@ -539,6 +549,7 @@ describe("CameraProvisioningDialog", () => {
     await screen.findByText("端末の認可コードを待っています…");
     transport.replacedBy = edgeDeviceId;
     transport.ignoredStatusCommands = 1;
+    transport.unavailableAuthorizations = 1;
     transport.closePort();
 
     expect(
@@ -550,7 +561,12 @@ describe("CameraProvisioningDialog", () => {
     ).toBeTruthy();
     expect(
       transport.written.slice(1).map((line) => JSON.parse(line).type),
-    ).toEqual(["status", "status", "device_authorization"]);
+    ).toEqual([
+      "status",
+      "status",
+      "device_authorization",
+      "device_authorization",
+    ]);
     expect(transport.selectCount).toBe(1);
   });
 
