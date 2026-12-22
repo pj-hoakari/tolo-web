@@ -321,7 +321,6 @@ export function computeRoute(
   const confine = objects.find(
     (o) =>
       o.kind === "area" &&
-      !o.closed &&
       pointInPolygon(start, o.points) &&
       pointInPolygon(goal, o.points),
   );
