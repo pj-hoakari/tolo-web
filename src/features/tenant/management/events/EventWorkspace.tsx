@@ -2,6 +2,7 @@
 
 import {
   Activity,
+  ChevronRight,
   CircleAlert,
   ExternalLink,
   LayoutList,
@@ -25,6 +26,7 @@ import {
   guestPageEditPath,
 } from "../routes";
 import { ArchiveEventDialog } from "./ArchiveEventDialog";
+import { EventOverview } from "./EventOverview";
 import { EventSchedule } from "./EventSchedule";
 import { EventStatusControl } from "./EventStatusControl";
 import { RestoreEventButton } from "./RestoreEventButton";
@@ -71,7 +73,7 @@ export function EventWorkspace({
     );
 
   const id = encodeURIComponent(event.eventId);
-  const cards = [
+  const setup = [
     {
       href: eventSettingsPath(id),
       label: t("eventWorkspace.settings"),
@@ -96,6 +98,8 @@ export function EventWorkspace({
           },
         ]
       : []),
+  ];
+  const operations = [
     {
       href: observationPath(id),
       label: tManagement("observationDevicesLink"),
@@ -115,59 +119,86 @@ export function EventWorkspace({
           },
         ]
       : []),
-    {
-      href: `/event/${id}/guest`,
-      label: t("eventWorkspace.guest"),
-      icon: ExternalLink,
-      newTab: true,
-    },
   ];
   return (
     <>
-      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-        <h2 className="min-w-0 text-lg font-semibold wrap-anywhere">
-          {event.name}
-        </h2>
-        {canEdit ? (
-          <div className="flex flex-wrap items-center gap-2">
-            <EventStatusControl event={event} onChanged={list.refresh} />
-            {ARCHIVABLE_STATUSES.has(event.status) && (
-              <ArchiveEventDialog
-                event={event}
-                actionsLabel={t("list.moreActions", { name: event.name })}
-                onArchived={list.refresh}
-              />
-            )}
-            {RESTORABLE_STATUSES.has(event.status) && (
-              <RestoreEventButton event={event} onRestored={list.refresh} />
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 sm:mb-6">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-x-3">
+            <h2 className="min-w-0 text-xl font-bold wrap-anywhere sm:text-3xl">
+              {event.name}
+            </h2>
+            {canEdit ? (
+              <div className="flex flex-wrap items-center gap-2">
+                <EventStatusControl event={event} onChanged={list.refresh} />
+                {ARCHIVABLE_STATUSES.has(event.status) && (
+                  <ArchiveEventDialog
+                    event={event}
+                    actionsLabel={t("list.moreActions", { name: event.name })}
+                    onArchived={list.refresh}
+                  />
+                )}
+                {RESTORABLE_STATUSES.has(event.status) && (
+                  <RestoreEventButton event={event} onRestored={list.refresh} />
+                )}
+              </div>
+            ) : (
+              <span className="text-sm text-muted-foreground">
+                {t(`status.${event.status}`)}
+              </span>
             )}
           </div>
-        ) : (
-          <span className="text-sm text-muted-foreground">
-            {t(`status.${event.status}`)}
-          </span>
-        )}
+          <EventSchedule
+            event={event}
+            className="mt-1 text-sm wrap-anywhere text-muted-foreground"
+          />
+        </div>
+        <Link
+          href={`/event/${id}/guest`}
+          target="_blank"
+          rel="noopener noreferrer"
+          variant="default"
+          className="min-h-11 max-w-full whitespace-normal"
+        >
+          {t("eventWorkspace.guest")}
+          <ExternalLink aria-hidden />
+        </Link>
       </div>
-      <EventSchedule
-        event={event}
-        className="mt-1 text-sm wrap-anywhere text-muted-foreground"
+      <EventOverview
+        tenantId={tenantId}
+        eventId={eventId}
+        canReadMembers={canReadMembers}
       />
-      <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {cards.map(({ href, label, icon: Icon, newTab }) => (
-          <li key={href} className="min-w-0">
-            <Link
-              href={href}
-              target={newTab ? "_blank" : undefined}
-              rel={newTab ? "noopener noreferrer" : undefined}
-              variant="outline"
-              className="h-full min-h-16 w-full justify-start gap-3 px-4 py-3 text-start whitespace-normal"
-            >
-              <Icon aria-hidden className="size-5 shrink-0" />
-              {label}
-            </Link>
-          </li>
+      <div className="mt-5 grid items-start gap-5 md:mt-7 md:grid-cols-2 md:gap-6">
+        {[
+          { title: t("eventWorkspace.setup"), links: setup },
+          { title: t("eventWorkspace.operations"), links: operations },
+        ].map(({ title, links }) => (
+          <section key={title} className="min-w-0">
+            <h3 className="mb-2 text-lg font-semibold">{title}</h3>
+            <ul className="divide-y rounded-xl border bg-card">
+              {links.map(({ href, label, icon: Icon }) => (
+                <li key={href}>
+                  <Link
+                    href={href}
+                    variant="ghost"
+                    className="h-auto min-h-12 w-full justify-start gap-3 px-3 py-2 text-start whitespace-normal sm:min-h-16 sm:px-4"
+                  >
+                    <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-muted sm:size-9">
+                      <Icon aria-hidden className="size-5" />
+                    </span>
+                    <span className="min-w-0 wrap-anywhere">{label}</span>
+                    <ChevronRight
+                      aria-hidden
+                      className="ml-auto text-muted-foreground"
+                    />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
         ))}
-      </ul>
+      </div>
     </>
   );
 }
