@@ -26,6 +26,7 @@ import { cn } from "@/lib/utils";
 import { MiniMap, Rulers } from "./components/canvas/CanvasParts";
 import { CheckFocusBanner } from "./components/canvas/CheckFocusBanner";
 import { FloorBar } from "./components/canvas/FloorBar";
+import { GuestPreview } from "./components/canvas/GuestPreview";
 import { MapObjectLayer } from "./components/canvas/MapObjectLayer";
 import { MapStatusBar } from "./components/canvas/MapStatusBar";
 import { MapZoneLayer } from "./components/canvas/MapZoneLayer";
@@ -103,6 +104,7 @@ export function GuideMapStudio({ eventId, leading }: GuideMapStudioProps) {
     exportPicker,
     setExportPicker,
     deletedPage,
+    deletedFloor,
     historyList,
     setHistoryList,
     setSideTab,
@@ -111,6 +113,8 @@ export function GuideMapStudio({ eventId, leading }: GuideMapStudioProps) {
     setTool,
     color,
     setColor,
+    areaColor,
+    setAreaColor,
     selectedIds,
     setSelectedIds,
     setMarquee,
@@ -216,7 +220,6 @@ export function GuideMapStudio({ eventId, leading }: GuideMapStudioProps) {
     colorSelected,
     setGeometry,
     lockSelected,
-    closedSelected,
     patchSelected,
     nudgeSelected,
     sizeSelected,
@@ -241,6 +244,7 @@ export function GuideMapStudio({ eventId, leading }: GuideMapStudioProps) {
     outlinesOf,
     moveFloor,
     deleteFloor,
+    restoreFloor,
   } = useFloorOps(s, { fitView, confirm });
   const { loadGraphFile, attachGraph, setFloorGroup } = useGraphLink(s, {
     notify,
@@ -466,6 +470,16 @@ export function GuideMapStudio({ eventId, leading }: GuideMapStudioProps) {
   } = useCanvasPointer(s, { addObject, commitHistory });
   // 作り方の見本のタブだけ：カーソルを合わせた物の「作り方」を、カーソルのそばに出す（マウスのとき・編集中だけ）。
   // カードの位置は、カーソルが動くたびに直接動かす（画面全体を描き直さないため）
+  // 左の「色」に範囲の色を並べるか：範囲の道具のとき、または選択の道具で、選んでいる物が全部区域（建物の外枠ではない範囲）のとき。
+  // 部屋・目印などの道具のときは、次に描く物の色なので、区域を選んでいても部屋の色を並べる
+  const selectedObjects = objects.filter((o) => selectedIds.includes(o.id));
+  const railAreaMode =
+    tool === "area" ||
+    (tool === "select" &&
+      selectedObjects.length > 0 &&
+      selectedObjects.every(
+        (o) => o.kind === "area" && o.color !== "building",
+      ));
   const howToOf = useHowTo();
   const [howToId, setHowToId] = React.useState<string | null>(null);
   const howToRef = React.useRef<HTMLDivElement>(null);
@@ -600,10 +614,21 @@ export function GuideMapStudio({ eventId, leading }: GuideMapStudioProps) {
           <ToolRail
             tool={tool}
             onTool={setTool}
-            color={color}
+            areaMode={railAreaMode}
+            color={railAreaMode ? areaColor : color}
             onColor={(k) => {
-              setColor(k);
-              if (selectedIds.length) colorSelected(selectedIds, k);
+              // 範囲の色は区域だけに、部屋の色は範囲以外だけに付ける（建物の外枠の色が変わって外枠でなくなるのも防ぐ）
+              const targets = objects
+                .filter((o) => selectedIds.includes(o.id))
+                .filter((o) =>
+                  railAreaMode
+                    ? o.kind === "area" && o.color !== "building"
+                    : o.kind !== "area",
+                )
+                .map((o) => o.id);
+              if (railAreaMode) setAreaColor(k);
+              else setColor(k);
+              if (targets.length) colorSelected(targets, k);
             }}
             hasSelection={selectedIds.length > 0}
             disabled={preview}
@@ -769,32 +794,36 @@ export function GuideMapStudio({ eventId, leading }: GuideMapStudioProps) {
                     }}
                   />
                 )}
+                {/* プレビュー：ゲストページの「案内マップ」を、そのまま重ねて出す（スタジオの地図は残しておき、編集に戻ると元の位置のまま） */}
+                {preview && <GuestPreview doc={doc} crowd={previewCrowd} />}
               </TabsContent>
-              {/* 地図の下の細い帯：マウスの位置・定規・全体図・拡大縮小 */}
-              <MapStatusBar
-                coordRef={coordRef}
-                showCoords={rulersOn}
-                showRulerToggle={!preview}
-                showGrid={showGrid}
-                onToggleGrid={() => {
-                  setShowGrid(!showGrid);
-                  saveViewPrefs({ grid: !showGrid });
-                }}
-                showRulers={showRulers}
-                onToggleRulers={() => {
-                  setShowRulers(!showRulers);
-                  saveViewPrefs({ rulers: !showRulers });
-                }}
-                showMini={showMini}
-                onToggleMini={() => {
-                  setShowMini(!showMini);
-                  saveViewPrefs({ showMini: !showMini });
-                }}
-                zoom={zoom}
-                onFit={() => fitView(doc)}
-                onZoomBy={zoomBy}
-                onZoomReset={() => setZoom(1)}
-              />
+              {/* 地図の下の細い帯：マウスの位置・定規・全体図・拡大縮小（プレビュー中は、ゲストページの地図の中で拡大するので出さない） */}
+              {!preview && (
+                <MapStatusBar
+                  coordRef={coordRef}
+                  showCoords={rulersOn}
+                  showRulerToggle={!preview}
+                  showGrid={showGrid}
+                  onToggleGrid={() => {
+                    setShowGrid(!showGrid);
+                    saveViewPrefs({ grid: !showGrid });
+                  }}
+                  showRulers={showRulers}
+                  onToggleRulers={() => {
+                    setShowRulers(!showRulers);
+                    saveViewPrefs({ rulers: !showRulers });
+                  }}
+                  showMini={showMini}
+                  onToggleMini={() => {
+                    setShowMini(!showMini);
+                    saveViewPrefs({ showMini: !showMini });
+                  }}
+                  zoom={zoom}
+                  onFit={() => fitView(doc)}
+                  onZoomBy={zoomBy}
+                  onZoomReset={() => setZoom(1)}
+                />
+              )}
             </Tabs>
           </ManagementMain>
 
@@ -809,7 +838,6 @@ export function GuideMapStudio({ eventId, leading }: GuideMapStudioProps) {
               colorSelected={colorSelected}
               setGeometry={setGeometry}
               lockSelected={lockSelected}
-              closedSelected={closedSelected}
               patchSelected={patchSelected}
               sizeSelected={sizeSelected}
               duplicateSelected={duplicateSelected}
@@ -903,22 +931,26 @@ export function GuideMapStudio({ eventId, leading }: GuideMapStudioProps) {
         />
       )}
 
-      {/* タブを消した直後だけ「元に戻す」 */}
-      {deletedPage && (
-        <div
-          role="status"
-          className="studio-fade fixed bottom-8 left-1/2 z-[61] flex -translate-x-1/2 items-center gap-4 rounded-md bg-primary py-2 pr-2 pl-5 text-sm tracking-[0.04em] text-primary-foreground"
-        >
-          {t("タブ「{name}」を削除しました", { name: deletedPage.page.name })}
-          <Button
-            variant="secondary"
-            size="sm"
-            onPress={restorePage}
-            className="h-auto rounded bg-card px-3 py-1 text-xs text-foreground hover:bg-card/90"
-          >
-            {t("元に戻す")}
-          </Button>
-        </div>
+      {/* タブ・階を消した直後だけ「元に戻す」（数秒で消える） */}
+      {deletedPage ? (
+        <UndoToast
+          message={t("タブ「{name}」を削除しました", {
+            name: deletedPage.page.name,
+          })}
+          undoLabel={t("元に戻す")}
+          onUndo={restorePage}
+        />
+      ) : (
+        deletedFloor &&
+        deletedFloor.pageId === activePageId && (
+          <UndoToast
+            message={t("階「{name}」を削除しました", {
+              name: deletedFloor.floor.name,
+            })}
+            undoLabel={t("元に戻す")}
+            onUndo={restoreFloor}
+          />
+        )
       )}
 
       {/* 書き出す前のチェック */}
@@ -1042,6 +1074,34 @@ export function GuideMapStudio({ eventId, leading }: GuideMapStudioProps) {
           onColor={(k) => colorSelected(selectedIds, k)}
         />
       )}
+    </div>
+  );
+}
+
+// 消した直後に出す「〇〇を削除しました ［元に戻す］」
+function UndoToast({
+  message,
+  undoLabel,
+  onUndo,
+}: {
+  message: string;
+  undoLabel: string;
+  onUndo: () => void;
+}) {
+  return (
+    <div
+      role="status"
+      className="studio-fade fixed bottom-8 left-1/2 z-[61] flex -translate-x-1/2 items-center gap-4 rounded-md bg-primary py-2 pr-2 pl-5 text-sm tracking-[0.04em] text-primary-foreground"
+    >
+      {message}
+      <Button
+        variant="secondary"
+        size="sm"
+        onPress={onUndo}
+        className="h-auto rounded bg-card px-3 py-1 text-xs text-foreground hover:bg-card/90"
+      >
+        {undoLabel}
+      </Button>
     </div>
   );
 }

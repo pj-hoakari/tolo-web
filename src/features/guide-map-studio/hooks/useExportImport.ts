@@ -12,7 +12,7 @@ import {
   sampleGuideMapDoc,
   toGuideMapLayout,
 } from "../utils/guideMapIO";
-import { floorSvg } from "../utils/guideMapSvg";
+import { floorSvg, resolveMapColors } from "../utils/guideMapSvg";
 import type { StudioState } from "./useStudioState";
 
 // 書き出し・読み込み・見本・印刷（グリッドは含まれない＝tolo-web には出ない）
@@ -31,7 +31,7 @@ export function useExportImport(
 ) {
   const { doc, pages, activePageId, exportDone, setExportDone } = s;
   const { pageName, openDoc, attachGraph, notify } = x;
-  const { t, tg } = useI18n();
+  const { t } = useI18n();
   // --- 書き出し・読み込み（グリッドは含まれない＝tolo-web には出ない） ---
   // ファイル名の日付は、この端末の日付（toISOString は世界標準時なので、日本の朝だと前の日になってしまう）
   const localDate = () => {
@@ -93,14 +93,17 @@ export function useExportImport(
     openDoc(d, t("見本（KCG本館）"), { sample: true });
   };
   // --- 印刷 ---
-  const svgLabels = { untitled: t("（無題）"), closedLabel: tg("closed") };
+  const svgLabels = { untitled: t("（無題）") };
   // 全部の階を1ページずつ印刷する（印刷画面で「PDF に保存」も選べる）
   const printFloors = () => {
     const i = pages.findIndex((p) => p.id === activePageId);
     const name = pageName(pages[i], i);
-    const parts = doc.floors.map(
-      (f) =>
+    // 印刷はいつもライトの色（地図の色は globals.css の値に置き換える。印刷の画面では CSS の変数が効かないため）
+    const parts = doc.floors.map((f) =>
+      resolveMapColors(
         floorSvg(doc, f.id, { ...svgLabels, title: `${name}　${f.name}` }).svg,
+        "light",
+      ),
     );
     const frame = document.createElement("iframe");
     frame.setAttribute("aria-hidden", "true");

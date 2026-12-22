@@ -196,16 +196,6 @@ export const SECTIONS_EN: Section[] = [
         keywords: "area region queue",
       },
       {
-        q: "How do I block a way (close it)?",
-        a: (
-          <>
-            Draw a zone over the place you want to block and turn on{" "}
-            <B>Closed</B> in its settings. Directions will take a way around it.
-          </>
-        ),
-        keywords: "closed block congestion avoid",
-      },
-      {
         q: "How do I delete something?",
         a: (
           <>
@@ -585,7 +575,7 @@ export const SECTIONS_EN: Section[] = [
               If the <B>gaps between shapes are too narrow</B>, no one can pass.
               Leave at least one small grid square between them.
             </li>
-            <li>Check that no room or “Closed” zone blocks the passage.</li>
+            <li>Check that no room blocks the passage.</li>
             <li>
               If a zone surrounds both the start and the destination, directions{" "}
               <B>never leave that zone</B>. Draw the zone big enough to cover

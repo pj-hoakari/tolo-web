@@ -8,14 +8,19 @@ import { Toggle } from "@/components/ui/toggle";
 import { cn } from "@/lib/utils";
 import { useI18n } from "../../i18n/i18n";
 import type { PaletteKey } from "../../type";
-import { PALETTE, PALETTE_GROUPS } from "../../utils/guideMapDoc";
+import {
+  AREA_PALETTE_KEYS,
+  PALETTE_GROUPS,
+  swatchStyle,
+} from "../../utils/guideMapDoc";
 import type { Tool } from "../../utils/shared";
 import { nowMs } from "../../utils/snapshots";
 import { ColorSwatch } from "../parts/ColorSwatch";
 import { ToolCard } from "../parts/ToolCard";
 import { TOOLS } from "./tools";
 
-// 左の道具の列（細め：アイコン＋小さな名前）と、いまの色。使い方とキーはマウスを置くと出る
+// 左の道具の列（細め：アイコン＋小さな名前）と、いまの色。使い方とキーはマウスを置くと出る。
+// 範囲（区域）を描くとき・区域を選んでいるとき（areaMode）は、色えらびに範囲だけの色を並べる
 export function ToolRail({
   tool,
   onTool,
@@ -23,15 +28,19 @@ export function ToolRail({
   onColor,
   hasSelection,
   disabled,
+  areaMode = false,
 }: {
   tool: Tool;
   onTool: (tool: Tool) => void;
+  /** いまの色（areaMode なら範囲の色） */
   color: PaletteKey;
   /** 色を選んだ（選んでいる物があれば、その色も変える） */
   onColor: (color: PaletteKey) => void;
   hasSelection: boolean;
   /** プレビュー中は使えない */
   disabled: boolean;
+  /** 範囲の道具・区域を選んでいるとき：範囲だけの色を並べる */
+  areaMode?: boolean;
 }) {
   const { t } = useI18n();
   const [colorMenu, setColorMenu] = React.useState(false); // 道具の列の色えらび
@@ -149,7 +158,7 @@ export function ToolRail({
         >
           <span
             className="size-[18px] rounded-md border"
-            style={{ background: PALETTE[color].fill }}
+            style={swatchStyle(color)}
           />
           {t("色")}
         </Button>
@@ -166,7 +175,10 @@ export function ToolRail({
                 {t("選んでいる物の色も変わります")}
               </p>
             )}
-            {PALETTE_GROUPS.map((group) => (
+            {(areaMode
+              ? [{ label: "範囲の色", keys: AREA_PALETTE_KEYS }]
+              : PALETTE_GROUPS
+            ).map((group) => (
               <div key={group.label} className="mb-2 last:mb-0">
                 <p className="mb-1 font-medium text-muted-foreground">
                   {t(group.label)}

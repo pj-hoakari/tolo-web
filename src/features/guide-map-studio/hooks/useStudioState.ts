@@ -6,6 +6,7 @@ import type { PlacesFilter } from "../components/dialogs/PlacesListDialog";
 import type {
   ConnectorObject,
   ConnectorType,
+  Floor,
   GuideMapDoc,
   MapObject,
   PaletteKey,
@@ -13,6 +14,7 @@ import type {
 } from "../type";
 import {
   buildingsOf,
+  DEFAULT_AREA_COLOR,
   DEFAULT_COLOR,
   emptyDoc,
   floorSize,
@@ -61,6 +63,16 @@ export function useStudioState() {
     index: number;
     wasActive: boolean;
   } | null>(null); // 消したタブ（数秒だけ「元に戻す」を出す）
+  const [deletedFloor, setDeletedFloor] = React.useState<{
+    /** どのマップのタブで消したか（ほかのタブでは戻さない） */
+    pageId: string;
+    floor: Floor;
+    index: number;
+    objects: MapObject[];
+    /** 消した階に現在地があったとき、その現在地 */
+    startId?: string;
+    wasActive: boolean;
+  } | null>(null); // 消した階（数秒だけ「元に戻す」を出す）
   const [saveFailed, setSaveFailed] = React.useState(false); // ブラウザに保存できなかった（容量がいっぱいなど）
   const searchRef = React.useRef<HTMLDivElement>(null); // 名前で探す欄（⌘F でフォーカスを移す）
   const [historyList, setHistoryList] = React.useState<
@@ -71,7 +83,10 @@ export function useStudioState() {
   ); // 右の設定のタブ
   const [historyNow, setHistoryNow] = React.useState(0); // 保存ポイントを開いた時刻（「〇分前」の基準）
   const [tool, setTool] = React.useState<Tool>("select");
-  const [color, setColor] = React.useState<PaletteKey>(DEFAULT_COLOR);
+  const [color, setColor] = React.useState<PaletteKey>(DEFAULT_COLOR); // 部屋・目印などを描く色
+  // 範囲（区域）を描く色。部屋の色とは分けて持つ（範囲には範囲だけの色を使う）
+  const [areaColor, setAreaColor] =
+    React.useState<PaletteKey>(DEFAULT_AREA_COLOR);
   const [selectedIds, setSelectedIds] = React.useState<string[]>([]);
   const [marquee, setMarquee] = React.useState<{
     x0: number;
@@ -199,6 +214,8 @@ export function useStudioState() {
     exportPicker,
     setExportPicker,
     deletedPage,
+    deletedFloor,
+    setDeletedFloor,
     setDeletedPage,
     saveFailed,
     setSaveFailed,
@@ -213,6 +230,8 @@ export function useStudioState() {
     setTool,
     color,
     setColor,
+    areaColor,
+    setAreaColor,
     selectedIds,
     setSelectedIds,
     marquee,

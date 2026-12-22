@@ -24,14 +24,13 @@ import { InfoTip } from "../parts/InfoTip";
 import { ScaleSlider } from "../parts/ScaleSlider";
 import { SizeSlider } from "../parts/SizeSlider";
 
-// 右の設定：2 つ以上選んでいるときのまとめての操作（複製・削除・固定・色・大きさをそろえる・通行止め）。
+// 右の設定：2 つ以上選んでいるときのまとめての操作（複製・削除・固定・色・大きさをそろえる）。
 // 選んだ物で同じ値のものは、ここでまとめて変えられる（名前・幅と高さ・名前の大きさ）。案内から外すもまとめて切り替える
 export function MultiSelectPanel({
   s,
   deleteSelected,
   colorSelected,
   lockSelected,
-  closedSelected,
   sizeSelected,
   duplicateSelected,
   patchSelected,
@@ -43,7 +42,6 @@ export function MultiSelectPanel({
   deleteSelected: ReturnType<typeof useEditOps>["deleteSelected"];
   colorSelected: ReturnType<typeof useEditOps>["colorSelected"];
   lockSelected: ReturnType<typeof useEditOps>["lockSelected"];
-  closedSelected: ReturnType<typeof useEditOps>["closedSelected"];
   sizeSelected: ReturnType<typeof useEditOps>["sizeSelected"];
   duplicateSelected: ReturnType<typeof useEditOps>["duplicateSelected"];
   patchSelected: ReturnType<typeof useEditOps>["patchSelected"];
@@ -286,29 +284,6 @@ export function MultiSelectPanel({
           </Button>
         </div>
       </div>
-      {objects.some((o) => selectedIds.includes(o.id) && o.kind === "area") && (
-        <div>
-          <span className="text-muted-foreground">{t("通行止め")}</span>
-          <div className="mt-1 flex gap-1">
-            <Button
-              variant="outline"
-              size="sm"
-              onPress={() => closedSelected(selectedIds, true)}
-              className="h-auto px-2 py-1 text-xs font-normal"
-            >
-              {t("通行止めにする")}
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onPress={() => closedSelected(selectedIds, false)}
-              className="h-auto px-2 py-1 text-xs font-normal"
-            >
-              {t("解除")}
-            </Button>
-          </div>
-        </div>
-      )}
       <p className="text-muted-foreground">
         {t("まとめて移動はドラッグ、または矢印キー（Shiftで大きく）。")}
       </p>

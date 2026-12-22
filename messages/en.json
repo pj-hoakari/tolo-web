@@ -1119,7 +1119,6 @@
       "rideStep": "{via}: {from} → {to}",
       "noRoute": "No route to this destination was found",
       "zoomOutHint": "Drag to move · tap to see the whole map",
-      "closed": " (closed)",
       "crowdAvoided": "This route avoids crowded areas",
       "crowdRerouted": "The route was changed because crowd conditions changed",
       "crowdThroughDanger": "This route passes through a dangerously crowded area. Please follow the staff's directions",

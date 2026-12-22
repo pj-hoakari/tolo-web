@@ -489,9 +489,6 @@ export function GuidePanel({ route, doc, goFloor, onStart }: GuidePanelProps) {
               )}
             </p>
           )}
-          <p className="text-muted-foreground">
-            {t("範囲を「通行止め」にすると、その道は避けて再計算します。")}
-          </p>
         </div>
       )}
     </div>

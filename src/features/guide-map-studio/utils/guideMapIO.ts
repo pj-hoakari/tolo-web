@@ -12,7 +12,7 @@ import type {
 import type { LocalizedLabel } from "@/features/tenant/management/graph/type";
 import { resolveLabel } from "@/features/tenant/management/graph/utils/labels";
 import type { GuidanceGraph, GuideMapDoc, MapObject } from "../type";
-import { genId, normalizeDoc } from "./guideMapDoc";
+import { genId, normalizeDoc, upgradeArea } from "./guideMapDoc";
 
 const loc = (text: string | undefined): LocalizedLabel | undefined =>
   text?.trim() ? { ja: text } : undefined;
@@ -90,7 +90,7 @@ export function fromGuideMapLayout(
   }));
   const objects = l.objects.map((o) => {
     const { groupId, pointId, routeId, title, description, kind, ...rest } = o;
-    return {
+    const obj = {
       ...rest,
       kind: kind === "line" ? "route" : kind,
       floor: groupId,
@@ -100,6 +100,8 @@ export function fromGuideMapLayout(
       ...(pointId ? { graphPointId: pointId } : {}),
       ...(routeId ? { graphRouteId: routeId } : {}),
     } as unknown as MapObject;
+    // 範囲：通行止めは外し、前の範囲の色は今の色にする
+    return obj.kind === "area" ? upgradeArea(obj) : obj;
   });
   return {
     version: 1,

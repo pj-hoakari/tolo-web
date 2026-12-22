@@ -144,19 +144,6 @@ export function useEditOps(s: StudioState) {
     });
     setMenu(null);
   };
-  // 選択中の route/area をまとめて通行止め/解除
-  const closedSelected = (ids: string[], closed: boolean) => {
-    const set = new Set(ids);
-    setDoc((d) => ({
-      ...d,
-      objects: d.objects.map((o) =>
-        set.has(o.id) && o.kind === "area"
-          ? ({ ...o, closed } as MapObject)
-          : o,
-      ),
-    }));
-    setMenu(null);
-  };
   // 選んでいる物をまとめて変える（名前・名前の大きさ・案内から外す など、同じ値を入れる）
   const patchSelected = (ids: string[], patch: Partial<MapObject>) => {
     const set = new Set(ids);
@@ -441,7 +428,6 @@ export function useEditOps(s: StudioState) {
     colorSelected,
     setGeometry,
     lockSelected,
-    closedSelected,
     nudgeSelected,
     sizeSelected,
     duplicateSelected,

@@ -1,10 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { PLACE_KINDS as TOLO_KINDS } from "@/features/guest/info/guideMapStyle";
+import {
+  areaPalette,
+  placePalette,
+  PLACE_KINDS as TOLO_KINDS,
+} from "@/features/guest/info/guideMapStyle";
 import type { GuideMapDoc, MapObject } from "../type";
 import {
   BASE_COLORS,
   buildingsOf,
   DEFAULT_COLOR,
+  mapPaletteOf,
   markOf,
   normalizeDoc,
   PALETTE,
@@ -115,8 +120,57 @@ describe("読み込んだ地図をいまの形に直す", () => {
     expect(d.objects[0]).not.toHaveProperty("title");
     expect(d.objects[0]).not.toHaveProperty("labelScale");
   });
+  it("範囲の通行止めは外し、前の範囲の色（はっきりした緑など）は今の色にする。場所の「案内から外す」は残す", () => {
+    const square = [
+      { x: 0, y: 0 },
+      { x: 10, y: 0 },
+      { x: 10, y: 10 },
+    ];
+    const d = normalizeDoc(
+      doc([
+        {
+          id: "a",
+          kind: "area",
+          floor: "f",
+          color: "area-green",
+          closed: true,
+          points: square,
+        },
+        {
+          id: "b",
+          kind: "area",
+          floor: "f",
+          color: "area-pink",
+          points: square,
+        },
+        { ...place("401", "room"), closed: true },
+      ]),
+    );
+    expect(d.objects[0]).toMatchObject({ color: "area-sage" });
+    expect(d.objects[0]).not.toHaveProperty("closed");
+    expect(d.objects[1]).toMatchObject({ color: "area-brick" });
+    expect(d.objects[2]).toMatchObject({ closed: true });
+  });
   it("見本の地図には、古いマークの大きさが残っていない", async () => {
     const doc = await sampleGuideMapDoc();
     expect(doc.objects.some((o) => "markerSize" in o)).toBe(false);
+  });
+});
+
+describe("地図の色はゲストページと 1 か所にそろえる", () => {
+  it("スタジオの色の表は名前だけを持ち、色の値（16 進）は持たない", () => {
+    for (const k of PALETTE_KEYS)
+      expect(JSON.stringify(PALETTE[k])).not.toMatch(/#[0-9a-f]{3,6}/i);
+  });
+  it("部屋・種類の色は、ゲストページの placePalette と同じ", () => {
+    expect(mapPaletteOf("room")).toEqual(placePalette("room", "room"));
+    expect(mapPaletteOf("toilet-men")).toEqual(
+      placePalette("toilet-men", "toilet-men"),
+    );
+    expect(mapPaletteOf("food").fill).toBe("var(--guest-map-amber-fill)");
+  });
+  it("範囲の色と建物の外枠は、ゲストページの areaPalette と同じ", () => {
+    expect(mapPaletteOf("area-sage")).toEqual(areaPalette("area-sage"));
+    expect(mapPaletteOf("building")).toEqual(areaPalette("building"));
   });
 });

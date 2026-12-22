@@ -9,7 +9,12 @@ import { Input } from "@/components/ui/input";
 import { TextField } from "@/components/ui/textfield";
 import { cn } from "@/lib/utils";
 import { useI18n } from "../../i18n/i18n";
-import { floorSvg, type SvgTheme } from "../../utils/guideMapSvg";
+import {
+  floorSvg,
+  resolveMapColors,
+  SVG_DARK,
+  type SvgTheme,
+} from "../../utils/guideMapSvg";
 import type { Snapshot } from "../../utils/snapshots";
 import { Hint } from "../parts/Hint";
 import { Modal, ModalAbout, ModalTitle } from "./Modal";
@@ -156,7 +161,8 @@ export function SnapshotsDialog({
                 <div className="flex items-center gap-3">
                   {/* biome-ignore lint/performance/noImgElement: SVG の data URL をそのまま出す（画像の最適化は要らない） */}
                   <img
-                    src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(thumb.svg)}`}
+                    // 画像の中では CSS の変数が効かないので、地図の色を画面のテーマの実際の色に置き換える
+                    src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(resolveMapColors(thumb.svg, theme === SVG_DARK ? "dark" : "light"))}`}
                     alt=""
                     className="h-14 w-24 shrink-0 rounded border bg-background object-contain"
                   />
