@@ -600,7 +600,8 @@
         "lpInfeasibleHeld": "配分を解けず、今の通行方向を保ちました",
         "greedyNoImprovement": "方向を変えても改善しないため、今の方向を保ちました",
         "localizationCapped": "発火した範囲が多いため、重大な範囲だけを計算しました",
-        "restrictionProposed": "通行制限を提案しました"
+        "restrictionProposed": "通行制限を提案しました",
+        "warmupShortened": "履歴が足りず、準備期間を短くしました"
       },
       "warning": {
         "retrigger": "同じルートで発火が続いています",

@@ -600,7 +600,8 @@
         "lpInfeasibleHeld": "배분을 풀지 못해 현재 통행 방향을 유지했습니다",
         "greedyNoImprovement": "방향을 바꿔도 개선되지 않아 현재 방향을 유지했습니다",
         "localizationCapped": "발화 범위가 많아 심각한 범위만 계산했습니다",
-        "restrictionProposed": "통행 제한을 제안했습니다"
+        "restrictionProposed": "통행 제한을 제안했습니다",
+        "warmupShortened": "이력이 부족해 준비 기간을 줄였습니다"
       },
       "warning": {
         "retrigger": "같은 경로에서 발화가 계속되고 있습니다",

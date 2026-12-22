@@ -59,7 +59,8 @@ export type FlowFallbackKind =
   | "lpInfeasibleHeld"
   | "greedyNoImprovement"
   | "localizationCapped"
-  | "restrictionProposed";
+  | "restrictionProposed"
+  | "warmupShortened";
 
 export interface FlowFallback {
   kind: FlowFallbackKind;

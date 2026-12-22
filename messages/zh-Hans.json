@@ -600,7 +600,8 @@
         "lpInfeasibleHeld": "无法求解分配，保持当前通行方向",
         "greedyNoImprovement": "改变方向无改善，保持当前方向",
         "localizationCapped": "触发范围过多，仅计算了最严重的范围",
-        "restrictionProposed": "建议了通行限制"
+        "restrictionProposed": "建议了通行限制",
+        "warmupShortened": "历史不足，缩短了准备期"
       },
       "warning": {
         "retrigger": "同一路线持续触发",

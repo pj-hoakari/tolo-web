@@ -600,7 +600,8 @@
         "lpInfeasibleHeld": "Could not solve the assignment; kept the current directions",
         "greedyNoImprovement": "Kept the current directions; changing them would not help",
         "localizationCapped": "Too many triggered areas; computed only the most severe",
-        "restrictionProposed": "Proposed a restriction"
+        "restrictionProposed": "Proposed a restriction",
+        "warmupShortened": "Shortened the warm-up for lack of history"
       },
       "warning": {
         "retrigger": "The same route keeps triggering",
