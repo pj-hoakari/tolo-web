@@ -600,7 +600,8 @@
         "lpInfeasibleHeld": "No se resolvió la asignación; se mantienen las direcciones",
         "greedyNoImprovement": "Se mantienen las direcciones; cambiarlas no mejora",
         "localizationCapped": "Demasiadas zonas; solo se calcularon las más graves",
-        "restrictionProposed": "Se propuso una restricción"
+        "restrictionProposed": "Se propuso una restricción",
+        "warmupShortened": "Se acortó el periodo de preparación por falta de historial"
       },
       "warning": {
         "retrigger": "La misma ruta sigue disparándose",

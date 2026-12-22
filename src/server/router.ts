@@ -616,6 +616,7 @@ const FLOW_FALLBACK_KINDS: Partial<
   [FlowFallbackKind.GREEDY_NO_IMPROVEMENT]: "greedyNoImprovement",
   [FlowFallbackKind.LOCALIZATION_CAPPED]: "localizationCapped",
   [FlowFallbackKind.RESTRICTION_PROPOSED]: "restrictionProposed",
+  [FlowFallbackKind.WARMUP_SHORTENED]: "warmupShortened",
 };
 
 const FLOW_WARNING_CODES: Partial<

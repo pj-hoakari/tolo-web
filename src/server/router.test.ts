@@ -2049,6 +2049,10 @@ describe("observation.getFlowDiagnostics", () => {
                 affectedPointIds: ["gate"],
                 affectedRouteIds: ["hall"],
               },
+              {
+                kind: FlowFallbackKind.WARMUP_SHORTENED,
+                reason: "short history",
+              },
             ],
             reproductionError: 0.77,
           },
@@ -2124,6 +2128,11 @@ describe("observation.getFlowDiagnostics", () => {
               { kind: "point", id: "gate" },
               { kind: "route", id: "hall" },
             ],
+          },
+          {
+            kind: "warmupShortened",
+            reason: "short history",
+            affectedTargets: [],
           },
         ],
         reproductionError: 0.77,
