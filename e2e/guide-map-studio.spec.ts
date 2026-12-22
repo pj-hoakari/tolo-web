@@ -623,6 +623,34 @@ test("チェック：指摘が 0 件でも、混雑とのつなぎの状況を�
   ).toBeChecked();
 });
 
+test("チェック：地図を読み込む前に開いても、読み込んだ地図で調べ直す", async ({
+  page,
+}) => {
+  type Gate = { releaseGuideMap?: () => void };
+  await page.addInitScript(() => {
+    const fetch = window.fetch;
+    const released = new Promise<void>((resolve) => {
+      (window as typeof window & Gate).releaseGuideMap = resolve;
+    });
+    window.fetch = async (input, init) => {
+      const url = input instanceof Request ? input.url : String(input);
+      if (url.includes("/rpc/graph/getGuideMapLayout")) await released;
+      return fetch(input, init);
+    };
+  });
+  await open(page, { search: "?layoutFixture=guide-map" });
+  await expect(floorTab(page, "1F")).toBeVisible();
+  await page.getByRole("button", { name: /^チェック/ }).click();
+  const check = page.getByRole("dialog", { name: /チェック/ });
+  await expect(check).toContainText("1Fには、まだ何も置かれていません");
+
+  await page.evaluate(() =>
+    (window as typeof window & Gate).releaseGuideMap?.(),
+  );
+  await expect(check).toContainText("問題は見つかりませんでした。");
+  await expect(floorTab(page, "6Fホール")).toBeVisible();
+});
+
 test("チェック：同じ種類の指摘をまとめ（階の結び付けを先に）、指摘は非表示にして表示に戻せる", async ({
   page,
 }) => {
