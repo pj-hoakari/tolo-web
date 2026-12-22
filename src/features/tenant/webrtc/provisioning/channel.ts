@@ -37,6 +37,7 @@ export class SerialMessageChannel {
   }
 
   restart(): void {
+    this.queue.length = 0;
     this.stopped = false;
     this.failure = null;
     this.beginRead();

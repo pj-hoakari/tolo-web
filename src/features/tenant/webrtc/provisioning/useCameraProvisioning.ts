@@ -44,7 +44,9 @@ import {
   delay,
   type ProvisioningSessionState,
   RECONNECT_DELAY_MS,
+  RECONNECT_TIMEOUT_MS,
   RETRYABLE_AUTHORIZATION_START_ERRORS,
+  STATUS_RETRY_MS,
   waitForMessage,
 } from "./session";
 import {
@@ -64,6 +66,7 @@ type Options = {
   timeoutMs?: number;
   /** 切断後にポートを開き直すまでの待ち時間（テストで 0 にする） */
   reconnectDelayMs?: number;
+  reconnectTimeoutMs?: number;
   authorizationRetryDelayMs?: number;
   /** Redacts secrets that a device error might echo back. */
   redact?: (message: string) => string;
@@ -78,6 +81,7 @@ export function useCameraProvisioning({
   transport: transportProp,
   timeoutMs = DEFAULT_TIMEOUT_MS,
   reconnectDelayMs = RECONNECT_DELAY_MS,
+  reconnectTimeoutMs = RECONNECT_TIMEOUT_MS,
   authorizationRetryDelayMs = AUTHORIZATION_RETRY_DELAY_MS,
   redact = (message) => message,
 }: Options) {
@@ -96,14 +100,14 @@ export function useCameraProvisioning({
   const [cleaningUp, setCleaningUp] = useState(false);
   const channelRef = useRef<SerialMessageChannel | null>(null);
   const runIdRef = useRef(0);
-  const portOperationRef = useRef<Promise<void> | null>(null);
+  const portOperationRef = useRef<Promise<unknown> | null>(null);
   const cleanupRef = useRef<Promise<void> | null>(null);
 
-  async function portOperation(operation: () => Promise<void>) {
+  async function portOperation<T>(operation: () => Promise<T>): Promise<T> {
     const pending = operation();
     portOperationRef.current = pending;
     try {
-      await pending;
+      return await pending;
     } finally {
       if (portOperationRef.current === pending) portOperationRef.current = null;
     }
@@ -154,6 +158,31 @@ export function useCameraProvisioning({
     if (!error) return t("configRejectedNoReason");
     const key = provisioningErrorKey(error);
     return key ? t(key) : t("configRejected", { error: redact(error) });
+  }
+
+  async function isExpectedCamera(
+    channel: SerialMessageChannel,
+    deadline: number,
+  ): Promise<boolean> {
+    for (;;) {
+      try {
+        await transport.writeLine(encodeDeviceMessage({ type: "status" }));
+        const status = await waitForMessage(
+          channel,
+          "status",
+          STATUS_RETRY_MS,
+          [AUTHORIZATION_POLL_FAILED, ...RETRYABLE_AUTHORIZATION_START_ERRORS],
+        );
+        return status.edge_device_id === edgeDeviceId;
+      } catch (error) {
+        if (
+          !(error instanceof ProvisioningTimeoutError) ||
+          Date.now() >= deadline
+        ) {
+          return false;
+        }
+      }
+    }
   }
 
   async function waitForAuthorizationCode(
@@ -213,21 +242,37 @@ export function useCameraProvisioning({
     }
 
     setState({ kind: "running", step: "reconnecting" });
-    await delay(reconnectDelayMs);
-    if (runId !== runIdRef.current) return null;
-
-    try {
-      await portOperation(() =>
-        transport.reopen({ baudRate: PROVISIONING_BAUD_RATE }),
-      );
-    } catch {
+    const reconnectDeadline = Date.now() + reconnectTimeoutMs;
+    let portReplaced = false;
+    for (;;) {
+      await delay(reconnectDelayMs);
       if (runId !== runIdRef.current) return null;
-      setState({ kind: "reconnect" });
-      return null;
+      try {
+        ({ portReplaced } = await portOperation(() =>
+          transport.reopen({ baudRate: PROVISIONING_BAUD_RATE }),
+        ));
+        break;
+      } catch {
+        if (runId !== runIdRef.current) return null;
+        if (Date.now() >= reconnectDeadline) {
+          setState({ kind: "reconnect" });
+          return null;
+        }
+      }
     }
     if (runId !== runIdRef.current) return null;
 
     channel.restart();
+    if (portReplaced) {
+      const sameCamera = await isExpectedCamera(channel, reconnectDeadline);
+      if (runId !== runIdRef.current) return null;
+      if (!sameCamera) {
+        await portOperation(() => transport.close());
+        if (runId !== runIdRef.current) return null;
+        setState({ kind: "reconnect" });
+        return null;
+      }
+    }
     setState({ kind: "running", step: "waitingAuthorization" });
     await transport.writeLine(
       encodeDeviceMessage({ type: "device_authorization" }),

@@ -12,6 +12,18 @@ class FakeSerialPort {
   readonly lines: string[] = [];
   closes = 0;
   failOpen: Error | null = null;
+
+  constructor(
+    private readonly info: {
+      usbVendorId?: number;
+      usbProductId?: number;
+    } = { usbVendorId: 0x303a, usbProductId: 0x1001 },
+  ) {}
+
+  getInfo() {
+    return this.info;
+  }
+
   private controller: ReadableStreamDefaultController<Uint8Array> | null = null;
 
   async open({ baudRate }: { baudRate: number }): Promise<void> {
@@ -62,9 +74,15 @@ class FakeSerialPort {
   }
 }
 
-function transportWith(port: FakeSerialPort): WebSerialTransport {
+function transportWith(
+  port: FakeSerialPort,
+  granted: { ports: FakeSerialPort[] } = { ports: [port] },
+): WebSerialTransport {
   vi.stubGlobal("navigator", {
-    serial: { requestPort: async () => port },
+    serial: {
+      requestPort: async () => port,
+      getPorts: async () => granted.ports,
+    },
   });
   return new WebSerialTransport();
 }
@@ -87,7 +105,9 @@ describe("WebSerialTransport", () => {
     );
     expect(transport.isOpen()).toBe(false);
 
-    await transport.reopen({ baudRate: 115_200 });
+    await expect(transport.reopen({ baudRate: 115_200 })).resolves.toEqual({
+      portReplaced: false,
+    });
     expect(transport.isOpen()).toBe(true);
     expect(port.opens).toEqual([115_200, 115_200]);
 
@@ -111,6 +131,72 @@ describe("WebSerialTransport", () => {
       transport.reopen({ baudRate: 115_200 }),
     ).rejects.toBeInstanceOf(SerialPortClosedError);
     expect(transport.isOpen()).toBe(false);
+  });
+
+  it("opens the new port of the same device after a USB re-enumeration", async () => {
+    const before = new FakeSerialPort();
+    const other = new FakeSerialPort();
+    const after = new FakeSerialPort();
+    const unrelated = new FakeSerialPort({
+      usbVendorId: 0x10c4,
+      usbProductId: 0xea60,
+    });
+    const granted = { ports: [before, other] };
+    const transport = transportWith(before, granted);
+    await transport.selectPort();
+    await transport.open({ baudRate: 115_200 });
+    before.disconnect();
+    before.failOpen = new Error("The device has been lost");
+
+    granted.ports = [other];
+    await expect(
+      transport.reopen({ baudRate: 115_200 }),
+    ).rejects.toBeInstanceOf(SerialPortClosedError);
+    expect(other.opens).toEqual([]);
+
+    granted.ports = [other, unrelated, after];
+    await expect(transport.reopen({ baudRate: 115_200 })).resolves.toEqual({
+      portReplaced: true,
+    });
+    expect(transport.isOpen()).toBe(true);
+    expect(after.opens).toEqual([115_200]);
+    expect(other.opens).toEqual([]);
+    expect(unrelated.opens).toEqual([]);
+
+    await transport.writeLine("hello");
+    expect(after.lines).toEqual(["hello\n"]);
+  });
+
+  it("does not guess when several new ports match the device", async () => {
+    const before = new FakeSerialPort();
+    const candidates = [new FakeSerialPort(), new FakeSerialPort()];
+    const granted = { ports: [before] };
+    const transport = transportWith(before, granted);
+    await transport.selectPort();
+    await transport.open({ baudRate: 115_200 });
+    before.disconnect();
+
+    granted.ports = candidates;
+    await expect(
+      transport.reopen({ baudRate: 115_200 }),
+    ).rejects.toBeInstanceOf(SerialPortClosedError);
+    expect(candidates.flatMap((port) => port.opens)).toEqual([]);
+  });
+
+  it("does not match a port that reports no USB identity", async () => {
+    const before = new FakeSerialPort({});
+    const granted = { ports: [before] };
+    const transport = transportWith(before, granted);
+    await transport.selectPort();
+    await transport.open({ baudRate: 115_200 });
+    before.disconnect();
+
+    const after = new FakeSerialPort({});
+    granted.ports = [after];
+    await expect(
+      transport.reopen({ baudRate: 115_200 }),
+    ).rejects.toBeInstanceOf(SerialPortClosedError);
+    expect(after.opens).toEqual([]);
   });
 
   it("keeps the selected port after closing so it can be reopened", async () => {

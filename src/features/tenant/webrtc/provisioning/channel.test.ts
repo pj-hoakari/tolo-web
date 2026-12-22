@@ -13,7 +13,9 @@ class ScriptedTransport implements SerialTransport {
 
   async open(): Promise<void> {}
 
-  async reopen(): Promise<void> {}
+  async reopen() {
+    return { portReplaced: false };
+  }
 
   isOpen(): boolean {
     return true;

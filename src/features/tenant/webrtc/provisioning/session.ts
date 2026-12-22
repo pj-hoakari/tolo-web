@@ -31,12 +31,15 @@ export type ProvisioningSessionState =
 export const DEFAULT_TIMEOUT_MS = 60_000;
 export const CAPABILITIES_TIMEOUT_MS = 5_000;
 export const RECONNECT_DELAY_MS = 500;
+export const RECONNECT_TIMEOUT_MS = 10_000;
+export const STATUS_RETRY_MS = 1_000;
 export const AUTHORIZATION_RETRY_DELAY_MS = 3_000;
 export const AUTHORIZATION_START_RETRIES = 3;
 export const AUTHORIZATION_POLL_FAILED = "device authorization poll failed";
 export const RETRYABLE_AUTHORIZATION_START_ERRORS: readonly string[] = [
   "device authorization start failed",
   "expired_token",
+  "authorization_queue_full_or_unavailable",
 ];
 
 export function delay(ms: number): Promise<void> {
