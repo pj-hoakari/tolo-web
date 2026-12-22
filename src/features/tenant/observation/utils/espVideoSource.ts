@@ -59,6 +59,7 @@ const ANSWER_TIMEOUT_MS = 20_000;
 const CONNECT_TIMEOUT_MS = 25_000;
 const CHANNEL_STALL_MS = 12_000;
 const DISCONNECT_GRACE_MS = 5_000;
+const OVERSIZED_FRAME_WARN_INTERVAL_MS = 5_000;
 
 type PendingBurst = {
   after: number | null;
@@ -138,6 +139,8 @@ class EspCameraLink {
   private retryTimer: ReturnType<typeof setTimeout> | null = null;
   private retryDelay = RECONNECT_BASE_MS;
   private closeCurrent: (() => void) | null = null;
+  private oversizedFrameCount = 0;
+  private lastOversizedFrameWarnAt: number | null = null;
   private burstCurrent: DeviceBurst | null = null;
 
   constructor(options: EspCameraSourceOptions) {
@@ -512,7 +515,23 @@ class EspCameraLink {
       const adapter = new PeerSignalingAdapter(channel.send);
       const peer = new RTCPeerConnection({ iceServers: ICE_SERVERS });
       pc = peer;
-      const assembler = new JpegAssembler();
+      const assembler = new JpegAssembler({
+        onOversizedFrame: (frame) => {
+          this.oversizedFrameCount += 1;
+          const now = performance.now();
+          if (
+            this.lastOversizedFrameWarnAt !== null &&
+            now - this.lastOversizedFrameWarnAt <
+              OVERSIZED_FRAME_WARN_INTERVAL_MS
+          ) {
+            return;
+          }
+          this.lastOversizedFrameWarnAt = now;
+          console.warn(
+            `[esp-camera] oversized JPEG frame ${frame.id} dropped: ${frame.totalBytes} bytes exceeds limit ${frame.maxBytes} bytes (dropped oversized frames: ${this.oversizedFrameCount})`,
+          );
+        },
+      });
 
       // SCTP を交渉し、バースト依頼を送る `control`。ESP は接続後に `jpeg` を作る。
       startControlChannel(peer.createDataChannel("control"));
