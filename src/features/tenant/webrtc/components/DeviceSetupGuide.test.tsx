@@ -25,6 +25,7 @@ describe("DeviceSetupGuide", () => {
 
     expect(steps()).toHaveLength(6);
     expect(steps().join()).toContain("「カメラを起動」");
+    expect(steps().join()).toContain("最初から表示されているライン");
     expect(steps().join()).not.toContain("USB");
 
     fireEvent.click(

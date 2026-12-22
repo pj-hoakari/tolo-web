@@ -894,7 +894,7 @@
         "observe": "열린 화면에서 “{observe}”을(를) 누르고 로그인합니다. 이 브라우저는 관측 전용이 되어 관리 화면을 열 수 없습니다. 관리 화면은 다른 단말이나 다른 브라우저에서 여세요.",
         "startCamera": "“{start}”을(를) 누르고 브라우저에 카메라 사용을 허용합니다.",
         "espVideo": "ESP 카메라 영상이 자동으로 표시될 때까지 기다립니다.",
-        "line": "“{createLine}”을(를) 선택해 사람이 지나가는 곳에 라인을 긋고, 관측 지점 이름을 입력한 뒤 “{addPoint}”을(를) 누릅니다. 이 라인을 넘은 사람 수를 셉니다.",
+        "line": "영상에 처음부터 표시된 라인을 사람이 지나가는 곳으로 드래그합니다. 끝을 드래그하면 길이와 방향을 바꿀 수 있습니다. “{newPoint}”에 이름을 입력하고 “{addPoint}”을(를) 누르면 이 라인을 넘은 사람 수를 셉니다. 두 번째 라인이 필요할 때만 “{createLine}”(으)로 긋고 같은 방법으로 관측 지점을 추가합니다.",
         "finish": "이 화면의 목록에서 1단계 단말의 “{offline}” 표시가 사라졌는지 확인합니다. 마지막으로 “{graph}”을(를) 열어 관측 지점을 포인트 또는 경로에 연결합니다."
       }
     }
@@ -1025,7 +1025,8 @@
         "unavailable": "카메라를 시작할 수 없습니다"
       },
       "cameraSource": "{camera}: {error}",
-      "unlinkedTargets": "Measurements are not sent because these are not linked to an observation point: {targets}"
+      "unlinkedTargets": "관측 지점에 연결되지 않아 측정값을 보내지 않습니다: {targets}",
+      "unlinkedTargetsHint": "영상 아래 목록에서 라인을 선택하고 “{newPoint}”에 이름을 입력한 뒤 “{addPoint}”을(를) 누르세요. 등록된 관측 지점은 “{pointLabel}”에서 선택할 수 있습니다. 라인이 두 개 이상이면 사용하지 않는 라인을 “{deleteLine}”(으)로 지울 수 있습니다."
     },
     "devSource": {
       "title": "영상 소스",

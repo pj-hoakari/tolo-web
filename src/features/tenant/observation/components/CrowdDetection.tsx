@@ -5,7 +5,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useStore } from "zustand";
 import { useStaffStorageScope } from "@/components/pwa/staff-storage-provider";
-import { Alert, AlertTitle } from "@/components/ui/alert";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DetectionLineCreationModeToggle } from "@/features/tenant/detection/components/DetectionLineActions";
@@ -85,6 +85,7 @@ export function CrowdDetection({
   const t = useTranslations("Observation.errors");
   const tControls = useTranslations("Observation.controls");
   const tCameraStatus = useTranslations("Observation.cameraStatus");
+  const tLines = useTranslations("Detection.lines");
   const format = useFormatter();
   const firebaseConfig = useFirebaseConfig();
   const storageScope = useStaffStorageScope();
@@ -373,13 +374,12 @@ export function CrowdDetection({
     selectCountingLines,
   );
   const unlinkedTargets = knownPointIds
-    ? selectedCountingLines
-        .filter(
-          (line) =>
-            line.observationPointId === null ||
-            !knownPointIds.has(line.observationPointId),
-        )
-        .map((line) => line.name || line.id)
+    ? selectedCountingLines.flatMap((line, index) =>
+        line.observationPointId !== null &&
+        knownPointIds.has(line.observationPointId)
+          ? []
+          : [line.name || tLines("defaultName", { index: index + 1 })],
+      )
     : [];
 
   const handleCameraPhase = useCallback(
@@ -477,11 +477,19 @@ export function CrowdDetection({
         </Alert>
       )}
       {canReport && unlinkedTargets.length > 0 && (
-        <Alert variant="destructive" role="status" className="w-auto">
+        <Alert variant="destructive" role="status" className="w-auto max-w-3xl">
           <CircleAlert aria-hidden />
           <AlertTitle>
             {t("unlinkedTargets", { targets: unlinkedTargets.join(", ") })}
           </AlertTitle>
+          <AlertDescription>
+            {t("unlinkedTargetsHint", {
+              newPoint: tLines("newPointLabel"),
+              addPoint: tLines("addPoint"),
+              pointLabel: tLines("pointLabel"),
+              deleteLine: tLines("deleteSelected"),
+            })}
+          </AlertDescription>
         </Alert>
       )}
       {canReport && (

@@ -63,6 +63,7 @@ export function DeviceSetupGuide({ noDevices }: { noDevices: boolean }) {
     observe: tControls("observeOnThisDevice"),
     start: tControls("start"),
     createLine: tLines("create"),
+    newPoint: tLines("newPointLabel"),
     addPoint: tLines("addPoint"),
     graph: tManagement("graph"),
   };

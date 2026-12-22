@@ -401,9 +401,9 @@ it("warns about counting lines that are not linked to an observation point", () 
     />,
     { wrapper: CrowdDetectionTestProvider },
   );
-  expect(
-    screen
-      .getAllByRole("status")
-      .some((status) => status.textContent?.includes("観測点に紐づかないため")),
-  ).toBe(true);
+  const warning = screen
+    .getAllByRole("status")
+    .find((status) => status.textContent?.includes("観測点に紐づかないため"));
+  expect(warning?.textContent).toContain("計測値を送りません: ライン 1");
+  expect(warning?.textContent).toContain("「観測点を追加」を押してください");
 });

@@ -894,7 +894,7 @@
         "observe": "在打开的页面中点击“{observe}”并登录。该浏览器将专用于观测，无法再打开管理页面。请使用其他设备或其他浏览器打开管理页面。",
         "startCamera": "点击“{start}”，并允许浏览器使用摄像头。",
         "espVideo": "等待 ESP 摄像头的视频自动显示。",
-        "line": "选择“{createLine}”，在行人经过的位置画线，输入观测点名称后点击“{addPoint}”。系统会统计越过这条线的人数。",
+        "line": "将视频上一开始就显示的线拖到行人经过的位置。拖动端点可以改变长度和方向。在“{newPoint}”中输入名称后点击“{addPoint}”，系统会统计越过这条线的人数。只有需要第二条线时，才用“{createLine}”画线，并以同样方式添加观测点。",
         "finish": "在本页面的列表中，确认步骤 1 的设备不再显示“{offline}”。最后打开“{graph}”，将观测点关联到点位或路线。"
       }
     }
@@ -1025,7 +1025,8 @@
         "unavailable": "无法启动摄像头"
       },
       "cameraSource": "{camera}: {error}",
-      "unlinkedTargets": "Measurements are not sent because these are not linked to an observation point: {targets}"
+      "unlinkedTargets": "未关联观测点，因此不发送测量值：{targets}",
+      "unlinkedTargetsHint": "在视频下方的列表中选择线，在“{newPoint}”中输入名称后点击“{addPoint}”。已登记的观测点可在“{pointLabel}”中选择。有两条或更多线时，不需要的线可用“{deleteLine}”删除。"
     },
     "devSource": {
       "title": "视频源",

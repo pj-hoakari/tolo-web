@@ -894,7 +894,7 @@
         "observe": "在開啟的頁面中點選「{observe}」並登入。該瀏覽器將專用於觀測，無法再開啟管理頁面。請使用其他裝置或其他瀏覽器開啟管理頁面。",
         "startCamera": "點選「{start}」，並允許瀏覽器使用攝影機。",
         "espVideo": "等待 ESP 攝影機的影像自動顯示。",
-        "line": "選擇「{createLine}」，在行人經過的位置畫線，輸入觀測點名稱後點選「{addPoint}」。系統會統計越過這條線的人數。",
+        "line": "將影像上一開始就顯示的線拖曳到行人經過的位置。拖曳端點可以改變長度和方向。在「{newPoint}」中輸入名稱後點選「{addPoint}」，系統會統計越過這條線的人數。只有需要第二條線時，才用「{createLine}」畫線，並以同樣方式新增觀測點。",
         "finish": "在本頁面的清單中，確認步驟 1 的裝置不再顯示「{offline}」。最後開啟「{graph}」，將觀測點關聯到點位或路線。"
       }
     }
@@ -1025,7 +1025,8 @@
         "unavailable": "無法啟動攝影機"
       },
       "cameraSource": "{camera}: {error}",
-      "unlinkedTargets": "Measurements are not sent because these are not linked to an observation point: {targets}"
+      "unlinkedTargets": "未連結觀測點，因此不傳送測量值：{targets}",
+      "unlinkedTargetsHint": "在影像下方的清單中選擇線，在「{newPoint}」中輸入名稱後點選「{addPoint}」。已登錄的觀測點可在「{pointLabel}」中選擇。有兩條或更多線時，不需要的線可用「{deleteLine}」刪除。"
     },
     "devSource": {
       "title": "視訊來源",

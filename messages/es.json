@@ -894,7 +894,7 @@
         "observe": "En la página que se abre, pulsa «{observe}» e inicia sesión. Ese navegador queda solo para observar y ya no puede abrir las pantallas de gestión. Usa otro dispositivo o navegador para la gestión.",
         "startCamera": "Pulsa «{start}» y permite que el navegador use la cámara.",
         "espVideo": "Espera a que el vídeo de la cámara ESP aparezca automáticamente.",
-        "line": "Elige «{createLine}» y traza una línea por donde pasa la gente. Escribe el nombre del punto de observación y pulsa «{addPoint}». Se cuentan las personas que cruzan esa línea.",
+        "line": "Arrastra la línea que ya aparece en el vídeo hasta donde pasa la gente. Arrastra un extremo para cambiar su longitud y su ángulo. Escribe un nombre en «{newPoint}» y pulsa «{addPoint}». Se cuentan las personas que cruzan esa línea. Solo si necesitas una segunda línea, trázala con «{createLine}» y añádele un punto de observación del mismo modo.",
         "finish": "En la lista de esta pantalla, comprueba que ya no aparezca «{offline}» en el dispositivo del paso 1. Por último, abre «{graph}» y vincula el punto de observación a un punto o una ruta."
       }
     }
@@ -1025,7 +1025,8 @@
         "unavailable": "No se pudo iniciar la cámara"
       },
       "cameraSource": "{camera}: {error}",
-      "unlinkedTargets": "Measurements are not sent because these are not linked to an observation point: {targets}"
+      "unlinkedTargets": "No se envían las mediciones porque estas líneas no están vinculadas a un punto de observación: {targets}",
+      "unlinkedTargetsHint": "Selecciona la línea en la lista debajo del vídeo, escribe un nombre en «{newPoint}» y pulsa «{addPoint}». Para usar un punto de observación existente, elígelo en «{pointLabel}». Si hay dos o más líneas, puedes eliminar las que no necesites con «{deleteLine}»."
     },
     "devSource": {
       "title": "Fuente de vídeo",

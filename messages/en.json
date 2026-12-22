@@ -894,7 +894,7 @@
         "observe": "On the page that opens, press “{observe}” and log in. This browser becomes observation-only and can no longer open the management screens. Use another device or browser for management.",
         "startCamera": "Press “{start}” and allow the browser to use the camera.",
         "espVideo": "Wait until the ESP camera video appears automatically.",
-        "line": "Choose “{createLine}” and draw a line where people pass. Enter an observation point name and press “{addPoint}”. People who cross this line are counted.",
+        "line": "Drag the line already shown on the video to where people pass. Drag either end to change its length and angle. Enter a name in “{newPoint}” and press “{addPoint}”. People who cross this line are counted. Only if you need a second line, draw it with “{createLine}” and add an observation point to it in the same way.",
         "finish": "In the list on this screen, check that “{offline}” is no longer shown for the device from step 1. Finally, open “{graph}” and link the observation point to a point or route."
       }
     }
@@ -1025,7 +1025,8 @@
         "unavailable": "Could not start the camera"
       },
       "cameraSource": "{camera}: {error}",
-      "unlinkedTargets": "Measurements are not sent because these are not linked to an observation point: {targets}"
+      "unlinkedTargets": "Measurements are not sent because these are not linked to an observation point: {targets}",
+      "unlinkedTargetsHint": "Select the line in the list below the video, enter a name in “{newPoint}” and press “{addPoint}”. To use an existing observation point, choose it in “{pointLabel}”. If there are two or more lines, you can remove one you do not need with “{deleteLine}”."
     },
     "devSource": {
       "title": "Video source",
