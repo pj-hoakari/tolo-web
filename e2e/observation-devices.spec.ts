@@ -133,9 +133,11 @@ test("観測デバイス管理ページを開くとオフラインのものを�
   await expect(
     list.getByRole("button", { name: `「${offlineEdge}」の映像を見る` }),
   ).toHaveCount(0);
-  await expect(
-    list.getByRole("link", { name: `「${offlineEdge}」をこの端末で開く` }),
-  ).toBeVisible();
+  await expect(items.nth(2).getByRole("button")).toHaveCount(1);
+  await expect(items.nth(2).getByRole("link")).toHaveCount(0);
+  await expect(list).toContainText(
+    "オフラインの観測デバイスは、設置した端末で観測ページを再読み込みしてください。",
+  );
   await expect(
     list.getByRole("button", { name: `「${edgeA}」の映像を見る` }),
   ).toBeEnabled();
@@ -161,6 +163,7 @@ test("未接続の観測デバイスの行には映像を見るボタンと操�
   const menu = await openRowMenu(page, edgeA);
   await expect(menu.getByRole("menuitem")).toHaveText([
     "観測ページの接続を許可",
+    "観測ページの URL",
     "登録解除",
   ]);
 });
@@ -279,9 +282,6 @@ test("接続に失敗した観測デバイスがオフラインになっても�
   await expect(row).toContainText("オフライン");
   await expect(row).not.toContainText("接続失敗");
   await expect(row.getByRole("button")).toHaveCount(1);
-  await expect(
-    row.getByRole("link", { name: `「${edgeA}」をこの端末で開く` }),
-  ).toBeVisible();
 });
 
 test("観測デバイスを登録すると一覧に加わり発行 URL とこの端末で開くリンクが表示される", async ({
@@ -380,22 +380,20 @@ test("デバイス名が空のあいだは登録できない", async ({ page }) 
   await expect(submit).toBeEnabled();
 });
 
-test("オフラインの観測デバイスの行からその観測デバイスの観測ページを開ける", async ({
+test("オフラインの観測デバイスの行のメニューからその観測ページの URL を確認できる", async ({
   page,
 }) => {
-  await expect(
-    edgeRow(page, edgeA).getByRole("link", { name: /この端末で開く$/ }),
-  ).toHaveCount(0);
-  await edgeRow(page, offlineEdge)
-    .getByRole("link", { name: `「${offlineEdge}」をこの端末で開く` })
+  await (await openRowMenu(page, offlineEdge))
+    .getByRole("menuitem", { name: "観測ページの URL" })
     .click();
 
-  await expect(page).toHaveURL("/event/test/observation/5e6f708192a3b4c5");
+  const dialog = page.getByRole("dialog", { name: "観測ページの URL" });
+  await expect(dialog).toContainText(`「${offlineEdge}」に使う端末`);
+  await expect(dialog.getByRole("textbox", { name: "発行 URL" })).toHaveValue(
+    new URL("/event/test/observation/5e6f708192a3b4c5", page.url()).href,
+  );
   await expect(
-    page.getByRole("heading", {
-      level: 2,
-      name: "テストテナント 観測ページ",
-    }),
+    dialog.getByRole("button", { name: "URL をコピー" }),
   ).toBeVisible();
 });
 

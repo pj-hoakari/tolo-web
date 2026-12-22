@@ -14,6 +14,7 @@ import type { EdgeDevice, EdgeDeviceKind } from "@/server/router";
 import type { EdgeDeviceItem } from "../type";
 import { cameraConnectionPath } from "../utils/cameraConnection";
 import { CameraProvisioningDialog } from "./CameraProvisioningDialog";
+import { ObservationPageUrlField } from "./ObservationPageUrlField";
 
 type Registration =
   | { kind: "idle" }
@@ -24,7 +25,6 @@ type Registration =
       path: string | null;
       url: string | null;
       connectionPath: string | null;
-      copied: boolean;
     }
   | { kind: "failed"; message: string };
 
@@ -114,7 +114,6 @@ export function RegisterEdgeDeviceForm({
                 returnPath: connectionReturnPath ?? observationPath(eventId),
               })
             : null,
-        copied: false,
       });
       setName("");
       setLinkedPageId(null);
@@ -124,19 +123,6 @@ export function RegisterEdgeDeviceForm({
         kind: "failed",
         message: t(errorMessageKey(err, REGISTER_ERRORS)),
       });
-    }
-  }
-
-  async function copy(url: string) {
-    try {
-      await navigator.clipboard.writeText(url);
-      setRegistration((current) =>
-        current.kind === "registered" && current.url === url
-          ? { ...current, copied: true }
-          : current,
-      );
-    } catch (err) {
-      console.error("failed to copy the issued URL", err);
     }
   }
 
@@ -242,27 +228,19 @@ export function RegisterEdgeDeviceForm({
               <p className="text-sm">
                 {t("registered", { name: registration.device.name })}
               </p>
-              <FormTextField
-                label={t("urlLabel")}
-                value={registration.url ?? ""}
-                isReadOnly
-              />
-              <div className="flex flex-wrap justify-end gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onPress={() => {
-                    if (registration.url) void copy(registration.url);
-                  }}
-                >
-                  {registration.copied ? t("copied") : t("copy")}
-                </Button>
-                {registration.path && (
-                  <Link href={registration.path} variant="secondary" size="sm">
-                    {t("open")}
-                  </Link>
-                )}
-              </div>
+              {registration.url && (
+                <ObservationPageUrlField url={registration.url}>
+                  {registration.path && (
+                    <Link
+                      href={registration.path}
+                      variant="secondary"
+                      size="sm"
+                    >
+                      {t("open")}
+                    </Link>
+                  )}
+                </ObservationPageUrlField>
+              )}
             </>
           )}
         </div>

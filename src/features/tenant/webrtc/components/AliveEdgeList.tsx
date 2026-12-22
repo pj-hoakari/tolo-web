@@ -7,10 +7,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Link } from "@/components/ui/link";
 import { FlowStateNotes } from "@/features/flowState/FlowStateNotes";
 import type { FlowElementState } from "@/features/flowState/type";
-import { observationDevicePath } from "@/features/tenant/observation/routes";
 import type { EdgeDevicesStatus } from "../hooks/useEdgeDevices";
 import type { ConnectionStatus, EdgeDeviceItem } from "../type";
 import {
@@ -20,6 +18,7 @@ import {
 } from "../utils/cameraConnection";
 import { isActiveConnection } from "../utils/connectionStatus";
 import { CameraProvisioningDialog } from "./CameraProvisioningDialog";
+import { ObservationPageUrlDialog } from "./ObservationPageUrlDialog";
 import { StopCameraDialog } from "./StopCameraDialog";
 import { UnregisterEdgeDeviceDialog } from "./UnregisterEdgeDeviceDialog";
 
@@ -74,6 +73,10 @@ export function AliveEdgeList({
     observationPageNames.set(edge.edgeDeviceId, edge.name || edge.edgeDeviceId);
   }
 
+  const hasOfflinePage = edges.some(
+    (edge) => edge.kind === "observation_page" && !edge.online,
+  );
+
   return (
     <div className="flex w-full max-w-3xl flex-col gap-2">
       <div className="flex items-center justify-between">
@@ -93,6 +96,9 @@ export function AliveEdgeList({
         <p className="text-sm text-muted-foreground">
           {t("cameraConnectionHint")}
         </p>
+      )}
+      {hasOfflinePage && (
+        <p className="text-sm text-muted-foreground">{t("offlineHint")}</p>
       )}
       {connectionNotice && (
         <p
@@ -151,7 +157,7 @@ export function AliveEdgeList({
   );
 }
 
-type RowDialog = "reprovision" | "reapprove" | "stop" | "unregister";
+type RowDialog = "reprovision" | "reapprove" | "stop" | "url" | "unregister";
 
 type CameraRowState = "unapproved" | "active" | "suspended" | "expired" | null;
 
@@ -293,16 +299,7 @@ function EdgeDeviceRow({
           >
             {t("connect")}
           </Button>
-        ) : (
-          <Link
-            href={observationDevicePath(eventId, edge.edgeDeviceId)}
-            variant="secondary"
-            size="sm"
-            aria-label={t("openHereLabel", { name })}
-          >
-            {t("openHere")}
-          </Link>
-        )}
+        ) : null}
         <DropdownMenuTrigger>
           <Button variant="ghost" size="icon-sm" aria-label={actionsLabel}>
             <Ellipsis aria-hidden className="size-4" />
@@ -348,6 +345,11 @@ function EdgeDeviceRow({
                 {t("stop")}
               </DropdownMenuItem>
             )}
+            {!isCamera && (
+              <DropdownMenuItem onAction={() => setDialog("url")}>
+                {t("observationPageUrl")}
+              </DropdownMenuItem>
+            )}
             <DropdownMenuItem
               variant="destructive"
               onAction={() => setDialog("unregister")}
@@ -380,6 +382,14 @@ function EdgeDeviceRow({
             {...dialogProps("stop")}
           />
         </>
+      )}
+      {!isCamera && (
+        <ObservationPageUrlDialog
+          eventId={eventId}
+          edgeDeviceId={edge.edgeDeviceId}
+          name={name}
+          {...dialogProps("url")}
+        />
       )}
       <UnregisterEdgeDeviceDialog
         eventId={eventId}
