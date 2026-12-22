@@ -10,6 +10,17 @@ export interface AssembledJpeg {
   capturedAt: number;
 }
 
+export interface OversizedJpegFrame {
+  id: number;
+  totalBytes: number;
+  maxBytes: number;
+}
+
+export interface JpegAssemblerOptions {
+  /** 上限を超えるフレームを、フレーム ID ごとに 1 回通知する。 */
+  onOversizedFrame?: (frame: OversizedJpegFrame) => void;
+}
+
 interface PartialFrame {
   id: number;
   total: number;
@@ -27,8 +38,14 @@ interface PartialFrame {
  */
 export class JpegAssembler {
   private readonly frames = new Map<number, PartialFrame>();
+  private readonly oversized = new Map<number, number>();
+  private readonly options: JpegAssemblerOptions;
   private newest: number | null = null;
   private last: number | null = null;
+
+  constructor(options: JpegAssemblerOptions = {}) {
+    this.options = options;
+  }
 
   push(buffer: ArrayBuffer, now = performance.now()): AssembledJpeg | null {
     if (
@@ -48,7 +65,6 @@ export class JpegAssembler {
     const length = buffer.byteLength - 20;
     if (
       total < 4 ||
-      total > JPEG_MAX_FRAME ||
       offset >= total ||
       offset % JPEG_CHUNK !== 0 ||
       length !== Math.min(JPEG_CHUNK, total - offset)
@@ -56,6 +72,10 @@ export class JpegAssembler {
       return null;
     }
     if (this.last !== null && ((id - this.last) | 0) <= 0) {
+      return null;
+    }
+    if (total > JPEG_MAX_FRAME) {
+      this.notifyOversized(id, total, now);
       return null;
     }
     for (const [key, frame] of this.frames) {
@@ -118,5 +138,22 @@ export class JpegAssembler {
       assemblyMs: now - frame.start,
       capturedAt: frame.capturedAt,
     };
+  }
+
+  private notifyOversized(id: number, total: number, now: number): void {
+    for (const [key, seenAt] of this.oversized) {
+      if (now - seenAt > 1000) {
+        this.oversized.delete(key);
+      }
+    }
+    if (this.oversized.has(id)) {
+      return;
+    }
+    this.oversized.set(id, now);
+    this.options.onOversizedFrame?.({
+      id,
+      totalBytes: total,
+      maxBytes: JPEG_MAX_FRAME,
+    });
   }
 }
