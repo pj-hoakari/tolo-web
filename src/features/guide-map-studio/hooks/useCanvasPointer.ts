@@ -44,6 +44,7 @@ export function useCanvasPointer(
     tool,
     setTool,
     color,
+    areaColor,
     selectedIds,
     setSelectedIds,
     marquee,
@@ -527,8 +528,8 @@ export function useCanvasPointer(
           id: genId("a"),
           kind: "area",
           floor: doc.activeFloorId,
-          // 範囲は、部屋・目印と見分けられる範囲だけの色で描き始める（左の「色」が範囲の色ならそれ）
-          color: isAreaColor(color) ? color : DEFAULT_AREA_COLOR,
+          // 範囲は、部屋・目印と見分けられる範囲だけの色で描き始める（範囲の道具のときの左の「色」）
+          color: isAreaColor(areaColor) ? areaColor : DEFAULT_AREA_COLOR,
           points: [
             { x, y },
             { x: x + w, y },

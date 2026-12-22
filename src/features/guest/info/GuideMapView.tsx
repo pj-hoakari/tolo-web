@@ -86,8 +86,6 @@ export type GuideMapViewProps = {
   zoomInLabel?: string;
   zoomOutLabel?: string;
   zoomOutHint?: string;
-  /** 通行止めエリアの名前に添える文言 */
-  closedLabel?: string;
   /**
    * 地図として見せる範囲（地図座標）。省略時はフロア全体。
    * 下敷き画像の無いフロアは白紙が広すぎるので、中身の範囲を渡して大きく見せる
@@ -263,7 +261,6 @@ function GuideMapCanvas({
   zoomInLabel = "地図を拡大",
   zoomOutLabel = "地図を縮小",
   zoomOutHint = "ドラッグで移動・タップで全体表示",
-  closedLabel = "（通行止め）",
   frame,
   crowd,
   className,
@@ -771,17 +768,14 @@ function GuideMapCanvas({
                 return null;
               const pal = areaPalette(o.color);
               const box = bboxOf(o.points);
-              const name = o.title
-                ? `${displayName(o.title)}${o.closed ? closedLabel : ""}`
-                : "";
+              const name = o.title ? displayName(o.title) : "";
               return (
                 <g key={o.id} opacity={dim(o.id) ? 0.3 : 1}>
                   <polygon
                     points={toPointsAttr(o.points)}
                     style={{ fill: pal.fill, stroke: pal.stroke }}
-                    fillOpacity={o.closed ? 0.7 : 0.55}
+                    fillOpacity={0.55}
                     strokeWidth={1.5 * u}
-                    strokeDasharray={o.closed ? `${8 * u} ${5 * u}` : undefined}
                   />
                   {name && (
                     <text

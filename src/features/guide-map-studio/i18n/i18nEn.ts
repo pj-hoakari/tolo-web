@@ -118,8 +118,6 @@ export const EN: Record<string, string> = {
   幅を統一: "Same width",
   高さを統一: "Same height",
   大きさを統一: "Same size",
-  通行止めにする: "Close",
-  解除: "Reopen",
   "まとめて移動はドラッグ、または矢印キー（Shiftで大きく）。":
     "Drag to move them together, or use the arrow keys (Shift for bigger steps).",
   "{type}にする": "Make it {type}",
@@ -247,6 +245,7 @@ export const EN: Record<string, string> = {
   固定を外す: "Unlock",
   固定する: "Lock",
   "タブ「{name}」を削除しました": "Deleted tab “{name}”",
+  "階「{name}」を削除しました": "Deleted floor “{name}”",
   書き出す前のチェック: "Check before export",
   "確認しています…": "Checking…",
   "問題は見つかりませんでした。": "No problems found.",
@@ -342,11 +341,7 @@ export const EN: Record<string, string> = {
     "Stop using as stairs/EV (back to a plain {shape})",
   "{floor}から別の階へ移れる{what}がありません。道具の「階段・EV」で置き、つながる階を選んでください。":
     "There is no {what} to leave {floor}. Place one with the “Stairs/EV” tool and choose the floors it connects.",
-  "範囲を「通行止め」にすると、その道は避けて再計算します。":
-    "Set a zone to “Closed” and the route will avoid it.",
   "真ん中に目印（ピン）を表示": "Show a marker in the center",
-  通行止め: "Closed",
-  "通行止め（ここは避けて案内）": "Closed (routes avoid it)",
   // --- tolo-web のグラフ・混雑を避けて誘導 ---
   つなぎ: "Links",
   "混雑を避けて誘導（プレビュー）": "Crowd-avoiding guidance (preview)",
@@ -415,8 +410,8 @@ export const EN: Record<string, string> = {
     "Drag to draw a round area (booth, plaza, etc.).",
   "クリックした所に目印を置きます。入口・案内所など、部屋ではない場所に使います。":
     "Click to place a marker. Use it for places that aren’t rooms, like entrances or info desks.",
-  "ドラッグして範囲を囲みます。待機列の場所、通行止めにする所、建物全体などを示すのに使います。":
-    "Drag to outline a zone, such as a queue area, a closed spot, or the whole building.",
+  "ドラッグして範囲を囲みます。建物の外枠や、芝生広場・待機列などの区域を示すのに使います。":
+    "Drag to outline an area: a building outline, or a zone such as a lawn or a queue area.",
   "クリックした所に文字を置きます。建物名や「本館」などの見出しに使います。":
     "Click to place text, for headings like a building name.",
   "クリックした所に階段・エスカレーター・エレベーターを置きます。全部の階の同じ位置に置かれます。":
@@ -432,8 +427,10 @@ export const EN: Record<string, string> = {
   誘導: "Guidance",
   "右の設定をしまう（\\）": "Hide the side panel (\\)",
   右の設定をしまう: "Hide the side panel",
-  "お客さんから見たときの表示です。説明を書いた項目は、タップすると説明が出ます。戻るときは地図の上の「編集」を押します。":
-    "This is how visitors see the map. Tap an item with a description to see it. Press “Edit” above the map to go back.",
+  "ゲストページの「案内マップ」と同じ表示です。目的地を選ぶと、お客さんと同じ道順が出ます。戻るときは地図の上の「編集」を押します。":
+    "Same as the Guide map on the guest page. Choose a destination to see the same directions visitors get. Press Edit above the map to go back.",
+  ゲストページの案内マップと同じ表示です:
+    "Same as the Guide map on the guest page",
   // --- チェックの文（何が・どうする・どこへ） ---
   "ファイルを読み込めませんでした。この画面で書き出した案内マップか、グラフ（.json）を選んでください。":
     "Couldn't read the file. Choose a guide map exported from this studio, or a graph (.json).",
@@ -593,11 +590,11 @@ export const EN: Record<string, string> = {
   範囲の色: "Zone color",
   "部屋・目印の色とは別の、範囲だけの色です。中の部屋や目印と見分けやすくなります。":
     "Colors just for zones, separate from room and marker colors, so the rooms and markers inside stay easy to tell apart.",
-  "緑（芝生・広場）": "Green (lawn, plaza)",
-  "青緑（水辺・休憩）": "Teal (waterside, rest)",
-  "青（会場・ゾーン）": "Blue (venue, zone)",
-  "だいだい（待機列）": "Orange (queue)",
-  "桃（催し・ステージ）": "Pink (event, stage)",
+  "若草（芝生・広場）": "Sage (lawn, plaza)",
+  "空色（水辺・屋外）": "Mist blue (waterside, outdoors)",
+  "藤色（休憩・ゾーン）": "Mauve (rest, zone)",
+  "砂色（待機列）": "Sand (queue)",
+  "れんが（催し・ステージ）": "Brick (event, stage)",
   "石色（そのほかの区域）": "Stone (other zones)",
   // --- チェックのまとまり・混雑とのつなぎ ---
   グラフ: "Graph",
@@ -642,13 +639,10 @@ export const EN: Record<string, string> = {
     "Under Use in the settings on the right, choose Building (outline)",
   "中が通路の床の色になり、縁が壁として太く描かれます":
     "The inside gets the corridor floor color and the edge is drawn as a thick wall",
-  通行止めの区域: "Closed zone",
   "左の「範囲」（A）で、角を順に押して形をなぞります":
     "With Area (A) on the left, click the corners in turn",
   "右の設定の「用途」で「区域」を選び、「範囲の色」を選びます":
     "Under Use on the right, choose Zone, then pick an area color",
-  "「通行止め」にチェックすると、道案内はここを避けます":
-    "Check Closed and guidance avoids it",
   "左の「文字」（T）で、書きたい所を押して文字を入れます":
     "With Text (T) on the left, click where you want it and type",
   "階の見出しなど、目的地ではない文字に使います":

@@ -9,9 +9,14 @@ import {
 import {
   AREA_COLORS,
   areaPalette,
+  BUILDING_KIND,
   buildingAreasOf,
+  currentAreaColor,
+  isAreaColor,
+  type MapPalette,
   PLACE_KINDS,
   placeCategory,
+  placePalette,
 } from "@/features/guest/info/guideMapStyle";
 import type {
   AreaObject,
@@ -102,187 +107,98 @@ export const bundleMembersOf = (
 // 種類の項目を新しく足すには Graph Authoring・Guest Service の API の変更が要るので、どちらでもそのまま届く色の項目を使う。
 export { PLACE_KINDS };
 
-// 男女両方のトイレは、男性（青）と女性（赤）を混ぜた色
-const TOILET_MIX = { stroke: "#6e5482", fill: "#9484ae", on: "#ffffff" };
-export const PALETTE: Record<
-  PaletteKey,
-  { label: string; stroke: string; fill: string; on: string }
-> = {
+export const PALETTE: Record<PaletteKey, { label: string }> = {
   room: {
     label: "基本（グレー）",
-    stroke: "#4a5361",
-    fill: "#6b7585",
-    on: "#ffffff",
   },
   "toilet-men": {
     label: "トイレ（男性）",
-    stroke: "#2a6f9e",
-    fill: "#4f9fc9",
-    on: "#ffffff",
   },
   "toilet-women": {
     label: "トイレ（女性）",
-    stroke: "#b23a67",
-    fill: "#d96a93",
-    on: "#ffffff",
   },
-  toilet: { label: "トイレ（男女）", ...TOILET_MIX },
-  "toilet-accessible": { label: "多目的トイレ", ...TOILET_MIX },
-  food: { label: "飲食", stroke: "#b07500", fill: "#e2a53a", on: "#3a2c00" },
+  toilet: { label: "トイレ（男女）" },
+  "toilet-accessible": { label: "多目的トイレ" },
+  food: { label: "飲食" },
   shop: {
     label: "売店・物販",
-    stroke: "#b07500",
-    fill: "#e2a53a",
-    on: "#3a2c00",
   },
   vending: {
     label: "自販機",
-    stroke: "#b07500",
-    fill: "#e2a53a",
-    on: "#3a2c00",
   },
   rest: {
     label: "休憩・ラウンジ",
-    stroke: "#b07500",
-    fill: "#e2a53a",
-    on: "#3a2c00",
   },
   nursing: {
     label: "授乳室・ベビー",
-    stroke: "#b23a67",
-    fill: "#d96a93",
-    on: "#ffffff",
   },
   "first-aid": {
     label: "救護・医務室",
-    stroke: "#b23a67",
-    fill: "#d96a93",
-    on: "#ffffff",
   },
   info: {
     label: "受付・案内",
-    stroke: "#2f7d5b",
-    fill: "#4fae82",
-    on: "#ffffff",
   },
   locker: {
     label: "ロッカー・クローク",
-    stroke: "#4a5361",
-    fill: "#6b7585",
-    on: "#ffffff",
   },
   charging: {
     label: "充電",
-    stroke: "#2a6f9e",
-    fill: "#4f9fc9",
-    on: "#ffffff",
   },
   smoking: {
     label: "喫煙所",
-    stroke: "#4a5361",
-    fill: "#6b7585",
-    on: "#ffffff",
   },
   entrance: {
     label: "出入口",
-    stroke: "#2f7d5b",
-    fill: "#4fae82",
-    on: "#ffffff",
   },
   meeting: {
     label: "集合場所",
-    stroke: "#2f7d5b",
-    fill: "#4fae82",
-    on: "#ffffff",
   },
   exhibit: {
     label: "展示・催し",
-    stroke: "#6b4aa0",
-    fill: "#9574c9",
-    on: "#ffffff",
   },
   indigo: {
     label: "インディゴ",
-    stroke: "#4a5361",
-    fill: "#6b7585",
-    on: "#ffffff",
   },
-  rose: { label: "ローズ", stroke: "#b23a67", fill: "#d96a93", on: "#ffffff" },
+  rose: { label: "ローズ" },
   amber: {
     label: "アンバー",
-    stroke: "#b07500",
-    fill: "#e2a53a",
-    on: "#3a2c00",
   },
   emerald: {
     label: "エメラルド",
-    stroke: "#2f7d5b",
-    fill: "#4fae82",
-    on: "#ffffff",
   },
-  sky: { label: "スカイ", stroke: "#2a6f9e", fill: "#4f9fc9", on: "#ffffff" },
+  sky: { label: "スカイ" },
   violet: {
     label: "バイオレット",
-    stroke: "#6b4aa0",
-    fill: "#9574c9",
-    on: "#ffffff",
   },
   slate: {
     label: "スレート",
-    stroke: "#4a5361",
-    fill: "#6b7585",
-    on: "#ffffff",
   },
   // 基本の色の藍色。tolo-web は知らない色名を藍色（indigo の色）で描くので、どの種類とも被らない
   navy: {
     label: "基本（藍色）",
-    stroke: "#3f4691",
-    fill: "#646bbd",
-    on: "#ffffff",
   },
-  // 範囲（区域）だけの色。部屋・目印の色と見分けられるよう、色合いをずらしてある（ゲスト画面は --guest-map-area-*）
-  "area-green": {
-    label: "緑（芝生・広場）",
-    stroke: "#4e8a2c",
-    fill: "#86bd5f",
-    on: "#ffffff",
+  // 範囲（区域）だけの色。地図の生成り色になじむ、くすんだ色。部屋の種類の色とも見分けられる（ゲスト画面は --guest-map-area-*）
+  "area-sage": {
+    label: "若草（芝生・広場）",
   },
-  "area-teal": {
-    label: "青緑（水辺・休憩）",
-    stroke: "#24807c",
-    fill: "#55b6b0",
-    on: "#ffffff",
+  "area-mist": {
+    label: "空色（水辺・屋外）",
   },
-  "area-blue": {
-    label: "青（会場・ゾーン）",
-    stroke: "#4c51a6",
-    fill: "#8489d8",
-    on: "#ffffff",
+  "area-sand": {
+    label: "砂色（待機列）",
   },
-  "area-orange": {
-    label: "だいだい（待機列）",
-    stroke: "#a55a1f",
-    fill: "#e2915a",
-    on: "#ffffff",
+  "area-brick": {
+    label: "れんが（催し・ステージ）",
   },
-  "area-pink": {
-    label: "桃（催し・ステージ）",
-    stroke: "#a3437a",
-    fill: "#d77fae",
-    on: "#ffffff",
+  "area-mauve": {
+    label: "藤色（休憩・ゾーン）",
   },
   "area-stone": {
     label: "石色（そのほかの区域）",
-    stroke: "#6e665b",
-    fill: "#a79f93",
-    on: "#ffffff",
   },
   // エリアの用途「建物の外枠」。tolo-web は壁として描く。色えらびには出さず、エリアの設定で選ぶ
   building: {
     label: "建物の外枠",
-    stroke: "#4a4038",
-    fill: "#8a8076",
-    on: "#ffffff",
   },
 };
 // 基本の色（種類の無い普通の部屋の色）。tolo-web で描ける色のうち、種類の色と被らないのはグレーと藍色だけ
@@ -324,10 +240,55 @@ export const DEFAULT_COLOR: PaletteKey = "room";
 export const AREA_PALETTE_KEYS: PaletteKey[] = [...AREA_COLORS];
 /** 新しく描いた範囲（区域）の色 */
 export const DEFAULT_AREA_COLOR: PaletteKey = "area-stone";
+/**
+ * 地図の色（塗り・縁・文字やアイコン）。お客さんの画面（ゲストページの案内マップ）と同じ決め方・同じ色の値（globals.css の --guest-map-*）を使う。
+ * 色の値はここでは持たない（ゲストページとスタジオで 1 か所にそろえるため）。値は CSS の変数なので、ライト／ダークで自動で切り替わる。
+ * 画像・印刷のように CSS の変数が効かない所は、guideMapSvg の resolveMapColors で実際の色に置き換える
+ */
+export function mapPaletteOf(key: string): MapPalette {
+  if (key === BUILDING_KIND || isAreaColor(currentAreaColor(key)))
+    return areaPalette(key);
+  return placePalette(key, placeCategory(undefined, key));
+}
+
+/** 階段・エレベーターの色（ゲストページと同じ。部屋の形の物は soft の面に fill の縁とアイコン、小さな印は fill の面に ink のアイコン） */
+export const CONNECTOR_COLORS = {
+  fill: "var(--guest-map-connector-fill)",
+  ink: "var(--guest-map-connector-ink)",
+  soft: "var(--guest-map-connector-soft)",
+} as const;
+/**
+ * 印の形の階段・エレベーターの色（ゲストページと同じ決め方）。小さな印は濃い札（fill の面に ink のアイコン）、
+ * 部屋ほどの大きさ（短い辺が 56 より大きい）は淡い下地に縁（soft の面に fill の縁とアイコン）
+ */
+export function connectorMarkColors(w: number, h: number) {
+  const large = Math.min(w, h) > 56;
+  return large
+    ? {
+        fill: CONNECTOR_COLORS.soft,
+        edge: CONNECTOR_COLORS.fill,
+        icon: CONNECTOR_COLORS.fill,
+      }
+    : {
+        fill: CONNECTOR_COLORS.fill,
+        edge: CONNECTOR_COLORS.fill,
+        icon: CONNECTOR_COLORS.ink,
+      };
+}
+/** 名前の文字の色（ゲストページの部屋の名前と同じ） */
+export const ROOM_INK = "var(--guest-map-room-ink)";
+
+/** 色えらびの見本の見た目（地図と同じ：塗り・縁・マークの色） */
+export function swatchStyle(key: string) {
+  const pal = mapPaletteOf(key);
+  return { background: pal.fill, borderColor: pal.stroke, color: pal.ink };
+}
+
+/** 色の名前（色えらびに出す）と、地図の色（mapPaletteOf） */
 export function paletteOf(key: string) {
-  return PALETTE[
-    (key as PaletteKey) in PALETTE ? (key as PaletteKey) : DEFAULT_COLOR
-  ];
+  const k =
+    (key as PaletteKey) in PALETTE ? (key as PaletteKey) : DEFAULT_COLOR;
+  return { ...PALETTE[k], ...mapPaletteOf(k) };
 }
 
 // 標準の色（tolo-web は slate・indigo・空を「標準の部屋」とみなし、場所なら名前から種類を推し量る）
@@ -372,23 +333,39 @@ export const genId = (prefix = "o") =>
  *  - photo（前の版で入れた写真）は外す
  *  - 範囲の名前と名前の大きさ（範囲には名前を付けなくなった）は外す
  */
+/**
+ * 範囲を今の形にする：名前・名前の大きさ（範囲には付けない）と、通行止め（範囲の通行止めはやめた）を外し、
+ * 前の範囲の色（はっきりした緑・桃など）は、近い今の色に置き換える
+ */
+export function upgradeArea(o: AreaObject): AreaObject {
+  const {
+    title: _title,
+    labelScale: _labelScale,
+    closed: _closed,
+    ...area
+  } = o;
+  void _title;
+  void _labelScale;
+  void _closed;
+  return { ...area, color: currentAreaColor(o.color) };
+}
+
 export function normalizeDoc(d: GuideMapDoc): GuideMapDoc {
   type Old = { markerSize?: number; photo?: string };
   const old = (o: MapObject) =>
     "markerSize" in o ||
     "photo" in o ||
-    (o.kind === "area" && ("title" in o || "labelScale" in o));
+    (o.kind === "area" &&
+      ("title" in o ||
+        "labelScale" in o ||
+        "closed" in o ||
+        currentAreaColor(o.color) !== o.color));
   if (!d.objects.some(old)) return d;
   return {
     ...d,
     objects: d.objects.map((o) => {
       if (!old(o)) return o;
-      if (o.kind === "area") {
-        const { title: _title, labelScale: _labelScale, ...area } = o;
-        void _title;
-        void _labelScale;
-        return area;
-      }
+      if (o.kind === "area") return upgradeArea(o);
       const { markerSize, photo: _photo, ...rest } = o as MapObject & Old;
       void _photo;
       if (rest.kind !== "place" || markerSize === undefined)

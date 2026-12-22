@@ -85,7 +85,7 @@ export function MapZoneLayer({
               <polygon
                 points={toPointsAttr(o.points)}
                 fill={isBuilding ? "none" : pal.fill}
-                fillOpacity={o.closed ? 0.7 : 0.55}
+                fillOpacity={0.55}
               />
             </g>
           );

@@ -4,7 +4,7 @@ import { Toggle } from "@/components/ui/toggle";
 import { cn } from "@/lib/utils";
 import { useI18n } from "../../i18n/i18n";
 import type { PaletteKey } from "../../type";
-import { PALETTE } from "../../utils/guideMapDoc";
+import { PALETTE, swatchStyle } from "../../utils/guideMapDoc";
 import { Hint } from "./Hint";
 import { KindIcon } from "./StudioIcons";
 
@@ -35,7 +35,7 @@ export function ColorSwatch({
           className,
           "selected:ring-2 selected:ring-primary selected:ring-offset-1",
         )}
-        style={{ background: PALETTE[k].fill }}
+        style={swatchStyle(k)}
       >
         <KindIcon kind={k} />
       </Toggle>

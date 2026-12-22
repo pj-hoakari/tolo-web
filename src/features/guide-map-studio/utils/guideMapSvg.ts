@@ -1,13 +1,17 @@
 // 1つの階を、ひとつながりの SVG（文字列）として描く。
-// 印刷と保存ポイントの小さな画像に使う。画面のキャンバスと同じ「図面風」の見た目を、色を直接書いて再現する
-// （画像や印刷では CSS の変数が効かないため）。
+// 印刷と保存ポイントの小さな画像に使う。色は画面と同じく、ゲストページの地図の色（globals.css の --guest-map-*）を使う。
+// 画像や印刷では CSS の変数が効かないので、出す前に resolveMapColors で実際の色に置き換える。
 
 import type { ConnectorType, Floor, GuideMapDoc } from "../type";
 import {
+  CONNECTOR_COLORS,
+  connectorMarkColors,
   floorSize,
   isConnector,
+  MAP_WALL,
+  mapPaletteOf,
   markBoxOf,
-  paletteOf,
+  ROOM_INK,
   shownColorOf,
 } from "./guideMapDoc";
 import { boxOf, unionBox } from "./guideMapSnap";
@@ -42,6 +46,10 @@ export const SVG_DARK: SvgTheme = {
   accent: "#f0955a",
 };
 
+/** 建物の外枠の中（通路の床）と壁の色（ゲストページと同じ） */
+const FLOOR = "var(--guest-map-floor)";
+const WALL = MAP_WALL;
+
 const FONT =
   "'IBM Plex Sans JP','Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif";
 const MONO = "'IBM Plex Mono',ui-monospace,Menlo,monospace";
@@ -52,20 +60,6 @@ const esc = (s: string) =>
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
-
-// 2色を混ぜる（a を pct% 、残りを b）
-function mix(a: string, b: string, pct: number) {
-  const p = (h: string) =>
-    [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
-  const [x, y] = [p(a), p(b)];
-  return `#${x
-    .map((v, i) =>
-      Math.round((v * pct) / 100 + (y[i] * (100 - pct)) / 100)
-        .toString(16)
-        .padStart(2, "0"),
-    )
-    .join("")}`;
-}
 
 // 枠に入る長さまで文字を切る（全角は 1 文字 ≒ fontSize、半角は ≒ 0.6 倍）
 function fitText(text: string, width: number, size: number) {
@@ -128,7 +122,6 @@ export function floorBounds(
 export type FloorSvgOptions = {
   theme?: SvgTheme;
   untitled?: string;
-  closedLabel?: string;
   title?: string;
 };
 
@@ -143,7 +136,6 @@ export function floorSvg(
   const box = floorBounds(doc, floor);
   const head = opts.title ? 44 : 0;
   const objs = doc.objects.filter((o) => o.floor === floor.id);
-  const line = (c: string) => mix(c, th.divider, 70);
   const out: string[] = [];
   out.push(
     `<rect x="${box.x}" y="${box.y - head}" width="${box.w}" height="${box.h + head}" fill="${th.bg}"/>`,
@@ -160,19 +152,20 @@ export function floorSvg(
   // エリア（最背面）
   for (const o of objs) {
     if (o.kind !== "area") continue;
-    const { fill: pal } = paletteOf(shownColorOf(o));
+    const { fill: pal } = mapPaletteOf(o.color);
     const pts = o.points.map((p) => `${p.x},${p.y}`).join(" ");
-    // ここでは塗りだけ。縁の線は、部屋などに隠れないよう、部屋・ピンを描いたあとに描く（画面と同じ）
+    // ここでは塗りだけ。縁の線は、部屋などに隠れないよう、部屋・ピンを描いたあとに描く（画面と同じ）。
+    // 建物の外枠は、ゲストページと同じく中を通路の床の色で塗る
     const building = o.color === "building";
     out.push(
-      `<polygon points="${pts}" fill="${building ? th.surface : pal}" fill-opacity="${building ? 0.6 : o.closed ? 0.24 : 0.16}"/>`,
+      `<polygon points="${pts}" fill="${building ? FLOOR : pal}" fill-opacity="${building ? 1 : 0.55}"/>`,
     );
     // 範囲には名前を出さない（画面と同じ）
   }
   // 線（順路など）
   for (const o of objs) {
     if (o.kind !== "route" || o.points.length < 2) continue;
-    const pal = paletteOf(shownColorOf(o)).fill;
+    const pal = mapPaletteOf(shownColorOf(o)).stroke;
     out.push(
       `<polyline points="${o.points.map((p) => `${p.x},${p.y}`).join(" ")}" fill="none" stroke="${pal}" stroke-width="${o.width}" stroke-linecap="round" stroke-linejoin="round"${o.dash ? ' stroke-dasharray="10 8"' : ""}/>`,
     );
@@ -180,15 +173,20 @@ export function floorSvg(
   // 部屋・ピン・階段など
   for (const o of objs) {
     if (o.kind !== "place") continue;
-    const pal = paletteOf(shownColorOf(o)).fill;
-    const ln = line(pal);
+    // 色はゲストページと同じ役割で使う：面＝fill、縁＝stroke、マーク・名前＝ink（階段・エレベーターは専用の色）
+    const colors = mapPaletteOf(shownColorOf(o));
+    const pal = colors.stroke;
+    const ln = colors.stroke;
     const title = o.title || "";
     if (isConnector(o) && o.shape === "pin") {
       const mb = markBoxOf(o);
+      const mc = connectorMarkColors(mb.w, mb.h);
       out.push(
-        `<rect x="${o.x - mb.w / 2}" y="${o.y - mb.h / 2}" width="${mb.w}" height="${mb.h}" rx="6" fill="${th.surface}" stroke="${ln}"/>`,
+        `<rect x="${o.x - mb.w / 2}" y="${o.y - mb.h / 2}" width="${mb.w}" height="${mb.h}" rx="6" fill="${mc.fill}" stroke="${mc.edge}"/>`,
       );
-      out.push(icon(o.connector, o.x, o.y, Math.min(mb.w, mb.h) * 0.56, ln));
+      out.push(
+        icon(o.connector, o.x, o.y, Math.min(mb.w, mb.h) * 0.56, mc.icon),
+      );
       if (title)
         out.push(
           `<text x="${o.x}" y="${o.y + mb.h / 2 + 14 * (o.labelScale ?? 1)}" text-anchor="middle" font-family="${MONO}" font-size="${10 * (o.labelScale ?? 1)}" letter-spacing="0.8" fill="${th.text}" stroke="${th.bg}" stroke-width="3" paint-order="stroke">${esc(title)}</text>`,
@@ -221,31 +219,36 @@ export function floorSvg(
     // 四角・丸
     const x = o.x - o.w / 2;
     const y = o.y - o.h / 2;
-    const fill = mix(pal, th.room, 12); // 画面の部屋の面（objFill）と同じ
+    const conn = isConnector(o);
+    const fill = conn ? CONNECTOR_COLORS.soft : colors.fill;
+    const edge = conn ? CONNECTOR_COLORS.fill : ln;
     if (o.shape === "circle")
       out.push(
-        `<ellipse cx="${o.x}" cy="${o.y}" rx="${o.w / 2}" ry="${o.h / 2}" fill="${fill}" stroke="${ln}"/>`,
+        `<ellipse cx="${o.x}" cy="${o.y}" rx="${o.w / 2}" ry="${o.h / 2}" fill="${fill}" stroke="${edge}"/>`,
       );
-    else {
+    else
       out.push(
-        `<rect x="${x}" y="${y}" width="${o.w}" height="${o.h}" rx="6" fill="${fill}" stroke="${ln}"/>`,
+        `<rect x="${x}" y="${y}" width="${o.w}" height="${o.h}" rx="6" fill="${fill}" stroke="${edge}"/>`,
       );
-      if (!isConnector(o))
-        out.push(
-          `<rect x="${x}" y="${y + 1}" width="3" height="${Math.max(0, o.h - 2)}" fill="${pal}"/>`,
-        );
-    }
     if (isConnector(o)) {
       // アイコンと名前を部屋の真ん中に縦に並べる。大きさは画面と同じ（部屋の大きさに合わせる）
       const box = connectorRoomLayout(o, title);
       const lineH = box.size * 1.2;
       const gap = box.lines.length ? 4 : 0;
       const top = o.y - (box.icon + gap + box.lines.length * lineH) / 2;
-      out.push(icon(o.connector, o.x, top + box.icon / 2, box.icon, ln));
+      out.push(
+        icon(
+          o.connector,
+          o.x,
+          top + box.icon / 2,
+          box.icon,
+          CONNECTOR_COLORS.fill,
+        ),
+      );
       box.lines.forEach((text, i) => {
         const y = top + box.icon + gap + lineH * (i + 0.5);
         out.push(
-          `<text x="${o.x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-family="${FONT}" font-size="${box.size}" letter-spacing="${box.size * 0.04}" fill="${th.text}">${esc(fitText(text, o.w - 16, box.size))}</text>`,
+          `<text x="${o.x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-family="${FONT}" font-size="${box.size}" letter-spacing="${box.size * 0.04}" fill="${ROOM_INK}">${esc(fitText(text, o.w - 16, box.size))}</text>`,
         );
       });
       continue;
@@ -262,7 +265,7 @@ export function floorSvg(
     const name = m ? (m[2] ?? "") : title.trim();
     if (num && name)
       out.push(
-        `<text x="${x + 10}" y="${y + 16}" font-family="${MONO}" font-size="10" letter-spacing="1" fill="${th.muted}">${esc(num)}</text>`,
+        `<text x="${x + 10}" y="${y + 16}" font-family="${MONO}" font-size="10" letter-spacing="1" fill="${colors.ink}" fill-opacity="0.7">${esc(num)}</text>`,
       );
     // 名前（無ければ番号）は部屋の大きさに合わせた大きさで、入らなければ 2 行に分ける（画面と同じ roomLabel.ts）
     const ms = o.markScale ?? 1; // 目印の大きさ（画面と同じ倍率）
@@ -288,30 +291,86 @@ export function floorSvg(
     label.lines.forEach((line, i) => {
       const y = top + pinH + lineH * (i + 0.5);
       out.push(
-        `<text x="${o.x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-family="${name ? FONT : MONO}" font-size="${size}" letter-spacing="${size * (name ? 0.04 : 0.12)}" fill="${th.text}">${esc(fitText(line, o.w - 16, size))}</text>`,
+        `<text x="${o.x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-family="${name ? FONT : MONO}" font-size="${size}" letter-spacing="${size * (name ? 0.04 : 0.12)}" fill="${colors.ink}">${esc(fitText(line, o.w - 16, size))}</text>`,
       );
     });
   }
-  // 範囲の縁：画面と同じ実線の枠（通行止めだけ点線）。部屋・ピンより手前に描く
+  // 範囲の縁：画面と同じ実線の枠。部屋・ピンより手前に描く
   for (const o of objs) {
     if (o.kind !== "area") continue;
-    const { stroke } = paletteOf(shownColorOf(o));
     const pts = o.points.map((p) => `${p.x},${p.y}`).join(" ");
     const building = o.color === "building";
+    const stroke = building ? WALL : mapPaletteOf(o.color).stroke;
     out.push(
-      `<polygon points="${pts}" fill="none" stroke="${stroke}" stroke-width="${building ? 3 : 2}" stroke-linejoin="round"${o.closed ? ' stroke-dasharray="6 3"' : ""}/>`,
+      `<polygon points="${pts}" fill="none" stroke="${stroke}" stroke-width="${building ? 3 : 2}" stroke-linejoin="round"/>`,
     );
   }
   // 文字
   for (const o of objs) {
     if (o.kind !== "text") continue;
-    const pal = paletteOf(shownColorOf(o)).fill;
     out.push(
-      `<text x="${o.x}" y="${o.y}" text-anchor="middle" dominant-baseline="central" font-family="${FONT}" font-size="${o.size}" letter-spacing="1" fill="${mix(pal, th.text, 35)}">${esc(o.title || "")}</text>`,
+      `<text x="${o.x}" y="${o.y}" text-anchor="middle" dominant-baseline="central" font-family="${FONT}" font-size="${o.size}" letter-spacing="1" fill="${ROOM_INK}">${esc(o.title || "")}</text>`,
     );
   }
 
   const vb = { x: box.x, y: box.y - head, w: box.w, h: box.h + head };
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb.x} ${vb.y} ${vb.w} ${vb.h}" width="${vb.w}" height="${vb.h}">${out.join("")}</svg>`;
   return { svg, width: vb.w, height: vb.h };
+}
+
+/**
+ * SVG の中のゲストページの地図の色（var(--guest-map-*)）を、実際の色に置き換える（画像・印刷では CSS の変数が効かないため）。
+ * 色の値は、ページに読み込まれている globals.css から読む（:root＝ライト、.dark＝ダーク）。
+ * 色の値をここで持たないのは、ゲストページ・スタジオの画面・画像と印刷の色を、1 か所（globals.css）にそろえるため。
+ * ブラウザの外（テストなど）では、そのまま返す
+ */
+export function resolveMapColors(svg: string, mode: "light" | "dark") {
+  const tokens = mapColorTokens();
+  if (!tokens) return svg;
+  const table = mode === "dark" ? tokens.dark : tokens.light;
+  return svg.replace(
+    /var\((--guest-map-[a-z0-9-]+)\)/g,
+    (whole, name: string) => table.get(name) ?? tokens.light.get(name) ?? whole,
+  );
+}
+
+let cachedTokens: {
+  light: Map<string, string>;
+  dark: Map<string, string>;
+} | null = null;
+function mapColorTokens() {
+  if (cachedTokens) return cachedTokens;
+  if (typeof document === "undefined") return null;
+  const light = new Map<string, string>();
+  const dark = new Map<string, string>();
+  const visit = (rules: CSSRuleList) => {
+    for (const rule of Array.from(rules)) {
+      if (rule instanceof CSSStyleRule) {
+        const target =
+          rule.selectorText === ":root"
+            ? light
+            : rule.selectorText === ".dark"
+              ? dark
+              : null;
+        if (!target) continue;
+        for (const prop of Array.from(rule.style)) {
+          if (prop.startsWith("--guest-map-"))
+            target.set(prop, rule.style.getPropertyValue(prop).trim());
+        }
+      } else if ("cssRules" in rule) {
+        // @layer・@media などの中も見る
+        visit((rule as CSSGroupingRule).cssRules);
+      }
+    }
+  };
+  for (const sheet of Array.from(document.styleSheets)) {
+    try {
+      visit(sheet.cssRules);
+    } catch {
+      // ほかのサイトの CSS は読めないので飛ばす
+    }
+  }
+  if (light.size === 0) return null;
+  cachedTokens = { light, dark };
+  return cachedTokens;
 }

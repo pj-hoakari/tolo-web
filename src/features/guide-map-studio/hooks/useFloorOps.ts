@@ -1,5 +1,6 @@
 "use client";
 
+import * as React from "react";
 import { useI18n } from "../i18n/i18n";
 import type { Floor, GuideMapDoc, MapObject } from "../type";
 import { twinOn } from "../utils/copyObjects";
@@ -7,7 +8,7 @@ import { dropDanglingStart, uniqueName } from "../utils/editing";
 import { buildingsOf, genId, isConnector } from "../utils/guideMapDoc";
 import type { StudioState } from "./useStudioState";
 
-// 階（フロア）の操作：切り替え・追加・名前・複製・並べ替え・削除
+// 階（フロア）の操作：切り替え・追加・名前・複製・並べ替え・削除（消したあと数秒だけ「元に戻す」）
 export function useFloorOps(
   s: StudioState,
   x: {
@@ -18,8 +19,17 @@ export function useFloorOps(
     ) => Promise<boolean>;
   },
 ) {
-  const { doc, setDoc, setSelectedIds, setFloorMenu, setShowInfo, setNotice } =
-    s;
+  const {
+    doc,
+    setDoc,
+    setSelectedIds,
+    setFloorMenu,
+    setShowInfo,
+    setNotice,
+    activePageId,
+    deletedFloor,
+    setDeletedFloor,
+  } = s;
   const { fitView, confirm } = x;
   const { t } = useI18n();
   // --- フロア操作 ---
@@ -169,6 +179,21 @@ export function useFloorOps(
       ))
     )
       return;
+    // 消したあと数秒だけ「元に戻す」を出すため、消す階とその階の物を覚えておく（タブを消したときと同じ）
+    const index = doc.floors.findIndex((f) => f.id === id);
+    const floor = doc.floors[index];
+    if (!floor) return;
+    const objects = doc.objects.filter((o) => o.floor === id);
+    setDeletedFloor({
+      pageId: activePageId,
+      floor,
+      index,
+      objects,
+      ...(doc.startId && objects.some((o) => o.id === doc.startId)
+        ? { startId: doc.startId }
+        : {}),
+      wasActive: doc.activeFloorId === id,
+    });
     setDoc((d) => {
       const floors = d.floors.filter((f) => f.id !== id);
       return dropDanglingStart({
@@ -180,6 +205,34 @@ export function useFloorOps(
     });
     setSelectedIds([]);
   };
+  // 消した階を、元の位置に戻す（その階の物・現在地も戻す）。消したときと別のタブでは戻さない
+  const restoreFloor = () => {
+    if (!deletedFloor || deletedFloor.pageId !== activePageId) return;
+    const { floor, index, objects, startId, wasActive } = deletedFloor;
+    setDeletedFloor(null);
+    setDoc((d) => {
+      if (d.floors.some((f) => f.id === floor.id)) return d;
+      const floors = [...d.floors];
+      floors.splice(Math.min(index, floors.length), 0, floor);
+      return {
+        ...d,
+        floors,
+        objects: [...d.objects, ...objects],
+        ...(startId && !d.startId ? { startId } : {}),
+        activeFloorId: wasActive ? floor.id : d.activeFloorId,
+      };
+    });
+  };
+  // 「元に戻す」は数秒で消す。別のマップのタブに移ったら、すぐ消す
+  React.useEffect(() => {
+    if (!deletedFloor) return;
+    if (deletedFloor.pageId !== activePageId) {
+      setDeletedFloor(null);
+      return;
+    }
+    const timer = window.setTimeout(() => setDeletedFloor(null), 8000);
+    return () => window.clearTimeout(timer);
+  }, [deletedFloor, activePageId, setDeletedFloor]);
   return {
     goFloor,
     addFloor,
@@ -189,5 +242,6 @@ export function useFloorOps(
     duplicateFloor,
     moveFloor,
     deleteFloor,
+    restoreFloor,
   };
 }

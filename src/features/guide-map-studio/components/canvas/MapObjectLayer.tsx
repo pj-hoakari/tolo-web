@@ -13,12 +13,15 @@ import type { ConnectorObject, PlaceObject, TextObject } from "../../type";
 import {
   anchorOf,
   areaPalette,
+  CONNECTOR_COLORS,
+  connectorMarkColors,
   hasInfo,
   isConnector,
   MAP_WALL,
   markBoxOf,
   markOf,
   paletteOf,
+  ROOM_INK,
   shownColorOf,
   toPointsAttr,
 } from "../../utils/guideMapDoc";
@@ -26,13 +29,7 @@ import { connectorRoomLayout, roomLabel } from "../../utils/roomLabel";
 import { BUNDLE, GUIDE, SEL } from "../../utils/shared";
 import { Hint } from "../parts/Hint";
 import { ConnectorIcon, KIND_ICON } from "../parts/StudioIcons";
-import {
-  objFill,
-  objLine,
-  PinDot,
-  ResizeHandles,
-  splitTitle,
-} from "./CanvasParts";
+import { PinDot, ResizeHandles, splitTitle } from "./CanvasParts";
 
 // 地図の物の層：場所（ピン・部屋・階段など）・範囲の外枠・チェックの印・大きさのハンドル・文字・道案内の目印・ガイド線・情報カード
 export function MapObjectLayer({
@@ -144,7 +141,8 @@ export function MapObjectLayer({
           const pal = paletteOf(shownColorOf(o));
           const sel = !preview && selectedIds.includes(o.id);
           const tapped = preview && showInfo && selectedId === o.id;
-          const line = objLine(pal.fill);
+          // 色はゲストページと同じ役割で使う：面＝fill、縁＝stroke、マーク・名前＝ink
+          const line = pal.stroke;
           const selStyle = sel
             ? {
                 outline: `1.5px solid ${SEL}`,
@@ -180,9 +178,9 @@ export function MapObjectLayer({
                     top: o.y - o.h / 2,
                     width: o.w,
                     height: o.h,
-                    background: objFill(pal.fill),
-                    border: `1px solid ${line}`,
-                    color: "var(--studio-text-primary)",
+                    background: CONNECTOR_COLORS.soft,
+                    border: `1px solid ${CONNECTOR_COLORS.fill}`,
+                    color: ROOM_INK,
                     ...selStyle,
                   }}
                 >
@@ -196,7 +194,7 @@ export function MapObjectLayer({
                     type={o.connector}
                     className="shrink-0"
                     style={{
-                      color: line,
+                      color: CONNECTOR_COLORS.fill,
                       width: box.icon,
                       height: box.icon,
                     }}
@@ -231,6 +229,7 @@ export function MapObjectLayer({
             // ピン型の階段・エレベーター：細い線の正方形に線画アイコン、下に等幅の小さな名前。
             // 行き先の階は、名前が長くなって隣の部屋に重ならないよう、選んだときと、つながっていない（未接続）ときだけ出す
             const mb = markBoxOf(o);
+            const mc = connectorMarkColors(mb.w, mb.h);
             return (
               <div
                 key={o.id}
@@ -245,9 +244,9 @@ export function MapObjectLayer({
                 <span
                   className="flex size-full items-center justify-center rounded-md"
                   style={{
-                    background: "var(--studio-surface)",
-                    border: `1px solid ${line}`,
-                    color: line,
+                    background: mc.fill,
+                    border: `1px solid ${mc.edge}`,
+                    color: mc.icon,
                     ...selStyle,
                   }}
                 >
@@ -315,7 +314,7 @@ export function MapObjectLayer({
                   </span>
                 )}
                 <PinDot
-                  color={pal.fill}
+                  color={pal.stroke}
                   line={line}
                   sel={sel}
                   tapped={tapped}
@@ -352,15 +351,9 @@ export function MapObjectLayer({
                 top: o.y - o.h / 2,
                 width: o.w,
                 height: o.h,
-                background: objFill(pal.fill),
+                background: pal.fill,
                 border: `1px ${dimmed ? "dashed" : "solid"} ${line}`,
-                // 左の辺に 3px の色帯（丸には付けない）
-                ...(o.shape === "circle"
-                  ? {}
-                  : {
-                      borderLeft: `3px ${dimmed ? "dashed" : "solid"} ${pal.fill}`,
-                    }),
-                color: "var(--studio-text-primary)",
+                color: pal.ink,
                 // 案内から外した場所は、編集中だけ薄くして見分けられるようにする
                 // （お客さんの画面とプレビューでは、ほかの場所と同じ色で出す）
                 ...(dimmed ? { opacity: 0.55 } : {}),
@@ -388,7 +381,7 @@ export function MapObjectLayer({
               )}
               {o.pin && (
                 <PinDot
-                  color={pal.fill}
+                  color={pal.stroke}
                   line={line}
                   sel={false}
                   tapped={tapped}
@@ -403,7 +396,7 @@ export function MapObjectLayer({
                   style={{
                     width: markSize,
                     height: markSize,
-                    color: line,
+                    color: pal.ink,
                   }}
                 />
               )}
@@ -438,7 +431,6 @@ export function MapObjectLayer({
           if (o.kind !== "area" || o.points.length < 3) return null;
           const isBuilding = buildingIds.has(o.id);
           const sel = !preview && selectedIds.includes(o.id);
-          // 通行止めだけ点線で区別する
           return (
             <polygon
               key={o.id}
@@ -448,7 +440,6 @@ export function MapObjectLayer({
                 sel ? SEL : isBuilding ? MAP_WALL : areaPalette(o.color).stroke
               }
               strokeWidth={sel ? 1.5 : isBuilding ? 3 : 1.5}
-              strokeDasharray={sel ? undefined : o.closed ? "6 3" : undefined}
               strokeLinejoin="round"
             />
           );
@@ -488,7 +479,6 @@ export function MapObjectLayer({
       {objects
         .filter((o): o is TextObject => o.kind === "text")
         .map((o) => {
-          const pal = paletteOf(shownColorOf(o));
           const sel = !preview && selectedIds.includes(o.id);
           return (
             <div
@@ -498,7 +488,8 @@ export function MapObjectLayer({
                 left: o.x,
                 top: o.y,
                 fontSize: o.size,
-                color: `color-mix(in srgb, ${pal.fill} 35%, var(--studio-text-primary))`,
+                // ゲストページの地図の文字と同じ色
+                color: ROOM_INK,
                 outline: sel ? `1.5px solid ${SEL}` : undefined,
                 outlineOffset: 4,
                 borderRadius: 6,

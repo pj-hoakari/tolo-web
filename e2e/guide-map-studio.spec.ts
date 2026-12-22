@@ -139,8 +139,15 @@ test("同一区画を描画し、名前・色・幅・位置を編集してプ�
   const viewMode = page.getByRole("radiogroup", { name: "表示の切り替え" });
   await selectRadio(page, viewMode, "プレビュー");
   await expect(page.getByText("プレビュー中", { exact: true })).toBeVisible();
-  await expect(room).toBeVisible();
+  // プレビューは、ゲストページと同じ「案内マップ」に、描いた部屋が出る
+  // （ゲストページの地図は、長い名前を部屋の幅に合わせて 2 行に分けることがあるので、地図全体の文字で確かめる）
+  await expect(
+    page
+      .locator("[data-guest-preview]")
+      .getByRole("img", { name: "案内マップ" }),
+  ).toContainText("ワークショップ室");
   await selectRadio(page, viewMode, "編集", "ArrowLeft");
+  await expect(page.locator("[data-guest-preview]")).toHaveCount(0);
 
   const saved = await saveEditedMap(page);
   expect(saved.layout.objects).toContainEqual(
@@ -362,7 +369,7 @@ test("保存した地図を読み込めないと知らせ、もう一度読み�
   await expect(floorTab(page, "6Fホール")).toBeVisible();
 });
 
-test("プレビュー中は階を足す「＋」が出ず、編集に戻すと一度押すだけで階を足せる", async ({
+test("プレビュー中は階を足す「＋」と階のタブを出さず（階はゲストページと同じ地図の中で切り替える）、編集に戻すと一度押すだけで階を足せる", async ({
   page,
 }) => {
   await open(page);
@@ -376,9 +383,11 @@ test("プレビュー中は階を足す「＋」が出ず、編集に戻すと�
 
   await selectRadio(page, viewMode, "プレビュー");
   await expect(addFloor).toHaveCount(0);
-  // 階の切り替えはできる
-  await floorTab(page, "2F").click();
-  await expect(floorTab(page, "2F")).toHaveAttribute("aria-selected", "true");
+  await expect(floorTab(page, "2F")).toBeHidden();
+  // 階の切り替えは、ゲストページと同じ地図の中でできる
+  const preview = page.locator("[data-guest-preview]");
+  await preview.getByRole("radio", { name: "2F" }).click();
+  await expect(preview.getByRole("radio", { name: "2F" })).toBeChecked();
 
   await selectRadio(page, viewMode, "編集", "ArrowLeft");
   await expect(floors).toHaveCount(6);
@@ -507,12 +516,12 @@ test("範囲は、部屋・目印とは別の範囲だけの色で描き始め�
     page.getByRole("button", { name: "トイレ（男性）", exact: true }),
   ).toHaveCount(0);
   await page
-    .getByRole("button", { name: "緑（芝生・広場）", exact: true })
+    .getByRole("button", { name: "若草（芝生・広場）", exact: true })
     .click();
 
   const saved = await saveEditedMap(page);
   expect(saved.layout.objects).toContainEqual(
-    expect.objectContaining({ kind: "area", color: "area-green" }),
+    expect.objectContaining({ kind: "area", color: "area-sage" }),
   );
 });
 
@@ -1094,6 +1103,142 @@ test("作り方の見本のタブだけ、地図の物にカーソルを合わ�
     .getByRole("radiogroup", { name: "表示の切り替え" })
     .getByRole("radio", { name: "プレビュー" })
     .click();
-  await panelOf("3F").getByText("男子トイレ", { exact: true }).hover();
+  const preview = page
+    .locator("[data-guest-preview]")
+    .getByRole("img", { name: "案内マップ" });
+  await expect(preview).toBeVisible();
+  await preview.hover();
   await expect(howTo).toHaveCount(0);
+});
+
+test("階を削除すると、タブのときと同じく「削除しました」と「元に戻す」が出て、その階と中身を元の位置に戻せる", async ({
+  page,
+}) => {
+  await open(page);
+  await expect(floorTab(page, "6Fホール")).toBeVisible();
+  const floorTabs = page.getByRole("tablist", { name: /階/ }).getByRole("tab");
+  const before = await floorTabs.allTextContents();
+
+  // 3F を消す（何も選んでいないときの右の設定の「削除」）
+  await floorTab(page, "3F").click();
+  await page
+    .locator("aside")
+    .getByRole("button", { name: "削除", exact: true })
+    .click();
+  await page
+    .getByRole("alertdialog")
+    .getByRole("button", { name: "削除する" })
+    .click();
+  await expect(floorTab(page, "3F")).toHaveCount(0);
+  const toast = page
+    .getByRole("status")
+    .filter({ hasText: "階「3F」を削除しました" });
+  await expect(toast).toBeVisible();
+
+  // 元に戻すと、同じ位置に戻り、中身（3F の部屋）も戻る
+  await toast.getByRole("button", { name: "元に戻す" }).click();
+  await expect(floorTab(page, "3F")).toBeVisible();
+  await expect(floorTabs).toHaveText(before);
+  await floorTab(page, "3F").click();
+  await expect(
+    page
+      .getByRole("tabpanel", { name: "3F", exact: true })
+      .getByText("マジック体験", { exact: true }),
+  ).toBeVisible();
+  await expect(toast).toHaveCount(0);
+});
+
+test("プレビューは、ゲストページの「案内マップ」と同じ部品で出す（目的地を選ぶと同じ道順が出る）", async ({
+  page,
+}) => {
+  await open(page);
+  await expect(floorTab(page, "6Fホール")).toBeVisible();
+  await page
+    .getByRole("radiogroup", { name: "表示の切り替え" })
+    .getByRole("radio", { name: "プレビュー" })
+    .click();
+  const preview = page.locator("[data-guest-preview]");
+  // ゲストページと同じ見出し・目的地の選択・階の切り替え
+  await expect(
+    preview.getByRole("heading", { level: 2, name: "案内マップ" }),
+  ).toBeVisible();
+  await expect(preview.getByRole("img", { name: "案内マップ" })).toBeVisible();
+  await expect(
+    page.getByText("ゲストページの案内マップと同じ表示です"),
+  ).toBeVisible();
+  // 目的地を選ぶと、ゲストページと同じく道順が出る
+  await preview.getByRole("button", { name: /目的地/ }).click();
+  await page
+    .getByRole("option", { name: "男子・女子トイレ", exact: true })
+    .first()
+    .click();
+  await expect(preview.getByRole("list", { name: "道順" })).toBeVisible();
+  await expect(preview.getByText(/で 1F → 2F$/)).toBeVisible();
+});
+
+test("左の「色」は、範囲の道具・区域を選んでいるときは範囲の色を並べ、選んだ色で範囲を描く。部屋の道具では部屋の色を並べる", async ({
+  page,
+}) => {
+  await open(page);
+  await expect(floorTab(page, "6Fホール")).toBeVisible();
+  const rail = page.getByRole("navigation").filter({
+    has: page.getByRole("button", { name: "部屋・区画" }),
+  });
+  const colorButton = rail.getByRole("button", { name: "色", exact: true });
+  const picker = page.getByRole("dialog", { name: "色" });
+
+  // 範囲の道具：範囲の色だけを並べる
+  const areaTool = page.getByRole("button", { name: "範囲" });
+  await areaTool.click();
+  await expect(areaTool).toHaveAttribute("aria-pressed", "true");
+  await colorButton.click();
+  await expect(picker.getByText("範囲の色", { exact: true })).toBeVisible();
+  await expect(
+    picker.getByRole("button", { name: "トイレ（男性）", exact: true }),
+  ).toHaveCount(0);
+  await picker
+    .getByRole("button", { name: "若草（芝生・広場）", exact: true })
+    .click();
+  await drawRoom(page, [178, 151], [382, 241]);
+  // 描いた範囲は若草。区域を選んでいるので、右の設定でも若草が選ばれている
+  await expect(
+    page
+      .locator("aside")
+      .getByRole("button", { name: "若草（芝生・広場）", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+
+  // 部屋の道具：部屋の色を並べる（範囲の色は出さない）
+  const roomTool = page.getByRole("button", { name: "部屋・区画" });
+  await roomTool.click();
+  await expect(roomTool).toHaveAttribute("aria-pressed", "true");
+  await colorButton.click();
+  await expect(
+    picker.getByRole("button", { name: "トイレ（男性）", exact: true }),
+  ).toBeVisible();
+  await expect(
+    picker.getByRole("button", { name: "若草（芝生・広場）", exact: true }),
+  ).toHaveCount(0);
+  await page.keyboard.press("Escape");
+
+  const saved = await saveEditedMap(page);
+  expect(saved.layout.objects).toContainEqual(
+    expect.objectContaining({ kind: "area", color: "area-sage" }),
+  );
+});
+
+test("保存ポイントの小さな画像は、地図の色（ゲストページと同じ色の変数）を実際の色に置き換えて描く", async ({
+  page,
+}) => {
+  await open(page);
+  await expect(floorTab(page, "6Fホール")).toBeVisible();
+  await page.getByRole("button", { name: "ファイル", exact: true }).click();
+  await page.getByRole("menuitem", { name: "保存ポイント" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", { name: "いまの状態を保存" }).click();
+  const thumb = dialog.locator("img").first();
+  await expect(thumb).toBeVisible();
+  const svg = decodeURIComponent((await thumb.getAttribute("src")) ?? "");
+  // 画像の中では CSS の変数が効かないので、変数のまま残っていない（色の書き方は CSS の組み立てで変わるので問わない）
+  expect(svg).toContain("<rect");
+  expect(svg).not.toContain("var(--guest-map");
 });

@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { JPEG_CHUNK, JPEG_MAX_FRAME, JpegAssembler } from "./jpegAssembler";
+import {
+  JPEG_CHUNK,
+  JPEG_MAX_FRAME,
+  JpegAssembler,
+  type OversizedJpegFrame,
+} from "./jpegAssembler";
 
 function packet(
   id: number,
@@ -82,6 +87,40 @@ describe("JpegAssembler", () => {
     bytes[0] = 0;
     expect(assembler.push(packet(2, bytes, 0), 0)).toBeNull();
     expect(assembler.push(new ArrayBuffer(20), 0)).toBeNull();
+  });
+
+  it("256 KiB ちょうどのフレームは組み立てられる", () => {
+    const assembler = new JpegAssembler();
+    const bytes = jpeg(JPEG_MAX_FRAME);
+    let result = null;
+    for (let offset = 0; offset < bytes.length; offset += JPEG_CHUNK) {
+      result = assembler.push(packet(1, bytes, offset), 10) ?? result;
+    }
+    expect(result?.bytes).toEqual(bytes);
+  });
+
+  it("256 KiB を超えるフレームを拒否し、フレーム ID ごとに 1 回通知する", () => {
+    const events: OversizedJpegFrame[] = [];
+    const assembler = new JpegAssembler({
+      onOversizedFrame: (frame) => {
+        events.push(frame);
+      },
+    });
+    const oversized = jpeg(JPEG_MAX_FRAME + 1);
+    expect(assembler.push(packet(5, oversized, 0), 0)).toBeNull();
+    expect(assembler.push(packet(5, oversized, JPEG_CHUNK), 1)).toBeNull();
+    expect(assembler.push(packet(5, oversized, JPEG_CHUNK * 2), 2)).toBeNull();
+    expect(events).toEqual([
+      { id: 5, totalBytes: JPEG_MAX_FRAME + 1, maxBytes: JPEG_MAX_FRAME },
+    ]);
+
+    expect(assembler.push(packet(6, oversized, 0), 3)).toBeNull();
+    expect(events).toHaveLength(2);
+    expect(events[1]).toEqual({
+      id: 6,
+      totalBytes: JPEG_MAX_FRAME + 1,
+      maxBytes: JPEG_MAX_FRAME,
+    });
   });
 
   it("uint32 の境界をまたぐフレーム ID を扱える", () => {

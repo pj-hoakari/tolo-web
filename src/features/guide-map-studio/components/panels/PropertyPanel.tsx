@@ -493,16 +493,6 @@ export function PropertyPanel({
           </div>
         </div>
       )}
-      {object.kind === "area" && (
-        <CheckboxField
-          isSelected={Boolean(object.closed)}
-          onChange={(closed) => onChange({ closed } as Partial<MapObject>)}
-          className="gap-x-1.5"
-          labelClassName="text-xs font-normal"
-        >
-          {t("通行止め（ここは避けて案内）")}
-        </CheckboxField>
-      )}
       {object.kind !== "text" && (
         <>
           <TextField

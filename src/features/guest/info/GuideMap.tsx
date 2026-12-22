@@ -618,7 +618,6 @@ export function GuideMapContent({
         zoomInLabel={t("expand")}
         zoomOutLabel={t("collapse")}
         zoomOutHint={t("zoomOutHint")}
-        closedLabel={t("closed")}
         frame={floor.image ? undefined : blankFrame}
         crowd={crowd}
         crowdLegend={{
