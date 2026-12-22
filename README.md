@@ -1,24 +1,32 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# tolo-web
 
-## Getting Started
+TOLO の Web フロントエンドです。Next.js で、スタッフの管理ページ、カメラで人流を計測する観測ページ、ゲスト用ページを提供します。
 
-First, run the development server:
+## 開発
+
+ツールは mise で入れます。
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+mise trust
+mise install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+依存パッケージには GitHub Packages の `@pj-hoakari` のパッケージがあり、取得にはトークンが必要です。`.env` とトークンの用意は [docs/setup-for-npm-package.md](docs/setup-for-npm-package.md) にあります。用意ができたら、依存パッケージを入れて開発サーバーを起動します。
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+pnpm install
+pnpm dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+開発サーバーは `http://localhost:3000` で開きます。バックエンドも合わせて起動するときは「Docker Compose での開発環境」を見てください。観測ページで使う人検出モデルの用意は [docs/setup-for-detection-model.md](docs/setup-for-detection-model.md) にあります。
+
+| コマンド          | 内容                     |
+| ----------------- | ------------------------ |
+| `pnpm check`      | Biome の検査             |
+| `pnpm typecheck`  | 型検査                   |
+| `pnpm test --run` | ユニットテスト           |
+| `pnpm test:e2e`   | Playwright の e2e テスト |
+| `pnpm storybook`  | Storybook（ポート 6006） |
 
 ## 認証
 
@@ -340,21 +348,6 @@ pnpm dev
 pnpm dev
 # http://test.localhost:3000/event/test/management/console?flowFixture=demo を開く
 ```
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
 
 ## PWA
 
