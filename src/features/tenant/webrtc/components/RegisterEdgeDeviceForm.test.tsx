@@ -5,6 +5,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createOrpcHandlers } from "@/mocks/handlers";
@@ -85,19 +86,16 @@ const renderForm = (
     },
   );
 
-const kindField = () => screen.getByRole("button", { name: /種類/ });
-
-async function chooseKind(label: string) {
-  fireEvent.click(kindField());
-  fireEvent.click(await screen.findByRole("option", { name: label }));
-}
+const chooseSetup = (name: string) =>
+  fireEvent.click(screen.getByRole("radio", { name }));
+const ESP = "ESP カメラとスマホ・PC";
 
 async function chooseCameraPage(label: string) {
-  fireEvent.click(screen.getByRole("button", { name: /紐づける観測ページ/ }));
+  fireEvent.click(screen.getByRole("button", { name: /人数を数える端末/ }));
   fireEvent.click(await screen.findByRole("option", { name: label }));
 }
 
-const nameField = () => screen.getByRole("textbox", { name: "デバイス名" });
+const nameField = () => screen.getByRole("textbox", { name: /デバイス名$/ });
 const submit = () => screen.getByRole("button", { name: "登録" });
 
 const fill = (name: string) => {
@@ -105,7 +103,7 @@ const fill = (name: string) => {
 };
 
 describe("RegisterEdgeDeviceForm", () => {
-  it("登録すると発行 URL とこの端末で開くリンクを表示し、入力を空にして一覧の更新を求める", async () => {
+  it("登録すると発行 URL と QR コードを表示し、入力を空にして一覧の更新を求める", async () => {
     const onRegistered = vi.fn();
     renderForm(onRegistered);
 
@@ -121,8 +119,9 @@ describe("RegisterEdgeDeviceForm", () => {
       ),
     );
     expect(
-      screen.getByRole("link", { name: "この端末で開く" }).getAttribute("href"),
-    ).toBe(new URL(url.value).pathname);
+      screen.getByRole("img", { name: "観測ページの QR コード" }),
+    ).toBeTruthy();
+    expect(screen.queryByRole("link")).toBeNull();
     expect(screen.getByText(/「受付カメラ」を登録しました。/)).toBeTruthy();
     expect((nameField() as HTMLInputElement).value).toBe("");
     expect(onRegistered).toHaveBeenCalledOnce();
@@ -158,11 +157,8 @@ describe("RegisterEdgeDeviceForm", () => {
 
   it("カメラは紐づける観測ページが選ばれるまで登録できない", async () => {
     renderForm();
-    fireEvent.change(nameField(), { target: { value: "監視カメラ" } });
-
-    expect(submit().hasAttribute("disabled")).toBe(false);
-
-    await chooseKind("ESP カメラ");
+    fill("監視カメラ");
+    chooseSetup(ESP);
 
     expect(submit().hasAttribute("disabled")).toBe(true);
 
@@ -173,9 +169,9 @@ describe("RegisterEdgeDeviceForm", () => {
 
   it("カメラの紐づけ先には観測ページだけが選択肢に出る", async () => {
     renderForm();
-    await chooseKind("ESP カメラ");
+    chooseSetup(ESP);
 
-    fireEvent.click(screen.getByRole("button", { name: /紐づける観測ページ/ }));
+    fireEvent.click(screen.getByRole("button", { name: /人数を数える端末/ }));
 
     expect(
       await screen.findByRole("option", { name: "入口端末" }),
@@ -192,37 +188,88 @@ describe("RegisterEdgeDeviceForm", () => {
     const onRegistered = vi.fn();
     renderForm(onRegistered);
     fireEvent.change(nameField(), { target: { value: "監視カメラ" } });
-    await chooseKind("ESP カメラ");
+    chooseSetup(ESP);
     await chooseCameraPage("受付ページ");
 
     fireEvent.click(submit());
 
     expect(
-      await screen.findByText("「監視カメラ」をカメラとして登録しました。", {
-        exact: false,
-      }),
+      await screen.findByText("「監視カメラ」を登録しました。"),
     ).toBeTruthy();
     expect(onRegistered).toHaveBeenCalledOnce();
   });
 
-  it("カメラを登録すると発行されたエッジデバイス ID と初期設定ボタンを表示する", async () => {
-    const onRegistered = vi.fn();
-    renderForm(onRegistered);
-    fireEvent.change(nameField(), { target: { value: "監視カメラ" } });
-    await chooseKind("ESP カメラ");
-    await chooseCameraPage("入口端末");
-
+  it("カメラを登録すると、初期設定・観測ページを開く・接続の許可を順に案内する", async () => {
+    renderForm();
+    chooseSetup(ESP);
+    fill("監視カメラ");
+    await chooseCameraPage("受付ページ");
     fireEvent.click(submit());
 
-    const id = (await screen.findByRole("textbox", {
-      name: "エッジデバイス ID",
-    })) as HTMLInputElement;
-    expect(id.value).toMatch(/^[0-9a-f]{16}$/);
+    await screen.findByText("「監視カメラ」を登録しました。");
+    const [provision, openPage, authorize] = within(
+      screen.getByRole("heading", { name: "次にすること" })
+        .nextElementSibling as HTMLElement,
+    ).getAllByRole("listitem");
     expect(
-      screen.getByText(/「監視カメラ」をカメラとして登録しました。/),
+      within(provision).getByRole("button", { name: "初期設定を開く" }),
     ).toBeTruthy();
-    expect(screen.getByRole("button", { name: "初期設定を開く" })).toBeTruthy();
-    expect(onRegistered).toHaveBeenCalledOnce();
+    expect(
+      within(openPage).getByRole<HTMLInputElement>("textbox", {
+        name: "発行 URL",
+      }).value,
+    ).toBe(`${window.location.origin}/event/e/observation/6f708192a3b4c5d6`);
+    const href = within(authorize)
+      .getByRole("link", { name: "観測ページの接続を許可" })
+      .getAttribute("href");
+    expect(
+      new URL(href ?? "", window.location.origin).searchParams.get(
+        "pageEdgeDeviceId",
+      ),
+    ).toBe("6f708192a3b4c5d6");
+  });
+
+  it("数える端末がオンラインなら、カメラの登録後に観測ページを開く案内を出さない", async () => {
+    renderForm();
+    chooseSetup(ESP);
+    fill("監視カメラ");
+    await chooseCameraPage("入口端末");
+    fireEvent.click(submit());
+
+    await screen.findByText("「監視カメラ」を登録しました。");
+    expect(screen.queryByRole("textbox", { name: "発行 URL" })).toBeNull();
+    expect(
+      screen.getByRole("link", { name: "観測ページの接続を許可" }),
+    ).toBeTruthy();
+  });
+
+  it("ESP の組み合わせで端末がないときは先に端末を登録させ、登録後はその端末を選んだカメラの欄に変わる", async () => {
+    const { rerender } = renderForm(vi.fn(), []);
+    chooseSetup(ESP);
+    expect(
+      screen.getByRole("textbox", { name: "人数を数える端末のデバイス名" }),
+    ).toBeTruthy();
+    fill("受付ページ");
+    fireEvent.click(submit());
+    expect(
+      await screen.findByText("続けて、上の欄で ESP カメラを登録します。"),
+    ).toBeTruthy();
+
+    rerender(
+      <RegisterEdgeDeviceForm
+        eventId="e"
+        onRegistered={vi.fn()}
+        edges={observationPageEdges.slice(2, 3)}
+      />,
+    );
+    expect(
+      screen.getByRole("textbox", { name: "ESP カメラのデバイス名" }),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: /人数を数える端末/ }).textContent,
+    ).toContain("受付ページ");
+    fill("監視カメラ");
+    expect(submit().hasAttribute("disabled")).toBe(false);
   });
 
   it("URL をコピーするとクリップボードに発行 URL を書き込みコピー済みと表示する", async () => {

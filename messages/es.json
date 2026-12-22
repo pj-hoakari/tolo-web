@@ -669,29 +669,29 @@
     },
     "registerEdge": {
       "title": "Registrar un dispositivo de observación",
-      "nameLabel": "Nombre del dispositivo",
+      "pageNameLabel": "Nombre del dispositivo que cuenta personas",
+      "cameraNameLabel": "Nombre de la cámara ESP",
       "submit": "Registrar",
-      "registered": "Se registró «{name}». Abre esta URL en el dispositivo que se usará para observar. Añade sus puntos de observación en esa página de observación.",
+      "registered": "Se registró «{name}».",
       "urlLabel": "URL emitida",
       "copy": "Copiar URL",
       "copied": "Copiada",
-      "open": "Abrir en este dispositivo",
+      "qrLabel": "Código QR de la página de observación",
       "failed": "No se pudo registrar el dispositivo de observación.",
       "invalid": "Revisa el nombre del dispositivo.",
       "eventNotFound": "No se encontró el evento.",
-      "kindLabel": "Kind",
-      "kind": {
-        "observation_page": "Móvil o PC (página de observación)",
-        "camera": "Cámara ESP"
-      },
-      "cameraPageLabel": "Página de observación vinculada",
-      "cameraPageDescription": "Elige la página de observación que usa esta cámara",
-      "cameraPagePlaceholder": "Selecciona una página de observación",
-      "noObservationPages": "No hay ninguna página de observación disponible. Primero registra una página de observación.",
-      "cameraRegistered": "Registered “{name}” as a camera. Open provisioning and write the settings to the device.",
-      "edgeDeviceIdLabel": "Edge device ID",
+      "cameraPageLabel": "Dispositivo que cuenta personas",
+      "cameraPageDescription": "Para contar con un dispositivo nuevo, regístralo primero en «{single}».",
+      "cameraPagePlaceholder": "Selecciona un dispositivo",
       "openProvisioning": "Open provisioning",
-      "authorizeConnection": "Authorize observation page connection"
+      "authorizeConnection": "Authorize observation page connection",
+      "next": {
+        "title": "Siguientes pasos",
+        "registerCamera": "Ahora registra la cámara ESP en el formulario de arriba.",
+        "provision": "Conecta la cámara ESP por USB al PC de configuración y escribe los datos del Wi-Fi.",
+        "openPage": "En el dispositivo que usarás como «{page}», escanea el código QR o abre la URL.",
+        "authorize": "Autoriza la conexión para que «{page}» pueda recibir el vídeo de la cámara ESP."
+      }
     },
     "unregisterEdge": {
       "title": "Dar de baja el dispositivo de observación",
@@ -887,15 +887,18 @@
         "prepare": "Necesitas: una cámara ESP con el firmware instalado, un móvil o PC para contar personas, un PC para la configuración inicial (Chrome o Edge de escritorio) y un cable USB. El PC de configuración también puede contar personas."
       },
       "steps": {
-        "registerPage": "En «{registerTitle}», pon «{kind}» en «{page}», escribe un nombre para el dispositivo que cuenta personas y pulsa «{register}».",
-        "registerCamera": "Cambia «{kind}» a «{camera}», escribe un nombre para la cámara ESP, elige el dispositivo del paso 1 en «{linkedPage}» y pulsa «{register}».",
-        "provision": "Abre esta pantalla en el PC de configuración y conecta la cámara ESP por USB. Pulsa «{provisioning}» y escribe los datos del Wi-Fi. Cuando aparezca un código de confirmación, pulsa «{approve}».",
-        "openPage": "En la lista de abajo, pulsa «…» en el dispositivo del paso 1 y elige «{pageUrl}». Abre esa URL en el navegador del dispositivo que cuenta personas. La primera vez, define un código para desbloquear la pantalla.",
+        "registerPage": "Escribe un nombre para el dispositivo que cuenta personas y pulsa «{register}».",
+        "registerPageForCamera": "Escribe un nombre para el dispositivo que cuenta personas y pulsa «{register}». Si ya hay un dispositivo registrado, se muestra el formulario de la cámara ESP; ve al paso 2.",
+        "registerCamera": "Escribe un nombre para la cámara ESP, elige el dispositivo en «{linkedPage}» y pulsa «{register}».",
+        "provision": "Abre esta pantalla en el PC de configuración y conecta la cámara ESP por USB. Pulsa «{provisioning}», que aparece tras el registro, y escribe los datos del Wi-Fi. Cuando aparezca un código de confirmación, pulsa «{approve}».",
+        "openPage": "Escanea con el dispositivo que cuenta personas el código QR que aparece tras el registro. En un PC, abre en el navegador la URL copiada. La primera vez, define un código para desbloquear la pantalla. El código QR y la URL también están en «…» > «{pageUrl}» en la lista.",
+        "authorize": "Vuelve a esta pantalla y pulsa «{authorize}». Sin esta autorización, el dispositivo que cuenta personas no puede mostrar el vídeo de la cámara ESP. También puedes hacerlo desde «…» en el dispositivo de la lista.",
         "observe": "En la página que se abre, pulsa «{observe}» e inicia sesión. Ese navegador queda solo para observar y ya no puede abrir las pantallas de gestión. Usa otro dispositivo o navegador para la gestión.",
         "startCamera": "Pulsa «{start}» y permite que el navegador use la cámara.",
         "espVideo": "Espera a que el vídeo de la cámara ESP aparezca automáticamente.",
         "line": "Arrastra la línea que ya aparece en el vídeo hasta donde pasa la gente. Arrastra un extremo para cambiar su longitud y su ángulo. Escribe un nombre en «{newPoint}» y pulsa «{addPoint}». Se cuentan las personas que cruzan esa línea. Solo si necesitas una segunda línea, trázala con «{createLine}» y añádele un punto de observación del mismo modo.",
-        "finish": "En la lista de esta pantalla, comprueba que ya no aparezca «{offline}» en el dispositivo del paso 1. Por último, abre «{graph}» y vincula el punto de observación a un punto o una ruta."
+        "finish": "En la lista de esta pantalla, comprueba que ya no aparezca «{offline}» en el dispositivo que cuenta personas.",
+        "link": "Abre «{graph}» arriba a la derecha, selecciona un punto o una ruta, marca el punto de observación y pulsa «{save}»."
       }
     }
   },

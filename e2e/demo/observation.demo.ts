@@ -126,25 +126,22 @@ test("1. 観測デバイスを登録する", async ({ page, demo }) => {
   await demo.hover(issuedUrl, 600);
   await demo.wait(2000);
 
+  await demo.press(
+    main(page).getByRole("radio", { name: "ESP カメラとスマホ・PC" }),
+  );
   await demo.type(
-    main(page).getByRole("textbox", { name: "デバイス名" }),
+    main(page).getByRole("textbox", { name: "ESP カメラのデバイス名" }),
     "受付カメラ",
   );
-  await demo.press(main(page).getByRole("button", { name: /種類/ }));
   await demo.press(
-    page.getByRole("option", { name: "ESP カメラ", exact: true }),
-  );
-  await demo.press(
-    main(page).getByRole("button", { name: /紐づける観測ページ/ }),
+    main(page).getByRole("button", { name: /人数を数える端末/ }),
   );
   await demo.press(
     page.getByRole("option", { name: "受付ページ", exact: true }),
   );
   await demo.press(registerButton(page));
   await expect(
-    main(page).getByText("「受付カメラ」をカメラとして登録しました。", {
-      exact: false,
-    }),
+    main(page).getByText("「受付カメラ」を登録しました。"),
   ).toBeVisible();
   await expect(main(page)).toContainText("観測デバイス（7）");
   await demo.wait(1500);

@@ -669,29 +669,29 @@
     },
     "registerEdge": {
       "title": "註冊觀測裝置",
-      "nameLabel": "裝置名稱",
+      "pageNameLabel": "統計人數的裝置名稱",
+      "cameraNameLabel": "ESP 攝影機的名稱",
       "submit": "註冊",
-      "registered": "已註冊「{name}」。請在用於觀測的裝置上開啟此 URL。觀測點在該觀測頁面中新增。",
+      "registered": "已登錄「{name}」。",
       "urlLabel": "核發的 URL",
       "copy": "複製 URL",
       "copied": "已複製",
-      "open": "在此裝置上開啟",
+      "qrLabel": "觀測頁面的 QR 碼",
       "failed": "無法註冊觀測裝置。",
       "invalid": "請檢查裝置名稱。",
       "eventNotFound": "找不到活動。",
-      "kindLabel": "Kind",
-      "kind": {
-        "observation_page": "手機或電腦（觀測頁面）",
-        "camera": "ESP 攝影機"
-      },
-      "cameraPageLabel": "關聯的觀測頁面",
-      "cameraPageDescription": "選擇使用此攝影機的觀測頁面",
-      "cameraPagePlaceholder": "選擇觀測頁面",
-      "noObservationPages": "沒有可關聯的觀測頁面。請先註冊觀測頁面。",
-      "cameraRegistered": "Registered “{name}” as a camera. Open provisioning and write the settings to the device.",
-      "edgeDeviceIdLabel": "Edge device ID",
+      "cameraPageLabel": "統計人數的裝置",
+      "cameraPageDescription": "要用新裝置統計時，請先在「{single}」中登錄該裝置。",
+      "cameraPagePlaceholder": "選擇裝置",
       "openProvisioning": "Open provisioning",
-      "authorizeConnection": "Authorize observation page connection"
+      "authorizeConnection": "Authorize observation page connection",
+      "next": {
+        "title": "接下來的操作",
+        "registerCamera": "接著在上方的表單中登錄 ESP 攝影機。",
+        "provision": "用 USB 將 ESP 攝影機連接到初始設定用的 PC，並寫入 Wi-Fi 資訊。",
+        "openPage": "在用作「{page}」的裝置上掃描 QR 碼或開啟 URL。",
+        "authorize": "允許連線，讓「{page}」可以接收 ESP 攝影機的影像。"
+      }
     },
     "unregisterEdge": {
       "title": "取消註冊觀測裝置",
@@ -887,15 +887,18 @@
         "prepare": "需要準備：已寫入韌體的 ESP 攝影機、用於統計人數的手機或電腦、用於初始設定的電腦（桌面版 Chrome 或 Edge）以及 USB 線。初始設定用的電腦也可以用來統計人數。"
       },
       "steps": {
-        "registerPage": "在「{registerTitle}」中將「{kind}」設為「{page}」，輸入統計人數的裝置名稱，然後點選「{register}」。",
-        "registerCamera": "將「{kind}」改為「{camera}」，輸入 ESP 攝影機的名稱，在「{linkedPage}」中選擇步驟 1 的裝置，然後點選「{register}」。",
-        "provision": "在初始設定用的電腦上開啟本頁面，用 USB 連接 ESP 攝影機。點選「{provisioning}」寫入 Wi-Fi 資訊，顯示確認碼後點選「{approve}」。",
-        "openPage": "在下方清單中點選步驟 1 裝置的「…」，選擇「{pageUrl}」。在統計人數的裝置的瀏覽器中開啟顯示的 URL。首次開啟時，請設定螢幕解鎖碼。",
+        "registerPage": "輸入統計人數的裝置名稱，然後點選「{register}」。",
+        "registerPageForCamera": "輸入統計人數的裝置名稱，然後點選「{register}」。如果已有登錄的裝置，會直接顯示 ESP 攝影機的表單，請前往步驟 2。",
+        "registerCamera": "輸入 ESP 攝影機的名稱，在「{linkedPage}」中選擇裝置，然後點選「{register}」。",
+        "provision": "在初始設定用的 PC 上開啟此畫面，用 USB 連接 ESP 攝影機。點選登錄後顯示的「{provisioning}」，寫入 Wi-Fi 資訊。出現確認碼後，點選「{approve}」。",
+        "openPage": "用統計人數的裝置掃描登錄後顯示的 QR 碼。在 PC 上，請用瀏覽器開啟複製的 URL。首次開啟時，請設定螢幕解鎖碼。也可以在清單中「…」的「{pageUrl}」裡查看 QR 碼和 URL。",
+        "authorize": "回到此畫面，點選「{authorize}」。如果不允許，統計人數的裝置上不會顯示 ESP 攝影機的影像。也可以從清單中該裝置的「…」進行操作。",
         "observe": "在開啟的頁面中點選「{observe}」並登入。該瀏覽器將專用於觀測，無法再開啟管理頁面。請使用其他裝置或其他瀏覽器開啟管理頁面。",
         "startCamera": "點選「{start}」，並允許瀏覽器使用攝影機。",
         "espVideo": "等待 ESP 攝影機的影像自動顯示。",
         "line": "將影像上一開始就顯示的線拖曳到行人經過的位置。拖曳端點可以改變長度和方向。在「{newPoint}」中輸入名稱後點選「{addPoint}」，系統會統計越過這條線的人數。只有需要第二條線時，才用「{createLine}」畫線，並以同樣方式新增觀測點。",
-        "finish": "在本頁面的清單中，確認步驟 1 的裝置不再顯示「{offline}」。最後開啟「{graph}」，將觀測點關聯到點位或路線。"
+        "finish": "在此畫面的清單中，確認統計人數的裝置不再顯示「{offline}」。",
+        "link": "開啟右上角的「{graph}」，選擇點或路線，勾選觀測點，然後點選「{save}」。"
       }
     }
   },

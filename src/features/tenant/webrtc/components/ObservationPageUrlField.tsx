@@ -1,16 +1,12 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { type ReactNode, useState } from "react";
+import { QRCodeSVG } from "qrcode.react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { FormTextField } from "@/components/ui/textfield";
 
-type Props = {
-  url: string;
-  children?: ReactNode;
-};
-
-export function ObservationPageUrlField({ url, children }: Props) {
+export function ObservationPageUrlField({ url }: { url: string }) {
   const t = useTranslations("Webrtc.registerEdge");
   const [copied, setCopied] = useState(false);
 
@@ -24,13 +20,19 @@ export function ObservationPageUrlField({ url, children }: Props) {
   }
 
   return (
-    <div className="flex flex-col gap-2">
-      <FormTextField label={t("urlLabel")} value={url} isReadOnly />
-      <div className="flex flex-wrap justify-end gap-2">
-        <Button variant="outline" size="sm" onPress={copy}>
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+      <QRCodeSVG
+        value={url}
+        size={160}
+        marginSize={4}
+        title={t("qrLabel")}
+        className="shrink-0 self-center rounded-md border"
+      />
+      <div className="flex min-w-0 flex-1 flex-col gap-2">
+        <FormTextField label={t("urlLabel")} value={url} isReadOnly />
+        <Button variant="outline" size="sm" className="self-end" onPress={copy}>
           {copied ? t("copied") : t("copy")}
         </Button>
-        {children}
       </div>
     </div>
   );

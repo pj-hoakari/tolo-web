@@ -284,18 +284,20 @@ test("接続に失敗した観測デバイスがオフラインになっても�
   await expect(row.getByRole("button")).toHaveCount(1);
 });
 
-test("観測デバイスを登録すると一覧に加わり発行 URL とこの端末で開くリンクが表示される", async ({
+test("観測デバイスを登録すると一覧に加わり、発行 URL と QR コードが表示される", async ({
   page,
 }) => {
   await registerEdge(page, "受付カメラ");
 
   const issuedUrl = main(page).getByRole("textbox", { name: "発行 URL" });
   await expect(issuedUrl).toHaveValue(
-    /^http:\/\/test\.localhost:3100\/event\/test\/observation\/[0-9a-f]{16}$/,
+    new RegExp(
+      `^${new URL(page.url()).origin}/event/test/observation/[0-9a-f]{16}$`,
+    ),
   );
-  await expect(main(page)).toContainText(
-    "観測点はその観測ページで追加します。",
-  );
+  await expect(
+    main(page).getByRole("img", { name: "観測ページの QR コード" }),
+  ).toBeVisible();
   await expect(
     main(page).getByRole("button", { name: "URL をコピー" }),
   ).toBeVisible();
@@ -306,10 +308,7 @@ test("観測デバイスを登録すると一覧に加わり発行 URL とこの
   ).toHaveValue("");
 
   const path = new URL(await issuedUrl.inputValue()).pathname;
-  await main(page)
-    .getByRole("link", { name: "この端末で開く", exact: true })
-    .click();
-  await expect(page).toHaveURL(path);
+  await page.goto(path);
   await expect(
     page.getByRole("heading", {
       level: 2,
@@ -322,25 +321,22 @@ test("観測点を持たない観測ページにも ESP カメラを紐づけら
   page,
 }) => {
   await registerEdge(page, "受付ページ");
-  await expect(main(page)).toContainText(
-    "観測点はその観測ページで追加します。",
-  );
+  await expect(edgeRow(page, "受付ページ")).toBeVisible();
 
   await main(page)
-    .getByRole("textbox", { name: "デバイス名" })
-    .fill("監視カメラ");
-  await main(page).getByRole("button", { name: /種類/ }).click();
-  await page.getByRole("option", { name: "ESP カメラ", exact: true }).click();
+    .getByRole("radio", { name: "ESP カメラとスマホ・PC" })
+    .click();
   await main(page)
-    .getByRole("button", { name: /紐づける観測ページ/ })
+    .getByRole("textbox", { name: "ESP カメラのデバイス名" })
+    .fill("監視カメラ");
+  await main(page)
+    .getByRole("button", { name: /人数を数える端末/ })
     .click();
   await page.getByRole("option", { name: "受付ページ", exact: true }).click();
   await main(page).getByRole("button", { name: "登録", exact: true }).click();
 
   await expect(
-    main(page).getByText("「監視カメラ」をカメラとして登録しました。", {
-      exact: false,
-    }),
+    main(page).getByText("「監視カメラ」を登録しました。"),
   ).toBeVisible();
   const row = main(page)
     .getByRole("listitem")
