@@ -26,6 +26,7 @@ type Props = {
   timeoutMs?: number;
   /** 切断後にポートを開き直すまでの待ち時間（テストで 0 にする） */
   reconnectDelayMs?: number;
+  reconnectTimeoutMs?: number;
   authorizationRetryDelayMs?: number;
   triggerLabel?: string;
   triggerAriaLabel?: string;
@@ -43,6 +44,7 @@ export function CameraProvisioningDialog({
   transport: transportProp,
   timeoutMs,
   reconnectDelayMs,
+  reconnectTimeoutMs,
   authorizationRetryDelayMs,
   triggerLabel,
   triggerAriaLabel,
@@ -65,6 +67,7 @@ export function CameraProvisioningDialog({
     transport: transportProp,
     timeoutMs,
     reconnectDelayMs,
+    reconnectTimeoutMs,
     authorizationRetryDelayMs,
     redact,
   });

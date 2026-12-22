@@ -44,6 +44,7 @@ import {
   delay,
   type ProvisioningSessionState,
   RECONNECT_DELAY_MS,
+  RECONNECT_TIMEOUT_MS,
   RETRYABLE_AUTHORIZATION_START_ERRORS,
   waitForMessage,
 } from "./session";
@@ -64,6 +65,7 @@ type Options = {
   timeoutMs?: number;
   /** 切断後にポートを開き直すまでの待ち時間（テストで 0 にする） */
   reconnectDelayMs?: number;
+  reconnectTimeoutMs?: number;
   authorizationRetryDelayMs?: number;
   /** Redacts secrets that a device error might echo back. */
   redact?: (message: string) => string;
@@ -78,6 +80,7 @@ export function useCameraProvisioning({
   transport: transportProp,
   timeoutMs = DEFAULT_TIMEOUT_MS,
   reconnectDelayMs = RECONNECT_DELAY_MS,
+  reconnectTimeoutMs = RECONNECT_TIMEOUT_MS,
   authorizationRetryDelayMs = AUTHORIZATION_RETRY_DELAY_MS,
   redact = (message) => message,
 }: Options) {
@@ -213,17 +216,22 @@ export function useCameraProvisioning({
     }
 
     setState({ kind: "running", step: "reconnecting" });
-    await delay(reconnectDelayMs);
-    if (runId !== runIdRef.current) return null;
-
-    try {
-      await portOperation(() =>
-        transport.reopen({ baudRate: PROVISIONING_BAUD_RATE }),
-      );
-    } catch {
+    const reconnectDeadline = Date.now() + reconnectTimeoutMs;
+    for (;;) {
+      await delay(reconnectDelayMs);
       if (runId !== runIdRef.current) return null;
-      setState({ kind: "reconnect" });
-      return null;
+      try {
+        await portOperation(() =>
+          transport.reopen({ baudRate: PROVISIONING_BAUD_RATE }),
+        );
+        break;
+      } catch {
+        if (runId !== runIdRef.current) return null;
+        if (Date.now() >= reconnectDeadline) {
+          setState({ kind: "reconnect" });
+          return null;
+        }
+      }
     }
     if (runId !== runIdRef.current) return null;
 

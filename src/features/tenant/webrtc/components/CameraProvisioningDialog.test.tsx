@@ -32,6 +32,7 @@ class FakeTransport implements SerialTransport {
   closed = false;
   reopenAttempts = 0;
   reopenSucceeds = true;
+  failedReopens = 0;
   private readonly queued: string[] = [];
   private readers: PendingReader[] = [];
   private openState = false;
@@ -58,7 +59,9 @@ class FakeTransport implements SerialTransport {
 
   async reopen({ baudRate }: { baudRate: number }): Promise<void> {
     this.reopenAttempts += 1;
-    if (!this.reopenSucceeds) throw new SerialPortClosedError();
+    if (!this.reopenSucceeds || this.reopenAttempts <= this.failedReopens) {
+      throw new SerialPortClosedError();
+    }
     this.openedAt = baudRate;
     this.openState = true;
     this.portClosed = false;
@@ -116,7 +119,7 @@ afterEach(() => {
 function renderDialog(
   transport: FakeTransport,
   timeoutMs = 2_000,
-  options: { reapproval?: boolean } = {},
+  options: { reapproval?: boolean; reconnectTimeoutMs?: number } = {},
 ) {
   render(
     <CameraProvisioningDialog
@@ -126,6 +129,7 @@ function renderDialog(
       transport={transport}
       timeoutMs={timeoutMs}
       reconnectDelayMs={0}
+      reconnectTimeoutMs={options.reconnectTimeoutMs ?? 0}
       authorizationRetryDelayMs={0}
       triggerLabel="設定を開く"
       reapproval={options.reapproval}
@@ -467,6 +471,35 @@ describe("CameraProvisioningDialog", () => {
     expect(approvals).toEqual([
       { eventId: "e", edgeDeviceId, userCode: "ABCD-EFGH" },
     ]);
+  });
+
+  it("keeps trying to reopen the port until the device comes back", async () => {
+    const transport = new FakeTransport();
+    recordApprovals();
+    transport.failedReopens = 3;
+    transport.push(message({ type: "config_result", ok: true }));
+
+    renderDialog(transport, 2_000, { reconnectTimeoutMs: 2_000 });
+    openDialog();
+    fillWifi();
+    start();
+
+    await screen.findByText("端末の認可コードを待っています…");
+    transport.closePort();
+    transport.push(
+      message({
+        type: "device_authorization",
+        user_code: "ABCD-EFGH",
+        verification_uri: "https://idp.example/device",
+        expires_in: 600,
+      }),
+    );
+
+    expect(
+      await screen.findByRole("button", { name: "承認する" }),
+    ).toBeTruthy();
+    expect(transport.reopenAttempts).toBe(4);
+    expect(transport.selectCount).toBe(1);
   });
 
   it("falls back to selecting the port again when the automatic reopen fails", async () => {

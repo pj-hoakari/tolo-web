@@ -24,10 +24,12 @@ type SerialPortLike = {
   close(): Promise<void>;
   readable: ReadableStream<Uint8Array> | null;
   writable: WritableStream<Uint8Array> | null;
+  getInfo(): { usbVendorId?: number; usbProductId?: number };
 };
 
 type SerialApiLike = {
   requestPort(): Promise<SerialPortLike>;
+  getPorts(): Promise<SerialPortLike[]>;
 };
 
 export type SerialAvailability = "available" | "unsupported" | "insecure";
@@ -57,8 +59,19 @@ export function detectWebSerialAvailability(
   return secure ? "available" : "insecure";
 }
 
+function isSameUsbDevice(a: SerialPortLike, b: SerialPortLike): boolean {
+  const left = a.getInfo();
+  const right = b.getInfo();
+  return (
+    left.usbVendorId !== undefined &&
+    left.usbVendorId === right.usbVendorId &&
+    left.usbProductId === right.usbProductId
+  );
+}
+
 export class WebSerialTransport implements SerialTransport {
   private port: SerialPortLike | null = null;
+  private otherPorts: SerialPortLike[] = [];
   private reader: ReadableStreamDefaultReader<Uint8Array> | null = null;
   private readonly decoder = new TextDecoder();
   private buffer = "";
@@ -81,7 +94,9 @@ export class WebSerialTransport implements SerialTransport {
     if (!serial) {
       throw new Error("Web Serial is not available");
     }
-    this.port = await serial.requestPort();
+    const port = await serial.requestPort();
+    this.otherPorts = (await serial.getPorts()).filter((p) => p !== port);
+    this.port = port;
     this.buffer = "";
   }
 
@@ -101,18 +116,19 @@ export class WebSerialTransport implements SerialTransport {
   }
 
   async reopen({ baudRate }: { baudRate: number }): Promise<void> {
-    const port = this.port;
-    if (!port) {
+    const selected = this.port;
+    if (!selected) {
       throw new SerialPortClosedError("No serial port has been selected");
     }
     await this.releaseReader();
     this.buffer = "";
     this.openState = false;
     try {
-      await port.close();
+      await selected.close();
     } catch {
       // The device may have already closed the port while rebooting.
     }
+    const port = await this.findRebootedPort(selected);
     try {
       await port.open({ baudRate });
     } catch (error) {
@@ -123,8 +139,26 @@ export class WebSerialTransport implements SerialTransport {
     if (!port.readable || !port.writable) {
       throw new SerialPortClosedError("The serial port is not readable");
     }
+    this.port = port;
     this.reader = port.readable.getReader();
     this.openState = true;
+  }
+
+  private async findRebootedPort(
+    selected: SerialPortLike,
+  ): Promise<SerialPortLike> {
+    const ports = (await serialApi()?.getPorts()) ?? [];
+    if (ports.includes(selected)) return selected;
+    const candidates = ports.filter(
+      (port) =>
+        !this.otherPorts.includes(port) && isSameUsbDevice(port, selected),
+    );
+    if (candidates.length !== 1) {
+      throw new SerialPortClosedError(
+        "The rebooted device could not be identified",
+      );
+    }
+    return candidates[0];
   }
 
   async writeLine(line: string): Promise<void> {
