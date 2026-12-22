@@ -151,7 +151,7 @@ test.beforeEach(async ({ page, context }) => {
   }, sampleEdgeDevicesWire);
   await page.goto("/event/test/observation/8c1f0e2a5d4b3c6e");
   await expect(
-    page.getByText("0123456789abcdef 観測ページ", { exact: true }),
+    page.getByText("テストテナント 観測ページ", { exact: true }),
   ).toBeVisible();
 });
 
@@ -167,17 +167,16 @@ test("AUTH_MOCKING では、この端末で観測する導線を出さない", a
   ).toHaveCount(0);
 });
 
-test("ESP カメラが紐づいていない観測ページは PC カメラを使い、ESP カメラは選べない", async ({
+test("ESP カメラが紐づいていない観測ページは PC カメラを使い、その理由を示す", async ({
   page,
 }) => {
   await setUpUnlockCode(page, "1234");
 
+  await expect(page.getByText("使うカメラ: この PC のカメラ")).toBeVisible();
+  await expect(page.getByText("ESP カメラが紐づいていません")).toBeVisible();
   await expect(
-    page.getByRole("radio", { name: "ESP カメラ", exact: true }),
-  ).toBeDisabled();
-  await expect(
-    page.getByRole("radio", { name: "この PC のカメラ", exact: true }),
-  ).toBeChecked();
+    page.getByRole("radio", { name: /ESP カメラ|この PC のカメラ/ }),
+  ).toHaveCount(0);
 });
 
 test.describe("画面ロック", () => {
@@ -817,7 +816,9 @@ test.describe("計測値の送信", () => {
       .poll(
         async () => {
           const labels = await page.getByRole("tab").allTextContents();
-          return labels.some((label) => /撮影中|検出中/.test(label));
+          return labels.some((label) =>
+            /撮影中|人数を数えています|更新済み/.test(label),
+          );
         },
         { timeout: 20_000 },
       )

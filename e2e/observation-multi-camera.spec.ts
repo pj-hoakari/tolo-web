@@ -27,7 +27,9 @@ const videoStreamId = (page: Page) =>
 
 const hasCapturingOrDetectingStatus = async (page: Page) => {
   const labels = await page.getByRole("tab").allTextContents();
-  return labels.some((label) => /撮影中|検出中/.test(label));
+  return labels.some((label) =>
+    /撮影中|人数を数えています|更新済み/.test(label),
+  );
 };
 
 test.beforeEach(async ({ page, context }) => {
@@ -41,21 +43,24 @@ test.beforeEach(async ({ page, context }) => {
   await expect(
     page.getByRole("heading", {
       level: 2,
-      name: "0123456789abcdef 観測ページ",
+      name: "テストテナント 観測ページ",
     }),
   ).toBeVisible();
   await setUpUnlockCode(page, "1234");
 });
 
-test("ESP カメラが紐づく観測ページでは PC カメラを選べない", async ({
+test("ESP カメラが紐づく観測ページでは ESP カメラを使い、PC カメラを使えない理由を示す", async ({
   page,
 }) => {
+  await expect(page.getByText("使うカメラ: ESP カメラ")).toBeVisible();
   await expect(
-    page.getByRole("radio", { name: "ESP カメラ", exact: true }),
-  ).toBeChecked();
+    page.getByText(
+      "ESP カメラが紐づいているため、この PC のカメラは使えません",
+    ),
+  ).toBeVisible();
   await expect(
-    page.getByRole("radio", { name: "この PC のカメラ", exact: true }),
-  ).toBeDisabled();
+    page.getByRole("radio", { name: /ESP カメラ|この PC のカメラ/ }),
+  ).toHaveCount(0);
 });
 
 test("モックモードの2台のカメラを自動接続しタブで切り替えて合成映像を表示する", async ({

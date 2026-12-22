@@ -7,3 +7,9 @@ export interface ObservationSettings {
   eventType: EventType | null;
   restrictionProposalsEnabled: boolean;
 }
+
+export const UNSET_OBSERVATION_SETTINGS: ObservationSettings = {
+  historyWindowDays: 30,
+  eventType: null,
+  restrictionProposalsEnabled: false,
+};

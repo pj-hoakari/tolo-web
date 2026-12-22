@@ -198,10 +198,11 @@ test("未作成の案内から作成でき、作成通知が重複せず次の�
   await page
     .getByRole("textbox", { name: "イベント名", exact: true })
     .fill("First event");
-  await page
-    .getByRole("dialog")
-    .getByRole("button", { name: "作成", exact: true })
-    .click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", { name: "次へ", exact: true }).click();
+  await dialog.getByRole("button", { name: /イベント種別/ }).click();
+  await page.getByRole("option", { name: /長期/ }).click();
+  await dialog.getByRole("button", { name: "作成", exact: true }).click();
   await expect(row(page, "First event")).toBeVisible();
   const notice = page
     .getByRole("status")
@@ -210,9 +211,6 @@ test("未作成の案内から作成でき、作成通知が重複せず次の�
   await expect(
     page.getByText("イベントを作成しました。", { exact: true }),
   ).toHaveCount(0);
-  await expect(
-    notice.getByRole("link", { name: "イベント種別を設定する" }),
-  ).toHaveAttribute("href", "/event/0000000000000001/management/settings");
   await page.getByRole("button", { name: "通知を閉じる" }).click();
   await expect(notice).toHaveCount(0);
 });

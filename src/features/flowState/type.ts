@@ -1,17 +1,10 @@
 export type FlowObservation =
-  | "unobserved"
-  | "invalid"
-  | "hold"
-  | "stale"
-  | "ok";
+  "unobserved" | "invalid" | "hold" | "stale" | "ok";
 
 export type FlowHistory = "none" | "windowOnly" | "short" | "established";
 
 export type FlowJudgement =
-  | "surge"
-  | "highStagnation"
-  | "combined"
-  | "puncture";
+  "surge" | "highStagnation" | "combined" | "puncture";
 
 export type FlowTarget = { kind: "point" | "route"; id: string };
 
@@ -77,9 +70,7 @@ export interface FlowFallback {
 export type RouteDirection = "bothWays" | "fromTo" | "toFrom";
 
 export type FlowDirectionChange =
-  | "convertOneWay"
-  | "releaseOneWay"
-  | "flipOneWay";
+  "convertOneWay" | "releaseOneWay" | "flipOneWay";
 
 export interface FlowDirectionProposal {
   routeId: string;

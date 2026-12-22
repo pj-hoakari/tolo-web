@@ -91,7 +91,10 @@ import {
 import type { GuestGuideMapGraph } from "@/features/guest/info/guideMapGraph";
 import type { LocalizedGuideMapLayout } from "@/features/guest/info/guideMapLayout";
 import { guideMapLayoutSchema } from "@/features/guest/info/guideMapLayoutSchema";
-import type { GuestPageComponent } from "@/features/guest/pageComponents";
+import {
+  GUEST_PAGE_COMPONENTS,
+  type GuestPageComponent,
+} from "@/features/guest/pageComponents";
 import {
   EVENT_STATUSES as EVENT_STATUS_VALUES,
   type EventStatus,
@@ -111,6 +114,7 @@ import {
   EVENT_TYPES,
   type EventType,
   type ObservationSettings,
+  UNSET_OBSERVATION_SETTINGS,
 } from "@/features/tenant/management/settings/type";
 import { isSingleOrigin } from "@/lib/control/tenant";
 import {
@@ -162,7 +166,7 @@ import { observationMocking } from "./cameraDelegation";
 import { requireApprovableEvent, requireArchivableEvent } from "./eventStatus";
 import { graphAuthoringClient } from "./graphAuthoring";
 import { fromGraphDocument, toGraphDocument } from "./graphDocument";
-import { guestPageClient } from "./guest";
+import { guestPageClient, guestSettingsClient } from "./guest";
 import { fromGuideMapResponse } from "./guideMap";
 import {
   fromGuideMapLayoutMessage,
@@ -361,8 +365,7 @@ const registerEdgeDeviceInput = z
   });
 
 export type RegisterTenantResult =
-  | { type: "created"; subdomain: string }
-  | { type: "authorize"; next: string };
+  { type: "created"; subdomain: string } | { type: "authorize"; next: string };
 
 export interface ObservationPoint {
   observationPointId: string;
@@ -503,12 +506,6 @@ async function revokeCameraGrants(eventId: string): Promise<void> {
 const PROTO_EVENT_TYPES: Record<EventType, ProtoEventType> = {
   shortTerm: ProtoEventType.SHORT_TERM,
   longTerm: ProtoEventType.LONG_TERM,
-};
-
-const UNSET_OBSERVATION_SETTINGS: ObservationSettings = {
-  historyWindowDays: 30,
-  eventType: null,
-  restrictionProposalsEnabled: false,
 };
 
 function toObservationSettings(
@@ -1051,13 +1048,28 @@ export interface GuestMessage {
   sentAt: string | null;
 }
 
-const GUEST_PAGE_COMPONENTS: Partial<
-  Record<GuestComponent, GuestPageComponent>
-> = {
-  [GuestComponent.CROWD]: "crowd",
-  [GuestComponent.QUEUES]: "queues",
-  [GuestComponent.STAFF_MESSAGES]: "staffMessages",
+const PROTO_GUEST_COMPONENTS: Record<GuestPageComponent, GuestComponent> = {
+  guideMap: GuestComponent.GUIDE_MAP,
+  queues: GuestComponent.QUEUES,
+  crowd: GuestComponent.CROWD,
+  staffMessages: GuestComponent.STAFF_MESSAGES,
 };
+
+function toGuestPageComponents(
+  components: GuestComponent[],
+): GuestPageComponent[] {
+  return components.flatMap(
+    (c) =>
+      GUEST_PAGE_COMPONENTS.find((p) => PROTO_GUEST_COMPONENTS[p] === c) ?? [],
+  );
+}
+
+const eventPageComponentsInput = z
+  .array(z.enum(GUEST_PAGE_COMPONENTS))
+  .min(1)
+  .refine((components) => new Set(components).size === components.length, {
+    message: "each component may appear only once",
+  });
 
 const GUEST_CROWD_LEVELS: Partial<Record<CrowdLevel, GuestCrowdLevel>> = {
   [CrowdLevel.LOW]: "low",
@@ -1657,10 +1669,50 @@ export const router = {
         async ({ input }): Promise<{ components: GuestPageComponent[] }> => {
           try {
             const res = await guestPageClient.openGuestPage(input);
+            return { components: toGuestPageComponents(res.components) };
+          } catch (err) {
+            throw toORPCError(err);
+          }
+        },
+      ),
+    getEventPageComponents: os
+      .input(z.object({ eventId: z.string().min(1) }))
+      .handler(
+        async ({ input }): Promise<{ components: GuestPageComponent[] }> => {
+          try {
+            const res = await guestSettingsClient.getGuestSettings(input);
             return {
-              components: res.components.flatMap(
-                (c) => GUEST_PAGE_COMPONENTS[c] ?? [],
+              components: toGuestPageComponents(res.eventPageComponents),
+            };
+          } catch (err) {
+            throw toORPCError(err);
+          }
+        },
+      ),
+    updateEventPageComponents: os
+      .input(
+        z.object({
+          eventId: z.string().min(1),
+          components: eventPageComponentsInput,
+        }),
+      )
+      .handler(
+        async ({
+          input: { eventId, components },
+        }): Promise<{ components: GuestPageComponent[] }> => {
+          try {
+            const current = await guestSettingsClient.getGuestSettings({
+              eventId,
+            });
+            const res = await guestSettingsClient.updateGuestSettings({
+              eventId,
+              pageCompositions: current.pageCompositions,
+              eventPageComponents: components.map(
+                (c) => PROTO_GUEST_COMPONENTS[c],
               ),
+            });
+            return {
+              components: toGuestPageComponents(res.eventPageComponents),
             };
           } catch (err) {
             throw toORPCError(err);

@@ -26,12 +26,14 @@
   },
   "Management": {
     "back": "पछाडि",
-    "title": "{tenantId} व्यवस्थापन पृष्ठ",
-    "graphEditTitle": "{tenantId} मार्ग रेखाचित्र सम्पादन",
+    "title": "{tenantName} इभेन्ट सेटिङ",
+    "graphTitle": "{tenantName} मार्ग नक्सा",
+    "graphEditTitle": "{tenantName} मार्ग रेखाचित्र सम्पादन",
+    "guestPageEditTitle": "{tenantName} अतिथि पृष्ठ सम्पादन",
     "backLink": "व्यवस्थापन पृष्ठमा फर्कनुहोस्",
     "observationDevicesLink": "अवलोकन उपकरण व्यवस्थापन",
     "guideMapEditLink": "निर्देशन नक्सा सम्पादन गर्नुहोस्",
-    "tenantId": "टेनेन्ट ID: {id}",
+    "guestPageEditLink": "अतिथि पृष्ठ सम्पादन गर्नुहोस्",
     "filters": {
       "reset": "फिल्टर रिसेट गर्नुहोस्",
       "results": "{total} मध्ये {shown} देखाइँदैछ"
@@ -65,11 +67,36 @@
       "description": "सक्रिय गर्दा, भीड नघटेमा बाटो बन्द गर्ने वा भित्र आउने प्रवाह सीमित गर्ने प्रस्ताव आउन सक्छ। प्रस्ताव अपनाउने कि नअपनाउने कर्मचारीले निर्णय गर्छन्।"
     }
   },
+  "GuestPageSettings": {
+    "description": "सम्पूर्ण कार्यक्रमको अतिथि पृष्ठमा देखाउने वस्तुहरू र तिनको क्रम छान्नुहोस्। क्रम बदल्न कार्डहरू तान्नुहोस्।",
+    "loading": "लोड हुँदैछ…",
+    "loadFailed": "अतिथि पृष्ठको प्रदर्शन सेटिङ ल्याउन सकिएन।",
+    "retry": "फेरि लोड गर्नुहोस्",
+    "components": {
+      "guideMap": "मार्गदर्शन नक्सा",
+      "queues": "लाइनको प्रतीक्षा समय",
+      "crowd": "भीडको अवस्था",
+      "staffMessages": "कर्मचारीका सूचनाहरू"
+    },
+    "staffMessagesNote": "खोल्दा, अतिथिहरूले हेडरको घण्टीबाट सूचनाहरू पढ्न सक्छन्।",
+    "preview": "अतिथि पृष्ठको पूर्वावलोकन",
+    "sample": "नमूना",
+    "dragHandle": "{name} को क्रम बदल्नुहोस्",
+    "remove": "{name} हटाउनुहोस्",
+    "add": "वस्तु थप्नुहोस्",
+    "empty": "देखाउने कुनै वस्तु छैन।",
+    "noneShown": "कम्तीमा एउटा वस्तु देखाउनुहोस्।",
+    "save": "सुरक्षित गर्नुहोस्",
+    "saved": "अतिथि पृष्ठको प्रदर्शन सेटिङ सुरक्षित गरियो।",
+    "failed": "अतिथि पृष्ठको प्रदर्शन सेटिङ सुरक्षित गर्न सकिएन।",
+    "invalid": "देखाउन कम्तीमा एउटा वस्तु छान्नुहोस्।"
+  },
   "TenantManagement": {
     "eventWorkspace": {
       "backToTenant": "टेनेन्ट व्यवस्थापनमा फर्कनुहोस्",
       "unavailable": "यो इभेन्ट उपलब्ध छैन।",
-      "settings": "इभेन्ट सेटिङ र मार्ग नक्सा",
+      "settings": "इभेन्ट सेटिङ",
+      "graph": "मार्ग नक्सा",
       "staff": "इभेन्ट कर्मचारी व्यवस्थापन",
       "guest": "अतिथि पृष्ठ खोल्नुहोस्",
       "title": "कार्यक्रम व्यवस्थापन",
@@ -90,11 +117,16 @@
       "failed": "कार्यक्रम सिर्जना गर्न सकिएन।",
       "tenantUnavailable": "यो टेनेन्टमा कार्यक्रम सिर्जना गर्न सकिँदैन। टेनेन्ट संग्रह गरिएको हुन सक्छ।",
       "tenantNotFound": "टेनेन्ट फेला परेन।",
-      "created": "“{name}” सिर्जना गरियो। यसको कार्यक्रम प्रकार अझै सेट गरिएको छैन।",
+      "created": "“{name}” सिर्जना गरियो।",
       "setEventType": "कार्यक्रमको प्रकार सेट गर्नुहोस्",
       "open": "कार्यक्रम सिर्जना गर्नुहोस्",
       "cancel": "रद्द गर्नुहोस्",
-      "success": "कार्यक्रम सिर्जना भयो।"
+      "success": "कार्यक्रम सिर्जना भयो।",
+      "settingsFailed": "“{name}” सिर्जना गरियो, तर यसको अवलोकन सेटिङ सुरक्षित गर्न सकिएन। यसको कार्यक्रम प्रकार अझै सेट गरिएको छैन।",
+      "next": "अर्को",
+      "back": "पछाडि",
+      "stepDetails": "१. आधारभूत विवरण",
+      "stepObservation": "२. अवलोकन सेटिङ"
     },
     "list": {
       "heading": "कार्यक्रमहरू",
@@ -187,14 +219,12 @@
       "until": "{end} सम्म"
     },
     "edit": {
-      "open": "सम्पादन",
-      "button": "{name} सम्पादन गर्नुहोस्",
-      "title": "कार्यक्रम सम्पादन",
+      "heading": "कार्यक्रमको विवरण",
       "submit": "सुरक्षित गर्नुहोस्",
-      "cancel": "रद्द गर्नुहोस्",
       "failed": "कार्यक्रम सुरक्षित गर्न सकिएन।",
       "unavailable": "कार्यक्रम वा टेनेन्ट संग्रह गरिएकाले सम्पादन गर्न सकिएन। सूची फेरि लोड गर्नुहोस्।",
-      "forbidden": "तपाईंलाई यो कार्यक्रम सम्पादन गर्ने अनुमति छैन।"
+      "forbidden": "तपाईंलाई यो कार्यक्रम सम्पादन गर्ने अनुमति छैन।",
+      "saved": "कार्यक्रमको विवरण सुरक्षित गरियो।"
     }
   },
   "Graph": {
@@ -218,6 +248,21 @@
       "title": "अवलोकन बिन्दु जडान",
       "empty": "अवलोकन बिन्दु जोड्न बिन्दु वा मार्ग छान्नुहोस्।",
       "editHint": "बिन्दु / मार्ग थप्ने, हटाउने र प्रकार परिवर्तन गर्ने काम सम्पादन पृष्ठमा गरिन्छ।"
+    },
+    "observationCoverage": {
+      "title": "अवलोकन विश्वसनीयता (स्थानबाट अपेक्षित मान)",
+      "description": "flow-control ले अनुमानमा प्रयोग गर्ने विश्वसनीयताको त्यो भाग जुन अवलोकन बिन्दु कहाँ राखिएको छ भन्नेमा निर्भर हुन्छ। बिन्दुमा जोडिएका मार्गहरूमध्ये अवलोकन बिन्दु भएकोलाई 100% र नभएकोलाई 50% मानेर औसत निकालिन्छ। वास्तविक विश्वसनीयता पुनरुत्पादन त्रुटि र छुटेका अवलोकनले अझ घट्छ।",
+      "observedRoutes": "अवलोकन बिन्दु भएका मार्ग: {observed} / {total}",
+      "weakPoints": "{count, plural, =0 {सबै बिन्दुका जोडिएका मार्गहरू अवलोकनमा छन्} other {अवलोकन नभएको मार्ग जोडिएका बिन्दु: #}}",
+      "badge": "अवलोकन {observed}/{total} · {ratio, number, percent}",
+      "legendRoute": "मार्गको रङले दुवै छेउका बिन्दुमध्ये कम मान देखाउँछ।",
+      "legendDashed": "थोप्ला रेखा: अवलोकन बिन्दु नभएको मार्ग",
+      "node": "जोडिएका {total} मार्गमध्ये {observed} को अवलोकन भइरहेको छ ({ratio, number, percent})।",
+      "nodeWithoutRoutes": "यो बिन्दुमा कुनै मार्ग जोडिएको छैन।",
+      "nodeHint": "बिन्दुमा जोडिएका अवलोकन बिन्दुले भीड जम्मा भएको मापन गर्छन् र यहाँ गनिँदैनन्। विश्वसनीयता बढाउन जोडिएका मार्गहरूमा अवलोकन बिन्दु जोड्नुहोस्।",
+      "edgeObserved": "यो मार्गमा अवलोकन बिन्दु छ।",
+      "edgeUnobserved": "यो मार्गमा अवलोकन बिन्दु जोड्दा दुवै छेउका बिन्दुको विश्वसनीयता यसरी बढ्छ।",
+      "edgePreview": "{label}: {before, number, percent} → {after, number, percent}"
     },
     "observationPoints": {
       "title": "अवलोकन बिन्दु",
@@ -680,7 +725,6 @@
       },
       "confirmAuthorization": "यो कोड भएको उपकरणलाई “{name}” का रूपमा स्वीकृत गर्नुहोस्। जडान गरिएको उपकरण जाँच गर्नुहोस्।",
       "userCodeLabel": "User code",
-      "verificationUri": "Verification URL: {uri}",
       "complete": "Provisioning for “{name}” is complete. Approved user code {userCode}.",
       "manualTitle": "Could not receive the user code",
       "manualDescription": "Enter the user code shown by the device and approve it.",
@@ -691,6 +735,7 @@
       "deviceError": "The device returned an error: {error}",
       "authorizationRejected": "The device authorization failed.",
       "authorizationTimeout": "Timed out while waiting for the authorization result.",
+      "authorizationExpired": "The user code has expired. Please try again.",
       "timeout": "The device did not respond. Check the connection and retry.",
       "failed": "Provisioning failed. Check the connection and retry.",
       "notConnected": "The serial port is not open. Start again.",
@@ -866,7 +911,7 @@
     }
   },
   "Observation": {
-    "title": "{tenantId} अवलोकन पृष्ठ",
+    "title": "{tenantName} अवलोकन पृष्ठ",
     "machineSessionFailed": "अवलोकन पृष्ठ अधिकृत गर्न सकिएन।",
     "machineSessionRetry": "फेरि अधिकृत गर्नुहोस्",
     "observationDevicesBackLink": "अवलोकन उपकरण व्यवस्थापनमा फर्कनुहोस्",
@@ -882,14 +927,12 @@
       "label": "क्यामेरा"
     },
     "cameraSource": {
-      "label": "भिडियो स्रोत",
       "esp": "ESP क्यामेरा",
       "local": "यो PC को क्यामेरा",
-      "espAvailable": "जोडिएको ESP क्यामेराको भिडियो प्रयोग गर्नुहोस्",
-      "localAvailable": "यो यन्त्रको क्यामेरा प्रयोग गर्नुहोस्",
       "espUnavailable": "ESP क्यामेरा जोडिएको छैन",
       "localUnavailable": "ESP क्यामेरा जोडिएको हुनाले यो PC को क्यामेरा प्रयोग गर्न सकिँदैन",
-      "loading": "भिडियो स्रोत जाँच्दै…"
+      "loading": "कुन क्यामेरा प्रयोग गर्ने जाँच्दै…",
+      "current": "प्रयोगमा रहेको क्यामेरा: {source}"
     },
     "status": {
       "detection": "पहिचान स्थिति: {status}",
@@ -961,10 +1004,13 @@
       "waiting": "प्रतीक्षामा",
       "stale": "भिडियो आएको छैन",
       "capturing": "क्याप्चर गर्दै",
-      "inferring": "पहिचान गर्दै",
-      "ready": "पहिचान गर्दै",
+      "inferring": "मानिस गन्दै",
+      "ready": "अद्यावधिक भयो",
       "error": "त्रुटि",
-      "errorDetail": "{camera}: {error}"
+      "errorDetail": "{camera}: {error}",
+      "noFrames": "फोटो आएन",
+      "people": "{people} जना",
+      "labelWithPeople": "{camera}: {status}, {people}"
     },
     "records": {
       "summary": "Recorded on this device: {count} (unsent {unsent})",
@@ -972,11 +1018,25 @@
       "clear": "Clear records",
       "clearConfirm": "Clear {count} records on this device? Records you have not exported will be lost.",
       "writeFailed": "Could not record measurements on this device. Export the records, then clear them."
+    },
+    "burst": {
+      "title": "पछिल्ला फोटो",
+      "waiting": "पहिलो फोटोको प्रतीक्षा गर्दै",
+      "updated": "पछिल्लो अद्यावधिक {time}",
+      "frames": "प्रत्येक फोटोमा मानिस",
+      "frame": "फोटो {index}: {people} जना",
+      "missingFrame": "नआएको फोटो",
+      "partial": "{requested} फोटोमध्ये {missing} फोटो आएनन्",
+      "empty": "एउटा पनि फोटो आएन",
+      "received": "आएका फोटो",
+      "receivedValue": "{received}/{requested} फोटो",
+      "people": "देखिएका मानिस (औसत)",
+      "round": "अद्यावधिक अन्तराल",
+      "everySeconds": "हरेक {seconds} सेकेन्डमा"
     }
   },
   "ObservationDevices": {
-    "title": "{tenantId} अवलोकन उपकरण व्यवस्थापन",
-    "managementLink": "व्यवस्थापन पृष्ठ"
+    "title": "{tenantName} अवलोकन उपकरण व्यवस्थापन"
   },
   "Guest": {
     "pageSubtitle": "पाहुना पृष्ठ",
@@ -1323,7 +1383,8 @@
       "changeable": "दुवैतर्फी, दिशा परिवर्तन गर्न मिल्ने",
       "notChangeable": "दुवैतर्फी, दिशा परिवर्तन गर्न नमिल्ने",
       "current": "हालको दिशा: {direction}",
-      "revert": "दुवैतर्फीमा फर्काउने"
+      "revert": "दुवैतर्फीमा फर्काउने",
+      "showAll": "सबै मार्ग देखाउनुहोस् ({count})"
     },
     "capacity": {
       "known": "अनुमानित क्षमता: प्रति मिनेट {value} व्यक्ति ({source})",
@@ -1346,6 +1407,27 @@
       "cancel": "रद्द गर्नुहोस्"
     },
     "loading": "प्रस्ताव र मार्गको अवस्था लोड हुँदैछ",
-    "unavailable": "अहिले देखाउने केही छैन"
+    "unavailable": "अहिले देखाउने केही छैन",
+    "map": {
+      "title": "मार्ग नक्सा",
+      "panel": "छानिएको ठाउँको विवरण र कार्य",
+      "hint": "नक्सामा मार्ग वा बिन्दु छान्नुहोस्, भीड र प्रस्ताव हेरेर कार्य गर्न सकिन्छ।",
+      "show": "मार्ग नक्सामा {target} छान्नुहोस्",
+      "crowd": "भीड {level}",
+      "crowdUnknown": "भीडको जानकारी छैन",
+      "crowdAt": "{time} को भीड",
+      "crowdFailed": "भीडको अवस्था ल्याउन सकिएन",
+      "level": {
+        "low": "कम",
+        "mid": "मध्यम",
+        "high": "धेरै"
+      },
+      "badge": {
+        "proposed": "प्रस्ताव",
+        "closed": "बन्द",
+        "oneWay": "एकतर्फी",
+        "danger": "खतरा"
+      }
+    }
   }
 }

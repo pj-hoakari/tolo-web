@@ -20,7 +20,11 @@ export function useExportImport(
   s: StudioState,
   x: {
     pageName: (p: StudioPage, i: number) => string;
-    openDoc: (d: GuideMapDoc, name: string) => void;
+    openDoc: (
+      d: GuideMapDoc,
+      name: string,
+      options?: { sample?: boolean },
+    ) => void;
     attachGraph: (g: GuidanceGraph, opts?: { quiet?: boolean }) => void;
     notify: (message: string) => Promise<void>;
   },
@@ -82,11 +86,11 @@ export function useExportImport(
       );
     }
   };
-  // 見本は、作りかけの地図を消さないよう、いまのタブが白紙ならそこへ、何かあれば新しいタブで開く
+  // 作り方の見本は、自分のマップと分けるため、いつも新しいタブ（見本の印付き）で開く
   // 見本の地図とグラフは、押したときに読み込む
   const loadSample = async () => {
     const d = await sampleGuideMapDoc(); // 見本は tolo-web のモックのグラフに結び付いている
-    openDoc(d, t("見本"));
+    openDoc(d, t("見本（KCG本館）"), { sample: true });
   };
   // --- 印刷 ---
   const svgLabels = { untitled: t("（無題）"), closedLabel: tg("closed") };

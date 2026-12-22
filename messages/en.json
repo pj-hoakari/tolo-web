@@ -26,12 +26,14 @@
   },
   "Management": {
     "back": "Back",
-    "title": "{tenantId} Management",
-    "graphEditTitle": "{tenantId} Route diagram editor",
+    "title": "{tenantName} Event settings",
+    "graphTitle": "{tenantName} Route map",
+    "graphEditTitle": "{tenantName} Route diagram editor",
+    "guestPageEditTitle": "{tenantName} Guest page editor",
     "backLink": "Back to management",
     "observationDevicesLink": "Observation devices",
     "guideMapEditLink": "Edit guide map",
-    "tenantId": "Tenant ID: {id}",
+    "guestPageEditLink": "Edit guest page",
     "filters": {
       "reset": "Reset filters",
       "results": "Showing {shown} of {total}"
@@ -65,11 +67,36 @@
       "description": "When on, the flow judgement may propose closing a route or limiting its inflow when congestion does not clear. Staff decide whether to adopt each proposal."
     }
   },
+  "GuestPageSettings": {
+    "description": "Choose which items the event-wide guest page shows and in what order. Drag the cards to reorder them.",
+    "loading": "Loading…",
+    "loadFailed": "Could not load the guest page settings.",
+    "retry": "Reload",
+    "components": {
+      "guideMap": "Guide map",
+      "queues": "Queue wait times",
+      "crowd": "Crowd levels",
+      "staffMessages": "Staff announcements"
+    },
+    "staffMessagesNote": "When on, guests read announcements from the bell in the header.",
+    "preview": "Guest page preview",
+    "sample": "Sample",
+    "dragHandle": "Reorder {name}",
+    "remove": "Remove {name}",
+    "add": "Add item",
+    "empty": "No items are shown.",
+    "noneShown": "Show at least one item.",
+    "save": "Save",
+    "saved": "Saved the guest page settings.",
+    "failed": "Could not save the guest page settings.",
+    "invalid": "Select at least one item to show."
+  },
   "TenantManagement": {
     "eventWorkspace": {
       "backToTenant": "Back to tenant management",
       "unavailable": "This event is unavailable.",
-      "settings": "Event settings and route map",
+      "settings": "Event settings",
+      "graph": "Route map",
       "staff": "Event staff management",
       "guest": "Open guest page",
       "title": "Event management",
@@ -90,11 +117,16 @@
       "failed": "Could not create the event.",
       "tenantUnavailable": "Events can't be created for this tenant. The tenant may have been archived.",
       "tenantNotFound": "The tenant could not be found.",
-      "created": "Created “{name}”. Its event type is not set yet.",
+      "created": "Created “{name}”.",
       "setEventType": "Set the event type",
       "open": "Create event",
       "cancel": "Cancel",
-      "success": "Event created."
+      "success": "Event created.",
+      "settingsFailed": "Created “{name}”, but could not save its observation settings. Its event type is not set yet.",
+      "next": "Next",
+      "back": "Back",
+      "stepDetails": "1. Details",
+      "stepObservation": "2. Observation settings"
     },
     "list": {
       "heading": "Events",
@@ -187,14 +219,12 @@
       "until": "Until {end}"
     },
     "edit": {
-      "open": "Edit",
-      "button": "Edit {name}",
-      "title": "Edit event",
+      "heading": "Event details",
       "submit": "Save",
-      "cancel": "Cancel",
       "failed": "Could not save the event.",
       "unavailable": "The event or tenant has been archived, so it could not be edited. Please reload the list.",
-      "forbidden": "You don't have permission to edit this event."
+      "forbidden": "You don't have permission to edit this event.",
+      "saved": "Saved the event details."
     }
   },
   "Graph": {
@@ -218,6 +248,21 @@
       "title": "Observation point links",
       "empty": "Select a point or a route to link observation points.",
       "editHint": "Points and routes can be added, removed and retyped on the edit page."
+    },
+    "observationCoverage": {
+      "title": "Observation confidence (expected from placement)",
+      "description": "The part of the confidence flow-control uses for its estimates that depends on where observation points are placed. Each route connected to a point counts as 100% if it has an observation point and 50% if not, and the values are averaged. The actual confidence drops further with reproduction error and missing observations.",
+      "observedRoutes": "Routes with observation points: {observed} / {total}",
+      "weakPoints": "{count, plural, =0 {Every point has all its connected routes observed} one {Points connected to an unobserved route: #} other {Points connected to an unobserved route: #}}",
+      "badge": "Observed {observed}/{total} · {ratio, number, percent}",
+      "legendRoute": "A route's color shows the lower value of its two endpoints.",
+      "legendDashed": "Dashed: route without observation points",
+      "node": "{observed} of {total} connected routes are observed ({ratio, number, percent}).",
+      "nodeWithoutRoutes": "No routes are connected to this point.",
+      "nodeHint": "Observation points linked to a point measure stagnation and do not count here. Link observation points to the connected routes to raise the confidence.",
+      "edgeObserved": "This route has observation points.",
+      "edgeUnobserved": "Linking an observation point to this route raises the confidence of its endpoints as follows.",
+      "edgePreview": "{label}: {before, number, percent} → {after, number, percent}"
     },
     "observationPoints": {
       "title": "Observation points",
@@ -680,7 +725,6 @@
       },
       "confirmAuthorization": "Approve the device with this code as “{name}”. Check the connected device.",
       "userCodeLabel": "User code",
-      "verificationUri": "Verification URL: {uri}",
       "complete": "Provisioning for “{name}” is complete. Approved user code {userCode}.",
       "manualTitle": "Could not receive the user code",
       "manualDescription": "Enter the user code shown by the device and approve it.",
@@ -691,6 +735,7 @@
       "deviceError": "The device returned an error: {error}",
       "authorizationRejected": "The device authorization failed.",
       "authorizationTimeout": "Timed out while waiting for the authorization result.",
+      "authorizationExpired": "The user code has expired. Please try again.",
       "timeout": "The device did not respond. Check the connection and retry.",
       "failed": "Provisioning failed. Check the connection and retry.",
       "notConnected": "The serial port is not open. Start again.",
@@ -866,7 +911,7 @@
     }
   },
   "Observation": {
-    "title": "{tenantId} Observation",
+    "title": "{tenantName} Observation",
     "machineSessionFailed": "Could not authorize the observation page.",
     "machineSessionRetry": "Try authorization again",
     "observationDevicesBackLink": "Back to observation devices",
@@ -882,14 +927,12 @@
       "label": "Camera"
     },
     "cameraSource": {
-      "label": "Video source",
       "esp": "ESP camera",
       "local": "This PC's camera",
-      "espAvailable": "Use the linked ESP camera",
-      "localAvailable": "Use this device camera",
       "espUnavailable": "No ESP camera is linked",
       "localUnavailable": "This PC's camera cannot be used because an ESP camera is linked",
-      "loading": "Checking the video source…"
+      "loading": "Checking which camera to use…",
+      "current": "Camera in use: {source}"
     },
     "status": {
       "detection": "Detection status: {status}",
@@ -961,10 +1004,13 @@
       "waiting": "Waiting",
       "stale": "No video",
       "capturing": "Capturing",
-      "inferring": "Detecting",
-      "ready": "Detecting",
+      "inferring": "Counting people",
+      "ready": "Up to date",
       "error": "Error",
-      "errorDetail": "{camera}: {error}"
+      "errorDetail": "{camera}: {error}",
+      "noFrames": "No photos arrived",
+      "people": "{people} people",
+      "labelWithPeople": "{camera}: {status}, {people}"
     },
     "records": {
       "summary": "Recorded on this device: {count} (unsent {unsent})",
@@ -972,11 +1018,25 @@
       "clear": "Clear records",
       "clearConfirm": "Clear {count} records on this device? Records you have not exported will be lost.",
       "writeFailed": "Could not record measurements on this device. Export the records, then clear them."
+    },
+    "burst": {
+      "title": "Latest photos",
+      "waiting": "Waiting for the first photos",
+      "updated": "Updated {time}",
+      "frames": "People in each photo",
+      "frame": "Photo {index}: {people} people",
+      "missingFrame": "Photo did not arrive",
+      "partial": "{missing} of {requested} photos did not arrive",
+      "empty": "No photos arrived",
+      "received": "Photos received",
+      "receivedValue": "{received}/{requested}",
+      "people": "People in view (average)",
+      "round": "Updates",
+      "everySeconds": "Every {seconds} s"
     }
   },
   "ObservationDevices": {
-    "title": "{tenantId} Observation devices",
-    "managementLink": "Management"
+    "title": "{tenantName} Observation devices"
   },
   "Guest": {
     "pageSubtitle": "Guest Page",
@@ -1323,7 +1383,8 @@
       "changeable": "Two-way, direction changeable",
       "notChangeable": "Two-way, direction not changeable",
       "current": "Current direction: {direction}",
-      "revert": "Return to two-way"
+      "revert": "Return to two-way",
+      "showAll": "Show all routes ({count})"
     },
     "capacity": {
       "known": "Approximate capacity: {value} people per minute ({source})",
@@ -1346,6 +1407,27 @@
       "cancel": "Cancel"
     },
     "loading": "Loading the proposals and route status",
-    "unavailable": "Nothing to show yet"
+    "unavailable": "Nothing to show yet",
+    "map": {
+      "title": "Route map",
+      "panel": "Details and actions for the selection",
+      "hint": "Select a route or point on the map to check its crowd and proposals and act on them.",
+      "show": "Select {target} on the route map",
+      "crowd": "Crowd: {level}",
+      "crowdUnknown": "No crowd information",
+      "crowdAt": "Crowd as of {time}",
+      "crowdFailed": "Could not load the crowd status",
+      "level": {
+        "low": "low",
+        "mid": "medium",
+        "high": "high"
+      },
+      "badge": {
+        "proposed": "Proposal",
+        "closed": "Closed",
+        "oneWay": "One-way",
+        "danger": "Danger"
+      }
+    }
   }
 }

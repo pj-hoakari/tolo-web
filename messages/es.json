@@ -26,12 +26,14 @@
   },
   "Management": {
     "back": "Volver",
-    "title": "{tenantId} Administración",
-    "graphEditTitle": "{tenantId} Editor del diagrama de rutas",
+    "title": "{tenantName} Configuración del evento",
+    "graphTitle": "{tenantName} Mapa de rutas",
+    "graphEditTitle": "{tenantName} Editor del diagrama de rutas",
+    "guestPageEditTitle": "{tenantName} Editor de la página de visitantes",
     "backLink": "Volver a administración",
     "observationDevicesLink": "Dispositivos de observación",
     "guideMapEditLink": "Editar mapa de orientación",
-    "tenantId": "ID del inquilino: {id}",
+    "guestPageEditLink": "Editar página de visitantes",
     "filters": {
       "reset": "Restablecer filtros",
       "results": "Mostrando {shown} de {total}"
@@ -65,11 +67,36 @@
       "description": "Si se activa, el análisis del flujo puede proponer cerrar una ruta o limitar su entrada cuando la congestión no se despeja. El personal decide si adopta cada propuesta."
     }
   },
+  "GuestPageSettings": {
+    "description": "Elige qué elementos muestra la página de visitantes del evento y en qué orden. Arrastra las tarjetas para reordenarlas.",
+    "loading": "Cargando…",
+    "loadFailed": "No se pudo cargar la configuración de la página de visitantes.",
+    "retry": "Recargar",
+    "components": {
+      "guideMap": "Mapa guía",
+      "queues": "Tiempos de espera de las filas",
+      "crowd": "Nivel de aglomeración",
+      "staffMessages": "Avisos del personal"
+    },
+    "staffMessagesNote": "Si está activado, los visitantes leen los avisos desde la campana del encabezado.",
+    "preview": "Vista previa de la página de visitantes",
+    "sample": "Ejemplo",
+    "dragHandle": "Reordenar {name}",
+    "remove": "Quitar {name}",
+    "add": "Añadir elemento",
+    "empty": "No se muestra ningún elemento.",
+    "noneShown": "Muestra al menos un elemento.",
+    "save": "Guardar",
+    "saved": "Se guardó la configuración de la página de visitantes.",
+    "failed": "No se pudo guardar la configuración de la página de visitantes.",
+    "invalid": "Selecciona al menos un elemento para mostrar."
+  },
   "TenantManagement": {
     "eventWorkspace": {
       "backToTenant": "Volver a la gestión del inquilino",
       "unavailable": "Este evento no está disponible.",
-      "settings": "Configuración y mapa del evento",
+      "settings": "Configuración del evento",
+      "graph": "Mapa de rutas",
       "staff": "Gestión del personal del evento",
       "guest": "Abrir página de invitados",
       "title": "Gestión del evento",
@@ -90,11 +117,16 @@
       "failed": "No se pudo crear el evento.",
       "tenantUnavailable": "No se pueden crear eventos en este inquilino. Es posible que el inquilino esté archivado.",
       "tenantNotFound": "No se encontró el inquilino.",
-      "created": "Se creó «{name}». Su tipo de evento aún no está configurado.",
+      "created": "Se creó «{name}».",
       "setEventType": "Configurar el tipo de evento",
       "open": "Crear evento",
       "cancel": "Cancelar",
-      "success": "Evento creado."
+      "success": "Evento creado.",
+      "settingsFailed": "Se creó «{name}», pero no se pudo guardar su configuración de observación. Su tipo de evento aún no está configurado.",
+      "next": "Siguiente",
+      "back": "Atrás",
+      "stepDetails": "1. Datos básicos",
+      "stepObservation": "2. Configuración de observación"
     },
     "list": {
       "heading": "Eventos",
@@ -187,14 +219,12 @@
       "until": "Hasta {end}"
     },
     "edit": {
-      "open": "Editar",
-      "button": "Editar {name}",
-      "title": "Editar evento",
+      "heading": "Datos del evento",
       "submit": "Guardar",
-      "cancel": "Cancelar",
       "failed": "No se pudo guardar el evento.",
       "unavailable": "El evento o el inquilino se archivó, por lo que no se pudo editar. Vuelve a cargar la lista.",
-      "forbidden": "No tienes permiso para editar este evento."
+      "forbidden": "No tienes permiso para editar este evento.",
+      "saved": "Se guardaron los datos del evento."
     }
   },
   "Graph": {
@@ -218,6 +248,21 @@
       "title": "Vinculación de puntos de observación",
       "empty": "Selecciona un punto o una ruta para vincular puntos de observación.",
       "editHint": "Los puntos y las rutas se añaden, se eliminan y cambian de tipo en la página de edición."
+    },
+    "observationCoverage": {
+      "title": "Confianza de observación (prevista según la ubicación)",
+      "description": "Parte de la confianza que flow-control usa en sus estimaciones y que depende de dónde se colocan los puntos de observación. Cada ruta conectada a un punto cuenta como 100% si tiene un punto de observación y 50% si no, y se calcula el promedio. La confianza real baja aún más con el error de reproducción y las observaciones que faltan.",
+      "observedRoutes": "Rutas con puntos de observación: {observed} / {total}",
+      "weakPoints": "{count, plural, =0 {Todos los puntos tienen observadas todas sus rutas conectadas} one {Puntos conectados a una ruta sin observar: #} other {Puntos conectados a una ruta sin observar: #}}",
+      "badge": "Observadas {observed}/{total} · {ratio, number, percent}",
+      "legendRoute": "El color de una ruta muestra el valor más bajo de sus dos extremos.",
+      "legendDashed": "Línea discontinua: ruta sin puntos de observación",
+      "node": "Se observan {observed} de {total} rutas conectadas ({ratio, number, percent}).",
+      "nodeWithoutRoutes": "Este punto no tiene rutas conectadas.",
+      "nodeHint": "Los puntos de observación vinculados a un punto miden la acumulación y no cuentan aquí. Vincula puntos de observación a las rutas conectadas para subir la confianza.",
+      "edgeObserved": "Esta ruta tiene puntos de observación.",
+      "edgeUnobserved": "Si vinculas un punto de observación a esta ruta, la confianza de sus extremos sube así.",
+      "edgePreview": "{label}: {before, number, percent} → {after, number, percent}"
     },
     "observationPoints": {
       "title": "Puntos de observación",
@@ -680,7 +725,6 @@
       },
       "confirmAuthorization": "Autoriza el dispositivo con este código como «{name}». Comprueba el dispositivo conectado.",
       "userCodeLabel": "User code",
-      "verificationUri": "Verification URL: {uri}",
       "complete": "Provisioning for “{name}” is complete. Approved user code {userCode}.",
       "manualTitle": "Could not receive the user code",
       "manualDescription": "Enter the user code shown by the device and approve it.",
@@ -691,6 +735,7 @@
       "deviceError": "The device returned an error: {error}",
       "authorizationRejected": "The device authorization failed.",
       "authorizationTimeout": "Timed out while waiting for the authorization result.",
+      "authorizationExpired": "The user code has expired. Please try again.",
       "timeout": "The device did not respond. Check the connection and retry.",
       "failed": "Provisioning failed. Check the connection and retry.",
       "notConnected": "The serial port is not open. Start again.",
@@ -866,7 +911,7 @@
     }
   },
   "Observation": {
-    "title": "{tenantId} Observación",
+    "title": "{tenantName} Observación",
     "machineSessionFailed": "No se pudo autorizar la página de observación.",
     "machineSessionRetry": "Volver a autorizar",
     "observationDevicesBackLink": "Volver a los dispositivos de observación",
@@ -882,14 +927,12 @@
       "label": "Cámara"
     },
     "cameraSource": {
-      "label": "Fuente de vídeo",
       "esp": "Cámara ESP",
       "local": "Cámara de este PC",
-      "espAvailable": "Usar la cámara ESP vinculada",
-      "localAvailable": "Usar la cámara de este dispositivo",
       "espUnavailable": "No hay ninguna cámara ESP vinculada",
       "localUnavailable": "La cámara de este PC no se puede usar porque hay una cámara ESP vinculada",
-      "loading": "Comprobando la fuente de vídeo…"
+      "loading": "Comprobando qué cámara usar…",
+      "current": "Cámara en uso: {source}"
     },
     "status": {
       "detection": "Estado de detección: {status}",
@@ -961,10 +1004,13 @@
       "waiting": "En espera",
       "stale": "Sin vídeo",
       "capturing": "Capturando",
-      "inferring": "Detectando",
-      "ready": "Detectando",
+      "inferring": "Contando personas",
+      "ready": "Actualizado",
       "error": "Error",
-      "errorDetail": "{camera}: {error}"
+      "errorDetail": "{camera}: {error}",
+      "noFrames": "No llegaron fotos",
+      "people": "{people} personas",
+      "labelWithPeople": "{camera}: {status}, {people}"
     },
     "records": {
       "summary": "Recorded on this device: {count} (unsent {unsent})",
@@ -972,11 +1018,25 @@
       "clear": "Clear records",
       "clearConfirm": "Clear {count} records on this device? Records you have not exported will be lost.",
       "writeFailed": "Could not record measurements on this device. Export the records, then clear them."
+    },
+    "burst": {
+      "title": "Últimas fotos",
+      "waiting": "Esperando las primeras fotos",
+      "updated": "Actualizado {time}",
+      "frames": "Personas en cada foto",
+      "frame": "Foto {index}: {people} personas",
+      "missingFrame": "Foto no recibida",
+      "partial": "No llegaron {missing} de {requested} fotos",
+      "empty": "No llegó ninguna foto",
+      "received": "Fotos recibidas",
+      "receivedValue": "{received}/{requested}",
+      "people": "Personas a la vista (media)",
+      "round": "Actualización",
+      "everySeconds": "Cada {seconds} s"
     }
   },
   "ObservationDevices": {
-    "title": "{tenantId} Dispositivos de observación",
-    "managementLink": "Administración"
+    "title": "{tenantName} Dispositivos de observación"
   },
   "Guest": {
     "pageSubtitle": "Página del visitante",
@@ -1323,7 +1383,8 @@
       "changeable": "Doble sentido, sentido modificable",
       "notChangeable": "Doble sentido, sentido no modificable",
       "current": "Sentido actual: {direction}",
-      "revert": "Volver a doble sentido"
+      "revert": "Volver a doble sentido",
+      "showAll": "Mostrar todas las rutas ({count})"
     },
     "capacity": {
       "known": "Capacidad aproximada: {value} personas por minuto ({source})",
@@ -1346,6 +1407,27 @@
       "cancel": "Cancelar"
     },
     "loading": "Cargando las propuestas y el estado de las rutas",
-    "unavailable": "Todavía no hay nada que mostrar"
+    "unavailable": "Todavía no hay nada que mostrar",
+    "map": {
+      "title": "Mapa de rutas",
+      "panel": "Detalles y acciones de la selección",
+      "hint": "Selecciona una ruta o un punto del mapa para ver su afluencia y sus propuestas y actuar.",
+      "show": "Seleccionar {target} en el mapa de rutas",
+      "crowd": "Afluencia: {level}",
+      "crowdUnknown": "Sin información de afluencia",
+      "crowdAt": "Afluencia a las {time}",
+      "crowdFailed": "No se pudo cargar la afluencia",
+      "level": {
+        "low": "baja",
+        "mid": "media",
+        "high": "alta"
+      },
+      "badge": {
+        "proposed": "Propuesta",
+        "closed": "Cerrado",
+        "oneWay": "Sentido único",
+        "danger": "Peligro"
+      }
+    }
   }
 }

@@ -5,10 +5,7 @@ import { useEffect, useState } from "react";
 import Congestion from "@/features/guest/info/Congestion";
 import GuideMap from "@/features/guest/info/GuideMap";
 import Queues from "@/features/guest/info/Queues";
-import {
-  type GuestInfoComponent,
-  isGuestInfoComponentShown,
-} from "@/features/guest/info/type";
+import type { GuestInfoComponent } from "@/features/guest/info/type";
 import {
   DEFAULT_GUEST_PAGE_COMPONENTS,
   type GuestPageComponent,
@@ -19,10 +16,10 @@ import { GuestInfoContainer } from "./GuestInfoContainer";
 
 const SESSION_ID_KEY = "tolo:guest-session";
 
-// 各コンポーネントが自身の span（col-span-1 / col-span-2）を宣言
-// フラットな配列で並び順だけを指定
-// 表示中の階の切り替えは案内マップのカードの中にある
-const infoComponents: GuestInfoComponent[] = [GuideMap, Queues, Congestion];
+const infoComponents: Record<
+  Exclude<GuestPageComponent, "staffMessages">,
+  GuestInfoComponent
+> = { guideMap: GuideMap, queues: Queues, crowd: Congestion };
 
 function guestSessionId(): string {
   try {
@@ -81,8 +78,8 @@ export function GuestPage({ tenantId, eventId, qrLocationId }: GuestPageProps) {
           tenantId={tenantId}
           eventId={eventId}
           qrLocationId={qrLocationId}
-          components={infoComponents.filter((component) =>
-            isGuestInfoComponentShown(component, pageComponents),
+          components={pageComponents.flatMap((component) =>
+            component === "staffMessages" ? [] : infoComponents[component],
           )}
         />
       </main>

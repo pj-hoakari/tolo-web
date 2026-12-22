@@ -5,9 +5,7 @@ import { useEffect, useState } from "react";
 export const GUEST_REFRESH_INTERVAL_MS = 60_000;
 
 export type GuestPolling<T> =
-  | { status: "loading" }
-  | { status: "ready"; data: T }
-  | { status: "error" };
+  { status: "loading" } | { status: "ready"; data: T } | { status: "error" };
 
 export function useGuestPolling<T>(load: () => Promise<T>): GuestPolling<T> {
   const [state, setState] = useState<GuestPolling<T>>({ status: "loading" });

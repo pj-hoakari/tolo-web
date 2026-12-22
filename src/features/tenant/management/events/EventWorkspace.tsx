@@ -4,9 +4,11 @@ import {
   Activity,
   CircleAlert,
   ExternalLink,
+  LayoutList,
   Map as MapIcon,
   Radio,
   Route,
+  Settings,
   Users,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -16,12 +18,13 @@ import { Link } from "@/components/ui/link";
 import { guideMapEditPath } from "@/features/guide-map-studio/routes";
 import { observationPath } from "@/features/tenant/observation/routes";
 import {
+  eventGraphPath,
   eventMembersPath,
   eventSettingsPath,
   flowConsolePath,
+  guestPageEditPath,
 } from "../routes";
 import { ArchiveEventDialog } from "./ArchiveEventDialog";
-import { EditEventDialog } from "./EditEventDialog";
 import { EventSchedule } from "./EventSchedule";
 import { EventStatusControl } from "./EventStatusControl";
 import { RestoreEventButton } from "./RestoreEventButton";
@@ -72,6 +75,11 @@ export function EventWorkspace({
     {
       href: eventSettingsPath(id),
       label: t("eventWorkspace.settings"),
+      icon: Settings,
+    },
+    {
+      href: eventGraphPath(id),
+      label: t("eventWorkspace.graph"),
       icon: Route,
     },
     ...(canEdit
@@ -80,6 +88,11 @@ export function EventWorkspace({
             href: guideMapEditPath(id),
             label: tManagement("guideMapEditLink"),
             icon: MapIcon,
+          },
+          {
+            href: guestPageEditPath(id),
+            label: tManagement("guestPageEditLink"),
+            icon: LayoutList,
           },
         ]
       : []),
@@ -118,9 +131,6 @@ export function EventWorkspace({
         {canEdit ? (
           <div className="flex flex-wrap items-center gap-2">
             <EventStatusControl event={event} onChanged={list.refresh} />
-            {event.status !== "archived" && (
-              <EditEventDialog event={event} onUpdated={list.refresh} />
-            )}
             {ARCHIVABLE_STATUSES.has(event.status) && (
               <ArchiveEventDialog
                 event={event}

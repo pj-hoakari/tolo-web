@@ -60,13 +60,13 @@ describe("runCameraSchedulerCycle", () => {
     ]);
     expect(events).toEqual([
       "capture:a:1",
-      "wait:300",
+      "wait:200",
       "capture:a:2",
-      "wait:300",
+      "wait:200",
       "capture:a:3",
-      "wait:300",
+      "wait:200",
       "capture:a:4",
-      "wait:300",
+      "wait:200",
       "capture:a:5",
       "infer:a:1",
       "infer:a:2",
@@ -74,13 +74,13 @@ describe("runCameraSchedulerCycle", () => {
       "infer:a:4",
       "infer:a:5",
       "capture:b:1",
-      "wait:300",
+      "wait:200",
       "capture:b:2",
-      "wait:300",
+      "wait:200",
       "capture:b:3",
-      "wait:300",
+      "wait:200",
       "capture:b:4",
-      "wait:300",
+      "wait:200",
       "capture:b:5",
       "infer:b:1",
       "infer:b:2",
@@ -229,5 +229,56 @@ describe("runCameraSchedulerCycle", () => {
 
     expect(events).not.toContain("infer:a:1");
     expect(events).not.toContain("capture:b:1");
+  });
+
+  it("takes a burst camera's frames in one request without page waits", async () => {
+    const events: string[] = [];
+    const waits: number[] = [];
+    const a = createCamera("a", events);
+    a.captureBurst = async (count, intervalMs) => {
+      events.push(`burst:a:${count}:${intervalMs}`);
+      return [
+        { camera: "a", index: 1 },
+        { camera: "a", index: 2 },
+      ];
+    };
+    const b = createCamera("b", events);
+
+    const outcomes = await runCameraSchedulerCycle([a, b], {
+      wait: async (ms) => {
+        waits.push(ms);
+      },
+    });
+
+    expect(outcomes).toEqual([
+      { key: "a", status: "completed" },
+      { key: "b", status: "completed" },
+    ]);
+    expect(events.slice(0, 3)).toEqual([
+      `burst:a:${CAMERA_FRAME_COUNT}:${CAMERA_FRAME_INTERVAL_MS}`,
+      "infer:a:1",
+      "infer:a:2",
+    ]);
+    expect(events).not.toContain("capture:a:1");
+    expect(waits).toHaveLength(CAMERA_FRAME_COUNT - 1);
+  });
+
+  it("skips a burst camera whose burst brings no frames", async () => {
+    const events: string[] = [];
+    const a = createCamera("a", events);
+    a.captureBurst = async () => [];
+    const phases: string[] = [];
+    a.onPhase = (phase) => phases.push(phase);
+    const b = createCamera("b", events);
+
+    const outcomes = await runCameraSchedulerCycle([a, b], {
+      wait: async () => {},
+    });
+
+    expect(outcomes).toEqual([
+      { key: "a", status: "skipped" },
+      { key: "b", status: "completed" },
+    ]);
+    expect(phases).toEqual(["capturing", "stale"]);
   });
 });

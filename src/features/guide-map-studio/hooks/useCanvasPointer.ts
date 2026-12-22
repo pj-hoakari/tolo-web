@@ -648,7 +648,11 @@ export function useCanvasPointer(
             : { w: selected.w, h: selected.h }),
         }
       : null;
+  // カーソルの下にある物（作り方の見本で、作り方を出すのに使う）。中まで塗った範囲も当たりにする
+  const objectAt = (e: { clientX: number; clientY: number }) =>
+    hitTest(rawPoint(e), true);
   return {
+    objectAt,
     onWorldDown,
     onWorldContextMenu,
     onVertexDown,

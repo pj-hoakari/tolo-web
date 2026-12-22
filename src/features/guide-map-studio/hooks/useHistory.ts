@@ -3,9 +3,38 @@ import type { GuideMapDoc } from "../type";
 
 // 元に戻す／やり直し（⌘Z／⌘⇧Z）の履歴。
 // ドラッグは離した時点で1回、続けて打った文字などは 0.6 秒以内ならまとめて1回にする。階の切り替えは履歴に積まない。
+// まとめるのは「同じ物の同じ項目」を続けて変えたときだけ（名前を打ってすぐ名前の大きさを変えても、別の1回として戻せる）
 // 履歴はタブごとに持ち、タブを切り替えても、そのタブの履歴に戻れる
 
 type PageHistory = { past: GuideMapDoc[]; future: GuideMapDoc[] };
+
+/**
+ * どこを変えたか（変えた物の id と項目の名前）。続けての変更をまとめてよいかを見分けるのに使う。
+ * 物を足した・消した、階や方角を変えたなどは、ほかとまとめない（null）
+ */
+export function changeKey(prev: GuideMapDoc, next: GuideMapDoc): string | null {
+  if (
+    prev.floors !== next.floors ||
+    prev.north !== next.north ||
+    prev.scale !== next.scale ||
+    prev.objects.length !== next.objects.length
+  )
+    return null;
+  const parts: string[] = [];
+  for (let i = 0; i < next.objects.length; i++) {
+    const a = prev.objects[i];
+    const b = next.objects[i];
+    if (a === b) continue;
+    if (a.id !== b.id) return null;
+    const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
+    const changed = [...keys].filter(
+      (k) =>
+        (a as Record<string, unknown>)[k] !== (b as Record<string, unknown>)[k],
+    );
+    parts.push(`${b.id}:${changed.sort().join(",")}`);
+  }
+  return parts.length > 0 ? parts.join("|") : null;
+}
 
 const sameContent = (a: GuideMapDoc, b: GuideMapDoc) =>
   a.objects === b.objects &&
@@ -31,6 +60,7 @@ export function useHistory({
   const committedRef = React.useRef<GuideMapDoc | null>(null);
   const skipRef = React.useRef(false);
   const lastChangeRef = React.useRef(0);
+  const lastKeyRef = React.useRef<string | null>(null);
   const pagesRef = React.useRef(new Map<string, PageHistory>());
   const [historyCount, setHistoryCount] = React.useState({
     past: 0,
@@ -47,10 +77,17 @@ export function useHistory({
     committedRef.current = current;
     if (!prev || sameContent(prev, current)) return;
     const now = Date.now();
-    if (force || now - lastChangeRef.current > 600) {
+    const key = changeKey(prev, current);
+    if (
+      force ||
+      now - lastChangeRef.current > 600 ||
+      key === null ||
+      key !== lastKeyRef.current
+    ) {
       pastRef.current = [...pastRef.current.slice(-99), prev];
     }
     lastChangeRef.current = force ? 0 : now;
+    lastKeyRef.current = force ? null : key;
     futureRef.current = [];
     syncHistoryCount();
   };

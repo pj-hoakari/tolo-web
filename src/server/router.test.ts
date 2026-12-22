@@ -17,6 +17,7 @@ import {
   GetGuideMapResponseSchema,
   GetQueuesResponseSchema,
   GuestComponent,
+  GuestSettingsSchema,
   ListGuestMessagesResponseSchema,
   OpenGuestPageResponseSchema,
 } from "@pj-hoakari/tolo-guest-client-es/tolo/guest/v1/guest_pb";
@@ -85,7 +86,7 @@ import {
   revokeMachineSessionsForEvent,
 } from "./auth/machineSessionRevocation";
 import { graphAuthoringClient } from "./graphAuthoring";
-import { guestPageClient } from "./guest";
+import { guestPageClient, guestSettingsClient } from "./guest";
 import * as observationModule from "./observation";
 
 import {
@@ -1328,6 +1329,103 @@ describe("guest", () => {
       sessionId: "session-1",
     });
   });
+
+  it("returns the event page with the guide map in the order the guest service gives", async () => {
+    vi.spyOn(guestPageClient, "openGuestPage").mockResolvedValue(
+      create(OpenGuestPageResponseSchema, {
+        components: [
+          GuestComponent.QUEUES,
+          GuestComponent.GUIDE_MAP,
+          GuestComponent.CROWD,
+        ],
+      }),
+    );
+
+    await expect(
+      call(router.guest.openGuestPage, {
+        eventId,
+        qrLocationId: "",
+        sessionId: "session-1",
+      }),
+    ).resolves.toEqual({ components: ["queues", "guideMap", "crowd"] });
+  });
+
+  it("reads the event page components from the guest settings", async () => {
+    const get = vi
+      .spyOn(guestSettingsClient, "getGuestSettings")
+      .mockResolvedValue(
+        create(GuestSettingsSchema, {
+          eventId,
+          eventPageComponents: [
+            GuestComponent.STAFF_MESSAGES,
+            GuestComponent.GUIDE_MAP,
+          ],
+        }),
+      );
+
+    await expect(
+      call(router.guest.getEventPageComponents, { eventId }),
+    ).resolves.toEqual({ components: ["staffMessages", "guideMap"] });
+    expect(get).toHaveBeenCalledWith({ eventId });
+  });
+
+  it("replaces the event page components and sends the QR page compositions back unchanged", async () => {
+    const pageCompositions = [
+      { kind: "gate", components: [GuestComponent.QUEUES] },
+    ];
+    vi.spyOn(guestSettingsClient, "getGuestSettings").mockResolvedValue(
+      create(GuestSettingsSchema, {
+        eventId,
+        pageCompositions,
+        eventPageComponents: [GuestComponent.GUIDE_MAP],
+      }),
+    );
+    const update = vi
+      .spyOn(guestSettingsClient, "updateGuestSettings")
+      .mockResolvedValue(
+        create(GuestSettingsSchema, {
+          eventId,
+          pageCompositions,
+          eventPageComponents: [GuestComponent.CROWD, GuestComponent.QUEUES],
+        }),
+      );
+
+    await expect(
+      call(router.guest.updateEventPageComponents, {
+        eventId,
+        components: ["crowd", "queues"],
+      }),
+    ).resolves.toEqual({ components: ["crowd", "queues"] });
+    expect(update).toHaveBeenCalledWith({
+      eventId,
+      pageCompositions: [
+        expect.objectContaining({
+          kind: "gate",
+          components: [GuestComponent.QUEUES],
+        }),
+      ],
+      eventPageComponents: [GuestComponent.CROWD, GuestComponent.QUEUES],
+    });
+  });
+
+  it.each([
+    ["no component", []],
+    ["a repeated component", ["crowd", "crowd"]],
+    ["an unknown component", ["weather"]],
+  ])(
+    "rejects an event page with %s before calling the guest service",
+    async (_, components) => {
+      const update = vi.spyOn(guestSettingsClient, "updateGuestSettings");
+
+      await expect(
+        call(router.guest.updateEventPageComponents, {
+          eventId,
+          components: components as never,
+        }),
+      ).rejects.toMatchObject({ code: "BAD_REQUEST" });
+      expect(update).not.toHaveBeenCalled();
+    },
+  );
 
   it("returns the crowd with its time as plain values and drops entries without a level or target", async () => {
     const getCrowd = vi.spyOn(guestPageClient, "getCrowd").mockResolvedValue(

@@ -8,13 +8,14 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
+import { orpc } from "@/lib/orpc";
 import { createOrpcHandlers } from "@/mocks/handlers";
 import type { MockRouterOverrides } from "@/mocks/router";
 import { server } from "@/mocks/server";
 import { IntlTestProvider } from "@/test/IntlTestProvider";
 import { enableMsw } from "@/test/msw";
-import { EditEventDialog } from "./EditEventDialog";
+import { EventDetailsSection } from "./EventDetailsSection";
 import type { TenantEvent } from "./type";
 
 enableMsw();
@@ -29,13 +30,22 @@ const event: TenantEvent = {
   startsAt: new Date("2026-12-20T10:00").toISOString(),
 };
 
-function setup(overrides: MockRouterOverrides = {}) {
+const TENANT_ID = "0123456789abcdef";
+
+async function savedEvent() {
+  const { events } = await orpc.tenant.listEvents({
+    tenantId: TENANT_ID,
+    includeArchived: true,
+  });
+  return events.find((item) => item.eventId === event.eventId);
+}
+
+async function setup(overrides: MockRouterOverrides = {}) {
   server.use(...createOrpcHandlers({ events: [event], ...overrides }));
-  const onUpdated = vi.fn();
-  render(<EditEventDialog event={event} onUpdated={onUpdated} />, {
+  render(<EventDetailsSection tenantId={TENANT_ID} eventId={event.eventId} />, {
     wrapper: IntlTestProvider,
   });
-  fireEvent.click(screen.getByRole("button", { name: "「Event B」を編集" }));
+  const save = await screen.findByRole("button", { name: "保存" });
   const input = (label: string) =>
     screen.getByRole("textbox", { name: label }) as HTMLInputElement;
   const dateTime = (label: string) =>
@@ -65,19 +75,20 @@ function setup(overrides: MockRouterOverrides = {}) {
       }
     }
   };
+  const saved = () => screen.findByText("イベント情報を保存しました。");
   return {
-    onUpdated,
+    saved,
     input,
     dateTime,
     typeDateTime,
     clearDateTime,
-    save: screen.getByRole("button", { name: "保存" }),
+    save,
   };
 }
 
-describe("EditEventDialog", () => {
+describe("EventDetailsSection", () => {
   it("今の値を入力欄に入れて開き、会場名と終了日時を変えて保存する", async () => {
-    const { onUpdated, input, dateTime, typeDateTime, save } = setup();
+    const { saved, input, dateTime, typeDateTime, save } = await setup();
     expect(input("会場名").value).toBe("Hall A");
     expect(dateTime("開始日時").map((segment) => segment.textContent)).toEqual([
       "2026",
@@ -89,8 +100,8 @@ describe("EditEventDialog", () => {
     fireEvent.change(input("会場名"), { target: { value: "Hall B" } });
     typeDateTime("終了日時", ["2026", "12", "20", "18", "00"]);
     fireEvent.click(save);
-    await waitFor(() => expect(onUpdated).toHaveBeenCalled());
-    expect(onUpdated.mock.calls[0][0]).toEqual({
+    await saved();
+    expect(await savedEvent()).toMatchObject({
       ...event,
       venueName: "Hall B",
       endsAt: new Date("2026-12-20T18:00").toISOString(),
@@ -98,18 +109,18 @@ describe("EditEventDialog", () => {
   });
 
   it("開始日時を空にすると、開始日時を外して保存する", async () => {
-    const { onUpdated, clearDateTime, save } = setup();
+    const { saved, clearDateTime, save } = await setup();
     clearDateTime("開始日時");
     fireEvent.click(save);
-    await waitFor(() => expect(onUpdated).toHaveBeenCalled());
-    expect(onUpdated.mock.calls[0][0]).toEqual({
-      ...event,
-      startsAt: undefined,
-    });
+    await saved();
+    const { startsAt: _, ...rest } = event;
+    const stored = await savedEvent();
+    expect(stored).toMatchObject(rest);
+    expect(stored?.startsAt).toBeUndefined();
   });
 
   it("開始日時の一部だけを消して離れると、元の日時に戻して保存する", async () => {
-    const { onUpdated, dateTime, save } = setup();
+    const { saved, dateTime, save } = await setup();
     const minute = dateTime("開始日時")[4];
     act(() => minute.focus());
     while (minute.getAttribute("aria-valuenow") !== null) {
@@ -132,12 +143,12 @@ describe("EditEventDialog", () => {
       "00",
     ]);
     fireEvent.click(save);
-    await waitFor(() => expect(onUpdated).toHaveBeenCalled());
-    expect(onUpdated.mock.calls[0][0]).toEqual(event);
+    await saved();
+    expect(await savedEvent()).toMatchObject(event);
   });
 
-  it("終了日時が開始日時より前なら、理由を示して保存させない", () => {
-    const { typeDateTime, save } = setup();
+  it("終了日時が開始日時より前なら、理由を示して保存させない", async () => {
+    const { typeDateTime, save } = await setup();
     typeDateTime("終了日時", ["2026", "12", "20", "09", "59"]);
     expect(
       screen.getByText("終了日時は開始日時以降にしてください。"),
@@ -145,14 +156,26 @@ describe("EditEventDialog", () => {
     expect(save.hasAttribute("disabled")).toBe(true);
   });
 
-  it("サーバーが拒んだら、ダイアログを閉じずに理由を表示する", async () => {
-    const { onUpdated, save } = setup({
+  it("サーバーが拒んだら、入力を残して理由を表示する", async () => {
+    const { input, save } = await setup({
       updateEventError: "PRECONDITION_FAILED",
     });
     fireEvent.click(save);
     expect((await screen.findByRole("alert")).textContent).toBe(
       "イベントまたはテナントがアーカイブされたため、編集できませんでした。一覧を再読み込みしてください。",
     );
-    expect(onUpdated).not.toHaveBeenCalled();
+    expect(input("会場名").value).toBe("Hall A");
+  });
+
+  it("アーカイブ済みのイベントでは、イベント情報の欄を出さない", async () => {
+    server.use(
+      ...createOrpcHandlers({ events: [{ ...event, status: "archived" }] }),
+    );
+    render(
+      <EventDetailsSection tenantId={TENANT_ID} eventId={event.eventId} />,
+      { wrapper: IntlTestProvider },
+    );
+    await waitFor(() => expect(screen.queryByText("読み込み中…")).toBeNull());
+    expect(screen.queryByRole("region")).toBeNull();
   });
 });

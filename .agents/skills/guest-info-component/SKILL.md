@@ -76,10 +76,16 @@ export default defineGuestInfoComponent("foo", Foo);
 ```
 
 - props は必ず `GuestInfoComponentProps`（`{ tenantId, eventId }`）。
+- 取得した値を翻訳・整形してから View に渡すときは、取得だけをラッパーに残し、取得済みの値（API の応答の形）を受け取って描画する `<Name>Content` を export する。管理画面のゲストページ編集は、これに見本の値を渡してプレビューを描く（`Queues.tsx` の `QueuesContent` が参照実装）。
 - `defineGuestInfoComponent(id, component, options?)` の **第1引数 id は他のパーツと重複しないユニークな文字列**（一覧の `key` に使われる。kebab-case 推奨、例: `"waiting-number"`）。
 - default export は **必ず `defineGuestInfoComponent` の戻り値**にする。素のコンポーネントを export すると `GuestInfoComponent` 型として扱えず、並べる側で弾かれる。
-- **グリッド上の幅は `options.span` で宣言する**（並べる側は 2 列グリッド）。既定は `2`（`col-span-2` = 1 行全体）。横に 2 つ並べたい小さいパーツは `{ span: 1 }`（`col-span-1`）を指定する。例: `defineGuestInfoComponent("floor", Floor, { span: 1 })`。レイアウト幅はパーツ自身の責務として持たせ、並べる側（ページ）はフラットな `GuestInfoComponent[]` に並び順だけを書く。
-- **Guest Service のページ構成で表示を切り替えるパーツは `options.pageComponent` で宣言する**（`"crowd"` / `"queues"` / `"staffMessages"`）。ゲストページは OpenGuestPage が返すページ構成に含まれるパーツだけを表示し、`pageComponent` を宣言していないパーツは常に表示する。例: `defineGuestInfoComponent("queues", Queues, { pageComponent: "queues" })`。
+- **グリッド上の幅は `options.span` で宣言する**（並べる側は 2 列グリッド）。既定は `2`（`col-span-2` = 1 行全体）。横に 2 つ並べたい小さいパーツは `{ span: 1 }`（`col-span-1`）を指定する。例: `defineGuestInfoComponent("floor", Floor, { span: 1 })`。レイアウト幅はパーツ自身の責務として持たせる。並び順はパーツもページも持たず、Guest Service のページ構成で決まる（次の項目）。
+- **ゲストページに出すパーツは `GuestPage.tsx` の `infoComponents` に登録する**。OpenGuestPage はページ構成を `GuestPageComponent` の配列で返す。ゲストページは配列の各値を `infoComponents` でパーツに引き当て、返ってきた順に並べる。ページ構成に無いパーツは表示しない。新しいパーツを出すときは、次の 3 か所に足す。
+  - `src/features/guest/pageComponents.ts` の `GUEST_PAGE_COMPONENTS` に値を足す。
+  - `src/server/router.ts` の `PROTO_GUEST_COMPONENTS` に、Guest Service の `GuestComponent` との対応を足す。
+  - `GuestPage.tsx` の `infoComponents` にパーツを登録する。
+
+  `staffMessages` はパーツではなくヘッダーのベルで出すので、`infoComponents` には入れない。
 
 ### 3. Storybook（View の story）
 
@@ -127,8 +133,10 @@ import {
   getGuestInfoComponentId,
 } from "@/features/guest/info/type";
 
-// 並べたいパーツを列挙するだけ。id は各コンポーネントが持っている。
-const components: GuestInfoComponent[] = [Foo /*, ...他のパーツ */];
+// ページ構成の値からパーツを引き当てる。id は各コンポーネントが持っている。
+const components: GuestInfoComponent[] = pageComponents.flatMap((component) =>
+  component === "staffMessages" ? [] : infoComponents[component],
+);
 
 // 描画側では key を getGuestInfoComponentId で取り出す
 components.map((Component) => (
@@ -150,5 +158,6 @@ components.map((Component) => (
 - [ ] `src/features/guest/info/<Name>.tsx` … ラッパー。`GuestInfoComponentProps` を受け、`defineGuestInfoComponent("<unique-id>", <Name>)` を default export
 - [ ] id が既存パーツと重複していない
 - [ ] `src/stories/<Name>View.stories.ts` … View の story（`title: "Guest/Info/<Name>"`）
+- [ ] ゲストページに出すなら `GUEST_PAGE_COMPONENTS`、`PROTO_GUEST_COMPONENTS`、`infoComponents` に足した
 - [ ] 並べる側へは `GuestInfoComponent[]` として渡している（id は `getGuestInfoComponentId` で取得）
 - [ ] `pnpm lint`（biome）と `pnpm typecheck`（tsc）が通る

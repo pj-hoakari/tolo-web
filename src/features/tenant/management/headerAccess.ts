@@ -4,7 +4,7 @@ import { getAccessToken } from "@/server/auth";
 import { authMockingEnabled } from "@/server/auth/mocking";
 import { tokenScopes } from "@/server/auth/session";
 
-function fullMockingEnabled() {
+export function fullMockingEnabled() {
   return (
     authMockingEnabled() && process.env.NEXT_PUBLIC_API_MOCKING === "enabled"
   );

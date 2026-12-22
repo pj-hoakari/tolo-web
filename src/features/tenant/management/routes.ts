@@ -20,6 +20,10 @@ export function eventMembersPath(eventId: string): string {
   return `${managementPath(eventId)}/members`;
 }
 
+export function eventGraphPath(eventId: string): string {
+  return `${managementPath(eventId)}/graph`;
+}
+
 /** グラフの編集ページ */
 export function graphEditPath(eventId: string): string {
   return `${managementPath(eventId)}/graph/edit`;
@@ -27,4 +31,8 @@ export function graphEditPath(eventId: string): string {
 
 export function flowConsolePath(eventId: string): string {
   return `${managementPath(eventId)}/console`;
+}
+
+export function guestPageEditPath(eventId: string): string {
+  return `${managementPath(eventId)}/guest-page/edit`;
 }

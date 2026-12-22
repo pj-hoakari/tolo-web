@@ -1,5 +1,7 @@
+import type { GuestPageComponent } from "@/features/guest/pageComponents";
 import type { SavedGuideMap } from "@/server/router";
 import { mockEventFixture } from "./fixtures/events";
+import { flowConsoleFixture } from "./fixtures/flowConsole";
 import { LAYOUT_FIXTURE_KEY, layoutFixture } from "./fixtures/graphLayout";
 import { DEFAULT_MOCK_EVENTS, type MockRouterOverrides } from "./router";
 
@@ -31,6 +33,28 @@ export function writeSavedGuideMap(
   }
 }
 
+export const EVENT_PAGE_COMPONENTS_KEY = "msw:event-page-components";
+
+export function readEventPageComponents(
+  storage: Pick<Storage, "getItem">,
+): Record<string, GuestPageComponent[]> | undefined {
+  try {
+    const stored = storage.getItem(EVENT_PAGE_COMPONENTS_KEY);
+    return stored ? JSON.parse(stored) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+export function writeEventPageComponents(
+  storage: Pick<Storage, "setItem">,
+  byEvent: Record<string, GuestPageComponent[]>,
+) {
+  try {
+    storage.setItem(EVENT_PAGE_COMPONENTS_KEY, JSON.stringify(byEvent));
+  } catch {}
+}
+
 /** モック専用。既存の差し替え設定を優先し、手動再現用URLも同じRPC経由で扱う。 */
 export function readMockOverrides(
   storage: Pick<Storage, "getItem">,
@@ -38,9 +62,12 @@ export function readMockOverrides(
 ): MockRouterOverrides | undefined {
   try {
     const stored = storage.getItem("msw:overrides");
-    const overrides: MockRouterOverrides | undefined = stored
-      ? JSON.parse(stored)
-      : undefined;
+    const flowName = new URLSearchParams(search).get("flowFixture");
+    const flow = flowName ? flowConsoleFixture(flowName) : undefined;
+    const overrides: MockRouterOverrides | undefined =
+      stored || flow
+        ? { ...flow, ...(stored ? JSON.parse(stored) : undefined) }
+        : undefined;
     if (overrides?.graph !== undefined) return overrides;
     const name =
       new URLSearchParams(search).get("layoutFixture") ??
@@ -61,7 +88,18 @@ export const MOCK_EVENTS_KEY = "msw:mock-events";
 export function readMockEvents(
   storage: Pick<Storage, "getItem" | "setItem">,
   search: string,
-): Pick<MockRouterOverrides, "events" | "graphsByEvent"> | undefined {
+):
+  | Pick<
+      MockRouterOverrides,
+      | "events"
+      | "graphsByEvent"
+      | "observationSettingsByEvent"
+      | "flowElementStates"
+      | "latestFlowCycle"
+      | "lastOptimizedFlowCycle"
+      | "routeControls"
+    >
+  | undefined {
   try {
     const stored: string[] = JSON.parse(
       storage.getItem(MOCK_EVENTS_KEY) ?? "[]",
@@ -76,12 +114,16 @@ export function readMockEvents(
     const fixtures = names.flatMap((n) => mockEventFixture(n) ?? []);
     if (fixtures.length === 0) return undefined;
     return {
+      ...Object.assign({}, ...fixtures.map((f) => f.flow)),
       events: [
         ...structuredClone(DEFAULT_MOCK_EVENTS),
         ...fixtures.map((f) => f.event),
       ],
       graphsByEvent: Object.fromEntries(
         fixtures.map((f) => [f.event.eventId, f.graph]),
+      ),
+      observationSettingsByEvent: Object.fromEntries(
+        fixtures.map((f) => [f.event.eventId, f.settings]),
       ),
     };
   } catch {

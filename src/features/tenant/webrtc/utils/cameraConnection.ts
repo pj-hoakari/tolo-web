@@ -18,8 +18,7 @@ export type CameraNotDelegatedError = {
 };
 
 export type CameraConnectionError =
-  | CameraConnectionAuthorizationError
-  | CameraNotDelegatedError;
+  CameraConnectionAuthorizationError | CameraNotDelegatedError;
 
 export function pageForCamera(
   edges: EdgeDeviceItem[],

@@ -22,6 +22,7 @@ import {
   type BroadcastStreamHandle,
   createBroadcastStream,
 } from "../utils/broadcastStream";
+import { type BurstTurn, buildBurstTurn } from "../utils/burstTurn";
 import {
   selectCameraSettingsStore,
   selectCameraViewStateStore,
@@ -44,7 +45,10 @@ import {
   resetCrowdLineCount,
   resetCrowdTracking,
 } from "../utils/detectCrowd";
-import type { VideoSourceDescriptor } from "../utils/videoSource";
+import type {
+  DeviceBurstReceived,
+  VideoSourceDescriptor,
+} from "../utils/videoSource";
 import type { DetectCrowdStatus } from "./useDetectCrowd";
 
 const HIDDEN_VIDEO_STYLE =
@@ -142,7 +146,7 @@ export type MultiCameraDetectionLoopParams = {
   /** 開いた全カメラの映像ソース。選択中以外も検出に使う。 */
   sources: ReadonlyMap<string, VideoSourceDescriptor>;
   selectedKey: string | null;
-  /** カメラの映像が新しく届いているか。false のカメラは取得も推論も飛ばす。 */
+  /** カメラの映像が新しく届いているか。false のカメラは取得も推論も飛ばす（バーストで取得するカメラを除く）。 */
   isFresh: (key: string) => boolean;
   overlayCanvasRef: RefObject<HTMLCanvasElement | null>;
   lineCanvasRef?: RefObject<HTMLCanvasElement | null>;
@@ -162,6 +166,7 @@ export type MultiCameraDetectionLoopParams = {
     phase: CameraCyclePhase,
     error?: unknown,
   ) => void;
+  onBurstTurn: (key: string, turn: BurstTurn) => void;
   onBroadcastStreamChange: (stream: MediaStream | null) => void;
   onDetectionFrame: (frame: DetectionOverlayFrame | null) => void;
 };
@@ -188,6 +193,7 @@ export function useMultiCameraDetectionLoop({
   cameraViewStateStores,
   cameraResultStores,
   onCameraPhase,
+  onBurstTurn,
   onBroadcastStreamChange,
   onDetectionFrame,
 }: MultiCameraDetectionLoopParams): void {
@@ -207,10 +213,12 @@ export function useMultiCameraDetectionLoop({
   );
   const selectedKeyRef = useRef<string | null>(selectedKey);
   const onCameraPhaseRef = useRef(onCameraPhase);
+  const onBurstTurnRef = useRef(onBurstTurn);
   const onDetectionFrameRef = useRef(onDetectionFrame);
 
   selectedKeyRef.current = selectedKey;
   onCameraPhaseRef.current = onCameraPhase;
+  onBurstTurnRef.current = onBurstTurn;
   onDetectionFrameRef.current = onDetectionFrame;
 
   const disposeBroadcast = useCallback(() => {
@@ -455,7 +463,8 @@ export function useMultiCameraDetectionLoop({
 
     const updateCameraResult = (
       key: string,
-      video: HTMLVideoElement,
+      width: number,
+      height: number,
       frame: CrowdDetectionFrame,
       countingLines: DetectionOverlayLine[],
     ) => {
@@ -481,8 +490,8 @@ export function useMultiCameraDetectionLoop({
       const overlayFrame = toDetectionOverlayFrame(
         frame,
         countingLines,
-        video.videoWidth,
-        video.videoHeight,
+        width,
+        height,
       );
       latestOverlayFramesRef.current.set(key, overlayFrame);
 
@@ -494,17 +503,72 @@ export function useMultiCameraDetectionLoop({
       }
     };
 
+    const lastTurnAt = new Map<string, number>();
+    const finishTurn = (
+      key: string,
+      burst: DeviceBurstReceived,
+      people: readonly number[],
+    ) => {
+      if (cancelled) {
+        return;
+      }
+      const finishedAt = Date.now();
+      onBurstTurnRef.current(
+        key,
+        buildBurstTurn({
+          burst,
+          people,
+          finishedAt,
+          previousFinishedAt: lastTurnAt.get(key) ?? null,
+        }),
+      );
+      lastTurnAt.set(key, finishedAt);
+    };
+
     const scheduledCameras: ScheduledCamera<CapturedCrowdFrame>[] = [];
     for (const [key, video] of hiddenVideos) {
       const state = detectionStates.get(key);
       if (!state) {
         continue;
       }
+      const descriptor = sources.get(key);
+      const burst =
+        descriptor?.kind === "stream" ? descriptor.burst : undefined;
+      let turn: {
+        burst: DeviceBurstReceived;
+        people: number[];
+      } | null = null;
       scheduledCameras.push({
         key,
-        isReady: () => isVideoReady(video),
-        isFresh: () => isFresh(key),
+        isReady: burst ? () => burst.isReady() : () => isVideoReady(video),
+        isFresh: burst ? undefined : () => isFresh(key),
         capture: () => captureCrowdFrame(video, state),
+        captureBurst: burst
+          ? async (frameCount, frameIntervalMs) => {
+              turn = null;
+              const result = await burst.request(frameCount, frameIntervalMs);
+              if (result.kind === "notSent") {
+                return [];
+              }
+              const captured: CapturedCrowdFrame[] = [];
+              for (const frame of result.frames) {
+                const bitmap = await createImageBitmap(
+                  new Blob([frame.bytes], { type: "image/jpeg" }),
+                );
+                try {
+                  captured.push(captureCrowdFrame(bitmap, state));
+                } finally {
+                  bitmap.close();
+                }
+              }
+              if (captured.length === 0) {
+                finishTurn(key, result, []);
+              } else {
+                turn = { burst: result, people: [] };
+              }
+              return captured;
+            }
+          : undefined,
         infer: async (captured) => {
           if (cancelled) {
             return;
@@ -514,10 +578,11 @@ export function useMultiCameraDetectionLoop({
             cameraSettingsStores,
             settingsStore,
           ).getState();
+          const { sourceWidth, sourceHeight } = captured.params;
           const detectionOptions = toCameraDetectionOptions(
             currentSettings,
-            video.videoWidth,
-            video.videoHeight,
+            sourceWidth,
+            sourceHeight,
           );
           const frame = await detectCapturedCrowdFrame(
             captured,
@@ -528,7 +593,20 @@ export function useMultiCameraDetectionLoop({
           if (cancelled) {
             return;
           }
-          updateCameraResult(key, video, frame, detectionOptions.countingLines);
+          updateCameraResult(
+            key,
+            sourceWidth,
+            sourceHeight,
+            frame,
+            detectionOptions.countingLines,
+          );
+          if (turn) {
+            turn.people.push(frame.detections.length);
+            if (turn.people.length === turn.burst.frames.length) {
+              finishTurn(key, turn.burst, turn.people);
+              turn = null;
+            }
+          }
         },
         onPhase: (phase, error) => {
           if (!cancelled) {

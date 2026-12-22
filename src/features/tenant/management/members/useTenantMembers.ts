@@ -5,9 +5,7 @@ import { orpc } from "@/lib/orpc";
 import type { TenantInvitation, TenantMember } from "./type";
 
 export type Remote<T> =
-  | { status: "loading" }
-  | { status: "ready"; value: T }
-  | { status: "error" };
+  { status: "loading" } | { status: "ready"; value: T } | { status: "error" };
 
 export function useTenantMembers(tenantId: string, canWrite: boolean) {
   const [members, setMembers] = useState<Remote<TenantMember[]>>({

@@ -1,7 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { GUEST_REFRESH_INTERVAL_MS } from "@/features/guest/useGuestPolling";
 import type { MockRouterOverrides } from "@/mocks/router";
-import { tabTo } from "./keyboard-helpers";
 
 const destinationSelect = (page: Page, name: string | RegExp = /目的地/) =>
   page.getByRole("button", { name });
@@ -121,6 +120,17 @@ test("ページ構成に含まれない混雑状況とお知らせは表示さ�
   await expect(queuesCard(page)).toBeVisible();
   await expect(congestionCard(page)).toHaveCount(0);
   await expect(staffMessageBell(page)).toHaveCount(0);
+});
+
+test("ページ構成の順に情報セクションが並ぶ", async ({ page }) => {
+  await openGuestPage(page, "/event/test/guest", {
+    guestComponents: ["crowd", "queues", "guideMap"],
+  });
+
+  await expect(guideMapCard(page)).toBeVisible();
+  await expect(
+    page.getByRole("main").getByRole("heading", { level: 2 }),
+  ).toHaveText(["混雑状況", "行列の待ち時間", "案内マップ"]);
 });
 
 test("行列ごとに切り上げた待ち時間とおすすめの入口だけが表示される", async ({
@@ -249,10 +259,10 @@ test("目的地のプルダウンを開くと目的地が階ごとにまとま�
 test("プルダウンから目的地を選ぶと選んだ目的地と階がボタンに表示される", async ({
   page,
 }) => {
-  await pickDestination(page, "204");
+  await pickDestination(page, "男子・女子トイレ");
 
   await expect(page.getByRole("listbox")).toHaveCount(0);
-  await expect(destinationSelect(page)).toContainText("204");
+  await expect(destinationSelect(page)).toContainText("男子・女子トイレ");
   await expect(destinationSelect(page)).toContainText("2F");
   await expect(reset(page)).toBeVisible();
 });
@@ -270,7 +280,7 @@ test("キーボードだけでプルダウンを開いて目的地を選べる",
 });
 
 test("選んだ目的地をリセットすると選択が解除される", async ({ page }) => {
-  await pickDestination(page, "204");
+  await pickDestination(page, "男子・女子トイレ");
 
   await reset(page).click();
 
@@ -302,7 +312,7 @@ test("別の階の目的地を選ぶと階移動を含む道順が出て、表�
   page,
 }) => {
   const floorCard = floorTabs(page);
-  await pickDestination(page, "204");
+  await pickDestination(page, "男子・女子トイレ");
 
   await expect(page.getByText(/で 1F → 2F$/)).toBeVisible();
   await expect(floorCard.getByRole("radio", { name: "1F" })).toBeChecked();
@@ -321,7 +331,7 @@ test("別の階の目的地を選ぶと階移動を含む道順が出て、表�
 test("道順は番号付きで並び、「次へ」で次に歩く階の地図に送れる", async ({
   page,
 }) => {
-  await pickDestination(page, "204");
+  await pickDestination(page, "男子・女子トイレ");
 
   const steps = page.getByRole("list", { name: "道順" }).getByRole("listitem");
   await expect(steps.first()).toContainText("1F：現在地");
@@ -407,15 +417,10 @@ test("行列のおすすめの入口の「地図で見る」で案内マップ�
 test("混雑状況で危険なエレベーターは避け、階段を使う道順と混雑の表示が出る", async ({
   page,
 }) => {
-  // API モックでは 1F エレベーター前が危険（地図の 1F エレベーターに結び付けてある）
-  await tabTo(page, destinationSelect(page));
-  await page.keyboard.press("Enter");
-  await page.keyboard.type("403");
-  await expect(
-    page.getByRole("option", { name: "403", exact: true }),
-  ).toBeFocused();
-  await page.keyboard.press("Enter");
-  await expect(destinationSelect(page)).toContainText("403");
+  // API モックでは 1F エレベーター前が危険（地図の 1F エレベーターに結び付けてある）。
+  // 4F のプログラミング体験は、混雑が無ければエレベーターで行く目的地
+  await pickDestination(page, "プログラミング体験");
+  await expect(destinationSelect(page)).toContainText("プログラミング体験");
 
   await expect(page.getByRole("status")).toHaveText(
     "混雑している所を避けたルートです",
@@ -490,7 +495,8 @@ test("言語を English に切り替えると地図の上の場所の名前も�
   await page.getByRole("menuitemradio", { name: "English" }).click();
 
   const map = page.getByRole("img", { name: "Guide map" });
-  await expect(map.getByText("Stairs")).toHaveCount(2);
+  // 1F は階段が 3 つ（右・中央・左）
+  await expect(map.getByText("Stairs")).toHaveCount(3);
   await expect(map.getByText("階段")).toHaveCount(0);
 });
 

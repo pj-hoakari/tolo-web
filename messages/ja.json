@@ -26,12 +26,14 @@
   },
   "Management": {
     "back": "戻る",
-    "title": "{tenantId} 管理ページ",
-    "graphEditTitle": "{tenantId} ルート図編集",
+    "title": "{tenantName} イベント設定",
+    "graphTitle": "{tenantName} ルート図",
+    "graphEditTitle": "{tenantName} ルート図編集",
+    "guestPageEditTitle": "{tenantName} ゲストページ編集",
     "backLink": "管理ページへ戻る",
     "observationDevicesLink": "観測デバイス管理",
     "guideMapEditLink": "案内マップを編集",
-    "tenantId": "テナントID: {id}",
+    "guestPageEditLink": "ゲストページを編集",
     "filters": {
       "reset": "条件をリセット",
       "results": "{shown} / {total}件を表示"
@@ -65,11 +67,36 @@
       "description": "有効にすると、混雑が解けないときに、通路の通行止めや流入の制限が提案されることがあります。提案を採用するかどうかはスタッフが決めます。"
     }
   },
+  "GuestPageSettings": {
+    "description": "イベント全体のゲストページに出す項目と、その並び順を決めます。カードはドラッグで並べ替えられます。",
+    "loading": "読み込み中…",
+    "loadFailed": "ゲストページの表示設定を取得できませんでした。",
+    "retry": "再読み込み",
+    "components": {
+      "guideMap": "案内マップ",
+      "queues": "行列の待ち時間",
+      "crowd": "混雑状況",
+      "staffMessages": "スタッフからのお知らせ"
+    },
+    "staffMessagesNote": "オンにすると、ゲストはヘッダーのベルからお知らせを読めます。",
+    "preview": "ゲストページのプレビュー",
+    "sample": "表示例",
+    "dragHandle": "{name}を並べ替える",
+    "remove": "{name}を外す",
+    "add": "項目を追加",
+    "empty": "表示する項目がありません。",
+    "noneShown": "1 つ以上の項目を表示してください。",
+    "save": "保存",
+    "saved": "ゲストページの表示設定を保存しました。",
+    "failed": "ゲストページの表示設定を保存できませんでした。",
+    "invalid": "表示する項目を 1 つ以上選んでください。"
+  },
   "TenantManagement": {
     "eventWorkspace": {
       "backToTenant": "テナント管理へ戻る",
       "unavailable": "対象イベントを表示できません。",
-      "settings": "イベント設定・ルート図",
+      "settings": "イベント設定",
+      "graph": "ルート図",
       "staff": "イベントスタッフ管理",
       "guest": "ゲストページを開く",
       "title": "イベント管理",
@@ -90,11 +117,16 @@
       "failed": "イベントを作成できませんでした。",
       "tenantUnavailable": "このテナントではイベントを作成できません。テナントがアーカイブされている可能性があります。",
       "tenantNotFound": "テナントが見つかりませんでした。",
-      "created": "「{name}」を作成しました。イベント種別はまだ設定されていません。",
+      "created": "「{name}」を作成しました。",
       "setEventType": "イベント種別を設定する",
       "open": "イベントを作成",
       "cancel": "キャンセル",
-      "success": "イベントを作成しました。"
+      "success": "イベントを作成しました。",
+      "settingsFailed": "「{name}」を作成しましたが、観測設定を保存できませんでした。イベント種別はまだ設定されていません。",
+      "next": "次へ",
+      "back": "戻る",
+      "stepDetails": "1. 基本情報",
+      "stepObservation": "2. 観測設定"
     },
     "list": {
       "heading": "イベント",
@@ -187,14 +219,12 @@
       "until": "{end} まで"
     },
     "edit": {
-      "open": "編集",
-      "button": "「{name}」を編集",
-      "title": "イベントを編集",
+      "heading": "イベント情報",
       "submit": "保存",
-      "cancel": "キャンセル",
       "failed": "イベントを保存できませんでした。",
       "unavailable": "イベントまたはテナントがアーカイブされたため、編集できませんでした。一覧を再読み込みしてください。",
-      "forbidden": "このイベントを編集する権限がありません。"
+      "forbidden": "このイベントを編集する権限がありません。",
+      "saved": "イベント情報を保存しました。"
     }
   },
   "Graph": {
@@ -218,6 +248,21 @@
       "title": "観測点の紐づけ",
       "empty": "観測点を紐づけるポイントまたはルートを選択してください。",
       "editHint": "ポイント / ルートの追加・削除やタイプの変更は編集ページで行います。"
+    },
+    "observationCoverage": {
+      "title": "観測の信頼度（配置から見込める値）",
+      "description": "flow-control が推定に使う信頼度のうち、観測点の配置で決まる部分です。ポイントにつながるルートのうち、観測点のあるものを 100%、ないものを 50% として平均します。実際の信頼度は、観測値の再現の精度や欠測でさらに下がります。",
+      "observedRoutes": "観測点のあるルート: {observed} / {total}",
+      "weakPoints": "{count, plural, =0 {すべてのポイントで、つながるルートを観測しています} other {観測点のないルートがつながるポイント: # 件}}",
+      "badge": "観測 {observed}/{total}・{ratio, number, percent}",
+      "legendRoute": "ルートの色は、両端のポイントのうち低い方の値です。",
+      "legendDashed": "点線: 観測点のないルート",
+      "node": "つながるルート {total} 本のうち {observed} 本を観測しています（{ratio, number, percent}）。",
+      "nodeWithoutRoutes": "このポイントにはルートがつながっていません。",
+      "nodeHint": "ポイントに紐づけた観測点は滞留の観測に使われ、この値には入りません。信頼度を上げるには、つながるルートに観測点を紐づけてください。",
+      "edgeObserved": "このルートには観測点があります。",
+      "edgeUnobserved": "このルートに観測点を紐づけると、両端のポイントの信頼度が次のように上がります。",
+      "edgePreview": "{label}: {before, number, percent} → {after, number, percent}"
     },
     "observationPoints": {
       "title": "観測点",
@@ -680,7 +725,6 @@
       },
       "confirmAuthorization": "このコードの端末を「{name}」として承認します。接続した端末を確認してください。",
       "userCodeLabel": "ユーザーコード",
-      "verificationUri": "確認 URL: {uri}",
       "complete": "「{name}」の初期設定が完了しました。ユーザーコード {userCode} を承認しました。",
       "manualTitle": "ユーザーコードを受け取れませんでした",
       "manualDescription": "端末に表示されたユーザーコードを入力して承認してください。",
@@ -691,6 +735,7 @@
       "deviceError": "端末からエラーが返されました: {error}",
       "authorizationRejected": "端末の認可に失敗しました。",
       "authorizationTimeout": "認可結果を待つ間にタイムアウトしました。",
+      "authorizationExpired": "ユーザーコードの有効期限が切れました。もう一度やり直してください。",
       "timeout": "端末から応答がありませんでした。接続を確認して再試行してください。",
       "failed": "初期設定に失敗しました。接続を確認して再試行してください。",
       "notConnected": "シリアルポートが開かれていません。最初からやり直してください。",
@@ -866,7 +911,7 @@
     }
   },
   "Observation": {
-    "title": "{tenantId} 観測ページ",
+    "title": "{tenantName} 観測ページ",
     "machineSessionFailed": "観測ページの認可に失敗しました。",
     "machineSessionRetry": "もう一度認可する",
     "observationDevicesBackLink": "観測デバイス管理へ戻る",
@@ -882,14 +927,12 @@
       "label": "カメラ"
     },
     "cameraSource": {
-      "label": "映像ソース",
       "esp": "ESP カメラ",
       "local": "この PC のカメラ",
-      "espAvailable": "ESP カメラの映像を使います",
-      "localAvailable": "この端末のカメラを使います",
       "espUnavailable": "ESP カメラが紐づいていません",
       "localUnavailable": "ESP カメラが紐づいているため、この PC のカメラは使えません",
-      "loading": "映像ソースを確認中…"
+      "loading": "使うカメラを確認中…",
+      "current": "使うカメラ: {source}"
     },
     "status": {
       "detection": "検出状態: {status}",
@@ -961,10 +1004,13 @@
       "waiting": "待機中",
       "stale": "映像が届いていません",
       "capturing": "撮影中",
-      "inferring": "検出中",
-      "ready": "検出中",
+      "inferring": "人数を数えています",
+      "ready": "更新済み",
       "error": "エラー",
-      "errorDetail": "{camera}: {error}"
+      "errorDetail": "{camera}: {error}",
+      "noFrames": "写真が届きませんでした",
+      "people": "{people} 人",
+      "labelWithPeople": "{camera}: {status}、{people}"
     },
     "records": {
       "summary": "端末の記録: {count} 件（未送信 {unsent} 件）",
@@ -972,11 +1018,25 @@
       "clear": "記録を消す",
       "clearConfirm": "端末の記録 {count} 件を消します。書き出していない記録は失われます。",
       "writeFailed": "計測値を端末に記録できませんでした。記録を書き出してから消してください。"
+    },
+    "burst": {
+      "title": "直近の撮影",
+      "waiting": "最初の撮影を待っています",
+      "updated": "最終更新 {time}",
+      "frames": "写真ごとの人数",
+      "frame": "{index} 枚目: {people} 人",
+      "missingFrame": "届かなかった写真",
+      "partial": "写真 {requested} 枚のうち {missing} 枚が届きませんでした",
+      "empty": "写真が 1 枚も届きませんでした",
+      "received": "届いた写真",
+      "receivedValue": "{received}/{requested} 枚",
+      "people": "写っている人数（平均）",
+      "round": "更新の間隔",
+      "everySeconds": "{seconds} 秒ごと"
     }
   },
   "ObservationDevices": {
-    "title": "{tenantId} 観測デバイス管理",
-    "managementLink": "管理ページ"
+    "title": "{tenantName} 観測デバイス管理"
   },
   "Guest": {
     "pageSubtitle": "ゲストページ",
@@ -1323,7 +1383,8 @@
       "changeable": "両通行・方向変更可",
       "notChangeable": "両通行・方向変更不可",
       "current": "今の向き: {direction}",
-      "revert": "両通行に戻す"
+      "revert": "両通行に戻す",
+      "showAll": "すべての通路を表示（{count}）"
     },
     "capacity": {
       "known": "容量の目安: 毎分 {value} 人（{source}）",
@@ -1346,6 +1407,27 @@
       "cancel": "キャンセル"
     },
     "loading": "提案と通路の状態を読み込んでいます",
-    "unavailable": "まだ表示できる内容がありません"
+    "unavailable": "まだ表示できる内容がありません",
+    "map": {
+      "title": "ルート図",
+      "panel": "選んだ場所の詳細と操作",
+      "hint": "ルート図のルートかポイントを選ぶと、混雑と提案を確かめて操作できます。",
+      "show": "{target} をルート図で選ぶ",
+      "crowd": "混雑 {level}",
+      "crowdUnknown": "混雑の情報はありません",
+      "crowdAt": "{time} 時点の混雑",
+      "crowdFailed": "混雑状況を取得できませんでした",
+      "level": {
+        "low": "低",
+        "mid": "中",
+        "high": "高"
+      },
+      "badge": {
+        "proposed": "提案あり",
+        "closed": "通行止め",
+        "oneWay": "一方通行",
+        "danger": "危険"
+      }
+    }
   }
 }

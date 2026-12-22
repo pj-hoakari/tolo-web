@@ -29,10 +29,6 @@ export function ProvisioningProgress({
       : state.kind === "failed"
         ? state.userCode
         : undefined;
-  const verificationUri =
-    state.kind === "running" || state.kind === "confirm"
-      ? state.verificationUri
-      : undefined;
 
   return (
     <>
@@ -53,11 +49,6 @@ export function ProvisioningProgress({
             {t("userCodeLabel")}
           </span>
           <span className="font-mono text-lg">{userCode}</span>
-          {verificationUri && (
-            <span className="text-xs break-all text-muted-foreground">
-              {t("verificationUri", { uri: verificationUri })}
-            </span>
-          )}
         </div>
       )}
 

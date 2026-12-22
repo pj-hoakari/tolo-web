@@ -8,7 +8,15 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import type { GraphData } from "@/features/tenant/management/graph/type";
 import { IntlTestProvider } from "@/test/IntlTestProvider";
 import { FlowConsole } from "./FlowConsole";
@@ -24,6 +32,10 @@ const api = vi.hoisted(() => ({
 vi.mock("@/lib/orpc", () => ({
   orpc: {
     graph: { getPublishedGraph: () => Promise.resolve(graph) },
+    guest: {
+      getCrowd: () =>
+        Promise.resolve({ takenAt: "2027-01-15T08:00:00.000Z", crowd: [] }),
+    },
     observation: {
       getFlowDiagnostics: () => Promise.resolve(api.diagnostics),
       setRouteDirection: api.setRouteDirection,
@@ -125,10 +137,23 @@ const proposalItem = (text: string) =>
     (_, el) => el?.tagName === "LI" && !!el.textContent?.includes(text),
   );
 
+const openRoutes = async () =>
+  fireEvent.click(
+    await screen.findByRole("button", { name: /すべての通路を表示/ }),
+  );
+
 const renderConsole = (canOperate: boolean) =>
   render(<FlowConsole tenantId="t" eventId="e" canOperate={canOperate} />, {
     wrapper: IntlTestProvider,
   });
+
+beforeAll(() => {
+  globalThis.ResizeObserver ??= class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  };
+});
 
 beforeEach(() => {
   api.diagnostics = diagnostics();
@@ -185,6 +210,7 @@ describe("FlowConsole", () => {
   it("shows each route's capacity with its source, or that it is not known yet", async () => {
     renderConsole(true);
 
+    await openRoutes();
     const main = await screen.findByRole("listitem", { name: "大通路" });
     expect(
       within(main).getByText(
@@ -221,6 +247,28 @@ describe("FlowConsole", () => {
     );
   });
 
+  it("selects a proposed route on the map and adopts the proposal from the side panel", async () => {
+    renderConsole(true);
+
+    const panel = await screen.findByRole("complementary", {
+      name: "選んだ場所の詳細と操作",
+    });
+    expect(within(panel).queryByRole("button")).toBeNull();
+    fireEvent.click(
+      await screen.findByRole("button", { name: "大通路 をルート図で選ぶ" }),
+    );
+    expect(within(panel).getByText(/容量の目安: 毎分 42 人/)).toBeTruthy();
+    fireEvent.click(within(panel).getByRole("button", { name: "採用する" }));
+
+    await waitFor(() =>
+      expect(api.setRouteDirection).toHaveBeenCalledWith({
+        eventId: "e",
+        routeId: "main",
+        direction: "toFrom",
+      }),
+    );
+  });
+
   it("shows an adopted proposal as adopted", async () => {
     api.diagnostics = diagnostics({
       routeControls: [
@@ -243,6 +291,7 @@ describe("FlowConsole", () => {
   it("reverts a one-way route to two-way and lowers a flag on a route outside the current revision", async () => {
     renderConsole(true);
 
+    await openRoutes();
     const side = await screen.findByRole("listitem", { name: "脇道" });
     fireEvent.click(within(side).getByRole("button", { name: "両通行に戻す" }));
     await waitFor(() =>
@@ -275,6 +324,7 @@ describe("FlowConsole", () => {
     });
     renderConsole(true);
 
+    await openRoutes();
     const side = await screen.findByRole("listitem", { name: "脇道" });
     expect(within(side).getByText("危険フラグが立っています")).toBeTruthy();
     expect(within(side).getByText(/容量の目安はまだ分かりません/)).toBeTruthy();
@@ -304,7 +354,7 @@ describe("FlowConsole", () => {
     const limit = await proposalItem("階段: 流入を今の約 60% に絞る");
     expect(limit.textContent).toContain("（提案の後も残る停滞）");
     expect(limit.textContent).not.toContain("25");
-    expect(within(limit).queryByRole("button")).toBeNull();
+    expect(within(limit).queryByRole("button", { name: /採用/ })).toBeNull();
 
     const close = await proposalItem("大通路: 通行止めにする");
     fireEvent.click(within(close).getByRole("button", { name: "閉鎖を採用" }));
@@ -327,6 +377,7 @@ describe("FlowConsole", () => {
     api.diagnostics = withRestrictions();
     renderConsole(true);
 
+    await openRoutes();
     const side = await screen.findByRole("listitem", { name: "脇道" });
     expect(within(side).getByText("通行止め")).toBeTruthy();
     expect(
@@ -351,8 +402,17 @@ describe("FlowConsole", () => {
     api.diagnostics = withRestrictions();
     renderConsole(false);
 
+    await openRoutes();
     await screen.findByRole("listitem", { name: "大通路" });
-    expect(screen.queryAllByRole("button")).toEqual([]);
+    const operations = screen
+      .queryAllByRole("button")
+      .filter(
+        (b) =>
+          !b.closest(".react-flow") &&
+          !b.getAttribute("aria-label")?.endsWith("をルート図で選ぶ") &&
+          !b.textContent?.startsWith("すべての通路を表示"),
+      );
+    expect(operations).toEqual([]);
     expect(screen.getByText(/イベントの運用の権限が要ります/)).toBeTruthy();
   });
 

@@ -37,8 +37,7 @@ export function isStaleEasyConnection(
 
 /** 始点固定モードで終点を確定できずにリリースしたときの次の挙動 */
 export type FromNodeReleasePlan =
-  | { kind: "restart"; origin: XYPosition }
-  | { kind: "end" };
+  { kind: "restart"; origin: XYPosition } | { kind: "end" };
 
 /**
  * 始点固定モードのリリース位置から次の挙動を決める。

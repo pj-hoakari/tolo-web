@@ -206,3 +206,19 @@ describe("useGraphViewer: 選択", () => {
     expect(result.current.links.selectedEdge).toBeUndefined();
   });
 });
+
+describe("useGraphViewer: 観測の信頼度", () => {
+  it("観測カバレッジは注入しない（flow コンソールもこのフックを使うため）", () => {
+    const { result } = renderHook(() => useGraphViewer(initialGraph()), {
+      wrapper: IntlTestProvider,
+    });
+
+    expect(
+      pointDataOf(result.current.canvas.nodes[0])?.observationCoverage,
+    ).toBeUndefined();
+    expect(
+      result.current.canvas.edges[0].data?.observationCoverage,
+    ).toBeUndefined();
+    expect(result.current.canvas.edges[0].data?.unobserved).toBeUndefined();
+  });
+});

@@ -47,17 +47,18 @@ import { useTenantEvents } from "./useTenantEvents";
 
 type Props = {
   tenantId: string;
+  tenantName: string;
   canReadMembers: boolean;
   canAssignSelf: boolean;
 };
 
 export function TenantEvents({
   tenantId,
+  tenantName,
   canReadMembers,
   canAssignSelf,
 }: Props) {
   const t = useTranslations("TenantManagement");
-  const tManagement = useTranslations("Management");
   const tFilters = useTranslations("Management.filters");
   const {
     query,
@@ -88,21 +89,27 @@ export function TenantEvents({
     });
   }
 
-  function handleCreated(event: TenantEvent) {
+  function handleCreated(event: TenantEvent, settingsSaved: boolean) {
     updateFilters({ query: "", selectedStatus: "all" });
     setNotice(
-      <span className="mt-1 block">
-        {t("create.created", { name: event.name })}{" "}
-        <Link
-          href={eventSettingsPath(event.eventId)}
-          onPress={rememberList}
-          variant="outline"
-          size="sm"
-          className="mt-2 min-h-11"
-        >
-          {t("create.setEventType")}
-        </Link>
-      </span>,
+      settingsSaved ? (
+        <span className="mt-1 block">
+          {t("create.created", { name: event.name })}
+        </span>
+      ) : (
+        <span className="mt-1 block">
+          {t("create.settingsFailed", { name: event.name })}{" "}
+          <Link
+            href={eventSettingsPath(event.eventId)}
+            onPress={rememberList}
+            variant="outline"
+            size="sm"
+            className="mt-2 min-h-11"
+          >
+            {t("create.setEventType")}
+          </Link>
+        </span>
+      ),
     );
     list.refresh();
   }
@@ -202,9 +209,7 @@ export function TenantEvents({
           </ul>
         </nav>
         <div className="mt-auto border-t border-sidebar-border px-5 py-5 text-xs text-muted-foreground">
-          <p className="leading-5 break-all">
-            {tManagement("tenantId", { id: tenantId })}
-          </p>
+          <p className="leading-5 break-all">{tenantName}</p>
         </div>
       </aside>
       <ManagementMain data-management-events>
