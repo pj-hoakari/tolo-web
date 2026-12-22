@@ -8,3 +8,7 @@ export function observationDevicePath(
 ): string {
   return `${observationPath(eventId)}/${edgeDeviceId}`;
 }
+
+export function observationSetupPath(eventId: string): string {
+  return `${observationPath(eventId)}/setup`;
+}

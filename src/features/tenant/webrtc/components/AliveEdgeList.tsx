@@ -1,4 +1,4 @@
-import { Ellipsis } from "lucide-react";
+import { Ellipsis, Plus, RefreshCw } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -7,8 +7,10 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Link } from "@/components/ui/link";
 import { FlowStateNotes } from "@/features/flowState/FlowStateNotes";
 import type { FlowElementState } from "@/features/flowState/type";
+import { observationSetupPath } from "@/features/tenant/observation/routes";
 import type { EdgeDevicesStatus } from "../hooks/useEdgeDevices";
 import type { ConnectionStatus, EdgeDeviceItem } from "../type";
 import {
@@ -61,6 +63,7 @@ export function AliveEdgeList({
   const loading = status === "loading";
   const t = useTranslations("Webrtc.aliveEdges");
   const tFlow = useTranslations("FlowState");
+  const tSetup = useTranslations("ObservationSetup");
 
   const observationPageNames = new Map<string, string>();
   const pagesWithCamera = new Set<string>();
@@ -73,33 +76,28 @@ export function AliveEdgeList({
     observationPageNames.set(edge.edgeDeviceId, edge.name || edge.edgeDeviceId);
   }
 
-  const hasOfflinePage = edges.some(
-    (edge) => edge.kind === "observation_page" && !edge.online,
-  );
-
   return (
     <div className="flex w-full max-w-3xl flex-col gap-2">
       <div className="flex items-center justify-between">
         <h3 className="text-lg font-semibold">
           {t("title", { count: edges.length })}
         </h3>
-        <Button
-          variant="secondary"
-          size="sm"
-          onPress={onRefresh}
-          isDisabled={loading}
-        >
-          {t("refresh")}
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={t("refresh")}
+            onPress={onRefresh}
+            isDisabled={loading}
+          >
+            <RefreshCw aria-hidden />
+          </Button>
+          <Link href={observationSetupPath(eventId)} variant="default">
+            <Plus aria-hidden />
+            {tSetup("title")}
+          </Link>
+        </div>
       </div>
-      {pagesWithCamera.size > 0 && (
-        <p className="text-sm text-muted-foreground">
-          {t("cameraConnectionHint")}
-        </p>
-      )}
-      {hasOfflinePage && (
-        <p className="text-sm text-muted-foreground">{t("offlineHint")}</p>
-      )}
       {connectionNotice && (
         <p
           role={connectionNotice === "authorized" ? "status" : "alert"}
@@ -255,13 +253,13 @@ function EdgeDeviceRow({
                 ))}
               </fieldset>
             ) : null}
-            <span className="text-xs text-muted-foreground">
-              {t("lastSeen", {
-                time: edge.lastHeartbeatAt
-                  ? edge.lastHeartbeatAt.toLocaleTimeString(locale)
-                  : t("unknownTime"),
-              })}
-            </span>
+            {!edge.online && edge.lastHeartbeatAt && (
+              <span className="text-xs text-muted-foreground">
+                {t("lastSeen", {
+                  time: edge.lastHeartbeatAt.toLocaleTimeString(locale),
+                })}
+              </span>
+            )}
           </>
         )}
       </div>
@@ -299,7 +297,16 @@ function EdgeDeviceRow({
           >
             {t("connect")}
           </Button>
-        ) : null}
+        ) : (
+          <Button
+            variant="outline"
+            size="sm"
+            onPress={() => setDialog("url")}
+            aria-label={t("reconnectLabel", { name })}
+          >
+            {t("reconnect")}
+          </Button>
+        )}
         <DropdownMenuTrigger>
           <Button variant="ghost" size="icon-sm" aria-label={actionsLabel}>
             <Ellipsis aria-hidden className="size-4" />
@@ -345,7 +352,7 @@ function EdgeDeviceRow({
                 {t("stop")}
               </DropdownMenuItem>
             )}
-            {!isCamera && (
+            {!isCamera && edge.online && (
               <DropdownMenuItem onAction={() => setDialog("url")}>
                 {t("observationPageUrl")}
               </DropdownMenuItem>
@@ -387,7 +394,11 @@ function EdgeDeviceRow({
         <ObservationPageUrlDialog
           eventId={eventId}
           edgeDeviceId={edge.edgeDeviceId}
-          name={name}
+          title={
+            edge.online
+              ? t("observationPageUrl")
+              : t("reconnectLabel", { name })
+          }
           {...dialogProps("url")}
         />
       )}

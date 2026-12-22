@@ -8,32 +8,39 @@ import { FormTextField } from "@/components/ui/textfield";
 
 export function ObservationPageUrlField({ url }: { url: string }) {
   const t = useTranslations("Webrtc.registerEdge");
-  const [copied, setCopied] = useState(false);
+  const [copy, setCopy] = useState<"idle" | "copied" | "failed">("idle");
 
-  async function copy() {
+  async function copyUrl() {
     try {
       await navigator.clipboard.writeText(url);
-      setCopied(true);
+      setCopy("copied");
     } catch (err) {
       console.error("failed to copy the issued URL", err);
+      setCopy("failed");
     }
   }
 
   return (
-    <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+    <div className="flex flex-col items-center gap-3">
       <QRCodeSVG
         value={url}
-        size={160}
+        size={200}
         marginSize={4}
         title={t("qrLabel")}
-        className="shrink-0 self-center rounded-md border"
+        className="rounded-md border"
       />
-      <div className="flex min-w-0 flex-1 flex-col gap-2">
-        <FormTextField label={t("urlLabel")} value={url} isReadOnly />
-        <Button variant="outline" size="sm" className="self-end" onPress={copy}>
-          {copied ? t("copied") : t("copy")}
+      {copy === "failed" ? (
+        <FormTextField
+          className="w-full"
+          label={t("urlLabel")}
+          value={url}
+          isReadOnly
+        />
+      ) : (
+        <Button variant="outline" size="sm" onPress={copyUrl}>
+          {t(copy === "copied" ? "copied" : "copy")}
         </Button>
-      </div>
+      )}
     </div>
   );
 }

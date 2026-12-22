@@ -619,7 +619,6 @@
       "loading": "読み込み中…",
       "empty": "観測デバイスがありません",
       "lastSeen": "最終応答: {time}",
-      "unknownTime": "不明",
       "offline": "オフライン",
       "connect": "映像を見る",
       "disconnect": "切断",
@@ -629,8 +628,7 @@
       "closeLabel": "「{name}」の映像を閉じる",
       "loadError": "観測デバイス一覧の取得に失敗しました",
       "observationPageUrl": "観測ページの URL",
-      "observationPageUrlDescription": "「{name}」に使う端末をはじめて設定するときと交換するときに、その端末でこの URL を開きます。ラインの設定は端末ごとに保存されるため、交換した端末では設定し直してください。交換前の端末では観測ページを閉じてください。",
-      "offlineHint": "オフラインの観測デバイスは、設置した端末で観測ページを再読み込みしてください。「この端末で観測する」が表示されたら、押して前回と同じアカウントでログインします。別のアカウントでは、ラインの設定が引き継がれません。",
+      "observationPageUrlDescription": "同じ端末では再読み込みし、別の端末では QR コードを読み取ります。ラインの設定が残るのは、同じ端末で同じアカウントを使うときだけです。",
       "unregister": "登録解除",
       "actionsLabel": "「{name}」の操作",
       "cameraBadge": "カメラ",
@@ -640,7 +638,6 @@
       "authorizeConnection": "観測ページの接続を許可",
       "useAsMachine": "観測ページ端末にする",
       "useAsMachineLabel": "{name} を観測ページ端末にする",
-      "cameraConnectionHint": "スタッフが観測ページを開くと接続認可は自動で始まります。観測ページ端末（マシンセッション）では、この画面の「観測ページの接続を許可」からスタッフが再認可してください。",
       "stop": "停止",
       "reapprove": "カメラの認可をやり直す",
       "unapprovedBadge": "未設定",
@@ -655,7 +652,9 @@
         "login_required": "カメラ接続の認可にはスタッフの再ログインが必要です。もう一度「観測ページの接続を許可」からやり直してください。",
         "failed": "カメラ接続の認可に失敗しました。もう一度お試しください。"
       },
-      "observationPoints": "観測点"
+      "observationPoints": "観測点",
+      "reconnect": "再接続",
+      "reconnectLabel": "「{name}」を再接続"
     },
     "receiver": {
       "stoppedTitle": "観測が停止しました",
@@ -668,30 +667,13 @@
       "inactive": "停止中"
     },
     "registerEdge": {
-      "title": "観測デバイスを登録",
-      "pageNameLabel": "人数を数える端末のデバイス名",
-      "cameraNameLabel": "ESP カメラのデバイス名",
-      "submit": "登録",
-      "registered": "「{name}」を登録しました。",
       "urlLabel": "発行 URL",
       "copy": "URL をコピー",
       "copied": "コピーしました",
       "qrLabel": "観測ページの QR コード",
       "failed": "観測デバイスを登録できませんでした。",
       "invalid": "デバイス名を確認してください。",
-      "eventNotFound": "イベントが見つかりませんでした。",
-      "cameraPageLabel": "人数を数える端末",
-      "cameraPageDescription": "新しい端末で数えるときは、先に「{single}」で端末を登録してください。",
-      "cameraPagePlaceholder": "端末を選択",
-      "openProvisioning": "初期設定を開く",
-      "authorizeConnection": "観測ページの接続を許可",
-      "next": {
-        "title": "次にすること",
-        "registerCamera": "続けて、上の欄で ESP カメラを登録します。",
-        "provision": "初期設定用の PC に ESP カメラを USB でつなぎ、Wi-Fi の情報を書き込みます。",
-        "openPage": "「{page}」として使う端末で、QR コードを読み取るか URL を開きます。",
-        "authorize": "「{page}」が ESP カメラの映像を受け取れるように、接続を許可します。"
-      }
+      "eventNotFound": "イベントが見つかりませんでした。"
     },
     "unregisterEdge": {
       "title": "観測デバイスの登録を解除",
@@ -871,35 +853,6 @@
       "notSet": "未設定",
       "reviewStoredCredentials": "端末の保存済み資材を使用",
       "reviewConfigured": "設定済み"
-    },
-    "setupGuide": {
-      "title": "はじめてのセットアップ手順",
-      "intro": "観測には、撮影するカメラと、映像から人数を数える端末（スマホまたは PC）が必要です。使う機材に合うほうを選んでください。",
-      "tabsLabel": "機材の組み合わせ",
-      "single": {
-        "tab": "スマホ・PC だけ",
-        "description": "1 台のスマホまたは PC で撮影し、同じ端末で人数を数えます。",
-        "prepare": "用意するもの: カメラ付きのスマホまたは PC 1 台"
-      },
-      "esp": {
-        "tab": "ESP カメラとスマホ・PC",
-        "description": "ESP カメラが撮影し、その映像を受け取ったスマホまたは PC が人数を数えます。",
-        "prepare": "用意するもの: ファームウェアを書き込んだ ESP カメラ、人数を数えるスマホまたは PC、初期設定用の PC（デスクトップ版の Chrome または Edge）、USB ケーブル。初期設定用の PC で人数を数えることもできます。"
-      },
-      "steps": {
-        "registerPage": "人数を数える端末のデバイス名を入力して「{register}」を押します。",
-        "registerPageForCamera": "人数を数える端末のデバイス名を入力して「{register}」を押します。登録済みの端末があるときは、ESP カメラの入力欄が表示されるので、手順 2 に進みます。",
-        "registerCamera": "ESP カメラのデバイス名を入力し、「{linkedPage}」で端末を選んで「{register}」を押します。",
-        "provision": "初期設定用の PC でこの画面を開き、ESP カメラを USB でつなぎます。登録後に表示される「{provisioning}」を押して Wi-Fi の情報を書き込み、確認のコードが表示されたら「{approve}」を押します。",
-        "openPage": "登録後に表示される QR コードを、人数を数える端末で読み取ります。PC では、コピーした URL をブラウザで開きます。はじめて開いたときは、画面ロックの解除コードを決めます。QR コードと URL は、一覧の「…」の「{pageUrl}」でも確認できます。",
-        "authorize": "この画面に戻って「{authorize}」を押します。許可しないと、人数を数える端末に ESP カメラの映像が表示されません。一覧にある端末の「…」からも許可できます。",
-        "observe": "開いた画面で「{observe}」を押してログインします。このブラウザは観測専用になり、管理画面を開けなくなります。管理画面は別の端末か別のブラウザで開いてください。",
-        "startCamera": "「{start}」を押し、ブラウザにカメラの使用を許可します。",
-        "espVideo": "ESP カメラの映像が自動で表示されるまで待ちます。",
-        "line": "映像に最初から表示されているラインを、人が通る場所へドラッグします。端をドラッグすると、長さと向きを変えられます。「{newPoint}」に名前を入力して「{addPoint}」を押すと、このラインを越えた人数を数えます。2 本目が必要なときだけ「{createLine}」で引き、同じように観測点を追加します。",
-        "finish": "この画面の一覧で、人数を数える端末から「{offline}」の表示が消えたことを確かめます。",
-        "link": "画面右上の「{graph}」を開いてポイントまたはルートを選び、観測点にチェックを入れて「{save}」を押します。"
-      }
     }
   },
   "Detection": {
@@ -1081,6 +1034,47 @@
   },
   "ObservationDevices": {
     "title": "{tenantName} 観測デバイス管理"
+  },
+  "ObservationSetup": {
+    "title": "セットアップ",
+    "close": "閉じる",
+    "progress": "{current} / {total}",
+    "back": "戻る",
+    "next": "次へ",
+    "later": "あとで",
+    "equipment": "使う機材",
+    "single": "スマホ・PC",
+    "singleNote": "1 台で撮影して数える",
+    "esp": "ESP カメラ",
+    "espNote": "スマホ・PC で数える",
+    "page": "人数を数える端末",
+    "pageName": "端末の名前",
+    "newPage": "新しい端末",
+    "camera": "ESP カメラ",
+    "cameraName": "カメラの名前",
+    "newCamera": "新しいカメラ",
+    "wifi": "Wi-Fi 設定",
+    "wifiNote": "ESP カメラを USB でこの PC につなぎます。",
+    "wifiAction": "書き込む",
+    "wifiDone": "設定済み",
+    "connect": "映像の受け取り",
+    "connectNote": "「{page}」に ESP カメラの映像を送ります。",
+    "connectAction": "許可する",
+    "connectFailed": "許可できませんでした。もう一度お試しください。",
+    "open": "人数を数える",
+    "thisDevice": "この端末",
+    "thisDeviceNote": "観測専用になり、スタッフはログアウトされます",
+    "otherDevice": "別の端末",
+    "otherDeviceNote": "QR コードで開く",
+    "openNote": "端末で「{observe}」を押してください。",
+    "pointNote": "端末でラインを人の通り道に合わせ、「{addPoint}」を押してください。",
+    "onlineWaiting": "接続待ち",
+    "onlineDone": "接続済み",
+    "pointWaiting": "観測点待ち",
+    "pointDone": "観測点: {names}",
+    "done": "完了",
+    "link": "ルート図に紐づける",
+    "devices": "デバイス一覧"
   },
   "Guest": {
     "pageSubtitle": "ゲストページ",

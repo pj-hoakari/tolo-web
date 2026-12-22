@@ -13,7 +13,7 @@ import { ObservationPageUrlField } from "./ObservationPageUrlField";
 type Props = {
   eventId: string;
   edgeDeviceId: string;
-  name: string;
+  title: string;
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
 };
@@ -21,7 +21,7 @@ type Props = {
 export function ObservationPageUrlDialog({
   eventId,
   edgeDeviceId,
-  name,
+  title,
   isOpen,
   onOpenChange,
 }: Props) {
@@ -32,9 +32,9 @@ export function ObservationPageUrlDialog({
       {() => (
         <>
           <DialogHeader>
-            <DialogTitle>{t("observationPageUrl")}</DialogTitle>
+            <DialogTitle>{title}</DialogTitle>
             <DialogDescription>
-              {t("observationPageUrlDescription", { name })}
+              {t("observationPageUrlDescription")}
             </DialogDescription>
           </DialogHeader>
           <ObservationPageUrlField

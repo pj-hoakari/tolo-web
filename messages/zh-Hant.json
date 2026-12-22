@@ -619,7 +619,6 @@
       "loading": "載入中…",
       "empty": "沒有觀測裝置",
       "lastSeen": "最後回應：{time}",
-      "unknownTime": "未知",
       "offline": "離線",
       "connect": "查看影像",
       "disconnect": "中斷",
@@ -629,8 +628,7 @@
       "closeLabel": "關閉「{name}」的影像",
       "loadError": "取得觀測裝置清單失敗",
       "observationPageUrl": "觀測頁面的 URL",
-      "observationPageUrlDescription": "首次設定或更換用於「{name}」的裝置時，請在該裝置上開啟此 URL。線的設定儲存在各裝置上，因此請在更換後的裝置上重新設定。請在更換前的裝置上關閉觀測頁面。",
-      "offlineHint": "如果觀測裝置離線，請在已安裝的裝置上重新載入觀測頁面。如果顯示「在此裝置上觀測」，請點選並使用與先前相同的帳號登入。使用其他帳號時，線的設定不會沿用。",
+      "observationPageUrlDescription": "在同一裝置上請重新載入頁面，在其他裝置上請掃描 QR 碼。僅在同一裝置上使用同一帳號時，才會保留線的設定。",
       "unregister": "取消註冊",
       "actionsLabel": "「{name}」的操作",
       "cameraBadge": "Camera",
@@ -640,7 +638,6 @@
       "authorizeConnection": "Authorize observation page connection",
       "useAsMachine": "Use as observation page",
       "useAsMachineLabel": "Use {name} as an observation page",
-      "cameraConnectionHint": "Staff sessions start the connection authorization automatically when the observation page opens. For a machine session, use “Authorize observation page connection” in this screen to reauthorize.",
       "stop": "Stop",
       "reapprove": "Redo camera authorization",
       "unapprovedBadge": "未設定",
@@ -655,7 +652,9 @@
         "login_required": "Reauthorizing the camera connection requires a staff login. Use “Authorize observation page connection” again.",
         "failed": "Could not authorize the camera connection. Try again."
       },
-      "observationPoints": "觀測點"
+      "observationPoints": "觀測點",
+      "reconnect": "重新連線",
+      "reconnectLabel": "重新連線「{name}」"
     },
     "receiver": {
       "stoppedTitle": "觀測已停止",
@@ -668,30 +667,13 @@
       "inactive": "已停止"
     },
     "registerEdge": {
-      "title": "註冊觀測裝置",
-      "pageNameLabel": "統計人數的裝置名稱",
-      "cameraNameLabel": "ESP 攝影機的名稱",
-      "submit": "註冊",
-      "registered": "已登錄「{name}」。",
       "urlLabel": "核發的 URL",
       "copy": "複製 URL",
       "copied": "已複製",
       "qrLabel": "觀測頁面的 QR 碼",
       "failed": "無法註冊觀測裝置。",
       "invalid": "請檢查裝置名稱。",
-      "eventNotFound": "找不到活動。",
-      "cameraPageLabel": "統計人數的裝置",
-      "cameraPageDescription": "要用新裝置統計時，請先在「{single}」中登錄該裝置。",
-      "cameraPagePlaceholder": "選擇裝置",
-      "openProvisioning": "Open provisioning",
-      "authorizeConnection": "Authorize observation page connection",
-      "next": {
-        "title": "接下來的操作",
-        "registerCamera": "接著在上方的表單中登錄 ESP 攝影機。",
-        "provision": "用 USB 將 ESP 攝影機連接到初始設定用的 PC，並寫入 Wi-Fi 資訊。",
-        "openPage": "在用作「{page}」的裝置上掃描 QR 碼或開啟 URL。",
-        "authorize": "允許連線，讓「{page}」可以接收 ESP 攝影機的影像。"
-      }
+      "eventNotFound": "找不到活動。"
     },
     "unregisterEdge": {
       "title": "取消註冊觀測裝置",
@@ -871,35 +853,6 @@
       "notSet": "Not set",
       "reviewStoredCredentials": "Use credentials stored on the device",
       "reviewConfigured": "Configured"
-    },
-    "setupGuide": {
-      "title": "首次設定步驟",
-      "intro": "觀測需要拍攝用的攝影機，以及從影像中統計人數的裝置（手機或電腦）。請選擇與您的設備相符的一項。",
-      "tabsLabel": "設備組合",
-      "single": {
-        "tab": "僅手機或電腦",
-        "description": "用一台手機或電腦拍攝，並在同一裝置上統計人數。",
-        "prepare": "需要準備：一台附攝影機的手機或電腦"
-      },
-      "esp": {
-        "tab": "ESP 攝影機 + 手機或電腦",
-        "description": "由 ESP 攝影機拍攝，接收影像的手機或電腦統計人數。",
-        "prepare": "需要準備：已寫入韌體的 ESP 攝影機、用於統計人數的手機或電腦、用於初始設定的電腦（桌面版 Chrome 或 Edge）以及 USB 線。初始設定用的電腦也可以用來統計人數。"
-      },
-      "steps": {
-        "registerPage": "輸入統計人數的裝置名稱，然後點選「{register}」。",
-        "registerPageForCamera": "輸入統計人數的裝置名稱，然後點選「{register}」。如果已有登錄的裝置，會直接顯示 ESP 攝影機的表單，請前往步驟 2。",
-        "registerCamera": "輸入 ESP 攝影機的名稱，在「{linkedPage}」中選擇裝置，然後點選「{register}」。",
-        "provision": "在初始設定用的 PC 上開啟此畫面，用 USB 連接 ESP 攝影機。點選登錄後顯示的「{provisioning}」，寫入 Wi-Fi 資訊。出現確認碼後，點選「{approve}」。",
-        "openPage": "用統計人數的裝置掃描登錄後顯示的 QR 碼。在 PC 上，請用瀏覽器開啟複製的 URL。首次開啟時，請設定螢幕解鎖碼。也可以在清單中「…」的「{pageUrl}」裡查看 QR 碼和 URL。",
-        "authorize": "回到此畫面，點選「{authorize}」。如果不允許，統計人數的裝置上不會顯示 ESP 攝影機的影像。也可以從清單中該裝置的「…」進行操作。",
-        "observe": "在開啟的頁面中點選「{observe}」並登入。該瀏覽器將專用於觀測，無法再開啟管理頁面。請使用其他裝置或其他瀏覽器開啟管理頁面。",
-        "startCamera": "點選「{start}」，並允許瀏覽器使用攝影機。",
-        "espVideo": "等待 ESP 攝影機的影像自動顯示。",
-        "line": "將影像上一開始就顯示的線拖曳到行人經過的位置。拖曳端點可以改變長度和方向。在「{newPoint}」中輸入名稱後點選「{addPoint}」，系統會統計越過這條線的人數。只有需要第二條線時，才用「{createLine}」畫線，並以同樣方式新增觀測點。",
-        "finish": "在此畫面的清單中，確認統計人數的裝置不再顯示「{offline}」。",
-        "link": "開啟右上角的「{graph}」，選擇點或路線，勾選觀測點，然後點選「{save}」。"
-      }
     }
   },
   "Detection": {
@@ -1081,6 +1034,47 @@
   },
   "ObservationDevices": {
     "title": "{tenantName} 觀測裝置管理"
+  },
+  "ObservationSetup": {
+    "title": "設定",
+    "close": "關閉",
+    "progress": "{current} / {total}",
+    "back": "返回",
+    "next": "下一步",
+    "later": "稍後",
+    "equipment": "使用的裝置",
+    "single": "手機或 PC",
+    "singleNote": "一台裝置拍攝並統計",
+    "esp": "ESP 攝影機",
+    "espNote": "用手機或 PC 統計",
+    "page": "統計人數的裝置",
+    "pageName": "裝置名稱",
+    "newPage": "新裝置",
+    "camera": "ESP 攝影機",
+    "cameraName": "攝影機名稱",
+    "newCamera": "新攝影機",
+    "wifi": "Wi-Fi 設定",
+    "wifiNote": "用 USB 將 ESP 攝影機連接到這台 PC。",
+    "wifiAction": "寫入",
+    "wifiDone": "已設定",
+    "connect": "接收影像",
+    "connectNote": "將 ESP 攝影機的影像傳送到「{page}」。",
+    "connectAction": "允許",
+    "connectFailed": "無法允許連線。請再試一次。",
+    "open": "統計人數",
+    "thisDevice": "這台裝置",
+    "thisDeviceNote": "將僅用於觀測，工作人員帳號會登出",
+    "otherDevice": "其他裝置",
+    "otherDeviceNote": "用 QR 碼開啟",
+    "openNote": "請在裝置上點選「{observe}」。",
+    "pointNote": "請在裝置上將線移到行人經過的位置，然後點選「{addPoint}」。",
+    "onlineWaiting": "等待連線",
+    "onlineDone": "已連線",
+    "pointWaiting": "等待觀測點",
+    "pointDone": "觀測點：{names}",
+    "done": "完成",
+    "link": "在路線圖中連結",
+    "devices": "裝置清單"
   },
   "Guest": {
     "pageSubtitle": "訪客頁面",

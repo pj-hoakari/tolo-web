@@ -7,13 +7,9 @@ import type { MockRouterOverrides } from "@/mocks/router";
 type MockOverrides = Pick<
   MockRouterOverrides,
   | "devices"
-  | "registerEdgeDeviceError"
   | "unregisterEdgeDeviceError"
   | "graph"
   | "flowElementStates"
-  | "flowWarnings"
-  | "latestFlowCycle"
-  | "lastOptimizedFlowCycle"
   | "getFlowElementStatesError"
   | "getGraphError"
 >;
@@ -50,10 +46,6 @@ const openRowMenu = async (page: Page, name: string) => {
     .getByRole("button", { name: `「${name}」の操作` })
     .click();
   return page.getByRole("menu", { name: `「${name}」の操作` });
-};
-const registerEdge = async (page: Page, name: string) => {
-  await main(page).getByRole("textbox", { name: "デバイス名" }).fill(name);
-  await main(page).getByRole("button", { name: "登録", exact: true }).click();
 };
 const overrideMock = async (page: Page, overrides: MockOverrides) => {
   await page.evaluate((value) => {
@@ -133,21 +125,18 @@ test("観測デバイス管理ページを開くとオフラインのものを�
   await expect(
     list.getByRole("button", { name: `「${offlineEdge}」の映像を見る` }),
   ).toHaveCount(0);
-  await expect(items.nth(2).getByRole("button")).toHaveCount(1);
+  await expect(items.nth(2).getByRole("button")).toHaveCount(2);
   await expect(items.nth(2).getByRole("link")).toHaveCount(0);
-  await expect(list).toContainText(
-    "オフラインの観測デバイスは、設置した端末で観測ページを再読み込みしてください。",
-  );
   await expect(
     list.getByRole("button", { name: `「${edgeA}」の映像を見る` }),
   ).toBeEnabled();
 });
 
-test("観測デバイスの一覧には各観測デバイスの最終応答時刻が表示される", async ({
+test("観測デバイスの一覧にはオフラインのものだけ最終応答時刻が表示される", async ({
   page,
 }) => {
-  await expect(edgeRow(page, edgeA)).toContainText("最終応答: 19:00:00");
-  await expect(edgeRow(page, edgeB)).toContainText("最終応答: 19:00:05");
+  await expect(edgeRow(page, edgeA)).not.toContainText("最終応答");
+  await expect(edgeRow(page, edgeB)).not.toContainText("最終応答");
   await expect(edgeRow(page, offlineEdge)).toContainText("最終応答: 18:00:00");
 });
 
@@ -281,113 +270,22 @@ test("接続に失敗した観測デバイスがオフラインになっても�
   await expect(list).toContainText("観測デバイス（3）");
   await expect(row).toContainText("オフライン");
   await expect(row).not.toContainText("接続失敗");
-  await expect(row.getByRole("button")).toHaveCount(1);
+  await expect(row.getByRole("button")).toHaveCount(2);
 });
 
-test("観測デバイスを登録すると一覧に加わり、発行 URL と QR コードが表示される", async ({
+test("オフラインの観測デバイスの行の再接続を押すと、観測ページの QR コードが表示される", async ({
   page,
 }) => {
-  await registerEdge(page, "受付カメラ");
-
-  const issuedUrl = main(page).getByRole("textbox", { name: "発行 URL" });
-  await expect(issuedUrl).toHaveValue(
-    new RegExp(
-      `^${new URL(page.url()).origin}/event/test/observation/[0-9a-f]{16}$`,
-    ),
-  );
-  await expect(
-    main(page).getByRole("img", { name: "観測ページの QR コード" }),
-  ).toBeVisible();
-  await expect(
-    main(page).getByRole("button", { name: "URL をコピー" }),
-  ).toBeVisible();
-  await expect(main(page)).toContainText("観測デバイス（6）");
-  await expect(edgeRow(page, "受付カメラ")).toContainText("オフライン");
-  await expect(
-    main(page).getByRole("textbox", { name: "デバイス名" }),
-  ).toHaveValue("");
-
-  const path = new URL(await issuedUrl.inputValue()).pathname;
-  await page.goto(path);
-  await expect(
-    page.getByRole("heading", {
-      level: 2,
-      name: "テストテナント 観測ページ",
-    }),
-  ).toBeVisible();
-});
-
-test("観測点を持たない観測ページにも ESP カメラを紐づけられる", async ({
-  page,
-}) => {
-  await registerEdge(page, "受付ページ");
-  await expect(edgeRow(page, "受付ページ")).toBeVisible();
-
-  await main(page)
-    .getByRole("radio", { name: "ESP カメラとスマホ・PC" })
+  await edgeRow(page, offlineEdge)
+    .getByRole("button", { name: `「${offlineEdge}」を再接続` })
     .click();
-  await main(page)
-    .getByRole("textbox", { name: "ESP カメラのデバイス名" })
-    .fill("監視カメラ");
-  await main(page)
-    .getByRole("button", { name: /人数を数える端末/ })
-    .click();
-  await page.getByRole("option", { name: "受付ページ", exact: true }).click();
-  await main(page).getByRole("button", { name: "登録", exact: true }).click();
 
-  await expect(
-    main(page).getByText("「監視カメラ」を登録しました。"),
-  ).toBeVisible();
-  const row = main(page)
-    .getByRole("listitem")
-    .filter({ has: page.getByText("監視カメラ", { exact: true }) })
-    .filter({ has: cameraBadge(page) });
-  await expect(row).toContainText("紐づけ先: 受付ページ");
-  await expect(main(page)).toContainText("観測デバイス（7）");
-});
-
-test("観測デバイスの登録に失敗すると理由が表示され入力は残る", async ({
-  page,
-}) => {
-  await overrideMock(page, { registerEdgeDeviceError: "BAD_REQUEST" });
-  await registerEdge(page, "受付カメラ");
-
-  await expect(main(page).getByRole("alert")).toHaveText(
-    "デバイス名を確認してください。",
-  );
-  await expect(
-    main(page).getByRole("textbox", { name: "デバイス名" }),
-  ).toHaveValue("受付カメラ");
-  await expect(main(page)).toContainText("観測デバイス（5）");
-});
-
-test("デバイス名が空のあいだは登録できない", async ({ page }) => {
-  const submit = main(page).getByRole("button", {
-    name: "登録",
-    exact: true,
+  const dialog = page.getByRole("dialog", {
+    name: `「${offlineEdge}」を再接続`,
   });
-
-  await expect(submit).toBeDisabled();
-  await main(page).getByRole("textbox", { name: "デバイス名" }).fill(" ");
-  await expect(submit).toBeDisabled();
-  await main(page)
-    .getByRole("textbox", { name: "デバイス名" })
-    .fill("受付カメラ");
-  await expect(submit).toBeEnabled();
-});
-
-test("オフラインの観測デバイスの行のメニューからその観測ページの URL を確認できる", async ({
-  page,
-}) => {
-  await (await openRowMenu(page, offlineEdge))
-    .getByRole("menuitem", { name: "観測ページの URL" })
-    .click();
-
-  const dialog = page.getByRole("dialog", { name: "観測ページの URL" });
-  await expect(dialog).toContainText(`「${offlineEdge}」に使う端末`);
-  await expect(dialog.getByRole("textbox", { name: "発行 URL" })).toHaveValue(
-    new URL("/event/test/observation/5e6f708192a3b4c5", page.url()).href,
-  );
+  await expect(
+    dialog.getByRole("img", { name: "観測ページの QR コード" }),
+  ).toBeVisible();
   await expect(
     dialog.getByRole("button", { name: "URL をコピー" }),
   ).toBeVisible();
@@ -542,121 +440,5 @@ test.describe("flow-control の判定できない状態", () => {
     await page.reload();
 
     await expect(main(page)).toContainText("判定の状態を取得できませんでした");
-  });
-});
-
-test.describe("flow-control の判定の理由", () => {
-  const panel = (page: Page) =>
-    main(page).getByRole("region", { name: "流れの判定" });
-
-  test("最新の判定と最後に提案を出した判定に、理由が場所の名前つきで表示される", async ({
-    page,
-  }) => {
-    await overrideMock(page, {
-      flowWarnings: [
-        {
-          code: "partialCombinedTrigger",
-          context: { edge_id: "ph_e2", held: "SURGE" },
-        },
-      ],
-      latestFlowCycle: {
-        verdict: "skippedCooldown",
-        judgedAt: "2027-01-15T08:05:00.000Z",
-        triggerEvidences: [
-          {
-            source: "surge",
-            occurredAt: "2027-01-15T08:03:00.000Z",
-            target: { kind: "route", id: "ph_e2" },
-            metricValue: null,
-            thresholdValue: null,
-            durationMin: null,
-            queued: true,
-          },
-        ],
-        fallbacks: [],
-        reproductionError: null,
-        proposals: null,
-      },
-      lastOptimizedFlowCycle: {
-        verdict: "optimized",
-        judgedAt: "2027-01-15T08:00:00.000Z",
-        triggerEvidences: [
-          {
-            source: "highStagnation",
-            occurredAt: "2027-01-15T08:00:00.000Z",
-            target: { kind: "route", id: "ph_e2" },
-            metricValue: 14.2,
-            thresholdValue: 9.5,
-            durationMin: 6,
-            queued: false,
-          },
-          {
-            source: "danger",
-            occurredAt: "2027-01-15T08:00:00.000Z",
-            target: { kind: "point", id: "ph_booth" },
-            metricValue: null,
-            thresholdValue: null,
-            durationMin: null,
-            queued: false,
-          },
-          {
-            source: "surge",
-            occurredAt: "2027-01-15T07:57:00.000Z",
-            target: { kind: "route", id: "ph_e2" },
-            metricValue: null,
-            thresholdValue: null,
-            durationMin: null,
-            queued: true,
-          },
-        ],
-        fallbacks: [
-          {
-            kind: "infeasibleLpRelaxed",
-            reason: "raised ph_e2",
-            affectedTargets: [{ kind: "route", id: "ph_e2" }],
-          },
-        ],
-        reproductionError: 0.77,
-        proposals: null,
-      },
-    });
-    await page.reload();
-
-    const reasons = panel(page);
-    await expect(reasons).toContainText("最新の判定 2027/01/15 17:05:00");
-    await expect(reasons).toContainText(
-      "前の提案のクールタイム中のため、提案は出していません",
-    );
-    await expect(reasons).toContainText(
-      "急増（クールタイム中に保留、最後の発火 2027/01/15 17:03:00）",
-    );
-    await expect(reasons).toContainText(
-      "組合せ発火の条件が片方しか成り立たないため、発火しませんでした",
-    );
-    await expect(reasons).toContainText(
-      "最後に提案を出した判定 2027/01/15 17:00:00",
-    );
-    await expect(reasons).toContainText("提案を出しました");
-    await expect(reasons).toContainText(
-      "停滞警戒（停滞量 14.2、基準の p90 9.5、6 分継続）",
-    );
-    await expect(reasons).toContainText("ブースA: 危険フラグ");
-    await expect(reasons).not.toContainText("ブースA: 危険フラグ（");
-    await expect(reasons).toContainText(
-      "急増（クールタイム中に保留し、この提案に反映、最後の発火 2027/01/15 16:57:00）",
-    );
-    await expect(reasons).toContainText(
-      "容量の目安を引き上げて配分を解き直しました（対象: ",
-    );
-    await expect(reasons).toContainText(
-      "需要の推定と観測した流れのずれ: 観測した流量の 77%",
-    );
-    await expect(
-      reasons.getByText(/需要の推定と観測した流れのずれ/),
-    ).toHaveCount(1);
-  });
-
-  test("判定がまだないときは、その旨が表示される", async ({ page }) => {
-    await expect(panel(page)).toContainText("まだ判定がありません");
   });
 });

@@ -619,7 +619,6 @@
       "loading": "लोड हुँदै…",
       "empty": "कुनै अवलोकन उपकरण छैन",
       "lastSeen": "अन्तिम प्रतिक्रिया: {time}",
-      "unknownTime": "अज्ञात",
       "offline": "अफलाइन",
       "connect": "भिडियो हेर्नुहोस्",
       "disconnect": "विच्छेद गर्नुहोस्",
@@ -629,8 +628,7 @@
       "closeLabel": "“{name}” को भिडियो बन्द गर्नुहोस्",
       "loadError": "अवलोकन उपकरण सूची लोड गर्न सकिएन",
       "observationPageUrl": "अवलोकन पृष्ठको URL",
-      "observationPageUrlDescription": "“{name}” का लागि प्रयोग गर्ने उपकरण पहिलो पटक सेट गर्दा वा बदल्दा, त्यस उपकरणमा यो URL खोल्नुहोस्। लाइनका सेटिङहरू प्रत्येक उपकरणमा छुट्टै सुरक्षित हुन्छन्, त्यसैले बदलिएको नयाँ उपकरणमा फेरि सेट गर्नुहोस्। पुरानो उपकरणमा अवलोकन पृष्ठ बन्द गर्नुहोस्।",
-      "offlineHint": "अफलाइन अवलोकन उपकरणका लागि, जडान गरिएको उपकरणमा अवलोकन पृष्ठ फेरि लोड गर्नुहोस्। “यस उपकरणमा अवलोकन गर्नुहोस्” देखिएमा, त्यसलाई थिचेर पहिलेकै खाताले लग इन गर्नुहोस्। अर्को खातामा लाइनका सेटिङहरू सर्दैनन्।",
+      "observationPageUrlDescription": "त्यही उपकरणमा पृष्ठ रिलोड गर्नुहोस्, अर्को उपकरणमा QR कोड स्क्यान गर्नुहोस्। लाइनका सेटिङ त्यही उपकरण र त्यही खातामा मात्र रहन्छन्।",
       "unregister": "दर्ता हटाउनुहोस्",
       "actionsLabel": "“{name}” का कार्यहरू",
       "cameraBadge": "Camera",
@@ -640,7 +638,6 @@
       "authorizeConnection": "Authorize observation page connection",
       "useAsMachine": "Use as observation page",
       "useAsMachineLabel": "Use {name} as an observation page",
-      "cameraConnectionHint": "Staff sessions start the connection authorization automatically when the observation page opens. For a machine session, use “Authorize observation page connection” in this screen to reauthorize.",
       "stop": "Stop",
       "reapprove": "Redo camera authorization",
       "unapprovedBadge": "सेटअप गरिएको छैन",
@@ -655,7 +652,9 @@
         "login_required": "Reauthorizing the camera connection requires a staff login. Use “Authorize observation page connection” again.",
         "failed": "Could not authorize the camera connection. Try again."
       },
-      "observationPoints": "अवलोकन बिन्दु"
+      "observationPoints": "अवलोकन बिन्दु",
+      "reconnect": "फेरि जोड्नुहोस्",
+      "reconnectLabel": "“{name}” फेरि जोड्नुहोस्"
     },
     "receiver": {
       "stoppedTitle": "अवलोकन रोकियो",
@@ -668,30 +667,13 @@
       "inactive": "रोकिएको"
     },
     "registerEdge": {
-      "title": "अवलोकन उपकरण दर्ता गर्नुहोस्",
-      "pageNameLabel": "मानिस गन्ने उपकरणको नाम",
-      "cameraNameLabel": "ESP क्यामेराको नाम",
-      "submit": "दर्ता गर्नुहोस्",
-      "registered": "“{name}” दर्ता भयो।",
       "urlLabel": "जारी गरिएको URL",
       "copy": "URL प्रतिलिपि गर्नुहोस्",
       "copied": "प्रतिलिपि गरियो",
       "qrLabel": "अवलोकन पृष्ठको QR कोड",
       "failed": "अवलोकन उपकरण दर्ता गर्न सकिएन।",
       "invalid": "उपकरणको नाम जाँच गर्नुहोस्।",
-      "eventNotFound": "कार्यक्रम फेला परेन।",
-      "cameraPageLabel": "मानिस गन्ने उपकरण",
-      "cameraPageDescription": "नयाँ उपकरणले गन्ने भए पहिले “{single}” मा दर्ता गर्नुहोस्।",
-      "cameraPagePlaceholder": "उपकरण छान्नुहोस्",
-      "openProvisioning": "Open provisioning",
-      "authorizeConnection": "Authorize observation page connection",
-      "next": {
-        "title": "अब गर्ने काम",
-        "registerCamera": "अब माथिको फारममा ESP क्यामेरा दर्ता गर्नुहोस्।",
-        "provision": "सेटअप गर्ने PC मा ESP क्यामेरा USB ले जोडेर Wi-Fi को जानकारी लेख्नुहोस्।",
-        "openPage": "“{page}” का रूपमा प्रयोग गर्ने उपकरणमा QR कोड स्क्यान गर्नुहोस् वा URL खोल्नुहोस्।",
-        "authorize": "“{page}” ले ESP क्यामेराको भिडियो पाउन सकोस् भनेर जडानलाई अनुमति दिनुहोस्।"
-      }
+      "eventNotFound": "कार्यक्रम फेला परेन।"
     },
     "unregisterEdge": {
       "title": "अवलोकन उपकरणको दर्ता हटाउनुहोस्",
@@ -871,35 +853,6 @@
       "notSet": "Not set",
       "reviewStoredCredentials": "Use credentials stored on the device",
       "reviewConfigured": "Configured"
-    },
-    "setupGuide": {
-      "title": "पहिलो पटक सेटअप गर्ने चरणहरू",
-      "intro": "अवलोकनका लागि भिडियो खिच्ने क्यामेरा र भिडियोमा मानिस गन्ने उपकरण (फोन वा PC) चाहिन्छ। आफ्नो उपकरणसँग मिल्ने विकल्प छान्नुहोस्।",
-      "tabsLabel": "उपकरणको संयोजन",
-      "single": {
-        "tab": "फोन वा PC मात्र",
-        "description": "एउटै फोन वा PC ले भिडियो खिच्छ र त्यही उपकरणमा मानिस गन्छ।",
-        "prepare": "चाहिने कुरा: क्यामेरा भएको एउटा फोन वा PC"
-      },
-      "esp": {
-        "tab": "ESP क्यामेरा + फोन वा PC",
-        "description": "ESP क्यामेराले भिडियो खिच्छ, र भिडियो पाउने फोन वा PC ले मानिस गन्छ।",
-        "prepare": "चाहिने कुरा: फर्मवेयर राखिएको ESP क्यामेरा, मानिस गन्ने फोन वा PC, सुरुको सेटअपका लागि PC (डेस्कटप Chrome वा Edge) र USB केबल। सेटअप गर्ने PC लाई नै मानिस गन्न पनि प्रयोग गर्न सकिन्छ।"
-      },
-      "steps": {
-        "registerPage": "मानिस गन्ने उपकरणको नाम लेखेर “{register}” थिच्नुहोस्।",
-        "registerPageForCamera": "मानिस गन्ने उपकरणको नाम लेखेर “{register}” थिच्नुहोस्। उपकरण पहिले नै दर्ता भएको भए ESP क्यामेराको फारम देखिन्छ, त्यसैले चरण २ मा जानुहोस्।",
-        "registerCamera": "ESP क्यामेराको नाम लेख्नुहोस्, “{linkedPage}” मा उपकरण छानेर “{register}” थिच्नुहोस्।",
-        "provision": "सेटअप गर्ने PC मा यो स्क्रिन खोल्नुहोस् र ESP क्यामेरा USB ले जोड्नुहोस्। दर्तापछि देखिने “{provisioning}” थिचेर Wi-Fi को जानकारी लेख्नुहोस्, र पुष्टि कोड देखिएपछि “{approve}” थिच्नुहोस्।",
-        "openPage": "दर्तापछि देखिने QR कोड मानिस गन्ने उपकरणले स्क्यान गर्नुहोस्। PC मा भने प्रतिलिपि गरेको URL ब्राउजरमा खोल्नुहोस्। पहिलो पटक खोल्दा स्क्रिन अनलक गर्ने कोड तोक्नुहोस्। QR कोड र URL सूचीको “…” भित्रको “{pageUrl}” मा पनि हेर्न सकिन्छ।",
-        "authorize": "यो स्क्रिनमा फर्केर “{authorize}” थिच्नुहोस्। अनुमति नदिएसम्म मानिस गन्ने उपकरणमा ESP क्यामेराको भिडियो देखिँदैन। सूचीमा रहेको उपकरणको “…” बाट पनि अनुमति दिन सकिन्छ।",
-        "observe": "खुलेको पृष्ठमा “{observe}” थिचेर लग इन गर्नुहोस्। यो ब्राउजर अवलोकनका लागि मात्र हुन्छ र यसमा व्यवस्थापन स्क्रिन खोल्न सकिँदैन। व्यवस्थापनका लागि अर्को उपकरण वा ब्राउजर प्रयोग गर्नुहोस्।",
-        "startCamera": "“{start}” थिचेर ब्राउजरलाई क्यामेरा प्रयोग गर्न अनुमति दिनुहोस्।",
-        "espVideo": "ESP क्यामेराको भिडियो आफैँ नदेखिएसम्म पर्खनुहोस्।",
-        "line": "भिडियोमा सुरुदेखि देखिने लाइनलाई मानिस हिँड्ने ठाउँमा तानेर सार्नुहोस्। छेउ तान्दा लम्बाइ र दिशा बदल्न सकिन्छ। “{newPoint}” मा नाम लेखेर “{addPoint}” थिच्नुहोस्। यो लाइन काट्ने मानिसहरू गनिन्छन्। दोस्रो लाइन चाहिएमा मात्र “{createLine}” ले कोर्नुहोस् र त्यसै गरी अवलोकन बिन्दु थप्नुहोस्।",
-        "finish": "यस स्क्रिनको सूचीमा मानिस गन्ने उपकरणबाट “{offline}” हटेको जाँच्नुहोस्।",
-        "link": "स्क्रिनको माथि दायाँको “{graph}” खोलेर बिन्दु वा मार्ग छान्नुहोस्, अवलोकन बिन्दुमा चिन्ह लगाएर “{save}” थिच्नुहोस्।"
-      }
     }
   },
   "Detection": {
@@ -1081,6 +1034,47 @@
   },
   "ObservationDevices": {
     "title": "{tenantName} अवलोकन उपकरण व्यवस्थापन"
+  },
+  "ObservationSetup": {
+    "title": "सेटअप",
+    "close": "बन्द गर्नुहोस्",
+    "progress": "{current} / {total}",
+    "back": "पछाडि",
+    "next": "अर्को",
+    "later": "पछि",
+    "equipment": "प्रयोग गर्ने उपकरण",
+    "single": "फोन वा PC",
+    "singleNote": "एउटैले खिच्छ र गन्छ",
+    "esp": "ESP क्यामेरा",
+    "espNote": "फोन वा PC ले गन्छ",
+    "page": "मानिस गन्ने उपकरण",
+    "pageName": "उपकरणको नाम",
+    "newPage": "नयाँ उपकरण",
+    "camera": "ESP क्यामेरा",
+    "cameraName": "क्यामेराको नाम",
+    "newCamera": "नयाँ क्यामेरा",
+    "wifi": "Wi-Fi सेटिङ",
+    "wifiNote": "ESP क्यामेरा USB ले यो PC मा जोड्नुहोस्।",
+    "wifiAction": "लेख्नुहोस्",
+    "wifiDone": "सेट भयो",
+    "connect": "भिडियो प्राप्त गर्ने",
+    "connectNote": "ESP क्यामेराको भिडियो “{page}” मा पठाइन्छ।",
+    "connectAction": "अनुमति दिनुहोस्",
+    "connectFailed": "अनुमति दिन सकिएन। फेरि प्रयास गर्नुहोस्।",
+    "open": "मानिस गन्ने",
+    "thisDevice": "यो उपकरण",
+    "thisDeviceNote": "अवलोकनका लागि मात्र हुन्छ; कर्मचारी लगआउट हुन्छ",
+    "otherDevice": "अर्को उपकरण",
+    "otherDeviceNote": "QR कोडबाट खोल्नुहोस्",
+    "openNote": "उपकरणमा “{observe}” थिच्नुहोस्।",
+    "pointNote": "उपकरणमा लाइनलाई मानिस हिँड्ने ठाउँमा मिलाएर “{addPoint}” थिच्नुहोस्।",
+    "onlineWaiting": "जडानको प्रतीक्षा",
+    "onlineDone": "जडान भयो",
+    "pointWaiting": "अवलोकन बिन्दुको प्रतीक्षा",
+    "pointDone": "अवलोकन बिन्दु: {names}",
+    "done": "सम्पन्न",
+    "link": "मार्ग नक्सामा जोड्नुहोस्",
+    "devices": "उपकरण सूची"
   },
   "Guest": {
     "pageSubtitle": "पाहुना पृष्ठ",
