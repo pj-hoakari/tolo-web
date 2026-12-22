@@ -93,6 +93,17 @@
   },
   "TenantManagement": {
     "eventWorkspace": {
+      "setup": "活動準備",
+      "operations": "現場管理",
+      "staffCount": "工作人員",
+      "devices": "觀測裝置",
+      "online": "已連線",
+      "people": "{count} 人",
+      "units": "{count} 台",
+      "offline": "有 {count} 台裝置未連線。",
+      "unknown": "有 {count} 台裝置的連線狀態不明。",
+      "check": "查看裝置",
+      "loadFailed": "取得失敗",
       "backToTenant": "返回租戶管理",
       "unavailable": "無法顯示此活動。",
       "settings": "活動設定",

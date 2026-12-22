@@ -410,4 +410,81 @@ describe("ESP camera burst requests", () => {
     expect(peers).toHaveLength(2);
     source.close();
   });
+
+  it("warns throttled with a running count when oversized JPEG frames are dropped", async () => {
+    class Peer extends EventTarget {
+      connectionState = "new";
+      iceGatheringState = "complete";
+      localDescription = { type: "offer", sdp: "offer" };
+      createDataChannel = vi.fn();
+      close = vi.fn();
+      createOffer = vi.fn(async () => this.localDescription);
+      setLocalDescription = vi.fn(async () => {});
+    }
+    let peer: Peer | undefined;
+    vi.stubGlobal(
+      "RTCPeerConnection",
+      class extends Peer {
+        constructor() {
+          super();
+          peer = this;
+        }
+      },
+    );
+    class FakeChannel extends EventTarget {
+      readyState: RTCDataChannelState = "open";
+      binaryType: BinaryType = "blob";
+      constructor(readonly label: string) {
+        super();
+      }
+      send = vi.fn();
+      close = vi.fn();
+    }
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const source = createEspCameraVideoSource({
+      ...options,
+      requestConnection: vi.fn().mockResolvedValue(connection),
+    });
+    await source.open();
+    await vi.advanceTimersByTimeAsync(0);
+    if (!peer) throw new Error("peer was not created");
+
+    const jpeg = new FakeChannel("jpeg");
+    peer.dispatchEvent(
+      Object.assign(new Event("datachannel"), { channel: jpeg }),
+    );
+    const totalBytes = 256 * 1024 + 1;
+    const packet = (id: number, offset: number): ArrayBuffer => {
+      const buffer = new ArrayBuffer(20 + 12_000);
+      const view = new DataView(buffer);
+      view.setUint32(0, 0x3147504a, true);
+      view.setUint32(4, id, true);
+      view.setUint32(8, totalBytes, true);
+      view.setUint32(12, offset, true);
+      return buffer;
+    };
+    const send = (id: number, offset = 0) => {
+      jpeg.dispatchEvent(
+        new MessageEvent("message", { data: packet(id, offset) }),
+      );
+    };
+
+    send(1, 0);
+    send(1, 12_000);
+    send(2, 0);
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn.mock.calls[0]?.[0]).toContain("frame 1");
+    expect(warn.mock.calls[0]?.[0]).toContain(`${totalBytes} bytes`);
+    expect(warn.mock.calls[0]?.[0]).toContain(`limit ${256 * 1024} bytes`);
+    expect(warn.mock.calls[0]?.[0]).toContain("dropped oversized frames: 1");
+
+    await vi.advanceTimersByTimeAsync(5_000);
+    send(3, 0);
+    expect(warn).toHaveBeenCalledTimes(2);
+    expect(warn.mock.calls[1]?.[0]).toContain("frame 3");
+    expect(warn.mock.calls[1]?.[0]).toContain("dropped oversized frames: 3");
+
+    source.close();
+    expect(vi.getTimerCount()).toBe(0);
+  });
 });

@@ -93,6 +93,17 @@
   },
   "TenantManagement": {
     "eventWorkspace": {
+      "setup": "कार्यक्रमको तयारी",
+      "operations": "कार्यक्रम सञ्चालन",
+      "staffCount": "कर्मचारी",
+      "devices": "उपकरणहरू",
+      "online": "अनलाइन",
+      "people": "{count} जना",
+      "units": "{count} वटा",
+      "offline": "{count} वटा उपकरण अफलाइन छन्।",
+      "unknown": "{count} वटा उपकरणको जडान स्थिति अज्ञात छ।",
+      "check": "उपकरण जाँच्नुहोस्",
+      "loadFailed": "उपलब्ध छैन",
       "backToTenant": "टेनेन्ट व्यवस्थापनमा फर्कनुहोस्",
       "unavailable": "यो इभेन्ट उपलब्ध छैन।",
       "settings": "इभेन्ट सेटिङ",

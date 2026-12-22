@@ -93,6 +93,17 @@
   },
   "TenantManagement": {
     "eventWorkspace": {
+      "setup": "Event setup",
+      "operations": "Event operations",
+      "staffCount": "Staff",
+      "devices": "Devices",
+      "online": "Online",
+      "people": "{count}",
+      "units": "{count}",
+      "offline": "{count, plural, one {# device is offline.} other {# devices are offline.}}",
+      "unknown": "{count, plural, one {# device has unknown status.} other {# devices have unknown status.}}",
+      "check": "Check devices",
+      "loadFailed": "Unavailable",
       "backToTenant": "Back to tenant management",
       "unavailable": "This event is unavailable.",
       "settings": "Event settings",
