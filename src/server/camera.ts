@@ -127,7 +127,9 @@ export function provisioningDefaults(): CameraProvisioningDefaults {
       process.env.SIGNALING_PUBLIC_URL?.trim() ||
       process.env.SIGNALING_URL ||
       "http://127.0.0.1:8787",
-    idpUrl: idpIssuer() ?? "",
+    idpUrl:
+      process.env.IDP_PUBLIC_URL?.trim().replace(/\/+$/, "") ||
+      (idpIssuer() ?? ""),
     firebaseProjectId: process.env.FIREBASE_PROJECT_ID || "tolo-signaling",
     firebaseApiKey: process.env.FIREBASE_API_KEY || "demo-tolo-web",
     firestoreEmulatorHost: process.env.FIRESTORE_EMULATOR_HOST || null,

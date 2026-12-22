@@ -186,6 +186,7 @@ describe("provisioningDefaults", () => {
     vi.stubEnv("FIRESTORE_EMULATOR_HOST", "firestore:8080");
     vi.stubEnv("FIREBASE_AUTH_EMULATOR_HOST", "auth:9099");
     vi.stubEnv("AUTH_IDP_ISSUER", "https://idp.test/");
+    vi.stubEnv("IDP_PUBLIC_URL", "");
 
     expect(provisioningDefaults()).toEqual({
       signalingUrl: "https://signaling.example",
@@ -195,6 +196,13 @@ describe("provisioningDefaults", () => {
       firestoreEmulatorHost: "firestore:8080",
       firebaseAuthEmulatorHost: "auth:9099",
     });
+  });
+
+  it("writes the public IdP URL instead of the issuer when it is set", () => {
+    vi.stubEnv("AUTH_IDP_ISSUER", "http://auth.tolo.localhost");
+    vi.stubEnv("IDP_PUBLIC_URL", " http://192.168.0.35:18088/ ");
+
+    expect(provisioningDefaults().idpUrl).toBe("http://192.168.0.35:18088");
   });
 
   it("falls back to the signaling URL and omits unset emulator hosts", () => {
