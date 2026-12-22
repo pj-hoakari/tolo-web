@@ -453,6 +453,8 @@
       "labelFieldWithLanguage": "지점 라벨({language})",
       "groupLabelField": "그룹 라벨",
       "groupLabelFieldWithLanguage": "그룹 라벨({language})",
+      "dropJoin": "이 그룹에 들어갑니다",
+      "dropLeave": "이 그룹에서 나갑니다",
       "gate": "게이트"
     },
     "load": {

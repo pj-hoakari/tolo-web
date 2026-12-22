@@ -34,6 +34,7 @@ import {
   withoutNode,
 } from "../utils/graphMutations";
 import {
+  deriveDropPreview,
   dissolveGroups,
   fitGroupsToChildren,
   reparentDroppedNodes,
@@ -70,7 +71,11 @@ export function useGraphElements(initial: GraphData, labelLocale: string) {
     () =>
       deriveNodeNotices(
         deriveNodeHandles(
-          deriveNodeLabels(nodes, labelLocale, tType("EXTERNAL")),
+          deriveNodeLabels(
+            deriveDropPreview(nodes),
+            labelLocale,
+            tType("EXTERNAL"),
+          ),
           derivedEdges,
         ),
         derivedEdges,

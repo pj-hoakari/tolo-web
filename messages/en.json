@@ -453,6 +453,8 @@
       "labelFieldWithLanguage": "Point label ({language})",
       "groupLabelField": "Group label",
       "groupLabelFieldWithLanguage": "Group label ({language})",
+      "dropJoin": "Will join this group",
+      "dropLeave": "Will leave this group",
       "gate": "Gate"
     },
     "load": {

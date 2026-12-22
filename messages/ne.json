@@ -453,6 +453,8 @@
       "labelFieldWithLanguage": "बिन्दुको लेबल ({language})",
       "groupLabelField": "समूहको लेबल",
       "groupLabelFieldWithLanguage": "समूहको लेबल ({language})",
+      "dropJoin": "यस समूहमा थपिनेछ",
+      "dropLeave": "यस समूहबाट हट्नेछ",
       "gate": "गेट"
     },
     "load": {
