@@ -109,7 +109,7 @@ tolo-idp は、ログイン状態のない認可要求を受けると、login ch
 
 `/login` の応答には `Content-Security-Policy: frame-ancestors 'none'` を付けて、ほかのサイトに埋め込ませません。`AUTH_MOCKING` が `enabled` のときは、`/login` は 404 を返します。
 
-tolo-idp には login challenge がまだありません（MER-338）。それまでは、次の約束事を仮に置いています。約束事は `src/features/auth/idpLogin.ts` にまとめています。
+tolo-idp との約束事は次のとおりです。`web` の側の処理は `src/features/auth/idpLogin.ts` にまとめています。
 
 - tolo-idp は、ログイン画面を `/login?challenge=<challenge>` で開きます。
 - `POST /api/login` は issuer と同じ origin にあり、JSON の `username`、`password`、`challenge` を受け取ります。ID かパスワードが違うときは 401 を返します。
@@ -201,28 +201,19 @@ Jaeger UI は `http://localhost:16686` で開きます。止めるときは `doc
 
 ### ESP32 カメラを観測ページにつなぐ
 
-ESP32-S3 のファームウェア（`esp-edge-device`）は tolo-edge-bridge の Firestore
-シグナリングに edge ピアとして参加する。観測ページは ESP セッションの console 役として
-offer を書き、ESP の `jpeg` DataChannel を canvas 経由で映像化し、人検出を行ってから
-既存の管理UI向け経路で再配信する。ESP 経路のシグナリングは両端ともポーリングである。
+ESP32-S3 のファームウェア（`esp-edge-device`）は、tolo-edge-bridge の Firestore シグナリングに edge 役で参加します。観測ページは console 役として offer を書き、ESP の `jpeg` DataChannel で届く画像を canvas で映像にします。その映像で人を検出し、管理 UI へ配信します。ESP とのシグナリングは、両端ともポーリングです。
 
-1. fakeidp で ESP 用の `event_access` を発行する（`client_id` は `edge-page`、
-   `tenant_id` / `event_id` は観測ページを開くイベントに合わせる）。
-2. ESP のシリアルコンソールで `signaling`、`cloud`、`token` を設定し、`reboot` する。
-   Firestore / Auth エミュレータのホストは、ESP から到達できる PC の LAN IP を指定する
-   （`127.0.0.1` は ESP 自身を指す）。手順は
-   `esp-edge-device/esp_webcam/README.md` の「tolo-edge-bridge 接続」を参照する。
-3. 観測ページ `http://test.localhost:3000/event/<eventId>/observation/<観測ページのedgeDeviceId>?camera=<ESPのedgeDeviceId>`
-   を開き、映像ソースを開始する。
-4. 観測デバイス管理ページから観測ページの edgeDeviceId を選ぶと、検出オーバーレイ付きの
-   映像が管理UIに届く。
+ESP の認可（Device Authorization）と、観測ページからカメラへの接続の許可には、tolo-idp が必要です。この compose の `fakeidp` はどちらにも対応していないので、tolo-idp につないだ環境で次の手順を行います。実機を使わない通しの確認は、tolo リポジトリの `task camera:e2e` で行えます。
 
-ESP の `edgeDeviceId` は 16 桁小文字 hex とする。`?camera=` を省くと従来どおりブラウザの
-カメラを使う。ESP は登録・Heartbeat を持たないため、観測デバイス一覧には出ない。
+1. 観測デバイス管理ページで ESP をカメラとして登録し、観測ページに紐づけます。
+2. ESP に接続先と `edgeDeviceId` を書き込みます。形式は `esp-edge-device/esp_webcam/README.md` の「初期設定」にあります。Firestore と Auth のエミュレータを使うときは、ESP から到達できる PC の LAN の IP アドレスを指定します（`127.0.0.1` は ESP 自身を指します）。
+3. ESP が出力する `user_code` を観測デバイス管理ページで承認し、「観測ページの接続を許可」で接続を許可します。
+4. 観測ページを開き、映像ソースを開始します。
+5. 観測デバイス管理ページで観測ページを選ぶと、検出結果を重ねた映像が届きます。
 
-観測ページは ESP セッションの console 用 Firestore トークンを使う。同じイベント内の
-スタッフページに console 相当の書き込み権限が渡る点は、PoC の割り切りである。将来は
-edge-bridge にカメラ専用ロールを追加するか、BFF で権限を絞る。
+観測ページは、紐づけたカメラに接続します。URL に `?camera=<カメラの edgeDeviceId>` を付けると、そのカメラを最初に選びます。本番以外では、登録済みなら紐づけていないカメラも指定できます。
+
+`web` は、接続先のカメラとセッションに束縛した Firestore のトークンだけを観測ページに渡します（`signaling.requestCameraConnection`）。
 
 ### スマートフォンから開く
 
@@ -258,26 +249,27 @@ task tunnel:stop
 
 `/management` は、テナントのイベントを一覧し、作成し、アーカイブするページです。`AUTH_MOCKING` が `enabled` のとき、`web` はこのページからの呼び出しで、環境変数 `TENANT_ACCESS_TOKEN` の `tenant_access` トークンを Service Gateway（`GATEWAY_URL`）へ送ります。Service Gateway はその呼び出しを Tenant Management へ転送します。
 
-`compose.yaml` は Service Gateway と Tenant Management を起動しません。開発では、tolo-service-gateway の compose で Service Gateway、偽 IdP、Tenant Management を起動し、Next.js はホストで起動します。tolo-service-gateway の Service Gateway は、この compose の Firestore エミュレータと同じポート 8080 を使います。そのため、2 つの compose は同時に起動できません。
+`compose.yaml` は Service Gateway と Tenant Management を起動しません。開発では、[tolo](https://github.com/pj-hoakari/tolo) リポジトリで Service Gateway、Tenant Management、偽 IdP を起動し、Next.js はホストで起動します。tolo の Service Gateway は、この compose の Firestore エミュレータと同じポート 8080 を使います。偽 IdP も、この compose の `fakeidp` と同じポート 8082 を使います。そのため、2 つの compose は同時に起動できません。
 
 ### テナントとトークンの用意
 
-tolo-service-gateway のディレクトリで、Tenant Management を含む compose を起動します。次に仮テナントを作り、所有権を取得してから、そのテナントの `tenant_access` トークンを発行します。手順の詳細は tolo-service-gateway の `docs/dev_tenant_management.md` にあります。
+tolo リポジトリのディレクトリで、Tenant Management を含む compose と偽 IdP を起動します。次に仮テナントを作り、所有権を取得してから、そのテナントの `tenant_access` トークンを発行します。手順の詳細は tolo の `docs/dev_tenant_management.md` にあります。
 
 ```bash
-docker compose -f compose.yml -f compose.tm.yml up -d --build
+docker compose -f compose.yml -f compose.tm.yml up -d
+task fakeidp:up
 
 TENANT=$(curl -sS -X POST -H 'Content-Type: application/json' -d '{"name":"acme","contractPlan":"standard"}' \
   http://localhost:8080/tolo.tenant.v1.TenantService/StartTenantRegistration)
 TID=$(printf '%s' "$TENANT" | jq -r .tenant.tenantId)
 CLAIM=$(printf '%s' "$TENANT" | jq -r .ownershipClaimToken)
 
-REG=$(./scripts/dev/fakeidp-token.sh -k registration -b user-owner -s "tenant.join")
+REG=$(./scripts/fakeidp-token.sh -k registration -b user-owner -s "tenant.join")
 curl -sS -X POST -H 'Content-Type: application/json' -H "Authorization: Bearer $REG" \
   -d "{\"tenantId\":\"$TID\",\"ownershipClaimToken\":\"$CLAIM\",\"subdomain\":\"acme\",\"displayName\":\"Owner\"}" \
   http://localhost:8080/tolo.tenant.v1.TenantService/ClaimTenantOwnership
 
-export TENANT_ACCESS_TOKEN=$(./scripts/dev/fakeidp-token.sh -k tenant_access -b user-owner -t "$TID" -s "tenant.read tenant.write events.read events.manage" -l 86400)
+export TENANT_ACCESS_TOKEN=$(./scripts/fakeidp-token.sh -k tenant_access -b user-owner -t "$TID" -s "tenant.read tenant.write events.read events.manage" -l 86400)
 echo "$TID"
 ```
 
@@ -305,11 +297,15 @@ GATEWAY_URL=http://127.0.0.1:8080 NEXT_PUBLIC_API_MOCKING=disabled TENANT_SUBDOM
 
 ## テナントのメンバー管理ページ
 
-テナント管理 `/management` の左のパネル（狭い画面では一覧の上）にある「メンバー管理」から、`/management/members` を開きます。テナント全体の招待とロールは、このページで管理します。イベント一覧の「管理」からはイベント管理 `/event/[eventId]/management` を開き、そこからイベントスタッフ管理 `/event/[eventId]/management/members` へ進みます。イベントスタッフ管理では、そのイベントにメンバーを割り当てたり、割り当てを外したりします。どちらのページも、URL を直接開く場合を含めて `tenant.read` が必要です。オーナーには自分を割り当てていないイベントも一覧に出ます。そのイベントの行には「管理」の代わりに「自分を割り当てる」が出て、押すと自分を割り当ててからイベント管理を開きます。`web` は `tenant_access` トークンを Service Gateway へ送り、Service Gateway は呼び出しを Tenant Management の RelationAdminService へ転送します。招待の作成・一覧・取り消し、テナントロールの変更、メンバーの削除は `tenant.write` を求めます。上の手順の `TENANT_ACCESS_TOKEN` はこの 2 つの scope を持ちます。
+テナント管理 `/management` の左のパネル（狭い画面では一覧の上）にある「メンバー管理」から、`/management/members` を開きます。テナント全体の招待とロールは、このページで管理します。
+
+イベント一覧の「管理」からはイベント管理 `/event/[eventId]/management` を開き、そこからイベントスタッフ管理 `/event/[eventId]/management/members` へ進みます。イベントスタッフ管理では、そのイベントにメンバーを割り当てたり、割り当てを外したりします。どちらのページも、URL を直接開く場合を含めて `tenant.read` が必要です。オーナーには自分を割り当てていないイベントも一覧に出ます。そのイベントの行には「管理」の代わりに「自分を割り当てる」が出て、押すと自分を割り当ててからイベント管理を開きます。
+
+`web` は `tenant_access` トークンを Service Gateway へ送り、Service Gateway は呼び出しを Tenant Management の RelationAdminService へ転送します。招待の作成・一覧・取り消し、テナントロールの変更、メンバーの削除は `tenant.write` を求めます。上の手順の `TENANT_ACCESS_TOKEN` はこの 2 つの scope を持ちます。
 
 招待を作るときは、招待する人の表示名を決めます。招待で付けるテナントロールはスタッフだけです。オーナーを加えるときは、スタッフとして参加した人をメンバーの一覧からオーナーにします。画面はオーナーにする前に電話や対面など別の経路で本人に確かめるよう促し、その手がかりとして参加日時を出します。最後のオーナーをスタッフにする操作と削除する操作は Tenant Management が拒否し、画面はオーナーが 1 人以上必要であることを表示します。
 
-メンバーの一覧の「イベントロール」から、メンバーにイベントごとのイベントロールを割り当てたり外したりできます。どちらも `tenant.write` を求めます。tolo-idp は対象のイベントのイベントロールを持つ人にだけ `event_access` を発行します（ADR-0123）。そのため、招待で参加したスタッフや、ほかの人が作ったイベントのオーナーは、イベントロールを割り当てるまでそのイベントのページを使えません。割り当てるイベントロールはメンバーのテナントロールと同じで、アーカイブ済みのイベントには割り当てられません。イベントを作った人には、Tenant Management の CreateEvent がイベントロールを付けます（MER-350 で実装中）。
+メンバーの一覧の「イベントロール」から、メンバーにイベントごとのイベントロールを割り当てたり外したりできます。どちらも `tenant.write` を求めます。tolo-idp は対象のイベントのイベントロールを持つ人にだけ `event_access` を発行します（ADR-0123）。そのため、招待で参加したスタッフや、ほかの人が作ったイベントのオーナーは、イベントロールを割り当てるまでそのイベントのページを使えません。割り当てるイベントロールはメンバーのテナントロールと同じで、アーカイブ済みのイベントには割り当てられません。イベントを作った人には、Tenant Management の CreateEvent がイベントロールを付けます。
 
 招待を作ると、画面は招待 URL を一度だけ表示します。招待 URL はページを開いているテナントのホストの `/invitation` に招待トークンを付けたもので、テナントの公開 ID を含みません。
 
@@ -317,7 +313,7 @@ GATEWAY_URL=http://127.0.0.1:8080 NEXT_PUBLIC_API_MOCKING=disabled TENANT_SUBDOM
 
 招待 URL（`/invitation?token=<招待トークン>`）を開くと、`web` は招待トークンを、そのホストにだけ送る Cookie（`__Host-tolo.invitation`、`HttpOnly`、`Secure`、`SameSite=Lax`、30 分）に移し、招待トークンを含まない `/invitation/accept` へリダイレクトします。このリダイレクトの応答には `Referrer-Policy: no-referrer` を付けます。開発サーバーは `token=` を含む URL への要求をログに出しません。ルートドメインには招待 URL がなく、404 を返します。
 
-`/invitation/accept` は、Cookie に招待トークンがあれば参加のボタンを出し、なければ招待 URL を開き直すよう案内します。参加のボタンを押すと、`web` はホスト名から照会したテナントの公開 ID と Cookie の招待トークンで AcceptTenantInvitation を呼びます。受諾に要る `registration` トークンの得かたと、受諾の後の移り先は、「テナントのオンボーディングと招待の受諾」の節のとおりです。招待トークンが使用済み、期限切れ、取り消し済みのときは、招待したオーナーに連絡するよう案内します。
+`/invitation/accept` は、Cookie に招待トークンがあれば参加のボタンを出し、なければ招待 URL を開き直すよう案内します。参加のボタンを押すと、`web` はホスト名から照会したテナントの公開 ID と Cookie の招待トークンで AcceptTenantInvitation を呼びます。受諾に要る `registration` トークンの得かたと、受諾の後の移動先は、「テナントのオンボーディングと招待の受諾」の節のとおりです。招待トークンが使用済み、期限切れ、取り消し済みのときは、招待したオーナーに連絡するよう案内します。
 
 `AUTH_MOCKING` が `enabled` のときは、参加のボタンを押すとすぐに受諾します。`registration` トークンは、オンボーディングと同じく偽 IdP から、`sub` が `AUTH_MOCK_USER_ID` で scope が `tenant.join` のものを発行します。受諾できたら Cookie を消し、`/management` へ移ります。オーナーはすでにテナントに所属しているので、受諾を試すときは `AUTH_MOCK_USER_ID` にほかの値を設定します。
 
