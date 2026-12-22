@@ -93,6 +93,12 @@ it.each([
     canReport: false,
   },
   {
+    type: "anonymous" as const,
+    mocking: "disabled",
+    auth: "disabled",
+    canReport: false,
+  },
+  {
     type: "machine" as const,
     mocking: "disabled",
     auth: "disabled",
@@ -134,7 +140,7 @@ it.each([
       { wrapper: IntlTestProvider },
     );
     expect(screen.getByRole("status").textContent).toBe(String(canReport));
-    if (type === "staff" && auth === "disabled") {
+    if (type !== "machine" && auth === "disabled") {
       const link = screen.getByRole("link", {
         name: "controls.observeOnThisDevice",
       });
