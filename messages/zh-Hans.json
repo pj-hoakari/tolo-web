@@ -990,6 +990,7 @@
         "permissionDenied": "未允许使用摄像头。请在浏览器设置中允许访问摄像头。",
         "notFound": "未找到摄像头。请确认摄像头已连接。",
         "unsupported": "此浏览器或连接无法使用摄像头",
+        "browserUnsupported": "此浏览器无法处理摄像头视频，因此无法统计人数。请使用最新版本的 Chrome、Edge、Firefox 或 Safari 打开此页面。",
         "unavailable": "无法启动摄像头"
       },
       "cameraSource": "{camera}: {error}",

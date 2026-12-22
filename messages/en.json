@@ -990,6 +990,7 @@
         "permissionDenied": "Camera access is not allowed. Allow camera access in your browser settings.",
         "notFound": "No camera was found. Check that a camera is connected.",
         "unsupported": "The camera is not available in this browser or connection",
+        "browserUnsupported": "People cannot be counted because this browser cannot process the camera video. Open this page in the latest version of Chrome, Edge, Firefox, or Safari.",
         "unavailable": "Could not start the camera"
       },
       "cameraSource": "{camera}: {error}",
