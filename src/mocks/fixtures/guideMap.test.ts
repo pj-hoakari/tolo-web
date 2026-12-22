@@ -103,7 +103,7 @@ describe("案内マップのフィクスチャ（KCG本館）", () => {
     const en = localizeGuideMapLayout(layout, new Map(), "en").objects;
     expect(
       en.filter((o) => isDestination(o) && !o.pointId).map((o) => o.title),
-    ).toContain("Room 204");
+    ).toContain("Staff room");
   });
 
   it("グラフのポイントは、階段・エレベーター・廊下と、混雑や行列を受け取る場所だけ", () => {

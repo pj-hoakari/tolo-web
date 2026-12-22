@@ -1,5 +1,6 @@
 import type { Edge, Node, NodeOrigin } from "@xyflow/react";
 import type { NoticeMessageKey } from "./nodeTypes";
+import type { ObservationCoverage } from "./utils/observationCoverage";
 
 /**
  * ポイントノードのアンカー（origin）。position はノードの中心を指す。
@@ -26,10 +27,7 @@ export type HandleSlot = {
 export type NodeHandles = Record<HandleSide, HandleSlot[]>;
 
 export type NodeType =
-  | "GOAL"
-  | "GOAL_TRANSIT_MIXED"
-  | "TRANSIT_ONLY"
-  | "EXTERNAL";
+  "GOAL" | "GOAL_TRANSIT_MIXED" | "TRANSIT_ONLY" | "EXTERNAL";
 
 /** 通知（強調表示）の重要度 */
 export type NoticeLevel = "info" | "warning";
@@ -78,6 +76,21 @@ export type GraphNodeData = {
    * 現在の接続状況から派生的に注入される通知（強調表示用）
    */
   notices?: GraphNotice[];
+  flow?: FlowPointMark;
+  observationCoverage?: ObservationCoverage;
+};
+
+export type FlowCrowdLevel = "low" | "mid" | "high";
+
+export type FlowPointMark = {
+  crowd: FlowCrowdLevel | null;
+  danger: boolean;
+};
+
+export type FlowRouteMark = FlowPointMark & {
+  direction: "bothWays" | "fromTo" | "toFrom" | null;
+  closed: boolean;
+  proposed: boolean;
 };
 
 /** エッジ（通路）の通行方向。両通行可 / 片方向（source→target） */
@@ -95,6 +108,11 @@ export type GraphEdgeData = {
    * ID は Observation の observation_point_id に対応
    */
   observationPointIds?: string[];
+  directionChangeable?: boolean;
+  capacityHint?: number;
+  flow?: FlowRouteMark;
+  unobserved?: boolean;
+  observationCoverage?: number;
 };
 
 export type GraphNodeType = Node<GraphNodeData, "graph">;

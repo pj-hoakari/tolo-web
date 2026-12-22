@@ -136,6 +136,46 @@ describe("graphDocument", () => {
     ).toEqual(["g1", "g2"]);
   });
 
+  it("ルートの方向変更可と容量の目安を往復させても保ち、持たないルートには付けない", () => {
+    const document = create(GraphDocumentSchema, {
+      nodes: [
+        { nodeId: "p1", nodeType: NodeType.GOAL, layout: {} },
+        { nodeId: "p2", nodeType: NodeType.GOAL, layout: {} },
+      ],
+      edges: [
+        {
+          edgeId: "estimated",
+          sourceNodeId: "p1",
+          targetNodeId: "p2",
+          direction: EdgeDirection.BOTH_WAYS,
+          directionChangeable: true,
+        },
+        {
+          edgeId: "entered",
+          sourceNodeId: "p2",
+          targetNodeId: "p1",
+          direction: EdgeDirection.BOTH_WAYS,
+          directionChangeable: true,
+          capacityHint: 40,
+        },
+        {
+          edgeId: "fixed",
+          sourceNodeId: "p1",
+          targetNodeId: "p2",
+          direction: EdgeDirection.BOTH_WAYS,
+        },
+      ],
+    });
+
+    const graph = fromGraphDocument(document);
+    expect(graph.edges.map((e) => e.data)).toEqual([
+      { direction: "both", directionChangeable: true },
+      { direction: "both", directionChangeable: true, capacityHint: 40 },
+      { direction: "both" },
+    ]);
+    expect(toGraphDocument(graph)).toEqual(document);
+  });
+
   it("削除したポイントを指すゲート指定は文書に残らない", () => {
     const graph = fromGraphDocument(
       create(GraphDocumentSchema, {

@@ -7,6 +7,7 @@ export interface AssembledJpeg {
   id: number;
   bytes: Uint8Array<ArrayBuffer>;
   assemblyMs: number;
+  capturedAt: number;
 }
 
 export interface OversizedJpegFrame {
@@ -25,6 +26,7 @@ interface PartialFrame {
   total: number;
   start: number;
   bytes: Uint8Array<ArrayBuffer>;
+  capturedAt: number;
   seen: Set<number>;
   count: number;
 }
@@ -98,6 +100,7 @@ export class JpegAssembler {
         total,
         start: now,
         bytes: new Uint8Array(total),
+        capturedAt: view.getUint32(16, true),
         seen: new Set(),
         count: Math.ceil(total / JPEG_CHUNK),
       });
@@ -129,7 +132,12 @@ export class JpegAssembler {
         this.frames.delete(key);
       }
     }
-    return { id, bytes, assemblyMs: now - frame.start };
+    return {
+      id,
+      bytes,
+      assemblyMs: now - frame.start,
+      capturedAt: frame.capturedAt,
+    };
   }
 
   private notifyOversized(id: number, total: number, now: number): void {

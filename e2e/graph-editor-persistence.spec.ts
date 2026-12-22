@@ -5,7 +5,7 @@ test.use({ viewport: { width: 1600, height: 1000 } });
 
 type MockOverrides = Pick<
   MockRouterOverrides,
-  "graph" | "getGraphError" | "saveGraphError"
+  "graph" | "getGraphError" | "saveGraphError" | "graphMeta"
 >;
 type SavedNode = { id: string; data: { labels: Record<string, string> } };
 
@@ -209,3 +209,30 @@ for (const { name, code, message } of [
     await expect(page.getByRole("status")).not.toHaveText("保存しました");
   });
 }
+
+test("未公開の変更があると知らせ、確認のうえで編集中の内容を保存してから公開する", async ({
+  page,
+}) => {
+  await open(page, {
+    graphMeta: { revisionId: "revision-1", draftRevisionId: "revision-2" },
+  });
+  await expect(page.getByRole("status")).toHaveText("未公開の変更があります");
+  const saved = page.waitForRequest("**/rpc/graph/saveGraph");
+  const published = page.waitForRequest("**/rpc/graph/publishRevision");
+
+  await page.getByRole("button", { name: "公開", exact: true }).click();
+  await page
+    .getByRole("alertdialog")
+    .getByRole("button", { name: "公開", exact: true })
+    .click();
+
+  await saved;
+  expect((await published).postDataJSON()).toEqual({
+    json: { eventId: "test" },
+  });
+  await expect(page.getByRole("status")).toHaveText("公開しました");
+  await expect(page.getByRole("alertdialog")).toBeHidden();
+  await expect(
+    page.getByRole("button", { name: "公開", exact: true }),
+  ).toBeDisabled();
+});

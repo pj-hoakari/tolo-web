@@ -26,6 +26,7 @@ type Props = {
   timeoutMs?: number;
   /** 切断後にポートを開き直すまでの待ち時間（テストで 0 にする） */
   reconnectDelayMs?: number;
+  authorizationRetryDelayMs?: number;
   triggerLabel?: string;
   triggerAriaLabel?: string;
   triggerVariant?: React.ComponentProps<typeof Button>["variant"];
@@ -42,6 +43,7 @@ export function CameraProvisioningDialog({
   transport: transportProp,
   timeoutMs,
   reconnectDelayMs,
+  authorizationRetryDelayMs,
   triggerLabel,
   triggerAriaLabel,
   triggerVariant = "outline",
@@ -63,6 +65,7 @@ export function CameraProvisioningDialog({
     transport: transportProp,
     timeoutMs,
     reconnectDelayMs,
+    authorizationRetryDelayMs,
     redact,
   });
   const form = useProvisioningForm(session.capabilities);

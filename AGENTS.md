@@ -23,7 +23,7 @@ Before substantial work:
 - **`src/components/ui` への追加方法**: 共通コンポーネントは shadcn/ui の React Aria ベース（`components.json` の `style` は `aria-vega`）で追加する。取り込んだファイルのクラスは上流のまま使い、色や角丸は `src/app/globals.css` のトークンで決める。ただし**この追加操作（shadcn/ui CLI の実行など）は確認なしに行ってはならない**。必ずユーザーの承認を得てから実行する。
   - 上流のファイルのうち `dialog.tsx`（関数の children、`role`、`overlayClassName`）と `alert-dialog.tsx`（関数の children）には手を加えてある。`--overwrite` で取り込み直すとこの変更が消えるので、上書きを聞かれたら「no」と答える。
   - `shadcn init`、`shadcn apply`、`shadcn migrate base-color` の実行と、theme や style の項目の追加は `globals.css` のトークンを書き換えるので行わない。
-  - `textfield.tsx`、`form-select.tsx`、`checkbox-field.tsx`、`popover-dialog.tsx`、`menu-popover.tsx` は shadcn/ui に無い自前のファイルで、CLI では更新されない。
+  - `textfield.tsx`、`form-select.tsx`、`checkbox-field.tsx`、`popover-dialog.tsx`、`menu-popover.tsx`、`grid-list.tsx` は shadcn/ui に無い自前のファイルで、CLI では更新されない。
 
 <!-- BEGIN:nextjs-agent-rules -->
 

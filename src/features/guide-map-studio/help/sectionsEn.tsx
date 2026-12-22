@@ -33,11 +33,12 @@ export const SECTIONS_EN: Section[] = [
               </li>
             </ol>
             <span className="mt-2 block">
-              To see a finished example, press <B>Start from the sample</B> in
-              the middle of a blank map, or <B>Open the sample</B> under{" "}
-              <B>File</B> at the top, to show the KCG main building (1F–6F). If
-              you have a map in progress, it opens in a new tab, so your map
-              isn’t lost.
+              To see how a map is made, press <B>See how-to sample</B> under{" "}
+              <B>File</B> at the top. The KCG main building (1F–6F) opens in a
+              new tab. Point at anything on the sample map to see how it was
+              made (which tool, and what to choose in the settings on the
+              right). The sample is for reference: make your own map from a
+              blank one (saving or exporting the sample tab asks first).
             </span>
           </>
         ),
@@ -60,10 +61,9 @@ export const SECTIONS_EN: Section[] = [
         a: (
           <>
             Choose <B>New</B> under <B>File</B> at the top or press <B>+</B>{" "}
-            next to the tabs, then choose <B>Building (with floors)</B> or{" "}
-            <B>Site (no floors)</B> to open a blank map in a new tab (your
-            current map stays). Switch between them by clicking the tabs, like
-            sheets in Excel. To base a new version on the current map,{" "}
+            next to the tabs to open a blank map in a new tab (your current map
+            stays). Switch between them by clicking the tabs, like sheets in
+            Excel. To base a new version on the current map,{" "}
             <B>right-click the tab → Duplicate</B>. <B>Double-click</B> a tab to
             rename it and <B>drag</B> to reorder. Undo (<K>⌘</K>+<K>Z</K>) is
             separate for each tab.
@@ -75,14 +75,14 @@ export const SECTIONS_EN: Section[] = [
         q: "I want to make a site without floors (outdoors, etc.)",
         a: (
           <>
-            Press <B>Make a site without floors</B> in the middle of a blank
-            map, or choose <B>Site (no floors)</B> in <B>New</B> under{" "}
-            <B>File</B>, to start with a single floor named “Site”. You don’t
-            need stairs or elevators. On the visitors’ screen, “Site” appears
-            where the floor name goes. Rename it in the “Floor” section on the
-            right (shown when nothing is selected), or double-click the floor
-            tab. If you later want to map inside a building, add floors with{" "}
-            <B>+</B> on the floor tabs.
+            Start from a blank map, just like a building (for example,{" "}
+            <B>New</B> under <B>File</B>), and draw it as a map with a single
+            floor. You don’t need stairs or elevators. The visitors’ screen
+            shows the floor name (“1F” at first), so rename it to something like
+            “Site”. Rename it in the “Floor” section on the right (shown when
+            nothing is selected), or double-click the floor tab. If you later
+            want to map inside a building, add floors with <B>+</B> on the floor
+            tabs.
           </>
         ),
         keywords: "no floors outdoor site festival plaza single new",
@@ -542,12 +542,13 @@ export const SECTIONS_EN: Section[] = [
         keywords: "disappeared lost save another computer backup export",
       },
       {
-        q: "“Open the sample” or “Import” added a tab",
+        q: "“See how-to sample” or “Import” added a tab",
         a: (
           <>
-            <B>Open the sample</B> and <B>Import</B> open in a <B>new tab</B> if
-            the current tab has anything on it, so your work isn’t lost (a blank
-            tab is used as is). Remove tabs you don’t need with{" "}
+            <B>See how-to sample</B> always opens in a <B>new tab</B>, apart
+            from your own maps. <B>Import</B> opens in a <B>new tab</B> if the
+            current tab has anything on it, so your work isn’t lost (a blank tab
+            is used as is). Remove tabs you don’t need with{" "}
             <B>right-click → Delete</B>.
           </>
         ),
@@ -570,8 +571,8 @@ export const SECTIONS_EN: Section[] = [
         a: (
           <>
             Things with a lock mark at the top right are <B>locked</B>. Select
-            it and press <B>Locked (press to unlock)</B> in the settings on the
-            right.
+            it and press the <B>lock button</B> to the right of its name in the
+            settings on the right.
           </>
         ),
         keywords: "won't move cannot delete locked",

@@ -13,6 +13,12 @@ import {
 import { errorMessageKey } from "@/lib/errorMessageKey";
 import { orpc } from "@/lib/orpc";
 import { cn } from "@/lib/utils";
+import { ObservationSettingsFields } from "../settings/ObservationSettingsFields";
+import {
+  parseObservationSettingsDraft,
+  toObservationSettingsDraft,
+} from "../settings/observationSettingsDraft";
+import { UNSET_OBSERVATION_SETTINGS } from "../settings/type";
 import { EventDetailsFields } from "./EventDetailsFields";
 import { EVENT_ERROR_MESSAGES } from "./errorMessages";
 import {
@@ -22,9 +28,13 @@ import {
 } from "./eventDetails";
 import type { TenantEvent } from "./type";
 
+const EMPTY_OBSERVATION = toObservationSettingsDraft(
+  UNSET_OBSERVATION_SETTINGS,
+);
+
 type Props = {
   tenantId: string;
-  onCreated: (event: TenantEvent) => void;
+  onCreated: (event: TenantEvent, settingsSaved: boolean) => void;
   triggerClassName?: string;
 };
 
@@ -35,29 +45,52 @@ export function CreateEventForm({
 }: Props) {
   const t = useTranslations("TenantManagement.create");
   const tError = useTranslations("TenantManagement");
+  const [step, setStep] = useState<"details" | "observation">("details");
   const [values, setValues] = useState(EMPTY_EVENT_DETAILS);
+  const [observation, setObservation] = useState(EMPTY_OBSERVATION);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
+  const settings = parseObservationSettingsDraft(observation);
+
+  function reset() {
+    setStep("details");
+    setValues(EMPTY_EVENT_DETAILS);
+    setObservation(EMPTY_OBSERVATION);
+    setError(null);
+  }
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (submitting || !canSubmitEventDetails(values)) return;
+    if (step === "details") {
+      setStep("observation");
+      return;
+    }
+    if (settings === null) return;
     setSubmitting(true);
     setError(null);
+    let created: TenantEvent;
     try {
-      const created = await orpc.tenant.createEvent({
+      created = await orpc.tenant.createEvent({
         tenantId,
         ...toEventDetailsInput(values),
       });
-      setValues(EMPTY_EVENT_DETAILS);
-      setOpen(false);
-      onCreated(created);
     } catch (err) {
       setError(tError(errorMessageKey(err, EVENT_ERROR_MESSAGES.create)));
-    } finally {
       setSubmitting(false);
+      return;
     }
+    const settingsSaved = await orpc.observation
+      .updateSettings({ eventId: created.eventId, ...settings })
+      .then(
+        () => true,
+        () => false,
+      );
+    reset();
+    setSubmitting(false);
+    setOpen(false);
+    onCreated(created, settingsSaved);
   }
 
   return (
@@ -66,10 +99,7 @@ export function CreateEventForm({
       onOpenChange={(value) => {
         if (submitting) return;
         setOpen(value);
-        if (value) {
-          setValues(EMPTY_EVENT_DETAILS);
-          setError(null);
-        }
+        if (value) reset();
       }}
     >
       <Button className={cn("min-h-11 gap-2 lg:min-h-10", triggerClassName)}>
@@ -85,11 +115,22 @@ export function CreateEventForm({
           <DialogTitle>{t("open")}</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          <EventDetailsFields
-            values={values}
-            onChange={setValues}
-            isDisabled={submitting}
-          />
+          <h3 className="text-sm font-semibold text-muted-foreground">
+            {step === "details" ? t("stepDetails") : t("stepObservation")}
+          </h3>
+          {step === "details" ? (
+            <EventDetailsFields
+              values={values}
+              onChange={setValues}
+              isDisabled={submitting}
+            />
+          ) : (
+            <ObservationSettingsFields
+              values={observation}
+              onChange={setObservation}
+              isDisabled={submitting}
+            />
+          )}
           {error && (
             <p role="alert" className="text-sm text-destructive">
               {error}
@@ -103,12 +144,27 @@ export function CreateEventForm({
             >
               {t("cancel")}
             </Button>
-            <Button
-              type="submit"
-              isDisabled={submitting || !canSubmitEventDetails(values)}
-            >
-              {t("submit")}
-            </Button>
+            {step === "details" ? (
+              <Button type="submit" isDisabled={!canSubmitEventDetails(values)}>
+                {t("next")}
+              </Button>
+            ) : (
+              <>
+                <Button
+                  variant="outline"
+                  onPress={() => setStep("details")}
+                  isDisabled={submitting}
+                >
+                  {t("back")}
+                </Button>
+                <Button
+                  type="submit"
+                  isDisabled={submitting || settings === null}
+                >
+                  {t("submit")}
+                </Button>
+              </>
+            )}
           </div>
         </form>
       </Dialog>

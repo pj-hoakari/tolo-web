@@ -26,12 +26,14 @@
   },
   "Management": {
     "back": "返回",
-    "title": "{tenantId} 管理頁面",
-    "graphEditTitle": "{tenantId} 路徑圖編輯",
+    "title": "{tenantName} 活動設定",
+    "graphTitle": "{tenantName} 路線圖",
+    "graphEditTitle": "{tenantName} 路徑圖編輯",
+    "guestPageEditTitle": "{tenantName} 訪客頁面編輯",
     "backLink": "返回管理頁面",
     "observationDevicesLink": "觀測裝置管理",
     "guideMapEditLink": "編輯導覽地圖",
-    "tenantId": "租戶 ID: {id}",
+    "guestPageEditLink": "編輯訪客頁面",
     "filters": {
       "reset": "重設篩選",
       "results": "顯示 {shown} / {total} 項"
@@ -59,17 +61,47 @@
     "save": "儲存",
     "saved": "已儲存觀測設定。",
     "failed": "無法儲存觀測設定。",
-    "invalid": "請選擇活動類型，並輸入 1 天以上的歷史期間。"
+    "invalid": "請選擇活動類型，並輸入 1 天以上的歷史期間。",
+    "restrictionProposals": {
+      "label": "提出通行限制建議",
+      "description": "開啟後，當擁擠無法緩解時，可能會建議封閉通道或限制流入。是否採納建議由工作人員決定。"
+    }
+  },
+  "GuestPageSettings": {
+    "description": "設定活動整體訪客頁面顯示的項目及其順序。拖曳卡片即可調整順序。",
+    "loading": "載入中…",
+    "loadFailed": "無法取得訪客頁面顯示設定。",
+    "retry": "重新載入",
+    "components": {
+      "guideMap": "導覽地圖",
+      "queues": "排隊等候時間",
+      "crowd": "擁擠情況",
+      "staffMessages": "工作人員通知"
+    },
+    "staffMessagesNote": "開啟後，訪客可從頁首的鈴鐺查看通知。",
+    "preview": "訪客頁面預覽",
+    "sample": "顯示範例",
+    "dragHandle": "調整{name}的順序",
+    "remove": "移除{name}",
+    "add": "新增項目",
+    "empty": "沒有要顯示的項目。",
+    "noneShown": "請至少顯示一個項目。",
+    "save": "儲存",
+    "saved": "已儲存訪客頁面顯示設定。",
+    "failed": "無法儲存訪客頁面顯示設定。",
+    "invalid": "請至少選擇一個要顯示的項目。"
   },
   "TenantManagement": {
     "eventWorkspace": {
       "backToTenant": "返回租戶管理",
       "unavailable": "無法顯示此活動。",
-      "settings": "活動設定和路線圖",
+      "settings": "活動設定",
+      "graph": "路線圖",
       "staff": "活動人員管理",
       "guest": "開啟訪客頁面",
       "title": "活動管理",
-      "backToEvent": "返回活動管理"
+      "backToEvent": "返回活動管理",
+      "flowConsole": "人流建議與通道狀態"
     },
     "overview": {
       "devicesLink": "觀測裝置管理",
@@ -85,11 +117,16 @@
       "failed": "無法建立活動。",
       "tenantUnavailable": "無法在此租戶下建立活動。該租戶可能已被封存。",
       "tenantNotFound": "找不到該租戶。",
-      "created": "已建立「{name}」。尚未設定其活動類型。",
+      "created": "已建立「{name}」。",
       "setEventType": "設定活動類型",
       "open": "建立活動",
       "cancel": "取消",
-      "success": "活動已建立。"
+      "success": "活動已建立。",
+      "settingsFailed": "已建立「{name}」，但無法儲存其觀測設定。尚未設定其活動類型。",
+      "next": "下一步",
+      "back": "返回",
+      "stepDetails": "1. 基本資訊",
+      "stepObservation": "2. 觀測設定"
     },
     "list": {
       "heading": "活動",
@@ -182,14 +219,12 @@
       "until": "至 {end}"
     },
     "edit": {
-      "open": "編輯",
-      "button": "編輯「{name}」",
-      "title": "編輯活動",
+      "heading": "活動資訊",
       "submit": "儲存",
-      "cancel": "取消",
       "failed": "無法儲存活動。",
       "unavailable": "活動或租戶已封存，無法編輯。請重新載入列表。",
-      "forbidden": "您沒有編輯此活動的權限。"
+      "forbidden": "您沒有編輯此活動的權限。",
+      "saved": "已儲存活動資訊。"
     }
   },
   "Graph": {
@@ -213,6 +248,21 @@
       "title": "觀測點關聯",
       "empty": "請選擇要關聯觀測點的節點或路徑。",
       "editHint": "節點 / 路徑的新增、刪除與類型變更請在編輯頁面進行。"
+    },
+    "observationCoverage": {
+      "title": "觀測可信度（依配置預估的值）",
+      "description": "flow-control 用於推算的可信度中，由觀測點配置決定的部分。節點相連的路徑中，有觀測點的以 100%、沒有的以 50% 計，再取平均。實際可信度還會因重現誤差與缺測而進一步降低。",
+      "observedRoutes": "有觀測點的路徑：{observed} / {total}",
+      "weakPoints": "{count, plural, =0 {所有節點相連的路徑都已觀測} other {連有未觀測路徑的節點：# 個}}",
+      "badge": "觀測 {observed}/{total} · {ratio, number, percent}",
+      "legendRoute": "路徑的顏色表示兩端節點中較低的值。",
+      "legendDashed": "虛線：沒有觀測點的路徑",
+      "node": "相連的 {total} 條路徑中有 {observed} 條已觀測（{ratio, number, percent}）。",
+      "nodeWithoutRoutes": "此節點沒有相連的路徑。",
+      "nodeHint": "關聯到節點的觀測點用於觀測滯留，不計入此值。要提高可信度，請為相連的路徑關聯觀測點。",
+      "edgeObserved": "此路徑已有觀測點。",
+      "edgeUnobserved": "為此路徑關聯觀測點後，兩端節點的可信度將如下提高。",
+      "edgePreview": "{label}：{before, number, percent} → {after, number, percent}"
     },
     "observationPoints": {
       "title": "觀測點",
@@ -282,8 +332,25 @@
         "GROUP_WITHOUT_MEMBERS": "有空的群組。",
         "MISSING_GATE_NODE": "有閘口指定指向不存在的節點。",
         "EXTERNAL_NODE_AS_GATE": "有外部節點被指定為閘口。外部節點不能作為閘口。",
-        "DUPLICATE_GATE": "有節點被重複指定為閘口。"
-      }
+        "DUPLICATE_GATE": "有節點被重複指定為閘口。",
+        "DIRECTION_CHANGEABLE_WITHOUT_BOTH_WAYS": "有路線不是雙向通行卻設為可變更方向。",
+        "DIRECTION_CHANGEABLE_EXTERNAL_EDGE": "連接外部地點的路線不能設為可變更方向。",
+        "INVALID_CAPACITY_HINT": "有路線的容量參考值小於或等於 0。",
+        "CAPACITY_HINT_WITHOUT_DIRECTION_CHANGEABLE": "有路線不可變更方向卻填寫了容量參考值。",
+        "GRAPH_WITHOUT_POINT": "沒有任何點位。",
+        "POINT_WITHOUT_LABEL": "有未填寫名稱的點位。",
+        "TOO_MANY_POINTS": "點位過多。",
+        "TOO_MANY_ROUTES": "路線過多。"
+      },
+      "publish": "發布",
+      "published": "已發布",
+      "unpublishedChanges": "有未發布的變更",
+      "publishConfirmTitle": "要發布路線圖嗎？",
+      "publishConfirmDescription": "將先儲存正在編輯的內容，然後發布。發布的路線圖將用於觀測與人流判定。",
+      "publishCancel": "取消",
+      "publishInvalid": "路線圖中有無法發布的部分",
+      "publishFailed": "發布失敗。請稍後再試。",
+      "publishUnavailable": "找不到活動或活動已封存，無法發布。"
     },
     "easyConnect": {
       "fromNode": "新增路徑：點擊要連接的節點",
@@ -358,7 +425,15 @@
         "children": "包含的元素"
       },
       "gate": "指定為閘口",
-      "gateDescription": "營運期間開放或關閉的窗口（例如：接待處、入口）"
+      "gateDescription": "營運期間開放或關閉的窗口（例如：接待處、入口）",
+      "directionChangeable": {
+        "label": "可變更方向（營運中可改為單向通行）",
+        "description": "改為單向通行和解除單向通行的建議只針對可變更方向的路線。",
+        "capacityLabel": "容量參考值（人/分鐘，選填）",
+        "capacityDescription": "不清楚時請留空。留空時，系統會根據設定危險標記時的流量或觀測歷史進行估算。",
+        "capacityInvalid": "請輸入大於 0 的數。",
+        "publishHint": "儲存後，點擊工具列中的「發布」即可套用到人流判定。"
+      }
     },
     "node": {
       "editLabel": "編輯「{label}」的標籤",
@@ -461,7 +536,8 @@
         "puncture": "飽和",
         "danger": "危險標記",
         "queueDiversity": "暫存觸發的起點過多",
-        "queueExpired": "已丟棄過期的暫存觸發"
+        "queueExpired": "已丟棄過期的暫存觸發",
+        "oneWayReview": "單向通行複查"
       },
       "metric": {
         "surge": "流量斜率 {value} %/分",
@@ -649,7 +725,6 @@
       },
       "confirmAuthorization": "將此代碼對應的裝置核准為「{name}」。請確認連接的裝置。",
       "userCodeLabel": "User code",
-      "verificationUri": "Verification URL: {uri}",
       "complete": "Provisioning for “{name}” is complete. Approved user code {userCode}.",
       "manualTitle": "Could not receive the user code",
       "manualDescription": "Enter the user code shown by the device and approve it.",
@@ -660,6 +735,7 @@
       "deviceError": "The device returned an error: {error}",
       "authorizationRejected": "The device authorization failed.",
       "authorizationTimeout": "Timed out while waiting for the authorization result.",
+      "authorizationExpired": "The user code has expired. Please try again.",
       "timeout": "The device did not respond. Check the connection and retry.",
       "failed": "Provisioning failed. Check the connection and retry.",
       "notConnected": "The serial port is not open. Start again.",
@@ -835,7 +911,7 @@
     }
   },
   "Observation": {
-    "title": "{tenantId} 觀測頁面",
+    "title": "{tenantName} 觀測頁面",
     "machineSessionFailed": "無法授權觀測頁面。",
     "machineSessionRetry": "重新授權",
     "observationDevicesBackLink": "返回觀測裝置管理",
@@ -851,14 +927,12 @@
       "label": "攝影機"
     },
     "cameraSource": {
-      "label": "影片來源",
       "esp": "ESP 攝影機",
       "local": "此 PC 的攝影機",
-      "espAvailable": "使用已關聯的 ESP 攝影機",
-      "localAvailable": "使用此裝置的攝影機",
       "espUnavailable": "未關聯 ESP 攝影機",
       "localUnavailable": "已關聯 ESP 攝影機，因此無法使用此 PC 的攝影機",
-      "loading": "正在檢查影片來源…"
+      "loading": "正在確認要使用哪台攝影機…",
+      "current": "使用的攝影機：{source}"
     },
     "status": {
       "detection": "偵測狀態：{status}",
@@ -930,10 +1004,13 @@
       "waiting": "等待中",
       "stale": "沒有影片",
       "capturing": "拍攝中",
-      "inferring": "偵測中",
-      "ready": "偵測中",
+      "inferring": "正在計算人數",
+      "ready": "已更新",
       "error": "錯誤",
-      "errorDetail": "{camera}: {error}"
+      "errorDetail": "{camera}: {error}",
+      "noFrames": "沒有收到照片",
+      "people": "{people} 人",
+      "labelWithPeople": "{camera}: {status}，{people}"
     },
     "records": {
       "summary": "Recorded on this device: {count} (unsent {unsent})",
@@ -941,11 +1018,25 @@
       "clear": "Clear records",
       "clearConfirm": "Clear {count} records on this device? Records you have not exported will be lost.",
       "writeFailed": "Could not record measurements on this device. Export the records, then clear them."
+    },
+    "burst": {
+      "title": "最近的照片",
+      "waiting": "正在等待第一批照片",
+      "updated": "最後更新 {time}",
+      "frames": "每張照片的人數",
+      "frame": "第 {index} 張：{people} 人",
+      "missingFrame": "未收到的照片",
+      "partial": "{requested} 張照片中有 {missing} 張未收到",
+      "empty": "一張照片也沒有收到",
+      "received": "收到的照片",
+      "receivedValue": "{received}/{requested} 張",
+      "people": "拍到的人數（平均）",
+      "round": "更新間隔",
+      "everySeconds": "每 {seconds} 秒"
     }
   },
   "ObservationDevices": {
-    "title": "{tenantId} 觀測裝置管理",
-    "managementLink": "管理頁面"
+    "title": "{tenantName} 觀測裝置管理"
   },
   "Guest": {
     "pageSubtitle": "訪客頁面",
@@ -1237,5 +1328,106 @@
     "reconnected": "連線已恢復。請重新載入以驗證身分並取得最新資訊。未儲存的變更將遺失。",
     "reload": "重新載入",
     "cameraOffline": "目前處於離線狀態。無法確認伺服器是否收到報告或儲存設定。裝置上的偵測結果不代表伺服器的最新狀態。"
+  },
+  "FlowConsole": {
+    "title": "人流建議與通道狀態",
+    "loadFailed": "無法取得建議和通道狀態",
+    "operationFailed": "操作失敗。請確認權限和路線圖版本後重試。",
+    "readOnly": "採納建議、重新開放通道和操作危險標記需要活動營運權限。",
+    "proposals": {
+      "title": "目前建議",
+      "judgedAt": "{time} 判定給出的建議",
+      "none": "還沒有建議",
+      "noneInCycle": "此次判定沒有建議"
+    },
+    "change": {
+      "convertOneWay": "改為 {direction} 單向通行",
+      "releaseOneWay": "解除單向通行，恢復為{direction}",
+      "flipOneWay": "將單向通行反轉為 {direction}"
+    },
+    "confidence": "（可信度 {value}）",
+    "adopt": "採用",
+    "adopted": "已採用",
+    "direction": {
+      "bothWays": "雙向通行",
+      "oneWay": "{from} → {to}",
+      "from": "起點",
+      "to": "終點"
+    },
+    "restriction": {
+      "close": "封閉通行",
+      "limit": "限制流入",
+      "resume": "解除限制",
+      "reason": {
+        "undrainableStagnation": "（無法疏散的滯留）",
+        "residualStagnation": "（建議後仍殘留的滯留）",
+        "puncture": "（飽和）",
+        "dangerUpstream": "（危險地點上游）",
+        "overload": "（過載）"
+      },
+      "limitRatio": "將流入減至目前的約 {percent}%",
+      "adoptClose": "採納封閉",
+      "confirmTitle": "要封閉 {target} 嗎？",
+      "confirmDescription": "封閉的通道在流動判定中被視為無法通行。不會自動重新開放。是否重新開放由工作人員決定，並按「重新開放」。",
+      "confirm": "封閉通道",
+      "closedBadge": "已封閉",
+      "closed": "已封閉",
+      "closedAt": "於 {time} 封閉",
+      "reopen": "重新開放"
+    },
+    "detour": "改走 {routes}，不走 {origin}",
+    "routes": {
+      "title": "通道狀態",
+      "unavailable": "無法讀取通道狀態。請確認路線圖版本已發布。",
+      "authoredOneWay": "路線圖中為單向通行",
+      "changeable": "雙向通行・可變更方向",
+      "notChangeable": "雙向通行・不可變更方向",
+      "current": "目前方向：{direction}",
+      "revert": "恢復為雙向通行",
+      "showAll": "顯示全部通道（{count}）"
+    },
+    "capacity": {
+      "known": "容量參考值：每分鐘 {value} 人（{source}）",
+      "source": {
+        "entered": "在路線圖中輸入",
+        "dangerFlag": "設定危險標記時的流量",
+        "history": "根據觀測歷史估算"
+      },
+      "unknown": "容量參考值尚未確定。累積足夠的觀測歷史後，系統會進行估算。在此之前，不會對這條路線給出單向通行建議。",
+      "notApplicable": "不可變更方向，因此不在單向通行建議的範圍內"
+    },
+    "flag": {
+      "raise": "設定危險標記",
+      "lower": "取消危險標記",
+      "raised": "已設定危險標記",
+      "raisedAt": "已設定危險標記（自 {time} 起）",
+      "otherTitle": "其他危險標記",
+      "confirmTitle": "要為 {target} 設定危險標記嗎？",
+      "confirmDescription": "設定後會立即進行人流判定。對於路線，設定時的流量會在活動期間一直作為該路線容量參考值的候選。",
+      "cancel": "取消"
+    },
+    "loading": "正在載入建議和通道狀態",
+    "unavailable": "暫無可顯示的內容",
+    "map": {
+      "title": "路線圖",
+      "panel": "所選位置的詳情與操作",
+      "hint": "在路線圖上選擇路線或點位，即可查看擁擠情況和提案並進行操作。",
+      "show": "在路線圖上選擇 {target}",
+      "crowd": "擁擠 {level}",
+      "crowdUnknown": "尚無擁擠資訊",
+      "crowdAt": "{time} 的擁擠情況",
+      "crowdFailed": "無法取得擁擠情況",
+      "level": {
+        "low": "低",
+        "mid": "中",
+        "high": "高"
+      },
+      "badge": {
+        "proposed": "有提案",
+        "closed": "禁止通行",
+        "oneWay": "單向通行",
+        "danger": "危險"
+      }
+    }
   }
 }

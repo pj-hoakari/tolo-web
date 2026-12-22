@@ -1,17 +1,10 @@
 export type FlowObservation =
-  | "unobserved"
-  | "invalid"
-  | "hold"
-  | "stale"
-  | "ok";
+  "unobserved" | "invalid" | "hold" | "stale" | "ok";
 
 export type FlowHistory = "none" | "windowOnly" | "short" | "established";
 
 export type FlowJudgement =
-  | "surge"
-  | "highStagnation"
-  | "combined"
-  | "puncture";
+  "surge" | "highStagnation" | "combined" | "puncture";
 
 export type FlowTarget = { kind: "point" | "route"; id: string };
 
@@ -39,7 +32,8 @@ export type FlowTriggerSource =
   | "puncture"
   | "danger"
   | "queueDiversity"
-  | "queueExpired";
+  | "queueExpired"
+  | "oneWayReview";
 
 export interface FlowTriggerEvidence {
   source: FlowTriggerSource;
@@ -73,12 +67,55 @@ export interface FlowFallback {
   affectedTargets: FlowTarget[];
 }
 
+export type RouteDirection = "bothWays" | "fromTo" | "toFrom";
+
+export type FlowDirectionChange =
+  "convertOneWay" | "releaseOneWay" | "flipOneWay";
+
+export interface FlowDirectionProposal {
+  routeId: string;
+  proposedDirection: RouteDirection;
+  change: FlowDirectionChange;
+  confidence: number;
+}
+
+export type FlowRestrictionAction = "close" | "limit" | "resume";
+
+export type FlowRestrictionReason =
+  | "undrainableStagnation"
+  | "residualStagnation"
+  | "puncture"
+  | "dangerUpstream"
+  | "overload";
+
+export interface FlowRestrictionProposal {
+  routeId: string;
+  action: FlowRestrictionAction;
+  limitValue: number | null;
+  limitRatio: number | null;
+  reason: FlowRestrictionReason | null;
+  confidence: number;
+}
+
+export interface FlowDetourProposal {
+  originRouteId: string;
+  routeIds: string[];
+  confidence: number;
+}
+
+export interface FlowProposals {
+  direction: FlowDirectionProposal[];
+  restriction: FlowRestrictionProposal[];
+  detour: FlowDetourProposal[];
+}
+
 export interface FlowCycle {
   verdict: FlowVerdict | null;
   judgedAt: string | null;
   triggerEvidences: FlowTriggerEvidence[];
   fallbacks: FlowFallback[];
   reproductionError: number | null;
+  proposals: FlowProposals | null;
 }
 
 export type FlowWarningCode =
@@ -100,9 +137,33 @@ export interface FlowWarning {
   context: Record<string, string>;
 }
 
+export type RouteCapacitySource = "entered" | "dangerFlag" | "history";
+
+export interface RouteControl {
+  routeId: string;
+  authoredDirection: "oneWay" | "bothWays" | null;
+  directionChangeable: boolean;
+  currentDirection: RouteDirection | null;
+  capacity: { value: number; source: RouteCapacitySource } | null;
+  closure: RouteClosure | null;
+}
+
+export interface RouteClosure {
+  operatedBy: string;
+  operatedAt: string | null;
+}
+
+export interface DangerFlag {
+  target: FlowTarget;
+  operatedBy: string;
+  operatedAt: string | null;
+}
+
 export interface FlowDiagnostics {
   flowElementStates: FlowElementState[];
   flowWarnings: FlowWarning[];
   latestCycle: FlowCycle | null;
   lastOptimizedCycle: FlowCycle | null;
+  routeControls: RouteControl[];
+  dangerFlags: DangerFlag[];
 }

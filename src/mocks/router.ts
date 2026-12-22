@@ -2,12 +2,15 @@ import type { CommonORPCErrorCode } from "@orpc/client";
 import { ORPCError, os } from "@orpc/server";
 import { z } from "zod";
 import type {
+  DangerFlag,
   FlowCycle,
   FlowDiagnostics,
   FlowElementState,
   FlowWarning,
+  RouteControl,
 } from "@/features/flowState/type";
 import {
+  type GraphMeta,
   type GraphViolation,
   graphDataSchema,
 } from "@/features/graph/graphDataSchema";
@@ -15,6 +18,7 @@ import { PLACEHOLDER_GRAPH } from "@/features/graph/placeholderGraph";
 import { guideMapLayoutSchema } from "@/features/guest/info/guideMapLayoutSchema";
 import {
   DEFAULT_GUEST_PAGE_COMPONENTS,
+  GUEST_PAGE_COMPONENTS,
   type GuestPageComponent,
 } from "@/features/guest/pageComponents";
 import {
@@ -33,6 +37,7 @@ import type {
 import {
   EVENT_TYPES,
   type ObservationSettings,
+  UNSET_OBSERVATION_SETTINGS,
 } from "@/features/tenant/management/settings/type";
 import type {
   CameraAuthorizationState,
@@ -100,13 +105,23 @@ export type MockRouterOverrides = {
   flowWarnings?: FlowWarning[];
   latestFlowCycle?: FlowCycle | null;
   lastOptimizedFlowCycle?: FlowCycle | null;
+  routeControls?: RouteControl[];
+  dangerFlags?: DangerFlag[];
+  guestCrowd?: GuestCrowdSnapshot;
+  manualInterventionError?: CommonORPCErrorCode;
   getFlowElementStatesError?: boolean;
   /** graph.getGraph が返すグラフ（未指定なら PLACEHOLDER_GRAPH） */
   graph?: GraphData;
-  /** イベントごとの graph.getGraph のグラフ（graph より先に使う。見本のイベントの「イベント設定・ルート図」など） */
+  /** イベントごとの graph.getGraph のグラフ（graph より先に使う。見本のイベントの「ルート図」など） */
   graphsByEvent?: Record<string, GraphData>;
+  observationSettingsByEvent?: Record<string, ObservationSettings>;
   getGraphError?: boolean;
   saveGraphError?: {
+    code: CommonORPCErrorCode;
+    violations?: GraphViolation[];
+  };
+  graphMeta?: GraphMeta | null;
+  publishRevisionError?: {
     code: CommonORPCErrorCode;
     violations?: GraphViolation[];
   };
@@ -129,6 +144,11 @@ export type MockRouterOverrides = {
   acceptInvitationError?: CommonORPCErrorCode;
   grantEventRoleError?: CommonORPCErrorCode;
   guestComponents?: GuestPageComponent[];
+  eventPageComponentsByEvent?: Record<string, GuestPageComponent[]>;
+  onEventPageComponentsSaved?: (
+    byEvent: Record<string, GuestPageComponent[]>,
+  ) => void;
+  updateEventPageComponentsError?: CommonORPCErrorCode;
   guideMap?: GuestGuideMap;
   getGuideMapError?: boolean;
   transitionEventStatusError?: CommonORPCErrorCode;
@@ -205,11 +225,17 @@ export function createMockRouter(overrides: MockRouterOverrides = {}) {
     flowWarnings = [],
     latestFlowCycle = null,
     lastOptimizedFlowCycle = null,
+    routeControls: initialRouteControls = [],
+    dangerFlags: initialDangerFlags = [],
+    guestCrowd,
+    manualInterventionError,
     getFlowElementStatesError = false,
     graph = PLACEHOLDER_GRAPH,
     graphsByEvent = {},
+    observationSettingsByEvent = {},
     getGraphError = false,
     saveGraphError,
+    publishRevisionError,
     getGuideMapLayoutError = false,
     saveGuideMapLayoutError,
     onGuideMapSaved,
@@ -224,6 +250,9 @@ export function createMockRouter(overrides: MockRouterOverrides = {}) {
     acceptInvitationError,
     grantEventRoleError,
     guestComponents = [...DEFAULT_GUEST_PAGE_COMPONENTS],
+    eventPageComponentsByEvent = {},
+    onEventPageComponentsSaved,
+    updateEventPageComponentsError,
     guideMap,
     getGuideMapError = false,
     transitionEventStatusError,
@@ -239,6 +268,13 @@ export function createMockRouter(overrides: MockRouterOverrides = {}) {
     ? structuredClone(overrides.savedGuideMap)
     : sampleSavedGuideMap();
   let devices = [...initialDevices];
+  let routeControls = structuredClone(initialRouteControls);
+  let dangerFlags = structuredClone(initialDangerFlags);
+  let graphMeta: GraphMeta | null =
+    overrides.graphMeta === undefined
+      ? { revisionId: "revision-1", draftRevisionId: "revision-1" }
+      : structuredClone(overrides.graphMeta);
+  let nextRevisionNumber = 2;
   const setAuthorizationState = (
     edgeDeviceId: string,
     authorizationState: CameraAuthorizationState,
@@ -247,13 +283,18 @@ export function createMockRouter(overrides: MockRouterOverrides = {}) {
       d.edgeDeviceId === edgeDeviceId ? { ...d, authorizationState } : d,
     );
   };
-  const observationSettings = new Map<string, ObservationSettings>();
+  const eventPageComponents = new Map<string, GuestPageComponent[]>(
+    Object.entries(structuredClone(eventPageComponentsByEvent)),
+  );
+  const observationSettings = new Map<string, ObservationSettings>(
+    Object.entries(structuredClone(observationSettingsByEvent)),
+  );
   let members = structuredClone(initialMembers);
   let invitations: TenantInvitation[] = [
     {
       invitationId: "invitation-1",
       displayName: "鈴木 一郎",
-      expiresAt: "2026-11-05T01:00:00.000Z",
+      expiresAt: "2027-11-05T01:00:00.000Z",
     },
   ];
   let nextInvitationNumber = invitations.length + 1;
@@ -281,9 +322,22 @@ export function createMockRouter(overrides: MockRouterOverrides = {}) {
           }
           return structuredClone(graphsByEvent[input.eventId] ?? graph);
         }),
+      getPublishedGraph: os
+        .input(z.object({ eventId: z.string().min(1) }))
+        .handler(async ({ input }): Promise<GraphData> => {
+          if (getGraphError) {
+            throw new ORPCError("INTERNAL_SERVER_ERROR");
+          }
+          return structuredClone(graphsByEvent[input.eventId] ?? graph);
+        }),
+      getGraphMeta: os
+        .input(z.object({ eventId: z.string().min(1) }))
+        .handler(
+          async (): Promise<GraphMeta | null> => structuredClone(graphMeta),
+        ),
       saveGraph: os
         .input(z.object({ eventId: z.string().min(1), graph: graphDataSchema }))
-        .handler(async (): Promise<void> => {
+        .handler(async (): Promise<GraphMeta> => {
           if (saveGraphError !== undefined) {
             const { code, violations } = saveGraphError;
             throw new ORPCError(code, {
@@ -291,6 +345,28 @@ export function createMockRouter(overrides: MockRouterOverrides = {}) {
               data: violations && { violations },
             });
           }
+          graphMeta = {
+            revisionId: graphMeta?.revisionId ?? "",
+            draftRevisionId: `revision-${nextRevisionNumber++}`,
+          };
+          return structuredClone(graphMeta);
+        }),
+      publishRevision: os
+        .input(z.object({ eventId: z.string().min(1) }))
+        .handler(async (): Promise<GraphMeta> => {
+          if (publishRevisionError !== undefined) {
+            const { code, violations } = publishRevisionError;
+            throw new ORPCError(code, {
+              message: MOCK_SERVER_MESSAGE,
+              data: violations && { violations },
+            });
+          }
+          if (!graphMeta) throw new ORPCError("NOT_FOUND");
+          graphMeta = {
+            revisionId: graphMeta.draftRevisionId,
+            draftRevisionId: graphMeta.draftRevisionId,
+          };
+          return structuredClone(graphMeta);
         }),
       getGuideMapLayout: os
         .input(z.object({ eventId: z.string().min(1) }))
@@ -526,12 +602,112 @@ export function createMockRouter(overrides: MockRouterOverrides = {}) {
           if (getFlowElementStatesError) {
             throw new ORPCError("INTERNAL_SERVER_ERROR");
           }
+          const closed = new Set(
+            routeControls.flatMap((r) => (r.closure ? [r.routeId] : [])),
+          );
+          const withoutClosedRoutes = (
+            cycle: FlowCycle | null,
+          ): FlowCycle | null =>
+            cycle?.proposals
+              ? {
+                  ...cycle,
+                  proposals: {
+                    ...cycle.proposals,
+                    restriction: cycle.proposals.restriction.filter(
+                      (p) => !(p.action === "close" && closed.has(p.routeId)),
+                    ),
+                  },
+                }
+              : cycle;
           return {
             flowElementStates,
             flowWarnings,
-            latestCycle: latestFlowCycle,
-            lastOptimizedCycle: lastOptimizedFlowCycle,
+            latestCycle: withoutClosedRoutes(latestFlowCycle),
+            lastOptimizedCycle: withoutClosedRoutes(lastOptimizedFlowCycle),
+            routeControls,
+            dangerFlags,
           };
+        }),
+      setRouteDirection: os
+        .input(
+          z.object({
+            eventId: z.string().min(1),
+            routeId: z.string().min(1),
+            direction: z.enum(["bothWays", "fromTo", "toFrom"]),
+          }),
+        )
+        .handler(async ({ input }): Promise<void> => {
+          if (manualInterventionError !== undefined) {
+            throw new ORPCError(manualInterventionError, {
+              message: MOCK_SERVER_MESSAGE,
+            });
+          }
+          routeControls = routeControls.map((r) =>
+            r.routeId === input.routeId
+              ? { ...r, currentDirection: input.direction }
+              : r,
+          );
+        }),
+      setRouteRestriction: os
+        .input(
+          z.object({
+            eventId: z.string().min(1),
+            routeId: z.string().min(1),
+            closed: z.boolean(),
+          }),
+        )
+        .handler(async ({ input }): Promise<void> => {
+          if (manualInterventionError !== undefined) {
+            throw new ORPCError(manualInterventionError, {
+              message: MOCK_SERVER_MESSAGE,
+            });
+          }
+          routeControls = routeControls.map((r) =>
+            r.routeId === input.routeId
+              ? {
+                  ...r,
+                  closure: input.closed
+                    ? {
+                        operatedBy: "mock-staff",
+                        operatedAt: new Date().toISOString(),
+                      }
+                    : null,
+                }
+              : r,
+          );
+        }),
+      toggleDangerFlag: os
+        .input(
+          z.object({
+            eventId: z.string().min(1),
+            target: z.object({
+              kind: z.enum(["point", "route"]),
+              id: z.string().min(1),
+            }),
+            active: z.boolean(),
+          }),
+        )
+        .handler(async ({ input }): Promise<void> => {
+          if (manualInterventionError !== undefined) {
+            throw new ORPCError(manualInterventionError, {
+              message: MOCK_SERVER_MESSAGE,
+            });
+          }
+          const others = dangerFlags.filter(
+            (f) =>
+              f.target.kind !== input.target.kind ||
+              f.target.id !== input.target.id,
+          );
+          dangerFlags = input.active
+            ? [
+                ...others,
+                {
+                  target: input.target,
+                  operatedBy: "mock-staff",
+                  operatedAt: new Date().toISOString(),
+                },
+              ]
+            : others;
         }),
       getSettings: os
         .input(z.object({ eventId: z.string().min(1) }))
@@ -540,10 +716,7 @@ export function createMockRouter(overrides: MockRouterOverrides = {}) {
             throw new ORPCError("INTERNAL_SERVER_ERROR");
           }
           return (
-            observationSettings.get(input.eventId) ?? {
-              historyWindowDays: 30,
-              eventType: null,
-            }
+            observationSettings.get(input.eventId) ?? UNSET_OBSERVATION_SETTINGS
           );
         }),
       updateSettings: os
@@ -552,6 +725,7 @@ export function createMockRouter(overrides: MockRouterOverrides = {}) {
             eventId: z.string().min(1),
             historyWindowDays: z.int32().min(1),
             eventType: z.enum(EVENT_TYPES),
+            restrictionProposalsEnabled: z.boolean(),
           }),
         )
         .handler(
@@ -848,15 +1022,48 @@ export function createMockRouter(overrides: MockRouterOverrides = {}) {
           }),
         )
         .handler(
-          async (): Promise<{ components: GuestPageComponent[] }> => ({
-            components: guestComponents,
+          async ({ input }): Promise<{ components: GuestPageComponent[] }> => ({
+            components:
+              (!input.qrLocationId && eventPageComponents.get(input.eventId)) ||
+              guestComponents,
           }),
+        ),
+      getEventPageComponents: os
+        .input(z.object({ eventId: z.string().min(1) }))
+        .handler(
+          async ({ input }): Promise<{ components: GuestPageComponent[] }> => ({
+            components:
+              eventPageComponents.get(input.eventId) ?? guestComponents,
+          }),
+        ),
+      updateEventPageComponents: os
+        .input(
+          z.object({
+            eventId: z.string().min(1),
+            components: z.array(z.enum(GUEST_PAGE_COMPONENTS)).min(1),
+          }),
+        )
+        .handler(
+          async ({
+            input: { eventId, components },
+          }): Promise<{ components: GuestPageComponent[] }> => {
+            if (updateEventPageComponentsError !== undefined) {
+              throw new ORPCError(updateEventPageComponentsError, {
+                message: MOCK_SERVER_MESSAGE,
+              });
+            }
+            eventPageComponents.set(eventId, components);
+            onEventPageComponentsSaved?.(
+              Object.fromEntries(eventPageComponents),
+            );
+            return { components };
+          },
         ),
       getCrowd: os
         .input(z.object({ eventId: z.string().min(1), language: z.string() }))
         .handler(
           async ({ input }): Promise<GuestCrowdSnapshot> =>
-            sampleGuestCrowd(input.language),
+            guestCrowd ?? sampleGuestCrowd(input.language),
         ),
       getGuideMap: os
         .input(

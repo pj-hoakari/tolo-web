@@ -1,4 +1,5 @@
 import type { GraphEdgeData, GraphEdgeType } from "../../type";
+import { EdgeDirectionChangeableField } from "./EdgeDirectionChangeableField";
 import { EdgeDirectionField } from "./EdgeDirectionField";
 import { EdgeEndpoints, type EdgeEndpointsProps } from "./EdgeEndpoints";
 import { EdgeReverseButton } from "./EdgeReverseButton";
@@ -9,6 +10,7 @@ export type EdgePropertiesProps = {
   edge: GraphEdgeType;
   /** 方向・反転操作の可否（`resolveEdgeDirectionState` の結果） */
   directionState: EdgeDirectionState;
+  connectsInternalPoints: boolean;
   endpoints: Omit<EdgeEndpointsProps, "direction">;
   onChange: (patch: Partial<GraphEdgeData>) => void;
   onReverse: () => void;
@@ -22,6 +24,7 @@ export type EdgePropertiesProps = {
 export function EdgeProperties({
   edge,
   directionState,
+  connectsInternalPoints,
   endpoints,
   onChange,
   onReverse,
@@ -54,6 +57,15 @@ export function EdgeProperties({
         reason={reverseReason}
         onPress={onReverse}
       />
+
+      {direction === "both" && connectsInternalPoints ? (
+        <EdgeDirectionChangeableField
+          key={edge.id}
+          directionChangeable={edge.data?.directionChangeable ?? false}
+          capacityHint={edge.data?.capacityHint}
+          onChange={onChange}
+        />
+      ) : null}
     </div>
   );
 }

@@ -9,11 +9,17 @@ export function flowTargetName(
   locale: string,
 ): string {
   if (!graph) return target.id;
+  const label = (node: GraphData["nodes"][number]) =>
+    resolveLabel(node.data.labels, locale).text;
   const pointName = (pointId: string) => {
     const node = graph.nodes.find((n) => n.id === pointId);
-    return node && isPointNode(node)
-      ? resolveLabel(node.data.labels, locale).text || pointId
-      : pointId;
+    if (!node || !isPointNode(node)) return pointId;
+    const text = label(node) || pointId;
+    const group = graph.nodes.find((n) => n.id === node.parentId);
+    const shared = graph.nodes.some(
+      (n) => n.id !== node.id && isPointNode(n) && label(n) === text,
+    );
+    return shared && group && label(group) ? `${label(group)} ${text}` : text;
   };
   if (target.kind === "point") return pointName(target.id);
   const edge = graph.edges.find((e) => e.id === target.id);

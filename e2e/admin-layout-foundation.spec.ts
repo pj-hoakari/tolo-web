@@ -10,6 +10,7 @@ const managementRoutes = [
   "/management/members",
   `${firstEvent}/management`,
   `${firstEvent}/management/settings`,
+  `${firstEvent}/management/graph`,
   `${firstEvent}/management/graph/edit`,
   `${firstEvent}/management/guide-map/edit`,
   `${firstEvent}/observation`,
@@ -149,7 +150,7 @@ test("同一テナント内でイベントを変えても、現在位置とリ�
   await shell.getByRole("link", { name: "観測デバイス管理" }).click();
   await expect(
     shell.getByRole("heading", {
-      name: "0123456789abcdef 観測デバイス管理",
+      name: "テストテナント 観測デバイス管理",
     }),
   ).toBeVisible();
   await expect(

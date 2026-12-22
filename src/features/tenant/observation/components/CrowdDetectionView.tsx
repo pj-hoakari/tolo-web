@@ -24,7 +24,7 @@ export type CrowdDetectionViewProps = {
   settingsStore: DetectionSettingsStore;
   resultStore: DetectionResultStore;
   viewStateStore: DetectionViewStateStore;
-  showDetectionStatus?: boolean;
+  statusPanel?: "full" | "metrics" | "none";
   observationPoints?: LineObservationPoints;
 };
 
@@ -41,7 +41,7 @@ function CrowdDetectionViewComponent({
   settingsStore,
   resultStore,
   viewStateStore,
-  showDetectionStatus = true,
+  statusPanel = "full",
   observationPoints,
 }: CrowdDetectionViewProps) {
   return (
@@ -61,11 +61,13 @@ function CrowdDetectionViewComponent({
         viewStateStore={viewStateStore}
         observationPoints={observationPoints?.points}
       />
-      <DetectionStatusPanel
-        status={status}
-        resultStore={resultStore}
-        showDetectionStatus={showDetectionStatus}
-      />
+      {statusPanel !== "none" && (
+        <DetectionStatusPanel
+          status={status}
+          resultStore={resultStore}
+          showDetectionStatus={statusPanel === "full"}
+        />
+      )}
       <DetectionSettingsPanel
         settingsStore={settingsStore}
         viewStateStore={viewStateStore}

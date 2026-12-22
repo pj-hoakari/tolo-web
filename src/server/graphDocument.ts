@@ -76,6 +76,8 @@ export function toGraphDocument(graph: GraphData): GraphDocument {
       targetNodeId: e.target,
       direction: EDGE_DIRECTIONS[e.data?.direction ?? "both"],
       label: e.data?.label,
+      directionChangeable: e.data?.directionChangeable ?? false,
+      capacityHint: e.data?.capacityHint,
     })),
     gates: points.filter((n) => n.data.gate).map((n) => ({ nodeId: n.id })),
   });
@@ -134,6 +136,10 @@ export function fromGraphDocument(document: GraphDocument): GraphData {
       data: {
         direction: directionOf(e.direction),
         ...(e.label !== undefined ? { label: e.label } : {}),
+        ...(e.directionChangeable ? { directionChangeable: true } : {}),
+        ...(e.capacityHint !== undefined
+          ? { capacityHint: e.capacityHint }
+          : {}),
       },
     })),
   };

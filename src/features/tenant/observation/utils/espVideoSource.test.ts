@@ -177,82 +177,238 @@ describe("ESP camera reconnect", () => {
   });
 });
 
-describe("ESP camera burst requests", () => {
-  it("requests a burst after jpeg opens and repeats after END", async () => {
-    class FakeChannel extends EventTarget {
-      readyState: RTCDataChannelState = "connecting";
-      binaryType: BinaryType = "blob";
-      readonly sent: string[] = [];
-      constructor(readonly label: string) {
+class FakeChannel extends EventTarget {
+  readyState: RTCDataChannelState = "connecting";
+  binaryType: BinaryType = "blob";
+  constructor(readonly label: string) {
+    super();
+  }
+  send = vi.fn();
+  close = vi.fn(() => {
+    this.readyState = "closed";
+  });
+  open() {
+    this.readyState = "open";
+    this.dispatchEvent(new Event("open"));
+  }
+}
+
+function jpegPacket(id: number, capturedAt: number): ArrayBuffer {
+  const jpeg = new Uint8Array([255, 216, 0, 255, 217]);
+  const buffer = new ArrayBuffer(20 + jpeg.length);
+  const view = new DataView(buffer);
+  view.setUint32(0, 0x3147504a, true);
+  view.setUint32(4, id, true);
+  view.setUint32(8, jpeg.length, true);
+  view.setUint32(12, 0, true);
+  view.setUint32(16, capturedAt, true);
+  new Uint8Array(buffer, 20).set(jpeg);
+  return buffer;
+}
+
+async function openBurstCamera() {
+  class Peer extends EventTarget {
+    connectionState = "new";
+    iceGatheringState = "complete";
+    localDescription = { type: "offer", sdp: "offer" };
+    control: FakeChannel | null = null;
+    createDataChannel = vi.fn((label: string) => {
+      this.control = new FakeChannel(label);
+      return this.control as unknown as RTCDataChannel;
+    });
+    close = vi.fn();
+    createOffer = vi.fn(async () => this.localDescription);
+    setLocalDescription = vi.fn(async () => {});
+  }
+  const peers: Peer[] = [];
+  vi.stubGlobal(
+    "RTCPeerConnection",
+    class extends Peer {
+      constructor() {
         super();
+        peers.push(this);
       }
-      send = vi.fn((message: string) => {
-        this.sent.push(message);
-      });
-      close = vi.fn(() => {
-        this.readyState = "closed";
-      });
-      open() {
-        this.readyState = "open";
-        this.dispatchEvent(new Event("open"));
-      }
-    }
+    },
+  );
+  vi.stubGlobal(
+    "createImageBitmap",
+    vi.fn(async () => ({ width: 1, height: 1, close: vi.fn() })),
+  );
+  const source = createEspCameraVideoSource({
+    ...options,
+    requestConnection: vi.fn().mockResolvedValue(connection),
+  });
+  const descriptor = await source.open();
+  await vi.advanceTimersByTimeAsync(0);
+  const peer = peers[0];
+  if (!peer?.control || descriptor.kind !== "stream" || !descriptor.burst) {
+    throw new Error("burst camera was not opened");
+  }
+  const control = peer.control;
+  const burst = descriptor.burst;
+  expect(burst.isReady()).toBe(false);
+  control.open();
+  peer.connectionState = "connected";
+  peer.dispatchEvent(new Event("connectionstatechange"));
+  const jpeg = new FakeChannel("jpeg");
+  peer.dispatchEvent(
+    Object.assign(new Event("datachannel"), { channel: jpeg }),
+  );
+  jpeg.open();
+  const sendFrame = (id: number, capturedAt: number) =>
+    jpeg.dispatchEvent(
+      new MessageEvent("message", { data: jpegPacket(id, capturedAt) }),
+    );
+  const sendControl = (data: string) =>
+    control.dispatchEvent(new MessageEvent("message", { data }));
+  return { source, burst, control, peers, sendFrame, sendControl };
+}
+
+describe("ESP camera burst requests", () => {
+  it("requests bursts only when asked and keeps sending PING", async () => {
+    const { source, burst, control } = await openBurstCamera();
+    expect(burst.isReady()).toBe(true);
+    expect(control.send).not.toHaveBeenCalled();
+
+    await vi.advanceTimersByTimeAsync(3_000);
+    expect(control.send).toHaveBeenCalledExactlyOnceWith("PING");
+
+    void burst.request(5, 200);
+    expect(control.send).toHaveBeenLastCalledWith("BURST:1:5:200");
+
+    source.close();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("returns the frames in the END range in capture order", async () => {
+    const { source, burst, sendFrame, sendControl } = await openBurstCamera();
+    sendFrame(10, 900);
+
+    const result = burst.request(3, 200);
+    sendFrame(11, 1_000);
+    sendFrame(12, 1_230);
+    sendControl("END:1:3:11:13");
+    sendFrame(13, 1_400);
+
+    await expect(result).resolves.toEqual({
+      kind: "completed",
+      frames: [
+        expect.objectContaining({ id: 11, capturedAt: 1_000 }),
+        expect.objectContaining({ id: 12, capturedAt: 1_230 }),
+        expect.objectContaining({ id: 13, capturedAt: 1_400 }),
+      ],
+      requested: 3,
+    });
+    source.close();
+  });
+
+  it("returns the received frames when END is lost", async () => {
+    const { source, burst, control, peers, sendFrame } =
+      await openBurstCamera();
+
+    const result = burst.request(5, 200);
+    sendFrame(1, 500);
+    sendFrame(2, 700);
+    await vi.advanceTimersByTimeAsync(5_000);
+
+    await expect(result).resolves.toMatchObject({
+      kind: "timedOut",
+      frames: [{ id: 1 }, { id: 2 }],
+      requested: 5,
+    });
+    expect(peers).toHaveLength(1);
+
+    void burst.request(5, 200);
+    expect(control.send).toHaveBeenLastCalledWith("BURST:2:5:200");
+    source.close();
+  });
+
+  it("reconnects when a burst brings nothing", async () => {
+    const { source, burst, peers } = await openBurstCamera();
+
+    const result = burst.request(5, 200);
+    await vi.advanceTimersByTimeAsync(5_000);
+
+    await expect(result).resolves.toMatchObject({
+      kind: "timedOut",
+      frames: [],
+    });
+    expect(burst.isReady()).toBe(false);
+    await expect(burst.request(5, 200)).resolves.toEqual({
+      kind: "notSent",
+      reason: "inactive",
+    });
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(peers).toHaveLength(2);
+    source.close();
+  });
+
+  it("reconnects when END arrives but its frames do not", async () => {
+    const { source, burst, peers, sendControl } = await openBurstCamera();
+
+    const result = burst.request(5, 200);
+    sendControl("END:1:5:1:5");
+    await vi.advanceTimersByTimeAsync(5_000);
+
+    await expect(result).resolves.toMatchObject({
+      kind: "timedOut",
+      frames: [],
+    });
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(peers).toHaveLength(2);
+    source.close();
+  });
+
+  it("does not send a second burst while one is in flight", async () => {
+    const { source, burst, control } = await openBurstCamera();
+
+    const first = burst.request(5, 200);
+    await expect(burst.request(5, 200)).resolves.toEqual({
+      kind: "notSent",
+      reason: "busy",
+    });
+    expect(control.send).toHaveBeenCalledOnce();
+
+    source.close();
+    await expect(first).resolves.toMatchObject({
+      kind: "disconnected",
+      frames: [],
+    });
+  });
+
+  it("reconnects when jpeg does not open on a connected peer", async () => {
+    const peers: EventTarget[] = [];
     class Peer extends EventTarget {
       connectionState = "new";
       iceGatheringState = "complete";
       localDescription = { type: "offer", sdp: "offer" };
-      control: FakeChannel | null = null;
-      createDataChannel = vi.fn((label: string) => {
-        this.control = new FakeChannel(label);
-        return this.control as unknown as RTCDataChannel;
-      });
+      createDataChannel = vi.fn(
+        (label: string) => new FakeChannel(label) as unknown as RTCDataChannel,
+      );
       close = vi.fn();
       createOffer = vi.fn(async () => this.localDescription);
       setLocalDescription = vi.fn(async () => {});
+      constructor() {
+        super();
+        peers.push(this);
+      }
     }
-    let peer: Peer | undefined;
-    vi.stubGlobal(
-      "RTCPeerConnection",
-      class extends Peer {
-        constructor() {
-          super();
-          peer = this;
-        }
-      },
-    );
-
+    vi.stubGlobal("RTCPeerConnection", Peer);
     const source = createEspCameraVideoSource({
       ...options,
       requestConnection: vi.fn().mockResolvedValue(connection),
     });
     await source.open();
     await vi.advanceTimersByTimeAsync(0);
-    if (!peer?.control) throw new Error("control channel was not created");
-    const control = peer.control;
-
-    control.open();
-    expect(control.send).not.toHaveBeenCalled();
-
+    const [peer] = peers as Peer[];
     peer.connectionState = "connected";
     peer.dispatchEvent(new Event("connectionstatechange"));
 
-    const jpeg = new FakeChannel("jpeg");
-    peer.dispatchEvent(
-      Object.assign(new Event("datachannel"), { channel: jpeg }),
-    );
-    jpeg.open();
-    expect(control.send).toHaveBeenCalledWith("BURST:1:20:200");
-
-    await vi.advanceTimersByTimeAsync(3_000);
-    expect(control.send).toHaveBeenCalledWith("PING");
-
-    control.dispatchEvent(
-      new MessageEvent("message", { data: "END:1:20:1:20" }),
-    );
-    expect(control.send).toHaveBeenCalledWith("BURST:2:20:200");
-
+    await vi.advanceTimersByTimeAsync(12_000);
+    expect(peers).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(4_000);
+    expect(peers).toHaveLength(2);
     source.close();
-    expect(vi.getTimerCount()).toBe(0);
   });
 
   it("warns throttled with a running count when oversized JPEG frames are dropped", async () => {

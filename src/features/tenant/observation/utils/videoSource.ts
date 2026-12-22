@@ -1,5 +1,33 @@
+export type DeviceBurstFrame = {
+  readonly id: number;
+  readonly bytes: Uint8Array<ArrayBuffer>;
+  readonly capturedAt: number;
+};
+
+export type DeviceBurstReceived = {
+  readonly kind: "completed" | "timedOut" | "disconnected";
+  readonly frames: DeviceBurstFrame[];
+  readonly requested: number;
+};
+
+export type DeviceBurstResult =
+  | DeviceBurstReceived
+  | {
+      readonly kind: "notSent";
+      readonly reason: "inactive" | "busy" | "channelClosed" | "sendFailed";
+    };
+
+export type DeviceBurst = {
+  isReady(): boolean;
+  request(count: number, intervalMs: number): Promise<DeviceBurstResult>;
+};
+
 export type VideoSourceDescriptor =
-  | { readonly kind: "stream"; readonly stream: MediaStream }
+  | {
+      readonly kind: "stream";
+      readonly stream: MediaStream;
+      readonly burst?: DeviceBurst;
+    }
   | {
       readonly kind: "objectUrl";
       readonly url: string;
@@ -28,10 +56,7 @@ export interface CrowdVideoSource {
 export type CrowdVideoSourceFactory = () => CrowdVideoSource;
 
 export type CameraAccessFailure =
-  | "permissionDenied"
-  | "notFound"
-  | "unsupported"
-  | "unavailable";
+  "permissionDenied" | "notFound" | "unsupported" | "unavailable";
 
 export class CameraAccessError extends Error {
   constructor(

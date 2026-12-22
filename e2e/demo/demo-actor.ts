@@ -1,10 +1,11 @@
-import { writeFile } from "node:fs/promises";
-import type { Locator, Page, TestInfo } from "@playwright/test";
+import { mkdir } from "node:fs/promises";
+import { basename, dirname } from "node:path";
+import { test as base, type Locator, type Page } from "@playwright/test";
 
 // 発表用の動画を撮る E2E（*.demo.ts）で使う、人の操作のように動かす道具。
 //  - 録画にはマウスが映らないので、カーソルとクリックの波紋をページに重ねる
 //  - カーソルをすべらせて動かし、押す・ドラッグする
-//  - 場面の区切り（chapter）の時刻を残す。編集で字幕を入れるときの目安にする
+//  - 通ったテストの動画を e2e-video/<ファイル名>/<テスト名>.webm に残す
 
 function overlay() {
   const css = `
@@ -13,6 +14,7 @@ function overlay() {
     #demo-cursor.down svg { transform: scale(0.85); }
     .demo-ripple { position: fixed; z-index: 2147483646; pointer-events: none; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%;
       border: 3px solid rgba(221, 104, 48, 0.95); background: rgba(221, 104, 48, 0.18); animation: demo-ripple 520ms ease-out forwards; }
+    nextjs-portal { display: none !important; }
     @keyframes demo-ripple { from { transform: scale(0.3); opacity: 1 } to { transform: scale(1.35); opacity: 0 } }
   `;
   const ready = () => {
@@ -58,8 +60,6 @@ const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
 
 export class DemoActor {
   private pos: Point = { x: 720, y: 460 };
-  private readonly startedAt = Date.now();
-  private readonly chapters: string[] = [];
 
   constructor(readonly page: Page) {}
 
@@ -70,20 +70,6 @@ export class DemoActor {
 
   wait(ms: number) {
     return this.page.waitForTimeout(ms);
-  }
-
-  /** 場面の区切り。録画の始まりからの秒数と名前を残す */
-  chapter(title: string) {
-    const seconds = ((Date.now() - this.startedAt) / 1000).toFixed(1);
-    this.chapters.push(`${seconds.padStart(6)} 秒  ${title}`);
-  }
-
-  /** 残した場面の区切りを、テストの結果に添える（test-results/ にも chapters.txt で残る） */
-  async attachChapters(testInfo: TestInfo) {
-    const body = `${this.chapters.join("\n")}\n`;
-    // 動画（video.webm）と同じフォルダーに置く
-    await writeFile(testInfo.outputPath("chapters.txt"), body);
-    await testInfo.attach("chapters.txt", { body, contentType: "text/plain" });
   }
 
   async glide(x: number, y: number, ms?: number) {
@@ -151,9 +137,25 @@ export class DemoActor {
   }
 
   private async box(target: Locator) {
-    await target.scrollIntoViewIfNeeded();
+    await target.evaluate((el) => el.scrollIntoView({ block: "nearest" }));
     const box = await target.boundingBox();
     if (!box) throw new Error("押す場所が画面にありません");
     return box;
   }
 }
+
+export const test = base.extend<{ demo: DemoActor }>({
+  demo: async ({ page }, use, testInfo) => {
+    const demo = new DemoActor(page);
+    await demo.install();
+    await use(demo);
+    if (testInfo.status !== testInfo.expectedStatus) return;
+    await demo.wait(1200);
+    const file = `e2e-video/${basename(testInfo.file, ".demo.ts")}/${testInfo.title}.webm`;
+    await mkdir(dirname(file), { recursive: true });
+    await page.close();
+    await page.video()?.saveAs(file);
+  },
+});
+
+export { expect } from "@playwright/test";

@@ -1,10 +1,13 @@
 import { setupWorker } from "msw/browser";
+import type { GuestPageComponent } from "@/features/guest/pageComponents";
 import type { SavedGuideMap } from "@/server/router";
 import { createOrpcHandlers } from "./handlers";
 import {
+  readEventPageComponents,
   readMockEvents,
   readMockOverrides,
   readSavedGuideMap,
+  writeEventPageComponents,
   writeSavedGuideMap,
 } from "./overrides";
 
@@ -13,11 +16,15 @@ const storedOverrides = () => {
   const overrides = readMockOverrides(sessionStorage, window.location.search);
   return {
     savedGuideMap: readSavedGuideMap(localStorage),
-    // ?mockEvent=kcg-test で足した見本のイベント（「イベント設定・ルート図」が KCG本館のグラフ）
+    eventPageComponentsByEvent: readEventPageComponents(localStorage),
+    // ?mockEvent=kcg-test で足した見本のイベント（「ルート図」が KCG本館のグラフ）
     ...readMockEvents(localStorage, window.location.search),
     ...overrides,
     onGuideMapSaved: (saved: SavedGuideMap) =>
       writeSavedGuideMap(localStorage, saved),
+    onEventPageComponentsSaved: (
+      byEvent: Record<string, GuestPageComponent[]>,
+    ) => writeEventPageComponents(localStorage, byEvent),
   };
 };
 

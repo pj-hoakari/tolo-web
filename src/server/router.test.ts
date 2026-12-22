@@ -17,19 +17,24 @@ import {
   GetGuideMapResponseSchema,
   GetQueuesResponseSchema,
   GuestComponent,
+  GuestSettingsSchema,
   ListGuestMessagesResponseSchema,
   OpenGuestPageResponseSchema,
 } from "@pj-hoakari/tolo-guest-client-es/tolo/guest/v1/guest_pb";
+import { DirectionAttribute } from "@pj-hoakari/tolo-observation-client-es/tolo/kernel/v1/kernel_pb";
 import {
   AddObservationPointResponseSchema,
   CameraLinkSchema,
   EdgeDeviceKind,
   EdgeDeviceSchema,
   EventType,
+  FlowDirectionChange,
   FlowFallbackKind,
   FlowHistoryTier,
   FlowJudgement,
   FlowObservationState,
+  FlowRestrictionAction,
+  FlowRestrictionReason,
   FlowTriggerEvidenceSource,
   FlowVerdict,
   FlowWarningCode,
@@ -40,6 +45,8 @@ import {
   ListEdgeDevicesResponseSchema,
   RegisterEdgeDeviceResponseSchema,
   ReportMeasurementsResponseSchema,
+  RouteCapacitySource,
+  RouteDirection,
   UnregisterEdgeDeviceResponseSchema,
   UpdateObservationSettingsResponseSchema,
 } from "@pj-hoakari/tolo-observation-client-es/tolo/observation/v1/observation_pb";
@@ -79,11 +86,12 @@ import {
   revokeMachineSessionsForEvent,
 } from "./auth/machineSessionRevocation";
 import { graphAuthoringClient } from "./graphAuthoring";
-import { guestPageClient } from "./guest";
+import { guestPageClient, guestSettingsClient } from "./guest";
 import * as observationModule from "./observation";
 
 import {
   consoleEdgeDeviceClient,
+  consoleManualInterventionClient,
   consoleObservationSettingsClient,
   consoleStatusQueryClient,
   edgeEdgeDeviceClient,
@@ -484,6 +492,54 @@ describe("graph.saveGraph", () => {
     ).toEqual(["p1"]);
   });
 
+  it("sends the direction changeability and the capacity hint of routes to the backend", async () => {
+    const saveGraph = vi
+      .spyOn(graphAuthoringClient, "saveGraph")
+      .mockResolvedValue({} as never);
+    const point = (id: string): GraphData["nodes"][number] => ({
+      id,
+      type: "graph",
+      position: { x: 0, y: 0 },
+      data: { labels: {}, nodeType: "GOAL" },
+    });
+    const graph: GraphData = {
+      nodes: [point("p1"), point("p2")],
+      edges: [
+        {
+          id: "e1",
+          source: "p1",
+          target: "p2",
+          type: "graph",
+          data: {
+            direction: "both",
+            directionChangeable: true,
+            capacityHint: 40,
+          },
+        },
+        {
+          id: "e2",
+          source: "p2",
+          target: "p1",
+          type: "graph",
+          data: { direction: "both" },
+        },
+      ],
+    };
+
+    await call(router.graph.saveGraph, { eventId, graph });
+
+    expect(
+      saveGraph.mock.calls[0][0].document?.edges?.map((e) => [
+        e.edgeId,
+        e.directionChangeable,
+        e.capacityHint,
+      ]),
+    ).toEqual([
+      ["e1", true, 40],
+      ["e2", false, undefined],
+    ]);
+  });
+
   it("passes no violations when the error has no details", async () => {
     vi.spyOn(graphAuthoringClient, "saveGraph").mockRejectedValue(
       new ConnectError("invalid graph document", Code.InvalidArgument),
@@ -507,6 +563,138 @@ describe("graph.saveGraph", () => {
     expect((error as ORPCError<string, unknown>).message).not.toContain(
       "event is archived",
     );
+  });
+});
+
+describe("graph.publishRevision", () => {
+  const publish = () => call(router.graph.publishRevision, { eventId });
+
+  it("returns the published revision for the event", async () => {
+    const publishRevision = vi
+      .spyOn(graphAuthoringClient, "publishRevision")
+      .mockResolvedValue({
+        eventId,
+        revisionId: "r2",
+        draftRevisionId: "r2",
+      } as never);
+
+    expect(await publish()).toEqual({
+      revisionId: "r2",
+      draftRevisionId: "r2",
+    });
+    expect(publishRevision.mock.calls[0][0]).toEqual({ eventId });
+  });
+
+  it("passes the violations of an unpublishable graph to the browser as a precondition failure", async () => {
+    vi.spyOn(graphAuthoringClient, "publishRevision").mockRejectedValue(
+      new ConnectError(
+        "graph is not publishable",
+        Code.FailedPrecondition,
+        {},
+        [
+          {
+            desc: GraphViolationsSchema,
+            value: {
+              violations: [
+                {
+                  kind: ViolationKind.POINT_WITHOUT_LABEL,
+                  elementKind: ElementKind.NODE,
+                  elementId: "p1",
+                },
+              ],
+            },
+          },
+        ],
+      ),
+    );
+
+    const error = await publish().catch((e: unknown) => e);
+
+    expect((error as ORPCError<string, unknown>).message).not.toContain(
+      "not publishable",
+    );
+    expect(error).toMatchObject({
+      code: "PRECONDITION_FAILED",
+      data: {
+        violations: [
+          {
+            kind: "POINT_WITHOUT_LABEL",
+            elementKind: "node",
+            elementId: "p1",
+            relatedIds: [],
+          },
+        ],
+      },
+    });
+  });
+
+  it("passes a missing draft to the browser as not found", async () => {
+    vi.spyOn(graphAuthoringClient, "publishRevision").mockRejectedValue(
+      new ConnectError("graph not found", Code.NotFound),
+    );
+
+    await expect(publish()).rejects.toMatchObject({ code: "NOT_FOUND" });
+  });
+});
+
+describe("graph.getGraphMeta", () => {
+  it("returns the published and draft revisions of the event", async () => {
+    vi.spyOn(graphAuthoringClient, "getGraph").mockResolvedValue({
+      meta: { eventId, revisionId: "r1", draftRevisionId: "r2" },
+    } as never);
+
+    expect(await call(router.graph.getGraphMeta, { eventId })).toEqual({
+      revisionId: "r1",
+      draftRevisionId: "r2",
+    });
+  });
+
+  it("returns null for an event without a saved graph", async () => {
+    vi.spyOn(graphAuthoringClient, "getGraph").mockRejectedValue(
+      new ConnectError("graph not found", Code.NotFound),
+    );
+
+    expect(await call(router.graph.getGraphMeta, { eventId })).toBeNull();
+  });
+});
+
+describe("graph.getPublishedGraph", () => {
+  it("returns an empty graph before the first publish", async () => {
+    vi.spyOn(graphAuthoringClient, "getPublishedGraph").mockRejectedValue(
+      new ConnectError("graph not found", Code.NotFound),
+    );
+
+    expect(await call(router.graph.getPublishedGraph, { eventId })).toEqual({
+      nodes: [],
+      edges: [],
+    });
+  });
+
+  it("reads the published revision, not the draft", async () => {
+    const getGraph = vi.spyOn(graphAuthoringClient, "getGraph");
+    vi.spyOn(graphAuthoringClient, "getPublishedGraph").mockResolvedValue({
+      revisionId: "r1",
+      document: {
+        nodes: [
+          {
+            nodeId: "p1",
+            nodeType: 1,
+            labels: { ja: "東口" },
+            groupId: "",
+          },
+        ],
+        groups: [],
+        edges: [],
+        gates: [],
+      },
+    } as never);
+
+    const graph = await call(router.graph.getPublishedGraph, { eventId });
+
+    expect(graph.nodes.map((n) => [n.id, n.data.labels])).toEqual([
+      ["p1", { ja: "東口" }],
+    ]);
+    expect(getGraph).not.toHaveBeenCalled();
   });
 });
 
@@ -1142,6 +1330,103 @@ describe("guest", () => {
     });
   });
 
+  it("returns the event page with the guide map in the order the guest service gives", async () => {
+    vi.spyOn(guestPageClient, "openGuestPage").mockResolvedValue(
+      create(OpenGuestPageResponseSchema, {
+        components: [
+          GuestComponent.QUEUES,
+          GuestComponent.GUIDE_MAP,
+          GuestComponent.CROWD,
+        ],
+      }),
+    );
+
+    await expect(
+      call(router.guest.openGuestPage, {
+        eventId,
+        qrLocationId: "",
+        sessionId: "session-1",
+      }),
+    ).resolves.toEqual({ components: ["queues", "guideMap", "crowd"] });
+  });
+
+  it("reads the event page components from the guest settings", async () => {
+    const get = vi
+      .spyOn(guestSettingsClient, "getGuestSettings")
+      .mockResolvedValue(
+        create(GuestSettingsSchema, {
+          eventId,
+          eventPageComponents: [
+            GuestComponent.STAFF_MESSAGES,
+            GuestComponent.GUIDE_MAP,
+          ],
+        }),
+      );
+
+    await expect(
+      call(router.guest.getEventPageComponents, { eventId }),
+    ).resolves.toEqual({ components: ["staffMessages", "guideMap"] });
+    expect(get).toHaveBeenCalledWith({ eventId });
+  });
+
+  it("replaces the event page components and sends the QR page compositions back unchanged", async () => {
+    const pageCompositions = [
+      { kind: "gate", components: [GuestComponent.QUEUES] },
+    ];
+    vi.spyOn(guestSettingsClient, "getGuestSettings").mockResolvedValue(
+      create(GuestSettingsSchema, {
+        eventId,
+        pageCompositions,
+        eventPageComponents: [GuestComponent.GUIDE_MAP],
+      }),
+    );
+    const update = vi
+      .spyOn(guestSettingsClient, "updateGuestSettings")
+      .mockResolvedValue(
+        create(GuestSettingsSchema, {
+          eventId,
+          pageCompositions,
+          eventPageComponents: [GuestComponent.CROWD, GuestComponent.QUEUES],
+        }),
+      );
+
+    await expect(
+      call(router.guest.updateEventPageComponents, {
+        eventId,
+        components: ["crowd", "queues"],
+      }),
+    ).resolves.toEqual({ components: ["crowd", "queues"] });
+    expect(update).toHaveBeenCalledWith({
+      eventId,
+      pageCompositions: [
+        expect.objectContaining({
+          kind: "gate",
+          components: [GuestComponent.QUEUES],
+        }),
+      ],
+      eventPageComponents: [GuestComponent.CROWD, GuestComponent.QUEUES],
+    });
+  });
+
+  it.each([
+    ["no component", []],
+    ["a repeated component", ["crowd", "crowd"]],
+    ["an unknown component", ["weather"]],
+  ])(
+    "rejects an event page with %s before calling the guest service",
+    async (_, components) => {
+      const update = vi.spyOn(guestSettingsClient, "updateGuestSettings");
+
+      await expect(
+        call(router.guest.updateEventPageComponents, {
+          eventId,
+          components: components as never,
+        }),
+      ).rejects.toMatchObject({ code: "BAD_REQUEST" });
+      expect(update).not.toHaveBeenCalled();
+    },
+  );
+
   it("returns the crowd with its time as plain values and drops entries without a level or target", async () => {
     const getCrowd = vi.spyOn(guestPageClient, "getCrowd").mockResolvedValue(
       create(GetCrowdResponseSchema, {
@@ -1553,45 +1838,72 @@ describe("observation settings", () => {
         .spyOn(consoleObservationSettingsClient, "getObservationSettings")
         .mockResolvedValue(
           create(GetObservationSettingsResponseSchema, {
-            settings: { historyWindowDays: 30, eventType },
+            settings: {
+              historyWindowDays: 30,
+              eventType,
+              restrictionProposalsEnabled: true,
+            },
           }),
         );
 
       await expect(
         call(router.observation.getSettings, { eventId }),
-      ).resolves.toEqual({ historyWindowDays: 30, eventType: expected });
+      ).resolves.toEqual({
+        historyWindowDays: 30,
+        eventType: expected,
+        restrictionProposalsEnabled: true,
+      });
       expect(get).toHaveBeenCalledWith({ eventId });
     },
   );
 
-  it("replaces both settings at once and returns the stored settings", async () => {
-    const update = vi
-      .spyOn(consoleObservationSettingsClient, "updateObservationSettings")
-      .mockResolvedValue(
-        create(UpdateObservationSettingsResponseSchema, {
-          settings: { historyWindowDays: 14, eventType: EventType.LONG_TERM },
-        }),
-      );
+  it.each([true, false])(
+    "replaces every setting at once with restriction proposals %s and returns the stored settings",
+    async (restrictionProposalsEnabled) => {
+      const update = vi
+        .spyOn(consoleObservationSettingsClient, "updateObservationSettings")
+        .mockResolvedValue(
+          create(UpdateObservationSettingsResponseSchema, {
+            settings: {
+              historyWindowDays: 14,
+              eventType: EventType.LONG_TERM,
+              restrictionProposalsEnabled,
+            },
+          }),
+        );
 
-    await expect(
-      call(router.observation.updateSettings, {
-        eventId,
+      await expect(
+        call(router.observation.updateSettings, {
+          eventId,
+          historyWindowDays: 14,
+          eventType: "longTerm",
+          restrictionProposalsEnabled,
+        }),
+      ).resolves.toEqual({
         historyWindowDays: 14,
         eventType: "longTerm",
-      }),
-    ).resolves.toEqual({ historyWindowDays: 14, eventType: "longTerm" });
-    expect(update).toHaveBeenCalledWith({
-      eventId,
-      settings: { historyWindowDays: 14, eventType: EventType.LONG_TERM },
-    });
-  });
+        restrictionProposalsEnabled,
+      });
+      expect(update).toHaveBeenCalledWith({
+        eventId,
+        settings: {
+          historyWindowDays: 14,
+          eventType: EventType.LONG_TERM,
+          restrictionProposalsEnabled,
+        },
+      });
+    },
+  );
 
   it.each([
-    { historyWindowDays: 0, eventType: "shortTerm" },
-    { historyWindowDays: 1.5, eventType: "shortTerm" },
-    { historyWindowDays: 2 ** 31, eventType: "shortTerm" },
-    { historyWindowDays: 30, eventType: "unspecified" },
-    { historyWindowDays: 30, eventType: null },
+    ...[
+      { historyWindowDays: 0, eventType: "shortTerm" },
+      { historyWindowDays: 1.5, eventType: "shortTerm" },
+      { historyWindowDays: 2 ** 31, eventType: "shortTerm" },
+      { historyWindowDays: 30, eventType: "unspecified" },
+      { historyWindowDays: 30, eventType: null },
+    ].map((input) => ({ ...input, restrictionProposalsEnabled: false })),
+    { historyWindowDays: 30, eventType: "shortTerm" },
   ])(
     "rejects %j as a bad request without reaching the gateway",
     async (input) => {
@@ -1625,6 +1937,7 @@ describe("observation settings", () => {
       eventId,
       historyWindowDays: 30,
       eventType: "shortTerm",
+      restrictionProposalsEnabled: false,
     }).catch((e: unknown) => e);
 
     expect(error).toMatchObject({ code: "BAD_REQUEST" });
@@ -1723,6 +2036,11 @@ describe("observation.getFlowDiagnostics", () => {
                 occurredAt: { seconds: BigInt(1_800_000_000) },
                 target: { case: "pointId", value: "gate" },
               },
+              {
+                source: FlowTriggerEvidenceSource.ONE_WAY_REVIEW,
+                occurredAt: { seconds: BigInt(1_800_000_000) },
+                target: { case: "routeId", value: "hall" },
+              },
             ],
             fallbacks: [
               {
@@ -1764,6 +2082,7 @@ describe("observation.getFlowDiagnostics", () => {
         ],
         fallbacks: [],
         reproductionError: null,
+        proposals: null,
       },
       lastOptimizedCycle: {
         verdict: "optimized",
@@ -1787,6 +2106,15 @@ describe("observation.getFlowDiagnostics", () => {
             durationMin: null,
             queued: false,
           },
+          {
+            source: "oneWayReview",
+            occurredAt: "2027-01-15T08:00:00.000Z",
+            target: { kind: "route", id: "hall" },
+            metricValue: null,
+            thresholdValue: null,
+            durationMin: null,
+            queued: false,
+          },
         ],
         fallbacks: [
           {
@@ -1799,8 +2127,185 @@ describe("observation.getFlowDiagnostics", () => {
           },
         ],
         reproductionError: 0.77,
+        proposals: null,
       },
+      routeControls: [],
+      dangerFlags: [],
     });
+  });
+
+  it("returns the proposals of a cycle with their directions relative to the route and drops unknown kinds", async () => {
+    vi.spyOn(consoleStatusQueryClient, "getEventOverview").mockResolvedValue(
+      create(GetEventOverviewResponseSchema, {
+        overview: {
+          lastOptimizedFlowCycle: {
+            verdict: FlowVerdict.OPTIMIZED,
+            proposals: {
+              directionProposals: [
+                {
+                  routeId: "hall",
+                  proposedDirection: RouteDirection.TO_FROM,
+                  change: FlowDirectionChange.CONVERT_ONE_WAY,
+                  confidence: 0.8,
+                },
+                {
+                  routeId: "aisle",
+                  proposedDirection: RouteDirection.BOTH_WAYS,
+                  change: FlowDirectionChange.RELEASE_ONE_WAY,
+                  confidence: 0.6,
+                },
+                {
+                  routeId: "unknown",
+                  proposedDirection: RouteDirection.UNSPECIFIED,
+                  change: FlowDirectionChange.FLIP_ONE_WAY,
+                },
+              ],
+              restrictionProposals: [
+                {
+                  routeId: "stairs",
+                  action: FlowRestrictionAction.LIMIT,
+                  limitValue: 30,
+                  limitRatio: 0.5,
+                  reason: FlowRestrictionReason.OVERLOAD,
+                  confidence: 0.7,
+                },
+                { routeId: "x", action: FlowRestrictionAction.UNSPECIFIED },
+              ],
+              detourProposals: [
+                {
+                  originRouteId: "hall",
+                  routeIds: ["aisle", "lobby"],
+                  confidence: 0.5,
+                },
+              ],
+            },
+          },
+        },
+      }),
+    );
+
+    const result = await call(router.observation.getFlowDiagnostics, {
+      eventId,
+    });
+
+    expect(result.lastOptimizedCycle?.proposals).toEqual({
+      direction: [
+        {
+          routeId: "hall",
+          proposedDirection: "toFrom",
+          change: "convertOneWay",
+          confidence: 0.8,
+        },
+        {
+          routeId: "aisle",
+          proposedDirection: "bothWays",
+          change: "releaseOneWay",
+          confidence: 0.6,
+        },
+      ],
+      restriction: [
+        {
+          routeId: "stairs",
+          action: "limit",
+          limitValue: 30,
+          limitRatio: 0.5,
+          reason: "overload",
+          confidence: 0.7,
+        },
+      ],
+      detour: [
+        {
+          originRouteId: "hall",
+          routeIds: ["aisle", "lobby"],
+          confidence: 0.5,
+        },
+      ],
+    });
+  });
+
+  it("returns each route's direction, capacity with its source and closure, and only the raised danger flags", async () => {
+    vi.spyOn(consoleStatusQueryClient, "getEventOverview").mockResolvedValue(
+      create(GetEventOverviewResponseSchema, {
+        overview: {
+          routeControls: [
+            {
+              routeId: "hall",
+              directionAttribute: DirectionAttribute.BOTH_WAYS,
+              directionChangeable: true,
+              currentDirection: RouteDirection.FROM_TO,
+              capacity: { value: 42, source: RouteCapacitySource.HISTORY },
+              restriction: {
+                closed: true,
+                operatedBy: "staff-1",
+                operatedAt: { seconds: BigInt(1_800_000_000) },
+              },
+            },
+            {
+              routeId: "aisle",
+              directionAttribute: DirectionAttribute.BOTH_WAYS,
+              directionChangeable: true,
+              currentDirection: RouteDirection.BOTH_WAYS,
+              restriction: { closed: false, operatedBy: "staff-2" },
+            },
+            {
+              routeId: "stairs",
+              directionAttribute: DirectionAttribute.ONE_WAY,
+              currentDirection: RouteDirection.FROM_TO,
+            },
+          ],
+          dangerFlags: [
+            {
+              target: { case: "routeId", value: "gone" },
+              active: true,
+              operatedBy: "staff-1",
+              operatedAt: { seconds: BigInt(1_800_000_000) },
+            },
+            { target: { case: "pointId", value: "gate" }, active: false },
+          ],
+        },
+      }),
+    );
+
+    const result = await call(router.observation.getFlowDiagnostics, {
+      eventId,
+    });
+
+    expect(result.routeControls).toEqual([
+      {
+        routeId: "hall",
+        authoredDirection: "bothWays",
+        directionChangeable: true,
+        currentDirection: "fromTo",
+        capacity: { value: 42, source: "history" },
+        closure: {
+          operatedBy: "staff-1",
+          operatedAt: "2027-01-15T08:00:00.000Z",
+        },
+      },
+      {
+        routeId: "aisle",
+        authoredDirection: "bothWays",
+        directionChangeable: true,
+        currentDirection: "bothWays",
+        capacity: null,
+        closure: null,
+      },
+      {
+        routeId: "stairs",
+        authoredDirection: "oneWay",
+        directionChangeable: false,
+        currentDirection: "fromTo",
+        capacity: null,
+        closure: null,
+      },
+    ]);
+    expect(result.dangerFlags).toEqual([
+      {
+        target: { kind: "route", id: "gone" },
+        operatedBy: "staff-1",
+        operatedAt: "2027-01-15T08:00:00.000Z",
+      },
+    ]);
   });
 
   it("returns no cycles before the first judgement", async () => {
@@ -3057,6 +3562,112 @@ describe("machine session procedure allowlist", () => {
   });
 });
 
+describe("observation manual interventions", () => {
+  it("saves the adopted direction of a route", async () => {
+    const set = vi
+      .spyOn(consoleManualInterventionClient, "setRouteDirection")
+      .mockResolvedValue({} as never);
+
+    await call(router.observation.setRouteDirection, {
+      eventId,
+      routeId: "hall",
+      direction: "toFrom",
+    });
+    await call(router.observation.setRouteDirection, {
+      eventId,
+      routeId: "hall",
+      direction: "bothWays",
+    });
+
+    expect(set.mock.calls.map(([req]) => req)).toEqual([
+      { eventId, routeId: "hall", direction: RouteDirection.TO_FROM },
+      { eventId, routeId: "hall", direction: RouteDirection.BOTH_WAYS },
+    ]);
+  });
+
+  it("closes and reopens a route without naming the operator", async () => {
+    const set = vi
+      .spyOn(consoleManualInterventionClient, "setRouteRestriction")
+      .mockResolvedValue({} as never);
+
+    await call(router.observation.setRouteRestriction, {
+      eventId,
+      routeId: "hall",
+      closed: true,
+    });
+    await call(router.observation.setRouteRestriction, {
+      eventId,
+      routeId: "hall",
+      closed: false,
+    });
+
+    expect(set.mock.calls.map(([req]) => req)).toEqual([
+      { eventId, routeId: "hall", closed: true },
+      { eventId, routeId: "hall", closed: false },
+    ]);
+  });
+
+  it("passes closing a route outside the published graph to the browser as not found", async () => {
+    vi.spyOn(
+      consoleManualInterventionClient,
+      "setRouteRestriction",
+    ).mockRejectedValue(new ConnectError("route not found", Code.NotFound));
+
+    await expect(
+      call(router.observation.setRouteRestriction, {
+        eventId,
+        routeId: "gone",
+        closed: true,
+      }),
+    ).rejects.toMatchObject({ code: "NOT_FOUND" });
+  });
+
+  it("raises and lowers a danger flag on a route or a point without naming the operator", async () => {
+    const toggle = vi
+      .spyOn(consoleManualInterventionClient, "toggleDangerFlag")
+      .mockResolvedValue({} as never);
+
+    await call(router.observation.toggleDangerFlag, {
+      eventId,
+      target: { kind: "route", id: "hall" },
+      active: true,
+    });
+    await call(router.observation.toggleDangerFlag, {
+      eventId,
+      target: { kind: "point", id: "gate" },
+      active: false,
+    });
+
+    expect(toggle.mock.calls.map(([req]) => req)).toEqual([
+      {
+        eventId,
+        flag: { target: { case: "routeId", value: "hall" }, active: true },
+      },
+      {
+        eventId,
+        flag: { target: { case: "pointId", value: "gate" }, active: false },
+      },
+    ]);
+  });
+
+  it("passes a refused operation to the browser as its code", async () => {
+    vi.spyOn(
+      consoleManualInterventionClient,
+      "setRouteDirection",
+    ).mockRejectedValue(
+      new ConnectError("missing scope", Code.PermissionDenied),
+    );
+
+    await expect(
+      call(router.observation.setRouteDirection, {
+        eventId,
+        routeId: "hall",
+        direction: "fromTo",
+      }),
+    ).rejects.toMatchObject({ code: "FORBIDDEN" });
+  });
+});
+
 describe("observation procedures with OBSERVATION_API_MOCKING", () => {
   it("answer with the sample edge devices without reaching the gateway in development", async () => {
     vi.stubEnv("NODE_ENV", "development");
@@ -3131,14 +3742,53 @@ describe("observation procedures with OBSERVATION_API_MOCKING", () => {
 
     await expect(
       call(router.observation.getSettings, { eventId }),
-    ).resolves.toEqual({ historyWindowDays: 30, eventType: null });
+    ).resolves.toEqual({
+      historyWindowDays: 30,
+      eventType: null,
+      restrictionProposalsEnabled: false,
+    });
     await expect(
       call(router.observation.updateSettings, {
         eventId,
         historyWindowDays: 7,
         eventType: "longTerm",
+        restrictionProposalsEnabled: true,
       }),
-    ).resolves.toEqual({ historyWindowDays: 7, eventType: "longTerm" });
+    ).resolves.toEqual({
+      historyWindowDays: 7,
+      eventType: "longTerm",
+      restrictionProposalsEnabled: true,
+    });
+  });
+
+  it("answer the console data as empty and accept interventions without reaching the gateway in development", async () => {
+    vi.stubEnv("NODE_ENV", "development");
+    vi.stubEnv("OBSERVATION_API_MOCKING", "enabled");
+
+    await expect(
+      call(router.observation.getFlowDiagnostics, { eventId }),
+    ).resolves.toMatchObject({ routeControls: [], dangerFlags: [] });
+    await expect(
+      call(router.observation.setRouteDirection, {
+        eventId,
+        routeId: "hall",
+        direction: "fromTo",
+      }),
+    ).resolves.toBeUndefined();
+    await expect(
+      call(router.observation.toggleDangerFlag, {
+        eventId,
+        target: { kind: "route", id: "hall" },
+        active: true,
+      }),
+    ).resolves.toBeUndefined();
+    await expect(
+      call(router.observation.setRouteRestriction, {
+        eventId,
+        routeId: "hall",
+        closed: true,
+      }),
+    ).resolves.toBeUndefined();
   });
 
   it("reach the gateway in production", async () => {

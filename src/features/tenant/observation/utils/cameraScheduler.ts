@@ -1,21 +1,16 @@
 /**
  * 複数カメラを 1 台ずつ直列に処理するスケジューラ。
  *
- * 1 台のカメラについて 300ms 間隔で 5 枚のフレームを取得し、取得が
+ * 1 台のカメラについて 200ms 間隔で 5 枚のフレームを取得し、取得が
  * 終わってから 1 枚ずつ推論する。推論が終わるまで次のカメラの取得は
  * 始めない。映像が来ていない・エラーになったカメラはその回を飛ばす。
  */
 
 export const CAMERA_FRAME_COUNT = 5;
-export const CAMERA_FRAME_INTERVAL_MS = 300;
+export const CAMERA_FRAME_INTERVAL_MS = 200;
 
 export type CameraCyclePhase =
-  | "waiting"
-  | "stale"
-  | "capturing"
-  | "inferring"
-  | "ready"
-  | "error";
+  "waiting" | "stale" | "capturing" | "inferring" | "ready" | "error";
 
 export type CameraCycleOutcome = {
   key: string;
@@ -34,6 +29,10 @@ export type ScheduledCamera<TFrame> = {
   isFresh?: () => boolean;
   /** 同期的に 1 枚取得する。失敗は例外で伝える。 */
   capture: () => TFrame;
+  captureBurst?: (
+    frameCount: number,
+    frameIntervalMs: number,
+  ) => Promise<TFrame[]>;
   /** 取得済みの 1 枚を推論する。5 枚をまとめて渡さない。 */
   infer: (frame: TFrame) => Promise<void> | void;
   /** UI 表示用のフェーズ通知。省略可。 */
@@ -96,27 +95,37 @@ export async function runCameraSchedulerCycle<TFrame>(
       continue;
     }
 
-    const frames: TFrame[] = [];
+    let frames: TFrame[] = [];
     let skipPhase: "waiting" | "stale" | null = null;
     camera.onPhase?.("capturing");
 
     try {
-      for (let index = 0; index < frameCount; index += 1) {
-        if (index > 0) {
-          await wait(frameIntervalMs);
-        }
+      if (camera.captureBurst) {
+        frames = await camera.captureBurst(frameCount, frameIntervalMs);
         if (isCancelled()) {
           return outcomes;
         }
-        if (!camera.isReady()) {
-          skipPhase = "waiting";
-          break;
-        }
-        if (!isFresh()) {
+        if (frames.length === 0) {
           skipPhase = "stale";
-          break;
         }
-        frames.push(camera.capture());
+      } else {
+        for (let index = 0; index < frameCount; index += 1) {
+          if (index > 0) {
+            await wait(frameIntervalMs);
+          }
+          if (isCancelled()) {
+            return outcomes;
+          }
+          if (!camera.isReady()) {
+            skipPhase = "waiting";
+            break;
+          }
+          if (!isFresh()) {
+            skipPhase = "stale";
+            break;
+          }
+          frames.push(camera.capture());
+        }
       }
     } catch (error) {
       if (isCancelled()) {

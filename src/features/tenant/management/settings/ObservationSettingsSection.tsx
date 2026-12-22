@@ -3,17 +3,16 @@
 import { CircleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { type FormEvent, useEffect, useState } from "react";
-import { Text } from "react-aria-components";
 import { Alert, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { FormSelect } from "@/components/ui/form-select";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { SelectItem } from "@/components/ui/select";
-import { TextField } from "@/components/ui/textfield";
 import { type ErrorMessageKeys, errorMessageKey } from "@/lib/errorMessageKey";
 import { orpc } from "@/lib/orpc";
-import { EVENT_TYPES, type EventType, type ObservationSettings } from "./type";
+import { ObservationSettingsFields } from "./ObservationSettingsFields";
+import {
+  parseObservationSettingsDraft,
+  toObservationSettingsDraft,
+} from "./observationSettingsDraft";
+import type { ObservationSettings } from "./type";
 
 type Load =
   | { status: "loading" }
@@ -105,25 +104,19 @@ function ObservationSettingsForm({
   onSaved: (settings: ObservationSettings) => void;
 }) {
   const t = useTranslations("ObservationSettings");
-  const [eventType, setEventType] = useState<EventType | null>(saved.eventType);
-  const [days, setDays] = useState(String(saved.historyWindowDays));
+  const [values, setValues] = useState(() => toObservationSettingsDraft(saved));
   const [save, setSave] = useState<Save>({ kind: "idle" });
   const saving = save.kind === "saving";
-  const historyWindowDays = Number(days);
-  const valid =
-    eventType !== null &&
-    Number.isInteger(historyWindowDays) &&
-    historyWindowDays >= 1;
+  const input = parseObservationSettingsDraft(values);
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (eventType === null) return;
+    if (input === null) return;
     setSave({ kind: "saving" });
     try {
       const settings = await orpc.observation.updateSettings({
         eventId,
-        historyWindowDays,
-        eventType,
+        ...input,
       });
       setSave({ kind: "saved" });
       onSaved(settings);
@@ -143,43 +136,18 @@ function ObservationSettingsForm({
           <AlertTitle>{t("unsetNotice")}</AlertTitle>
         </Alert>
       )}
-      <div className="flex flex-wrap items-end gap-4">
-        <FormSelect<{ id: EventType }>
-          label={t("eventType.label")}
-          placeholder={t("eventType.unset")}
-          items={EVENT_TYPES.map((id) => ({ id }))}
-          selectedKey={eventType}
-          onSelectionChange={(key) => setEventType(key as EventType)}
-          isDisabled={saving}
-          className="w-80"
-        >
-          {({ id }) => (
-            <SelectItem
-              id={id}
-              textValue={t(`eventType.${id}.name`)}
-              className="flex-col items-start"
-            >
-              <Text slot="label">{t(`eventType.${id}.name`)}</Text>
-              <Text slot="description" className="text-muted-foreground">
-                {t(`eventType.${id}.criterion`)}
-              </Text>
-            </SelectItem>
-          )}
-        </FormSelect>
-        <TextField className="flex w-40 flex-col gap-2" isDisabled={saving}>
-          <Label>{t("historyWindowDays")}</Label>
-          <Input
-            type="number"
-            min={1}
-            step={1}
-            value={days}
-            onChange={(event) => setDays(event.currentTarget.value)}
-          />
-        </TextField>
-        <Button type="submit" isDisabled={saving || !valid}>
-          {t("save")}
-        </Button>
-      </div>
+      <ObservationSettingsFields
+        values={values}
+        onChange={setValues}
+        isDisabled={saving}
+      />
+      <Button
+        type="submit"
+        isDisabled={saving || input === null}
+        className="self-start"
+      >
+        {t("save")}
+      </Button>
       {save.kind === "saved" && (
         <p role="status" className="text-sm text-muted-foreground">
           {t("saved")}

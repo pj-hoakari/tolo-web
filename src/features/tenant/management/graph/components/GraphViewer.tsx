@@ -1,11 +1,12 @@
 "use client";
 
 import { ReactFlowProvider } from "@xyflow/react";
-import { type Ref, useImperativeHandle } from "react";
+import { type Ref, useImperativeHandle, useMemo } from "react";
 import { type GraphKey, saveGraph, useGraph } from "@/features/graph";
 import { useGraphViewer } from "../hooks/useGraphViewer";
 import { useObservationPointSource } from "../hooks/useObservationPointSource";
 import type { GraphData } from "../type";
+import { withObservationCoverage } from "../utils/observationCoverage";
 import { GraphCanvas } from "./GraphCanvas";
 import { GraphLoadState } from "./GraphLoadState";
 import { GraphViewerToolbar } from "./GraphViewerToolbar";
@@ -33,6 +34,11 @@ function GraphViewerInner({
   const { graph, canvas, toolbar, links, getGraphData } =
     useGraphViewer(initialGraph);
 
+  const coveredCanvas = useMemo(
+    () => withObservationCoverage(canvas.nodes, canvas.edges),
+    [canvas.nodes, canvas.edges],
+  );
+
   const observationPoints = useObservationPointSource({
     eventId,
     graph,
@@ -54,7 +60,7 @@ function GraphViewerInner({
       />
       <div className="flex min-h-0 flex-1 max-md:flex-col">
         {/* editing を渡さない＝表示専用（移動・接続・削除ができない）キャンバス */}
-        <GraphCanvas {...canvas} />
+        <GraphCanvas {...canvas} {...coveredCanvas} />
         <ObservationLinkPanel
           {...links}
           graph={graph}

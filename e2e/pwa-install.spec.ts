@@ -177,8 +177,8 @@ test("navigation uses the current page's installation guide and appinstalled hid
   await page.goto("/event/0000000000000002/management");
   await expect(installButton(page)).toBeVisible();
   await emitNativePrompt(page, "accepted");
-  await page.getByRole("link", { name: "イベント設定・ルート図" }).click();
-  await expect(page).toHaveURL("/event/0000000000000002/management/settings");
+  await page.getByRole("link", { name: "ルート図", exact: true }).click();
+  await expect(page).toHaveURL("/event/0000000000000002/management/graph");
   await expect(installButton(page)).toHaveCount(0);
   await page.getByRole("link", { name: "グラフを編集" }).click();
   await expect(page).toHaveURL("/event/0000000000000002/management/graph/edit");
@@ -258,8 +258,10 @@ test.describe("online standalone app", () => {
     // 目的地はプルダウンから選ぶ
     const destination = page.getByRole("button", { name: /目的地/ });
     await destination.click();
-    await page.getByRole("option", { name: "204", exact: true }).click();
-    await expect(destination).toContainText("204");
+    await page
+      .getByRole("option", { name: "男子・女子トイレ", exact: true })
+      .click();
+    await expect(destination).toContainText("男子・女子トイレ");
     await expect(
       page.getByRole("button", { name: "リセット", exact: true }),
     ).toBeVisible();
@@ -279,11 +281,11 @@ test.describe("online standalone app", () => {
   test("management API data and graph editing work through client navigation", async ({
     page,
   }) => {
-    await page.goto("/event/test/management/settings");
+    await page.goto("/event/test/management/graph");
     await expect(
       page.getByRole("heading", {
         level: 2,
-        name: "0123456789abcdef 管理ページ",
+        name: "テストテナント ルート図",
       }),
     ).toBeVisible();
     await expect(installButton(page)).toHaveCount(0);
@@ -303,7 +305,7 @@ test.describe("online standalone app", () => {
     await expect(
       page.getByRole("heading", {
         level: 2,
-        name: "0123456789abcdef ルート図編集",
+        name: "テストテナント ルート図編集",
       }),
     ).toBeVisible();
     await expect(installButton(page)).toHaveCount(0);
@@ -327,7 +329,7 @@ test.describe("online standalone app", () => {
     await expect(
       page.getByRole("heading", {
         level: 2,
-        name: "0123456789abcdef 観測ページ",
+        name: "テストテナント 観測ページ",
       }),
     ).toBeVisible();
     const manifestLink = page.locator('link[rel="manifest"]');
