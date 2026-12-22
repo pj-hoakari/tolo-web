@@ -990,6 +990,7 @@
         "permissionDenied": "카메라 사용이 허용되지 않았습니다. 브라우저 설정에서 카메라 접근을 허용해 주세요.",
         "notFound": "카메라를 찾을 수 없습니다. 카메라가 연결되어 있는지 확인해 주세요.",
         "unsupported": "이 브라우저 또는 연결에서는 카메라를 사용할 수 없습니다",
+        "browserUnsupported": "이 브라우저에서는 카메라 영상을 처리할 수 없어 인원을 계측할 수 없습니다. 최신 버전의 Chrome, Edge, Firefox 또는 Safari에서 이 페이지를 열어 주세요.",
         "unavailable": "카메라를 시작할 수 없습니다"
       },
       "cameraSource": "{camera}: {error}",

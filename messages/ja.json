@@ -990,6 +990,7 @@
         "permissionDenied": "カメラの使用が許可されていません。ブラウザの設定でカメラへのアクセスを許可してください。",
         "notFound": "カメラが見つかりません。カメラが接続されているか確認してください。",
         "unsupported": "このブラウザまたは接続ではカメラを利用できません",
+        "browserUnsupported": "このブラウザではカメラの映像を取り込めないため、人数を計測できません。最新バージョンの Chrome、Edge、Firefox、Safari のいずれかでこのページを開いてください。",
         "unavailable": "カメラを起動できませんでした"
       },
       "cameraSource": "{camera}: {error}",

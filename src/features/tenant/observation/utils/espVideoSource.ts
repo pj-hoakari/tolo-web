@@ -21,6 +21,7 @@ import {
   createFirestoreSignalingChannel,
 } from "@/features/tenant/webrtc/utils/signalingChannel";
 import type { CameraConnection } from "@/server/router";
+import { captureCanvasStream } from "./canvasStream";
 import {
   ESP_BURST_END_TIMEOUT_MS,
   ESP_BURST_PING_INTERVAL_MS,
@@ -130,7 +131,7 @@ class EspCameraLink {
   private canvas!: HTMLCanvasElement;
   private context!: CanvasRenderingContext2D;
   private stream!: MediaStream;
-  private track!: CanvasCaptureMediaStreamTrack;
+  private requestFrame!: () => void;
   private pendingConnection: CameraConnection | null = null;
 
   private closed = false;
@@ -173,17 +174,9 @@ class EspCameraLink {
     }
     this.context = context;
 
-    this.stream = this.canvas.captureStream(0);
-    const track = this.stream.getVideoTracks()[0] as
-      | CanvasCaptureMediaStreamTrack
-      | undefined;
-    if (!track || typeof track.requestFrame !== "function") {
-      for (const t of this.stream.getTracks()) t.stop();
-      throw new Error(
-        "このブラウザは canvas の手動フレーム送出に対応していません",
-      );
-    }
-    this.track = track;
+    const { stream, requestFrame } = captureCanvasStream(this.canvas);
+    this.stream = stream;
+    this.requestFrame = requestFrame;
 
     void this.connect();
     return {
@@ -463,7 +456,7 @@ class EspCameraLink {
             this.canvas.height = bitmap.height;
           }
           this.context.drawImage(bitmap, 0, 0);
-          this.track.requestFrame();
+          this.requestFrame();
           this.lastDecodedFrameAt = performance.now();
           if (jpegChannel?.readyState === "open") {
             jpegChannel.send(formatEspFrameAck(frame.id));

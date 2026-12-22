@@ -990,6 +990,7 @@
         "permissionDenied": "未允許使用攝影機。請在瀏覽器設定中允許存取攝影機。",
         "notFound": "找不到攝影機。請確認攝影機已連接。",
         "unsupported": "此瀏覽器或連線無法使用攝影機",
+        "browserUnsupported": "此瀏覽器無法處理攝影機影像，因此無法統計人數。請使用最新版本的 Chrome、Edge、Firefox 或 Safari 開啟此頁面。",
         "unavailable": "無法啟動攝影機"
       },
       "cameraSource": "{camera}: {error}",

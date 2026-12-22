@@ -1,3 +1,4 @@
+import { captureCanvasStream } from "./canvasStream";
 import type { CrowdVideoSource, VideoSourceDescriptor } from "./videoSource";
 
 const DEFAULT_WIDTH = 1280;
@@ -50,7 +51,7 @@ export function createMockCameraVideoSource(
   let canvas: HTMLCanvasElement | null = null;
   let context: CanvasRenderingContext2D | null = null;
   let stream: MediaStream | null = null;
-  let track: CanvasCaptureMediaStreamTrack | null = null;
+  let requestFrame: (() => void) | null = null;
   let timer: ReturnType<typeof setInterval> | null = null;
   let lastFrameAt: number | null = null;
   let frameIndex = 0;
@@ -164,7 +165,7 @@ export function createMockCameraVideoSource(
 
     frameIndex += 1;
     lastFrameAt = performance.now();
-    track?.requestFrame();
+    requestFrame?.();
   };
 
   const stopAnimation = () => {
@@ -180,7 +181,7 @@ export function createMockCameraVideoSource(
       current.stop();
     }
     stream = null;
-    track = null;
+    requestFrame = null;
     canvas = null;
     context = null;
     lastFrameAt = null;
@@ -203,28 +204,17 @@ export function createMockCameraVideoSource(
         throw new Error("合成カメラ映像用の canvas を初期化できませんでした");
       }
 
-      const nextStream = nextCanvas.captureStream(0);
-      const nextTrack = nextStream.getVideoTracks()[0] as
-        | CanvasCaptureMediaStreamTrack
-        | undefined;
-      if (!nextTrack || typeof nextTrack.requestFrame !== "function") {
-        for (const current of nextStream.getTracks()) {
-          current.stop();
-        }
-        throw new Error(
-          "このブラウザは canvas の手動フレーム送出に対応していません",
-        );
-      }
+      const captured = captureCanvasStream(nextCanvas);
 
       canvas = nextCanvas;
       context = nextContext;
-      stream = nextStream;
-      track = nextTrack;
+      stream = captured.stream;
+      requestFrame = captured.requestFrame;
       frameIndex = 0;
       paint();
       timer = setInterval(paint, Math.max(16, Math.round(1000 / fps)));
 
-      return { kind: "stream", stream: nextStream };
+      return { kind: "stream", stream: captured.stream };
     },
     close,
     lastFrameAt() {

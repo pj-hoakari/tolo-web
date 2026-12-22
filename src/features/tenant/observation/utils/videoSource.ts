@@ -56,7 +56,11 @@ export interface CrowdVideoSource {
 export type CrowdVideoSourceFactory = () => CrowdVideoSource;
 
 export type CameraAccessFailure =
-  "permissionDenied" | "notFound" | "unsupported" | "unavailable";
+  | "permissionDenied"
+  | "notFound"
+  | "unsupported"
+  | "browserUnsupported"
+  | "unavailable";
 
 export class CameraAccessError extends Error {
   constructor(
