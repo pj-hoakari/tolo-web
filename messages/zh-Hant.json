@@ -336,7 +336,7 @@
         "DIRECTION_CHANGEABLE_WITHOUT_BOTH_WAYS": "有路線不是雙向通行卻設為可變更方向。",
         "DIRECTION_CHANGEABLE_EXTERNAL_EDGE": "連接外部地點的路線不能設為可變更方向。",
         "INVALID_CAPACITY_HINT": "有路線的容量參考值小於或等於 0。",
-        "CAPACITY_HINT_WITHOUT_DIRECTION_CHANGEABLE": "有路線不可變更方向卻填寫了容量參考值。",
+        "CAPACITY_HINT_EXTERNAL_EDGE": "連接外部點位的路線不能填寫容量參考值。",
         "GRAPH_WITHOUT_POINT": "沒有任何點位。",
         "POINT_WITHOUT_LABEL": "有未填寫名稱的點位。",
         "TOO_MANY_POINTS": "點位過多。",
@@ -428,12 +428,14 @@
       "gateDescription": "營運期間開放或關閉的窗口（例如：接待處、入口）",
       "directionChangeable": {
         "label": "可變更方向（營運中可改為單向通行）",
-        "description": "改為單向通行和解除單向通行的建議只針對可變更方向的路線。",
-        "capacityLabel": "容量參考值（人/分鐘，選填）",
-        "capacityDescription": "不清楚時請留空。留空時，系統會根據設定危險標記時的流量或觀測歷史進行估算。",
-        "capacityInvalid": "請輸入大於 0 的數。",
-        "publishHint": "儲存後，點擊工具列中的「發布」即可套用到人流判定。"
-      }
+        "description": "改為單向通行和解除單向通行的建議只針對可變更方向的路線。"
+      },
+      "capacityHint": {
+        "label": "容量參考值（人/分鐘，選填）",
+        "description": "不清楚時請留空。留空時，系統會根據設定危險標記時的流量進行估算。沒有該資料時，可變更方向的路線根據觀測歷史估算，其他路線根據排隊時通過的人數估算。",
+        "invalid": "請輸入大於 0 的數。"
+      },
+      "routeControlPublishHint": "儲存後，點擊工具列中的「發布」即可套用到人流判定。"
     },
     "node": {
       "editLabel": "編輯「{label}」的標籤",
@@ -1391,10 +1393,11 @@
       "source": {
         "entered": "在路線圖中輸入",
         "dangerFlag": "設定危險標記時的流量",
-        "history": "根據觀測歷史估算"
+        "history": "根據觀測歷史估算",
+        "queuedThroughput": "根據排隊時通過的人數估算"
       },
       "unknown": "容量參考值尚未確定。累積足夠的觀測歷史後，系統會進行估算。在此之前，不會對這條路線給出單向通行建議。",
-      "notApplicable": "不可變更方向，因此不在單向通行建議的範圍內"
+      "unknownNotChangeable": "容量參考值尚不明確。系統會根據排隊時通過的人數進行估算。不可變更方向，因此不在單向通行建議的範圍內。"
     },
     "flag": {
       "raise": "設定危險標記",

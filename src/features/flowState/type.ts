@@ -137,7 +137,11 @@ export interface FlowWarning {
   context: Record<string, string>;
 }
 
-export type RouteCapacitySource = "entered" | "dangerFlag" | "history";
+export type RouteCapacitySource =
+  | "entered"
+  | "dangerFlag"
+  | "history"
+  | "queuedThroughput";
 
 export interface RouteControl {
   routeId: string;

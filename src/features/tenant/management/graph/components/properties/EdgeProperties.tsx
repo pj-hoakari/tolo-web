@@ -1,9 +1,12 @@
+import { useTranslations } from "next-intl";
 import type { GraphEdgeData, GraphEdgeType } from "../../type";
+import { EdgeCapacityHintField } from "./EdgeCapacityHintField";
 import { EdgeDirectionChangeableField } from "./EdgeDirectionChangeableField";
 import { EdgeDirectionField } from "./EdgeDirectionField";
 import { EdgeEndpoints, type EdgeEndpointsProps } from "./EdgeEndpoints";
 import { EdgeReverseButton } from "./EdgeReverseButton";
 import type { EdgeDirectionState } from "./edgeDirectionState";
+import { PropertyNotice } from "./PropertyNotice";
 import { SelectionHeader } from "./SelectionHeader";
 
 export type EdgePropertiesProps = {
@@ -37,6 +40,7 @@ export function EdgeProperties({
     reverseDisabled,
     reverseReason,
   } = directionState;
+  const t = useTranslations("Graph.properties");
 
   return (
     <div className="space-y-3 rounded-md border border-border bg-card p-3">
@@ -58,13 +62,21 @@ export function EdgeProperties({
         onPress={onReverse}
       />
 
-      {direction === "both" && connectsInternalPoints ? (
-        <EdgeDirectionChangeableField
-          key={edge.id}
-          directionChangeable={edge.data?.directionChangeable ?? false}
-          capacityHint={edge.data?.capacityHint}
-          onChange={onChange}
-        />
+      {connectsInternalPoints ? (
+        <div className="space-y-2">
+          {direction === "both" ? (
+            <EdgeDirectionChangeableField
+              directionChangeable={edge.data?.directionChangeable ?? false}
+              onChange={onChange}
+            />
+          ) : null}
+          <EdgeCapacityHintField
+            key={edge.id}
+            capacityHint={edge.data?.capacityHint}
+            onChange={onChange}
+          />
+          <PropertyNotice level="info" message={t("routeControlPublishHint")} />
+        </div>
       ) : null}
     </div>
   );
