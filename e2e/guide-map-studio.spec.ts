@@ -369,6 +369,118 @@ test("保存した地図を読み込めないと知らせ、もう一度読み�
   await expect(floorTab(page, "6Fホール")).toBeVisible();
 });
 
+type GuideMapGate = {
+  guideMapRequests?: number;
+  holdGuideMap?: () => void;
+  releaseGuideMap?: () => void;
+};
+
+async function gateGuideMap(page: Page) {
+  await page.addInitScript(() => {
+    const w = window as typeof window & GuideMapGate;
+    const fetch = window.fetch;
+    let held = Promise.resolve();
+    w.guideMapRequests = 0;
+    w.holdGuideMap = () => {
+      held = new Promise((resolve) => {
+        w.releaseGuideMap = resolve;
+      });
+    };
+    w.holdGuideMap();
+    window.fetch = async (input, init) => {
+      const url = input instanceof Request ? input.url : String(input);
+      if (url.includes("/rpc/graph/getGuideMapLayout")) {
+        w.guideMapRequests = (w.guideMapRequests ?? 0) + 1;
+        await held;
+      }
+      return fetch(input, init);
+    };
+  });
+  const saves: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().includes("/rpc/graph/saveGuideMapLayout"))
+      saves.push(request.url());
+  });
+  return {
+    saves,
+    requested: (n: number) =>
+      expect
+        .poll(() =>
+          page.evaluate(
+            () => (window as typeof window & GuideMapGate).guideMapRequests,
+          ),
+        )
+        .toBe(n),
+    hold: () =>
+      page.evaluate(() =>
+        (window as typeof window & GuideMapGate).holdGuideMap?.(),
+      ),
+    release: () =>
+      page.evaluate(() =>
+        (window as typeof window & GuideMapGate).releaseGuideMap?.(),
+      ),
+  };
+}
+
+async function expectStudioLocked(page: Page, saves: string[]) {
+  await expect(floorTab(page, "1F")).toHaveCount(0);
+  await expect(saveButton(page)).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "書き出す", exact: true }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("status").filter({ hasText: "地図を読み込んでいます" }),
+  ).toBeVisible();
+  await page.keyboard.press("r");
+  await page.keyboard.press("ControlOrMeta+s");
+  await page.waitForTimeout(300);
+  expect(saves).toEqual([]);
+}
+
+test("開いた地図を読み込み終えるまでは、白紙の地図を出さず、描くことも保存もできない", async ({
+  page,
+}) => {
+  const gate = await gateGuideMap(page);
+  await open(page);
+  await gate.requested(1);
+
+  await expectStudioLocked(page, gate.saves);
+
+  await gate.release();
+  await expect(floorTab(page, "6Fホール")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "部屋・区画" }),
+  ).toHaveAttribute("aria-pressed", "false");
+  await expect(saveButton(page)).toHaveAccessibleName("保存");
+});
+
+test("読み込めなかった地図をもう一度読み込む間も、白紙の地図は描くことも保存もできない", async ({
+  page,
+}) => {
+  const gate = await gateGuideMap(page);
+  await open(page, { overrides: { getGuideMapLayoutError: true } });
+  await gate.release();
+  const alert = page
+    .getByRole("alert")
+    .filter({ hasText: "tolo-web から読み込めませんでした" });
+  await expect(alert).toBeVisible();
+  await expect(floorTab(page, "1F")).toBeVisible();
+
+  await gate.hold();
+  await page.evaluate(() => {
+    sessionStorage.removeItem("msw:overrides");
+    window.dispatchEvent(new Event("msw:overrides"));
+  });
+  await alert.getByRole("button", { name: "もう一度読み込む" }).click();
+  await gate.requested(2);
+
+  await expectStudioLocked(page, gate.saves);
+
+  await gate.release();
+  await expect(floorTab(page, "6Fホール")).toBeVisible();
+  await expect(saveButton(page)).toHaveAccessibleName("保存");
+});
+
 test("プレビュー中は階を足す「＋」と階のタブを出さず（階はゲストページと同じ地図の中で切り替える）、編集に戻すと一度押すだけで階を足せる", async ({
   page,
 }) => {
