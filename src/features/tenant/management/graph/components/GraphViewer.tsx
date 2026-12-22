@@ -1,16 +1,28 @@
 "use client";
 
 import { ReactFlowProvider } from "@xyflow/react";
-import { type Ref, useImperativeHandle, useMemo } from "react";
+import {
+  type Ref,
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  useState,
+} from "react";
 import { type GraphKey, saveGraph, useGraph } from "@/features/graph";
 import { useGraphViewer } from "../hooks/useGraphViewer";
 import { useObservationPointSource } from "../hooks/useObservationPointSource";
 import type { GraphData } from "../type";
 import { withObservationCoverage } from "../utils/observationCoverage";
 import { GraphCanvas } from "./GraphCanvas";
+import { GraphLegend } from "./GraphLegend";
 import { GraphLoadState } from "./GraphLoadState";
-import { GraphViewerToolbar } from "./GraphViewerToolbar";
+import {
+  GraphViewerToolbar,
+  type GraphViewerToolbarProps,
+} from "./GraphViewerToolbar";
 import { ObservationLinkPanel } from "./observation";
+
+const SAVED_STATUS_MS = 3000;
 
 export type GraphViewerHandle = {
   getGraphData: () => GraphData;
@@ -47,8 +59,23 @@ function GraphViewerInner({
   // 親から ref 経由で紐づけ済みデータを取得できるように
   useImperativeHandle(handleRef, () => ({ getGraphData }), [getGraphData]);
 
-  const handleSave = () => {
-    saveGraph({ tenantId, eventId }, getGraphData()).catch(console.error);
+  const [saveStatus, setSaveStatus] =
+    useState<GraphViewerToolbarProps["saveStatus"]>("idle");
+  useEffect(() => {
+    if (saveStatus !== "saved") return;
+    const timer = setTimeout(() => setSaveStatus("idle"), SAVED_STATUS_MS);
+    return () => clearTimeout(timer);
+  }, [saveStatus]);
+
+  const handleSave = async () => {
+    setSaveStatus("saving");
+    try {
+      await saveGraph({ tenantId, eventId }, getGraphData());
+      setSaveStatus("saved");
+    } catch (error) {
+      console.error(error);
+      setSaveStatus("failed");
+    }
   };
 
   return (
@@ -57,6 +84,11 @@ function GraphViewerInner({
         {...toolbar}
         editHref={editHref}
         onSave={handleSave}
+        saveStatus={saveStatus}
+      />
+      <GraphLegend
+        mode="coverage"
+        className="border-b border-border bg-card px-4 py-2"
       />
       <div className="flex min-h-0 flex-1 max-md:flex-col">
         {/* editing を渡さない＝表示専用（移動・接続・削除ができない）キャンバス */}

@@ -26,8 +26,8 @@ export function GroupNode({ id, data, selected }: NodeProps<GroupNodeType>) {
     <div
       className={`h-full w-full rounded-xl border-2 border-dashed transition-colors ${
         selected
-          ? "border-primary bg-primary/5"
-          : "border-muted-foreground/40 bg-muted/40 hover:border-muted-foreground/70"
+          ? "border-(--graph-selection) bg-(--graph-selection)/5"
+          : "border-muted-foreground/50 bg-foreground/[0.04] hover:border-muted-foreground/70"
       }`}
     >
       {editable ? (

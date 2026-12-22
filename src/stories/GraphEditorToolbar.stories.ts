@@ -12,6 +12,8 @@ const meta = {
   args: {
     onAddNode: () => {},
     onAddGroup: () => {},
+    isAddingRoute: false,
+    onToggleAddRoute: () => {},
     onAutoAlign: () => {},
     onSave: () => {},
     onPublish: () => {},

@@ -329,6 +329,22 @@ test.describe("ルート追加モード", () => {
     await expect(easyConnectPanel(page)).toBeHidden();
   });
 
+  test("ツールバーのルートを追加でモードを始め、もう一度押すと終わる", async ({
+    page,
+  }) => {
+    const toggle = page.getByRole("button", {
+      name: "ルートを追加",
+      exact: true,
+    });
+    await toggle.click();
+    await expect(easyConnectPanel(page)).toBeVisible();
+    await expect(toggle).toHaveAttribute("aria-pressed", "true");
+
+    await toggle.click();
+    await expect(easyConnectPanel(page)).toBeHidden();
+    await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  });
+
   test("このポイントからルートを追加では接続先を押すだけでルートができモードが終わる", async ({
     page,
   }) => {

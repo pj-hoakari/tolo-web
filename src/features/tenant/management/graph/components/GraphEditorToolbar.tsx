@@ -1,6 +1,7 @@
-import { Network, SquareDashed } from "lucide-react";
+import { Network, Spline, SquareDashed } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
+import { Toggle } from "@/components/ui/toggle";
 import { DEFAULT_NODE_TYPE } from "../nodeTypes";
 import type { NodeType } from "../type";
 import { type LabelLocaleBindings, LabelLocaleMenu } from "./LabelLocaleMenu";
@@ -9,6 +10,8 @@ import { NodeTypeIcon } from "./NodeTypeIcon";
 export type GraphEditorToolbarProps = LabelLocaleBindings & {
   onAddNode: (type: NodeType) => void;
   onAddGroup: () => void;
+  isAddingRoute: boolean;
+  onToggleAddRoute: (adding: boolean) => void;
   onAutoAlign: () => void;
   onSave: () => void;
   onPublish: () => void;
@@ -30,6 +33,8 @@ export type GraphEditorToolbarProps = LabelLocaleBindings & {
 export function GraphEditorToolbar({
   onAddNode,
   onAddGroup,
+  isAddingRoute,
+  onToggleAddRoute,
   onAutoAlign,
   onSave,
   onPublish,
@@ -43,6 +48,7 @@ export function GraphEditorToolbar({
 }: GraphEditorToolbarProps) {
   const t = useTranslations("Graph.editor");
   const tType = useTranslations("Graph.nodeType");
+  const tMenu = useTranslations("Graph.contextMenu");
   const busy = saveStatus === "saving" || saveStatus === "publishing";
 
   return (
@@ -70,6 +76,16 @@ export function GraphEditorToolbar({
             {label}
           </Button>
         ))}
+        <Toggle
+          variant="outline"
+          size="sm"
+          isSelected={isAddingRoute}
+          onChange={onToggleAddRoute}
+          className="selected:border-(--graph-selection) selected:bg-(--graph-selection) selected:text-white gap-1.5"
+        >
+          <Spline aria-hidden className="size-4 shrink-0" />
+          {tMenu("addEdge")}
+        </Toggle>
         <Button
           variant="outline"
           size="sm"

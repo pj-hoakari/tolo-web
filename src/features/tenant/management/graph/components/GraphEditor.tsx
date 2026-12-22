@@ -36,6 +36,7 @@ import { type GraphData, isExternalNode, isPointNode } from "../type";
 import { FIT_VIEW_OPTIONS, GraphCanvas } from "./GraphCanvas";
 import { GraphCreationGuide } from "./GraphCreationGuide";
 import { GraphEditorToolbar } from "./GraphEditorToolbar";
+import { GraphLegend } from "./GraphLegend";
 import { GraphLoadState } from "./GraphLoadState";
 import { SidePanel, type SidePanelHandle } from "./sidePanel/SidePanel";
 
@@ -251,6 +252,10 @@ function GraphEditorInner({
     <div className="flex h-full min-h-0 flex-col">
       <GraphEditorToolbar
         {...toolbar}
+        isAddingRoute={easyConnect.active}
+        onToggleAddRoute={(adding) =>
+          adding ? easyConnect.startGlobal() : easyConnect.end()
+        }
         onAutoAlign={handleAutoAlign}
         onSave={handleSave}
         onPublish={() => setConfirmingPublish(true)}
@@ -259,6 +264,10 @@ function GraphEditorInner({
         hasUnpublishedChanges={
           meta !== null && meta.draftRevisionId !== meta.revisionId
         }
+      />
+      <GraphLegend
+        mode="structure"
+        className="border-b border-border bg-card px-4 py-2"
       />
       <AlertDialog
         isOpen={confirmingPublish}

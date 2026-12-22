@@ -29,6 +29,8 @@
   box-shadow: 0 0 0 1px var(--border);
 }
 .react-flow__controls-button {
+  width: 36px;
+  height: 36px;
   border-bottom: 1px solid var(--border);
   background-color: var(--card);
   color: var(--foreground);
@@ -43,12 +45,52 @@
 /* React Flow のキーボードフォーカスはノードコンポーネントの外側に付くため、
    共通フレームだけをここから強調する。 */
 .react-flow__node:focus-visible .graph-node-frame {
-  border-color: var(--primary);
+  border-color: var(--graph-selection);
+}
+
+.graph-node-status {
+  translate: -50% -30%;
+  scale: var(--graph-badge-scale, 1);
+}
+
+.graph-edge-halo {
+  stroke: var(--graph-selection);
+  stroke-opacity: 0;
+}
+.react-flow__edge:hover .graph-edge-halo {
+  stroke-opacity: 0.2;
+}
+.react-flow__edge:focus-visible .graph-edge-halo,
+.react-flow__edge.selected .graph-edge-halo {
+  stroke-opacity: 0.4;
+}
+
+.graph-tone-low {
+  --graph-tone: var(--graph-crowd-low);
+}
+.graph-tone-mid {
+  --graph-tone: var(--graph-crowd-mid);
+}
+.graph-tone-high {
+  --graph-tone: var(--graph-crowd-high);
+}
+.graph-tinted {
+  border-color: var(--graph-tone);
+  background-color: color-mix(in oklab, var(--graph-tone) 16%, var(--card));
 }
 
 /* エッジ配色（GraphEdge.tsx と矢印 marker が参照）
    marker SVGは .react-flow の外に描画されるため :root に置く */
 :root {
   --graph-edge-stroke: var(--muted-foreground);
-  --graph-edge-stroke-selected: var(--primary);
+  --graph-edge-stroke-selected: var(--graph-selection);
+  --graph-selection: oklch(0.55 0.2 260);
+  --graph-crowd-low: oklch(0.62 0.14 155);
+  --graph-crowd-mid: oklch(0.72 0.16 80);
+  --graph-crowd-high: oklch(0.6 0.2 40);
+  --graph-danger: oklch(0.55 0.23 27);
+  --graph-proposal: oklch(0.5 0.22 295);
+}
+.dark {
+  --graph-selection: oklch(0.7 0.16 255);
 }
