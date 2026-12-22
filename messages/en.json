@@ -347,7 +347,7 @@
         "DIRECTION_CHANGEABLE_WITHOUT_BOTH_WAYS": "Some routes are direction changeable but not two-way.",
         "DIRECTION_CHANGEABLE_EXTERNAL_EDGE": "Routes connected to an external point cannot be direction changeable.",
         "INVALID_CAPACITY_HINT": "Some routes have an approximate capacity of 0 or less.",
-        "CAPACITY_HINT_WITHOUT_DIRECTION_CHANGEABLE": "Some routes have an approximate capacity but are not direction changeable.",
+        "CAPACITY_HINT_EXTERNAL_EDGE": "Routes connected to an external point cannot have an approximate capacity.",
         "GRAPH_WITHOUT_POINT": "The route map has no points.",
         "POINT_WITHOUT_LABEL": "Some points have no name.",
         "TOO_MANY_POINTS": "There are too many points.",
@@ -439,12 +439,14 @@
       "gateDescription": "A counter you open and close during operation (e.g. reception, entrance)",
       "directionChangeable": {
         "label": "Direction changeable (may become one-way during operation)",
-        "description": "Proposals to make a route one-way or to release it are made only for direction changeable routes.",
-        "capacityLabel": "Approximate capacity (people/min, optional)",
-        "capacityDescription": "Leave it blank if you do not know. When blank, the system estimates it from the flow when a danger flag was raised or from the observation history.",
-        "capacityInvalid": "Enter a number greater than 0.",
-        "publishHint": "After saving, press \"Publish\" in the toolbar to apply this to flow decisions."
-      }
+        "description": "Proposals to make a route one-way or to release it are made only for direction changeable routes."
+      },
+      "capacityHint": {
+        "label": "Approximate capacity (people/min, optional)",
+        "description": "Leave it blank if you do not know. When blank, the system estimates it from the flow when a danger flag was raised. Without that, it uses the observation history for direction-changeable routes, and the number of people who passed while a queue had formed for other routes.",
+        "invalid": "Enter a number greater than 0."
+      },
+      "routeControlPublishHint": "After saving, press \"Publish\" in the toolbar to apply this to flow decisions."
     },
     "node": {
       "editLabel": "Edit the label of “{label}”",
@@ -1401,10 +1403,11 @@
       "source": {
         "entered": "entered in the route map",
         "dangerFlag": "flow when a danger flag was raised",
-        "history": "estimated from the observation history"
+        "history": "estimated from the observation history",
+        "queuedThroughput": "estimated from the people who passed while queued"
       },
       "unknown": "The approximate capacity is not known yet. The system estimates it once enough observation history builds up. Until then, no one-way proposals are made for this route.",
-      "notApplicable": "Not a candidate for one-way proposals because the direction is not changeable"
+      "unknownNotChangeable": "The approximate capacity is not known yet. The system estimates it from the number of people who pass while a queue has formed. Not a candidate for one-way proposals because the direction is not changeable."
     },
     "flag": {
       "raise": "Raise danger flag",

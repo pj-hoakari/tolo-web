@@ -558,7 +558,7 @@ export function GuideMapStudio({ eventId, leading }: GuideMapStudioProps) {
       .every((o) => o.kind === "area" && o.color !== "building");
 
   return (
-    <div className="guide-map-studio flex h-full min-h-[560px] flex-col overflow-hidden bg-muted">
+    <div className="guide-map-studio relative flex h-full min-h-[560px] flex-col overflow-hidden bg-muted">
       {confirmDialog}
       {/* 読み込むファイルを選ぶ（「ファイル」→「読み込む」と始め方のカードから、importRef で開く）。
           FileTrigger は押す部品を中に置く決まりなので、見えないボタンを置く（押すのはメニューとカードのほう）。
@@ -577,7 +577,7 @@ export function GuideMapStudio({ eventId, leading }: GuideMapStudioProps) {
         selectedKey={activePageId}
         onSelectionChange={(key) => goPage(String(key))}
         keyboardActivation="manual"
-        className="min-h-0 flex-1 gap-0"
+        className={cn("min-h-0 flex-1 gap-0", !hydrated && "invisible")}
       >
         <StudioHeader
           s={s}
@@ -865,6 +865,12 @@ export function GuideMapStudio({ eventId, leading }: GuideMapStudioProps) {
           )}
         </TabsContent>
       </Tabs>
+      {!hydrated && (
+        <div className="absolute inset-0 flex items-center justify-center text-sm text-muted-foreground">
+          {leading}
+          <p role="status">{t("tolo-web から地図を読み込んでいます…")}</p>
+        </div>
+      )}
 
       {helpOpen && <StudioHelpDialog onClose={() => setHelpOpen(false)} />}
       {notice && (

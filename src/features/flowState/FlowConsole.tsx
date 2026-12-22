@@ -314,7 +314,7 @@ export function FlowConsole({
     return t(
       control.directionChangeable
         ? "capacity.unknown"
-        : "capacity.notApplicable",
+        : "capacity.unknownNotChangeable",
     );
   };
 
