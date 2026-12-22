@@ -180,7 +180,7 @@ test("navigation uses the current page's installation guide and appinstalled hid
   await page.getByRole("link", { name: "ルート図", exact: true }).click();
   await expect(page).toHaveURL("/event/0000000000000002/management/graph");
   await expect(installButton(page)).toHaveCount(0);
-  await page.getByRole("link", { name: "グラフを編集" }).click();
+  await page.getByRole("link", { name: "ルート図を編集" }).click();
   await expect(page).toHaveURL("/event/0000000000000002/management/graph/edit");
   await expect(installButton(page)).toHaveCount(0);
   await page.getByRole("button", { name: "イベント管理へ戻る" }).click();
@@ -301,7 +301,7 @@ test.describe("online standalone app", () => {
       .click();
     await expect(point).toBeChecked();
 
-    await page.getByRole("link", { name: "グラフを編集" }).click();
+    await page.getByRole("link", { name: "ルート図を編集" }).click();
     await expect(
       page.getByRole("heading", {
         level: 2,

@@ -10,6 +10,7 @@ import type {
   FlowDiagnostics,
   FlowDirectionProposal,
   FlowRestrictionProposal,
+  FlowTarget,
   RouteControl,
 } from "./type";
 
@@ -160,4 +161,25 @@ export function flowMapMarks(
     });
   }
   return { routes, points };
+}
+
+export function attentionTargets(marks: FlowMapMarks): FlowTarget[] {
+  const rank = (mark: FlowPointMark | FlowRouteMark) => {
+    if (mark.danger) return 0;
+    if ("proposed" in mark && mark.proposed) return 1;
+    if (mark.crowd === "high") return 2;
+    if ("closed" in mark && mark.closed) return 3;
+    return null;
+  };
+  const ranked = (
+    kind: FlowTarget["kind"],
+    entries: FlowMapMarks[keyof FlowMapMarks],
+  ) =>
+    [...entries].flatMap(([id, mark]) => {
+      const order = rank(mark);
+      return order === null ? [] : [{ target: { kind, id }, order }];
+    });
+  return [...ranked("route", marks.routes), ...ranked("point", marks.points)]
+    .sort((a, b) => a.order - b.order)
+    .map(({ target }) => target);
 }

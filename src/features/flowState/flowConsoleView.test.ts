@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { flowConsoleView, flowMapMarks, limitPercent } from "./flowConsoleView";
+import {
+  attentionTargets,
+  flowConsoleView,
+  flowMapMarks,
+  limitPercent,
+} from "./flowConsoleView";
 import type {
   FlowDiagnostics,
   FlowRestrictionProposal,
@@ -175,5 +180,30 @@ describe("flowMapMarks", () => {
     });
     expect(marks.points.get("gate")).toEqual({ crowd: null, danger: true });
     expect(marks.points.get("hall")).toEqual({ crowd: "low", danger: false });
+  });
+});
+
+describe("attentionTargets", () => {
+  it("lists danger, proposals, high crowd and closures in that order and leaves the rest out", () => {
+    const route = {
+      crowd: null,
+      danger: false,
+      direction: null,
+      closed: false,
+      proposed: false,
+    };
+    expect(
+      attentionTargets({
+        routes: new Map([
+          ["closed", { ...route, closed: true }],
+          ["calm", { ...route, crowd: "low" }],
+          ["proposed", { ...route, proposed: true }],
+        ]),
+        points: new Map([
+          ["crowded", { crowd: "high", danger: false }],
+          ["danger", { crowd: null, danger: true }],
+        ]),
+      }).map((target) => target.id),
+    ).toEqual(["danger", "proposed", "crowded", "closed"]);
   });
 });

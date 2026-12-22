@@ -1,4 +1,9 @@
 import { useFormatter, useTranslations } from "next-intl";
+import {
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import type { GraphData, GraphEdgeType, GraphNodeType } from "../../type";
 import {
   coverageColor,
@@ -16,20 +21,38 @@ export function ObservationCoverageSummary({ graph }: { graph: GraphData }) {
 
   return (
     <div className="space-y-1 rounded-md bg-muted p-2">
-      <p className="text-xs font-medium text-foreground">{t("title")}</p>
-      <p className="text-xs text-foreground">
+      <p className="text-sm font-semibold text-foreground">
         {t("observedRoutes", {
           observed: observedRoutes,
           total: graph.edges.length,
         })}
       </p>
+      <div
+        aria-hidden
+        className="h-2 overflow-hidden rounded-full bg-foreground/15"
+      >
+        <div
+          className="h-full rounded-full"
+          style={{
+            width: `${graph.edges.length ? (observedRoutes / graph.edges.length) * 100 : 0}%`,
+            background: coverageColor(1),
+          }}
+        />
+      </div>
       <p
         className={`text-xs ${weakPoints > 0 ? "text-amber-700 dark:text-amber-400" : "text-muted-foreground"}`}
       >
         {t("weakPoints", { count: weakPoints })}
       </p>
-      <CoverageLegend />
-      <p className="text-[10px] text-muted-foreground">{t("description")}</p>
+      <AccordionItem>
+        <AccordionTrigger className="py-1 text-xs">
+          {t("title")}
+        </AccordionTrigger>
+        <AccordionContent className="pb-0">
+          <CoverageLegend />
+          <p className="text-xs text-muted-foreground">{t("description")}</p>
+        </AccordionContent>
+      </AccordionItem>
     </div>
   );
 }
@@ -47,18 +70,11 @@ function CoverageLegend() {
           background: `linear-gradient(to right, ${coverageColor(0.5)}, ${coverageColor(0.75)}, ${coverageColor(1)})`,
         }}
       />
-      <div className="flex justify-between text-[10px] text-muted-foreground">
+      <div className="flex justify-between text-xs text-muted-foreground">
         <span>{format.number(0.5, { style: "percent" })}</span>
         <span>{format.number(1, { style: "percent" })}</span>
       </div>
-      <p className="text-[10px] text-muted-foreground">{t("legendRoute")}</p>
-      <p className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
-        <span
-          aria-hidden
-          className="w-5 border-t-2 border-dashed border-muted-foreground"
-        />
-        {t("legendDashed")}
-      </p>
+      <p className="text-xs text-muted-foreground">{t("legendRoute")}</p>
     </div>
   );
 }
@@ -84,7 +100,7 @@ export function NodeObservationCoverage({
             })
           : t("nodeWithoutRoutes")}
       </p>
-      <p className="text-[10px] text-muted-foreground">{t("nodeHint")}</p>
+      <p className="text-xs text-muted-foreground">{t("nodeHint")}</p>
     </div>
   );
 }

@@ -241,7 +241,7 @@
   "Graph": {
     "viewer": {
       "title": "Diagrama de rutas",
-      "edit": "Editar gráfico",
+      "edit": "Editar diagrama de rutas",
       "save": "Guardar"
     },
     "nodeType": {
@@ -265,9 +265,8 @@
       "description": "Parte de la confianza que flow-control usa en sus estimaciones y que depende de dónde se colocan los puntos de observación. Cada ruta conectada a un punto cuenta como 100% si tiene un punto de observación y 50% si no, y se calcula el promedio. La confianza real baja aún más con el error de reproducción y las observaciones que faltan.",
       "observedRoutes": "Rutas con puntos de observación: {observed} / {total}",
       "weakPoints": "{count, plural, =0 {Todos los puntos tienen observadas todas sus rutas conectadas} one {Puntos conectados a una ruta sin observar: #} other {Puntos conectados a una ruta sin observar: #}}",
-      "badge": "Observadas {observed}/{total} · {ratio, number, percent}",
+      "badge": "Observadas {observed}/{total}",
       "legendRoute": "El color de una ruta muestra el valor más bajo de sus dos extremos.",
-      "legendDashed": "Línea discontinua: ruta sin puntos de observación",
       "node": "Se observan {observed} de {total} rutas conectadas ({ratio, number, percent}).",
       "nodeWithoutRoutes": "Este punto no tiene rutas conectadas.",
       "nodeHint": "Los puntos de observación vinculados a un punto miden la acumulación y no cuentan aquí. Vincula puntos de observación a las rutas conectadas para subir la confianza.",
@@ -480,6 +479,19 @@
       "next": "Siguiente",
       "finishNow": "Crear con lo configurado",
       "finish": "Crear el mapa de rutas"
+    },
+    "legend": {
+      "title": "Leyenda",
+      "bothWays": "Paso en ambos sentidos",
+      "oneWay": "Paso solo en el sentido de la flecha",
+      "observed": "Ruta con punto de observación",
+      "unobserved": "Ruta sin punto de observación",
+      "nodeType": {
+        "GOAL": "Destino (adonde se va)",
+        "GOAL_TRANSIT_MIXED": "Permite permanencia (la gente se detiene)",
+        "TRANSIT_ONLY": "Solo tránsito (pasillo)",
+        "EXTERNAL": "Exterior (fuera del recinto)"
+      }
     }
   },
   "FlowState": {
@@ -1438,9 +1450,11 @@
       "badge": {
         "proposed": "Propuesta",
         "closed": "Cerrado",
-        "oneWay": "Sentido único",
         "danger": "Peligro"
-      }
+      },
+      "attention": "Lugares por revisar ({count})",
+      "attentionNone": "Ahora no hay lugares por revisar",
+      "clear": "Quitar selección"
     }
   }
 }

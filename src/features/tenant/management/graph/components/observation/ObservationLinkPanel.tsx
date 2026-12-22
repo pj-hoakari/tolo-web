@@ -46,7 +46,6 @@ export function ObservationLinkPanel({
         <p className="text-sm font-semibold text-foreground">{t("title")}</p>
       </div>
       <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
-        <ObservationCoverageSummary graph={graph} />
         {selectedNode ? (
           <div className="space-y-3 rounded-md border border-border bg-card p-3">
             <SelectionHeader kind="node" id={selectedNode.id} />
@@ -73,11 +72,14 @@ export function ObservationLinkPanel({
             />
           </div>
         ) : (
-          <p className="text-xs text-muted-foreground">{t("empty")}</p>
+          <p className="rounded-md border-2 border-dashed border-(--graph-selection)/50 p-3 text-sm text-foreground">
+            {t("empty")}
+          </p>
         )}
+        <ObservationCoverageSummary graph={graph} />
       </div>
       <div className="border-t border-border px-4 py-3">
-        <p className="text-[10px] text-muted-foreground">{t("editHint")}</p>
+        <p className="text-xs text-muted-foreground">{t("editHint")}</p>
       </div>
     </aside>
   );
@@ -90,11 +92,11 @@ function NodeSummary({ node }: { node: GraphNodeType }) {
 
   return (
     <div className="rounded-md bg-muted p-2">
-      <p className="flex items-center gap-1 text-[10px] text-muted-foreground">
+      <p className="flex items-center gap-1 text-xs text-muted-foreground">
         <NodeTypeIcon type={nodeType} />
         {t(nodeType)}
       </p>
-      <p className="text-xs font-medium text-foreground">{node.data.label}</p>
+      <p className="text-sm font-semibold text-foreground">{node.data.label}</p>
     </div>
   );
 }

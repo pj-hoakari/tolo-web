@@ -46,7 +46,7 @@ export function coverageColor(ratio: number): string {
       (ratio - MISSING_ROUTE_COVERAGE) / (1 - MISSING_ROUTE_COVERAGE),
     ),
   );
-  return `color-mix(in oklch, var(--guest-calm) ${Math.round(t * 100)}%, var(--guest-crowded))`;
+  return `color-mix(in oklch, var(--graph-crowd-low) ${Math.round(t * 100)}%, var(--graph-crowd-mid))`;
 }
 
 export function routeCoverage(

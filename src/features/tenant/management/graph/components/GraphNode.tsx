@@ -5,6 +5,7 @@ import {
   useConnection,
   useUpdateNodeInternals,
 } from "@xyflow/react";
+import { Check } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useContext, useEffect, useMemo } from "react";
 import { localeLabels } from "@/i18n/locale";
@@ -15,6 +16,7 @@ import {
   GraphNodeEasyConnectContext,
   GraphNodeLabelEditingContext,
 } from "./canvasContexts";
+import { FlowStatusBadge, flowStatuses } from "./FlowStatusBadge";
 import { CROWD_STROKE, DANGER_STROKE } from "./GraphEdge";
 import { InlineNodeLabel } from "./InlineNodeLabel";
 import { NodeTypeIcon } from "./NodeTypeIcon";
@@ -36,9 +38,9 @@ export function GraphNode({
   const t = useTranslations("Graph.nodeType");
   const tNotice = useTranslations("Graph.notices");
   const tNode = useTranslations("Graph.node");
-  const tFlow = useTranslations("FlowConsole.map");
   const tCoverage = useTranslations("Graph.observationCoverage");
   const flow = data.flow;
+  const flowBadges = flowStatuses(flow);
   const coverage = data.observationCoverage;
   const coverageTone = coverage ? coverageColor(coverage.ratio) : undefined;
   const updateNodeInternals = useUpdateNodeInternals();
@@ -100,33 +102,28 @@ export function GraphNode({
               : coverageTone
         }
       />
-      {flow && (flow.crowd || flow.danger) ? (
-        <div className="pointer-events-none absolute -bottom-2 left-1/2 z-10 flex -translate-x-1/2 gap-1 whitespace-nowrap">
-          {flow.crowd ? (
-            <span className="rounded-full border bg-card px-2 py-0.5 text-[10px] font-medium">
-              {tFlow("crowd", { level: tFlow(`level.${flow.crowd}`) })}
-            </span>
-          ) : null}
-          {flow.danger ? (
-            <span className="rounded-full border bg-destructive px-2 py-0.5 text-[10px] font-medium text-white">
-              {tFlow("badge.danger")}
-            </span>
-          ) : null}
+      {flowBadges.length > 0 ? (
+        <div className="graph-node-status pointer-events-none absolute top-full left-1/2 z-10 flex gap-1">
+          {flowBadges.map((status) => (
+            <FlowStatusBadge key={status} status={status} />
+          ))}
         </div>
       ) : null}
       {coverage ? (
-        <div className="pointer-events-none absolute -bottom-2 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap">
+        <div className="graph-node-status pointer-events-none absolute top-full left-1/2 z-10 whitespace-nowrap">
           <span
-            className="rounded-full border-2 px-2 py-0.5 text-[10px] font-medium text-foreground"
+            className="flex items-center gap-1 rounded-full border-2 px-2 py-0.5 text-xs font-semibold text-foreground"
             style={{
               borderColor: coverageTone,
               background: `color-mix(in oklch, ${coverageTone} 20%, var(--card))`,
             }}
           >
+            {coverage.observedRoutes === coverage.totalRoutes ? (
+              <Check aria-hidden className="size-3.5" />
+            ) : null}
             {tCoverage("badge", {
               observed: coverage.observedRoutes,
               total: coverage.totalRoutes,
-              ratio: coverage.ratio,
             })}
           </span>
         </div>
@@ -135,7 +132,7 @@ export function GraphNode({
         <NodeTypeBadge type={data.nodeType} label={t(data.nodeType)} />
       )}
       {data.gate && !external ? (
-        <div className="graph-node-gate-badge pointer-events-none absolute -top-1 -right-1 z-10 rounded-full border border-primary bg-card px-2 py-1 text-[10px] font-medium text-primary">
+        <div className="graph-node-gate-badge pointer-events-none absolute -top-3 -right-2 z-10 rounded-full border border-primary bg-card px-2 py-1 text-xs font-medium text-primary">
           {tNode("gate")}
         </div>
       ) : null}
@@ -198,16 +195,22 @@ function NodeFrame({
   external: boolean;
   flowColor?: string;
 }) {
-  const borderClass =
-    selected || dragging || isConnecting
-      ? "border-primary"
-      : "border-border group-hover:border-muted-foreground group-focus-within:border-primary";
+  const active = selected || dragging || isConnecting;
+  const borderClass = active
+    ? "border-(--graph-selection) ring-4 ring-(--graph-selection)/40"
+    : "border-border group-hover:border-(--graph-selection) group-focus-within:border-(--graph-selection)";
 
-  const flowFramed = flowColor !== undefined && !selected;
   return (
     <div
-      className={`graph-node-frame pointer-events-none absolute inset-0 rounded-lg bg-card shadow-sm transition-colors ${flowFramed ? "border-4" : "border-2"} ${external ? "border-dashed" : ""} ${borderClass}`}
-      style={flowFramed ? { borderColor: flowColor } : undefined}
+      className={`graph-node-frame pointer-events-none absolute inset-0 rounded-lg bg-card shadow-sm transition-colors ${flowColor ? "border-4" : "border-2"} ${external ? "border-dashed" : ""} ${borderClass}`}
+      style={
+        flowColor
+          ? {
+              borderColor: flowColor,
+              backgroundColor: `color-mix(in oklab, ${flowColor} 12%, var(--card))`,
+            }
+          : undefined
+      }
     />
   );
 }
@@ -221,11 +224,9 @@ function NodeTypeBadge({
   label: string;
 }) {
   return (
-    <div className="graph-node-type-badge pointer-events-none absolute -top-1 -left-1 z-10 flex items-center gap-1 rounded-full border border-border bg-card px-2 py-1">
+    <div className="graph-node-type-badge pointer-events-none absolute -top-3 -left-2 z-10 flex items-center gap-1 rounded-full border border-border bg-card px-2 py-1">
       <NodeTypeIcon type={type} className="size-4" />
-      <span className="text-[10px] font-medium text-muted-foreground">
-        {label}
-      </span>
+      <span className="text-xs font-medium text-muted-foreground">{label}</span>
     </div>
   );
 }

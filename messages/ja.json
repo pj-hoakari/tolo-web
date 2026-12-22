@@ -241,7 +241,7 @@
   "Graph": {
     "viewer": {
       "title": "ルート図",
-      "edit": "グラフを編集",
+      "edit": "ルート図を編集",
       "save": "保存"
     },
     "nodeType": {
@@ -265,9 +265,8 @@
       "description": "flow-control が推定に使う信頼度のうち、観測点の配置で決まる部分です。ポイントにつながるルートのうち、観測点のあるものを 100%、ないものを 50% として平均します。実際の信頼度は、観測値の再現の精度や欠測でさらに下がります。",
       "observedRoutes": "観測点のあるルート: {observed} / {total}",
       "weakPoints": "{count, plural, =0 {すべてのポイントで、つながるルートを観測しています} other {観測点のないルートがつながるポイント: # 件}}",
-      "badge": "観測 {observed}/{total}・{ratio, number, percent}",
+      "badge": "観測 {observed}/{total}",
       "legendRoute": "ルートの色は、両端のポイントのうち低い方の値です。",
-      "legendDashed": "点線: 観測点のないルート",
       "node": "つながるルート {total} 本のうち {observed} 本を観測しています（{ratio, number, percent}）。",
       "nodeWithoutRoutes": "このポイントにはルートがつながっていません。",
       "nodeHint": "ポイントに紐づけた観測点は滞留の観測に使われ、この値には入りません。信頼度を上げるには、つながるルートに観測点を紐づけてください。",
@@ -480,6 +479,19 @@
       "next": "次へ",
       "finishNow": "ここまでの設定で作る",
       "finish": "ルート図を作る"
+    },
+    "legend": {
+      "title": "凡例",
+      "bothWays": "両方向に通れる",
+      "oneWay": "矢印の向きだけ通れる",
+      "observed": "観測点のあるルート",
+      "unobserved": "観測点のないルート",
+      "nodeType": {
+        "GOAL": "目的地（行き先）",
+        "GOAL_TRANSIT_MIXED": "停滞可（立ち止まる場所）",
+        "TRANSIT_ONLY": "通過のみ（通り道）",
+        "EXTERNAL": "外部（会場の外）"
+      }
     }
   },
   "FlowState": {
@@ -1438,9 +1450,11 @@
       "badge": {
         "proposed": "提案あり",
         "closed": "通行止め",
-        "oneWay": "一方通行",
         "danger": "危険"
-      }
+      },
+      "attention": "確認が必要な場所（{count}）",
+      "attentionNone": "今、確認が必要な場所はありません",
+      "clear": "選択を外す"
     }
   }
 }

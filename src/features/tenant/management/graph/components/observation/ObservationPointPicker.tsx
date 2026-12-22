@@ -53,7 +53,7 @@ export function ObservationPointPicker({
   return (
     <div>
       <div className="mb-1 flex items-center justify-between">
-        <p className="text-[11px] font-medium text-muted-foreground">
+        <p className="text-xs font-medium text-muted-foreground">
           {linkedIds.length > 0
             ? t("titleWithCount", { count: linkedIds.length })
             : t("title")}
@@ -63,7 +63,7 @@ export function ObservationPointPicker({
             variant="link"
             onPress={onRefresh}
             isDisabled={loading}
-            className="h-auto px-1 py-0 text-[10px]"
+            className="h-auto px-1 py-0 text-xs"
           >
             {t("refresh")}
           </Button>
@@ -71,12 +71,12 @@ export function ObservationPointPicker({
       </div>
 
       {flowStatesFailed ? (
-        <p className="mb-1 text-[10px] text-destructive">{tFlow("error")}</p>
+        <p className="mb-1 text-xs text-destructive">{tFlow("error")}</p>
       ) : null}
       {status === "error" ? (
-        <p className="text-[10px] text-destructive">{t("error")}</p>
+        <p className="text-xs text-destructive">{t("error")}</p>
       ) : rows.length === 0 ? (
-        <p className="text-[10px] text-muted-foreground">
+        <p className="text-xs text-muted-foreground">
           {loading ? t("loading") : t("empty")}
         </p>
       ) : (
@@ -104,22 +104,22 @@ export function ObservationPointPicker({
                       aria-hidden
                       title={row.online ? t("online") : t("offline")}
                       className={cn(
-                        "inline-block h-1.5 w-1.5 shrink-0 rounded-full",
+                        "inline-block size-2 shrink-0 rounded-full",
                         row.online
                           ? "bg-emerald-500"
                           : "bg-muted-foreground/40",
                       )}
                     />
-                    <span className="font-mono text-[10px] break-all text-muted-foreground">
+                    <span className="text-sm break-all text-foreground">
                       {row.name || row.id}
                     </span>
                   </span>
                   {disabled ? (
-                    <span className="block text-[9px] text-amber-600 dark:text-amber-400">
+                    <span className="block text-xs text-amber-600 dark:text-amber-400">
                       {t("usedByOther")}
                     </span>
                   ) : !row.online ? (
-                    <span className="block text-[9px] text-muted-foreground">
+                    <span className="block text-xs text-muted-foreground">
                       {t("offline")}
                     </span>
                   ) : null}

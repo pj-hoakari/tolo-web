@@ -241,7 +241,7 @@
   "Graph": {
     "viewer": {
       "title": "Route diagram",
-      "edit": "Edit graph",
+      "edit": "Edit route diagram",
       "save": "Save"
     },
     "nodeType": {
@@ -265,9 +265,8 @@
       "description": "The part of the confidence flow-control uses for its estimates that depends on where observation points are placed. Each route connected to a point counts as 100% if it has an observation point and 50% if not, and the values are averaged. The actual confidence drops further with reproduction error and missing observations.",
       "observedRoutes": "Routes with observation points: {observed} / {total}",
       "weakPoints": "{count, plural, =0 {Every point has all its connected routes observed} one {Points connected to an unobserved route: #} other {Points connected to an unobserved route: #}}",
-      "badge": "Observed {observed}/{total} · {ratio, number, percent}",
+      "badge": "Observed {observed}/{total}",
       "legendRoute": "A route's color shows the lower value of its two endpoints.",
-      "legendDashed": "Dashed: route without observation points",
       "node": "{observed} of {total} connected routes are observed ({ratio, number, percent}).",
       "nodeWithoutRoutes": "No routes are connected to this point.",
       "nodeHint": "Observation points linked to a point measure stagnation and do not count here. Link observation points to the connected routes to raise the confidence.",
@@ -480,6 +479,19 @@
       "next": "Next",
       "finishNow": "Build with what's set",
       "finish": "Build route map"
+    },
+    "legend": {
+      "title": "Legend",
+      "bothWays": "Open both ways",
+      "oneWay": "Only in the arrow direction",
+      "observed": "Route with an observation point",
+      "unobserved": "Route without an observation point",
+      "nodeType": {
+        "GOAL": "Destination (where people go)",
+        "GOAL_TRANSIT_MIXED": "Dwell allowed (people may stop)",
+        "TRANSIT_ONLY": "Transit only (walkway)",
+        "EXTERNAL": "Outside (outside the venue)"
+      }
     }
   },
   "FlowState": {
@@ -1438,9 +1450,11 @@
       "badge": {
         "proposed": "Proposal",
         "closed": "Closed",
-        "oneWay": "One-way",
         "danger": "Danger"
-      }
+      },
+      "attention": "Places to check ({count})",
+      "attentionNone": "No places need checking right now",
+      "clear": "Clear selection"
     }
   }
 }
