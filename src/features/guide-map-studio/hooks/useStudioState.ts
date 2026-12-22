@@ -157,7 +157,7 @@ export function useStudioState() {
     twins: ConnectorObject[];
   }>({ items: [], twins: [] });
   const pasteCountRef = React.useRef(new Map<string, number>()); // 貼り付け先の階ごとの回数
-  // ブラウザの保存から読み戻し終えたか。読み戻す前の空の地図で保存を上書きしないよう、次の描画から保存を始める
+  // 開く地図をブラウザの保存か tolo-web から読み終えたか。読み終える前の空の地図で保存を上書きしないよう、次の描画から保存を始める
   const [hydrated, setHydrated] = React.useState(false);
   // 始め方のカードを閉じたタブ
   const [startClosed, setStartClosed] = React.useState<ReadonlySet<string>>(
