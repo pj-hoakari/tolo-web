@@ -196,18 +196,28 @@ describe("patchEdgeData の方向変更可と容量の目安", () => {
     },
   ];
 
-  it("片方向にすると方向変更可と容量の目安を消す", () => {
+  it("片方向にすると方向変更可を消し、容量の目安は残す", () => {
     const next = patchEdgeData(changeable(), "e1", { direction: "oneway" });
 
-    expect(next[0].data).toEqual({ direction: "oneway" });
+    expect(next[0].data).toEqual({ direction: "oneway", capacityHint: 40 });
   });
 
-  it("方向変更可を外すと容量の目安も消す", () => {
+  it("方向変更可を外しても容量の目安は残す", () => {
     const next = patchEdgeData(changeable(), "e1", {
       directionChangeable: false,
     });
 
-    expect(next[0].data).toEqual({ direction: "both" });
+    expect(next[0].data).toEqual({ direction: "both", capacityHint: 40 });
+  });
+
+  it("方向変更可でないルートにも容量の目安を入れられる", () => {
+    const edges: GraphEdgeType[] = [
+      { ...edge("e1", "n1", "n2"), data: { direction: "oneway" } },
+    ];
+
+    const next = patchEdgeData(edges, "e1", { capacityHint: 12 });
+
+    expect(next[0].data).toEqual({ direction: "oneway", capacityHint: 12 });
   });
 
   it("方向変更可のまま容量の目安を変えられる", () => {

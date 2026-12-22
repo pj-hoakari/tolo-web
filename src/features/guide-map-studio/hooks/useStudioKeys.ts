@@ -41,6 +41,7 @@ export function useStudioKeys(
     preview,
     objects,
     serverSave,
+    hydrated,
   } = s;
   const {
     confirmOpen,
@@ -63,10 +64,11 @@ export function useStudioKeys(
         // ⌘S＝右上の「保存」と同じく tolo-web に保存する（ブラウザの「ページを保存」は出さない）。
         // 名前などを入力している途中でも保存できるよう、入力欄の判定より先に受け取る
         e.preventDefault();
-        if (confirmOpen || serverSave === "saving") return;
+        if (!hydrated || confirmOpen || serverSave === "saving") return;
         void saveToServer();
         return;
       }
+      if (!hydrated) return;
       const el = document.activeElement;
       // スライダー（名前の大きさ・幅など）を動かした直後は、つまみ（type="range" の input）にフォーカスが残る。
       // 文字を打つ欄ではないので、⌘Z／⌘⇧Z はブラウザに任せず、地図の元に戻す／やり直しにする

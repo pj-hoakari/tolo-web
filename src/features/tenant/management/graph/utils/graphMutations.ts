@@ -191,9 +191,13 @@ export function patchEdgeData(
   );
 }
 
+/**
+ * 方向変更可は両通行のルートにだけ残す。容量の目安は方向変更可と
+ * 関係なく入れられるので残す（ADR-0178）。
+ */
 function withoutStaleRouteControl(data: GraphEdgeData): GraphEdgeData {
   if (data.direction === "both" && data.directionChangeable) return data;
-  const { directionChangeable: _, capacityHint: __, ...rest } = data;
+  const { directionChangeable: _, ...rest } = data;
   return rest;
 }
 

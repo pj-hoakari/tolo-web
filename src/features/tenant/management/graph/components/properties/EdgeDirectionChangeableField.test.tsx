@@ -7,42 +7,18 @@ import { EdgeDirectionChangeableField } from "./EdgeDirectionChangeableField";
 describe("EdgeDirectionChangeableField", () => {
   afterEach(cleanup);
 
-  it.each(["0", "-5"])(
-    "不正な容量 %s を入れると、前の値を残さず未設定にする",
-    (input) => {
-      const onChange = vi.fn();
-      render(
-        <EdgeDirectionChangeableField
-          directionChangeable
-          capacityHint={30}
-          onChange={onChange}
-        />,
-        { wrapper: IntlTestProvider },
-      );
-
-      fireEvent.change(screen.getByRole("spinbutton"), {
-        target: { value: input },
-      });
-
-      expect(onChange).toHaveBeenLastCalledWith({ capacityHint: undefined });
-    },
-  );
-
-  it("正の容量はそのまま渡す", () => {
+  it("切り替えても容量の目安には触れない", () => {
     const onChange = vi.fn();
     render(
       <EdgeDirectionChangeableField
-        directionChangeable
-        capacityHint={undefined}
+        directionChangeable={false}
         onChange={onChange}
       />,
       { wrapper: IntlTestProvider },
     );
 
-    fireEvent.change(screen.getByRole("spinbutton"), {
-      target: { value: "12.5" },
-    });
+    fireEvent.click(screen.getByRole("checkbox"));
 
-    expect(onChange).toHaveBeenLastCalledWith({ capacityHint: 12.5 });
+    expect(onChange).toHaveBeenLastCalledWith({ directionChangeable: true });
   });
 });

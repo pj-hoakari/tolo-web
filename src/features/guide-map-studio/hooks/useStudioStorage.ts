@@ -90,9 +90,7 @@ export function useStudioStorage(
     } catch {
       // 壊れた保存は無視
     }
-    syncWithServer(localDoc, () => cancelled).finally(() => {
-      if (!cancelled) setHydrated(true);
-    });
+    void syncWithServer(localDoc, () => cancelled);
     return () => {
       cancelled = true;
     };
@@ -106,6 +104,7 @@ export function useStudioStorage(
     isCancelled: () => boolean = () => false,
   ) => {
     const knownPrint = readServerPrint(storageId);
+    if (!localDoc) setHydrated(false);
     setServerLoad("loading");
     try {
       const [d, graph] = await Promise.all([
@@ -133,6 +132,8 @@ export function useStudioStorage(
       }
     } catch {
       if (!isCancelled()) setServerLoad("failed");
+    } finally {
+      if (!isCancelled()) setHydrated(true);
     }
   };
   // 変えるたびに保存すると、ドラッグ中はマウスが動くたびに全部のタブを書き込んで重くなるので、

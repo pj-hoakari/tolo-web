@@ -729,6 +729,7 @@ const ROUTE_CAPACITY_SOURCES: Partial<
   [ProtoRouteCapacitySource.ENTERED]: "entered",
   [ProtoRouteCapacitySource.DANGER_FLAG]: "dangerFlag",
   [ProtoRouteCapacitySource.HISTORY]: "history",
+  [ProtoRouteCapacitySource.QUEUED_THROUGHPUT]: "queuedThroughput",
 };
 
 function toRouteControl(state: ProtoRouteControlState): RouteControl {

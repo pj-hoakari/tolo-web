@@ -81,6 +81,22 @@ export const Oneway: Story = {
   },
 };
 
+/** 片方向のルートでも容量の目安を入れられる */
+export const OnewayWithCapacity: Story = {
+  args: {
+    edge: {
+      ...graphEdge("ph_e1"),
+      data: {
+        ...graphEdge("ph_e1").data,
+        direction: "oneway",
+        capacityHint: 12,
+      },
+    },
+    directionState: directionStateOf("ph_e1"),
+    endpoints: endpointsOf("ph_e1"),
+  },
+};
+
 /** 片方向が制約違反で選択できず、反転もできない状態 */
 export const DirectionRestricted: Story = {
   args: {

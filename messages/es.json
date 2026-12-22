@@ -347,7 +347,7 @@
         "DIRECTION_CHANGEABLE_WITHOUT_BOTH_WAYS": "Hay rutas con sentido modificable que no son de doble sentido.",
         "DIRECTION_CHANGEABLE_EXTERNAL_EDGE": "Las rutas conectadas a un punto externo no pueden tener sentido modificable.",
         "INVALID_CAPACITY_HINT": "Hay rutas con una capacidad aproximada de 0 o menos.",
-        "CAPACITY_HINT_WITHOUT_DIRECTION_CHANGEABLE": "Hay rutas con capacidad aproximada que no tienen sentido modificable.",
+        "CAPACITY_HINT_EXTERNAL_EDGE": "Las rutas conectadas a un punto externo no pueden tener una capacidad aproximada.",
         "GRAPH_WITHOUT_POINT": "El mapa de rutas no tiene puntos.",
         "POINT_WITHOUT_LABEL": "Hay puntos sin nombre.",
         "TOO_MANY_POINTS": "Hay demasiados puntos.",
@@ -439,12 +439,14 @@
       "gateDescription": "Un punto de atención que se abre y se cierra durante la operación (p. ej., recepción, entrada)",
       "directionChangeable": {
         "label": "Sentido modificable (puede pasar a sentido único durante la operación)",
-        "description": "Las propuestas de pasar a sentido único o de revertirlo solo se hacen para rutas con sentido modificable.",
-        "capacityLabel": "Capacidad aproximada (personas/min, opcional)",
-        "capacityDescription": "Déjelo en blanco si no lo sabe. Si está en blanco, el sistema lo estima a partir del flujo al activar una señal de peligro o del historial de observación.",
-        "capacityInvalid": "Introduzca un número mayor que 0.",
-        "publishHint": "Después de guardar, pulsa «Publicar» en la barra de herramientas para aplicarlo a las decisiones de flujo."
-      }
+        "description": "Las propuestas de pasar a sentido único o de revertirlo solo se hacen para rutas con sentido modificable."
+      },
+      "capacityHint": {
+        "label": "Capacidad aproximada (personas/min, opcional)",
+        "description": "Déjelo en blanco si no lo sabe. Si está en blanco, el sistema lo estima a partir del flujo al activar una señal de peligro. Si no lo hay, usa el historial de observación en las rutas de sentido modificable y, en las demás, el número de personas que pasaron mientras había una cola.",
+        "invalid": "Introduzca un número mayor que 0."
+      },
+      "routeControlPublishHint": "Después de guardar, pulsa «Publicar» en la barra de herramientas para aplicarlo a las decisiones de flujo."
     },
     "node": {
       "editLabel": "Editar la etiqueta de «{label}»",
@@ -1401,10 +1403,11 @@
       "source": {
         "entered": "introducida en el mapa de rutas",
         "dangerFlag": "flujo al activar una señal de peligro",
-        "history": "estimada a partir del historial de observación"
+        "history": "estimada a partir del historial de observación",
+        "queuedThroughput": "estimada a partir de las personas que pasaron mientras había cola"
       },
       "unknown": "Todavía no se conoce la capacidad aproximada. El sistema la estimará cuando haya suficiente historial de observación. Hasta entonces, no se proponen sentidos únicos para esta ruta.",
-      "notApplicable": "No es candidata a propuestas de sentido único porque su sentido no es modificable"
+      "unknownNotChangeable": "Aún no se conoce la capacidad aproximada. El sistema la estima a partir del número de personas que pasan mientras hay una cola. No es candidata a propuestas de sentido único porque su sentido no es modificable."
     },
     "flag": {
       "raise": "Activar señal de peligro",
