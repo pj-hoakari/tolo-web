@@ -94,7 +94,10 @@ const demo = (): Partial<MockRouterOverrides> => ({
       closure: { operatedBy: "staff", operatedAt: "2027-01-15T07:40:00.000Z" },
     }),
     control("ph_e7"),
-    control("ph_e8", { directionChangeable: false }),
+    control("ph_e8", {
+      directionChangeable: false,
+      capacity: { value: 12, source: "queuedThroughput" },
+    }),
     control("ph_e9", { directionChangeable: false }),
     control("ph_e10"),
     control("ph_e11"),

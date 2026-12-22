@@ -224,7 +224,26 @@ describe("FlowConsole", () => {
     ).toBeTruthy();
     expect(
       within(screen.getByRole("listitem", { name: "階段" })).getByText(
-        "方向変更可でないため、一方通行の提案の対象外です",
+        /人が詰まって待ちが出たときに流れた人数から/,
+      ),
+    ).toBeTruthy();
+  });
+
+  it("shows a capacity estimated from the queued throughput on a route that is not direction changeable", async () => {
+    api.diagnostics = diagnostics({
+      routeControls: diagnostics().routeControls.map((r) =>
+        r.routeId === "stairs"
+          ? { ...r, capacity: { value: 12, source: "queuedThroughput" } }
+          : r,
+      ),
+    });
+    renderConsole(true);
+
+    await openRoutes();
+    const stairs = await screen.findByRole("listitem", { name: "階段" });
+    expect(
+      within(stairs).getByText(
+        "容量の目安: 毎分 12 人（人が詰まっているときに流れた人数から見積もり）",
       ),
     ).toBeTruthy();
   });
