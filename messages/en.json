@@ -631,7 +631,6 @@
       "loading": "Loading…",
       "empty": "No observation devices",
       "lastSeen": "Last seen: {time}",
-      "unknownTime": "Unknown",
       "offline": "Offline",
       "connect": "View video",
       "disconnect": "Disconnect",
@@ -640,8 +639,8 @@
       "close": "Close",
       "closeLabel": "Close the video from “{name}”",
       "loadError": "Failed to load the observation device list",
-      "openHere": "Open on this device",
-      "openHereLabel": "Open “{name}” on this device",
+      "observationPageUrl": "Observation page URL",
+      "observationPageUrlDescription": "Reload the page on the same device, or scan the QR code on a different one. Line settings remain only on the same device with the same account.",
       "unregister": "Unregister",
       "actionsLabel": "Actions for “{name}”",
       "cameraBadge": "Camera",
@@ -651,7 +650,6 @@
       "authorizeConnection": "Authorize observation page connection",
       "useAsMachine": "Use as observation page",
       "useAsMachineLabel": "Use {name} as an observation page",
-      "cameraConnectionHint": "Staff sessions start the connection authorization automatically when the observation page opens. For a machine session, use “Authorize observation page connection” in this screen to reauthorize.",
       "stop": "Stop",
       "reapprove": "Redo camera authorization",
       "unapprovedBadge": "Not set up",
@@ -666,7 +664,9 @@
         "login_required": "Reauthorizing the camera connection requires a staff login. Use “Authorize observation page connection” again.",
         "failed": "Could not authorize the camera connection. Try again."
       },
-      "observationPoints": "Observation points"
+      "observationPoints": "Observation points",
+      "reconnect": "Reconnect",
+      "reconnectLabel": "Reconnect “{name}”"
     },
     "receiver": {
       "stoppedTitle": "Observation stopped",
@@ -679,30 +679,13 @@
       "inactive": "Stopped"
     },
     "registerEdge": {
-      "title": "Register an observation device",
-      "nameLabel": "Device name",
-      "submit": "Register",
-      "registered": "Registered “{name}”. Open this URL on the device you will use as the observation device. Add its observation points on that observation page.",
       "urlLabel": "Issued URL",
       "copy": "Copy URL",
       "copied": "Copied",
-      "open": "Open on this device",
+      "qrLabel": "QR code for the observation page",
       "failed": "Could not register the observation device.",
       "invalid": "Check the device name.",
-      "eventNotFound": "The event was not found.",
-      "kindLabel": "Kind",
-      "kind": {
-        "observation_page": "Observation page",
-        "camera": "Camera"
-      },
-      "cameraPageLabel": "Linked observation page",
-      "cameraPageDescription": "Choose the observation page that uses this camera",
-      "cameraPagePlaceholder": "Select an observation page",
-      "noObservationPages": "No observation page is available. Register an observation page first.",
-      "cameraRegistered": "Registered “{name}” as a camera. Open provisioning and write the settings to the device.",
-      "edgeDeviceIdLabel": "Edge device ID",
-      "openProvisioning": "Open provisioning",
-      "authorizeConnection": "Authorize observation page connection"
+      "eventNotFound": "The event was not found."
     },
     "unregisterEdge": {
       "title": "Unregister observation device",
@@ -1010,7 +993,8 @@
         "unavailable": "Could not start the camera"
       },
       "cameraSource": "{camera}: {error}",
-      "unlinkedTargets": "Measurements are not sent because these are not linked to an observation point: {targets}"
+      "unlinkedTargets": "Measurements are not sent because these are not linked to an observation point: {targets}",
+      "unlinkedTargetsHint": "Select the line in the list below the video, enter a name in “{newPoint}” and press “{addPoint}”. To use an existing observation point, choose it in “{pointLabel}”. If there are two or more lines, you can remove one you do not need with “{deleteLine}”."
     },
     "devSource": {
       "title": "Video source",
@@ -1062,6 +1046,47 @@
   },
   "ObservationDevices": {
     "title": "{tenantName} Observation devices"
+  },
+  "ObservationSetup": {
+    "title": "Set up",
+    "close": "Close",
+    "progress": "{current} / {total}",
+    "back": "Back",
+    "next": "Next",
+    "later": "Later",
+    "equipment": "Equipment",
+    "single": "Phone or PC",
+    "singleNote": "Films and counts on one device",
+    "esp": "ESP camera",
+    "espNote": "Counts on a phone or PC",
+    "page": "Device that counts people",
+    "pageName": "Device name",
+    "newPage": "New device",
+    "camera": "ESP camera",
+    "cameraName": "Camera name",
+    "newCamera": "New camera",
+    "wifi": "Wi-Fi",
+    "wifiNote": "Connect the ESP camera to this PC by USB.",
+    "wifiAction": "Write settings",
+    "wifiDone": "Set up",
+    "connect": "Receive video",
+    "connectNote": "Send the ESP camera video to “{page}”.",
+    "connectAction": "Allow",
+    "connectFailed": "Could not allow the connection. Try again.",
+    "open": "Count people",
+    "thisDevice": "This device",
+    "thisDeviceNote": "Used only for observation; signs you out as staff",
+    "otherDevice": "Another device",
+    "otherDeviceNote": "Open with a QR code",
+    "openNote": "On the device, press “{observe}”.",
+    "pointNote": "On the device, move the line to where people pass and press “{addPoint}”.",
+    "onlineWaiting": "Waiting for connection",
+    "onlineDone": "Connected",
+    "pointWaiting": "Waiting for an observation point",
+    "pointDone": "Observation point: {names}",
+    "done": "Done",
+    "link": "Link on the route map",
+    "devices": "Device list"
   },
   "Guest": {
     "pageSubtitle": "Guest Page",

@@ -631,7 +631,6 @@
       "loading": "불러오는 중…",
       "empty": "관측 장치가 없습니다",
       "lastSeen": "마지막 응답: {time}",
-      "unknownTime": "알 수 없음",
       "offline": "오프라인",
       "connect": "영상 보기",
       "disconnect": "연결 끊기",
@@ -640,8 +639,8 @@
       "close": "닫기",
       "closeLabel": "“{name}” 영상 닫기",
       "loadError": "관측 장치 목록을 불러오지 못했습니다",
-      "openHere": "이 단말에서 열기",
-      "openHereLabel": "“{name}”을(를) 이 단말에서 열기",
+      "observationPageUrl": "관측 페이지 URL",
+      "observationPageUrlDescription": "같은 단말에서는 새로고침하고, 다른 단말에서는 QR 코드를 스캔합니다. 라인 설정은 같은 단말에서 같은 계정을 사용할 때만 유지됩니다.",
       "unregister": "등록 해제",
       "actionsLabel": "“{name}” 작업",
       "cameraBadge": "Camera",
@@ -651,7 +650,6 @@
       "authorizeConnection": "Authorize observation page connection",
       "useAsMachine": "Use as observation page",
       "useAsMachineLabel": "Use {name} as an observation page",
-      "cameraConnectionHint": "Staff sessions start the connection authorization automatically when the observation page opens. For a machine session, use “Authorize observation page connection” in this screen to reauthorize.",
       "stop": "Stop",
       "reapprove": "Redo camera authorization",
       "unapprovedBadge": "미설정",
@@ -666,7 +664,9 @@
         "login_required": "Reauthorizing the camera connection requires a staff login. Use “Authorize observation page connection” again.",
         "failed": "Could not authorize the camera connection. Try again."
       },
-      "observationPoints": "관측점"
+      "observationPoints": "관측점",
+      "reconnect": "다시 연결",
+      "reconnectLabel": "“{name}” 다시 연결"
     },
     "receiver": {
       "stoppedTitle": "관측이 중지되었습니다",
@@ -679,30 +679,13 @@
       "inactive": "중지됨"
     },
     "registerEdge": {
-      "title": "관측 장치 등록",
-      "nameLabel": "장치 이름",
-      "submit": "등록",
-      "registered": "“{name}”을(를) 등록했습니다. 관측 장치로 사용할 단말에서 이 URL을 여세요. 관측 지점은 그 관측 페이지에서 추가합니다.",
       "urlLabel": "발급 URL",
       "copy": "URL 복사",
       "copied": "복사했습니다",
-      "open": "이 단말에서 열기",
+      "qrLabel": "관측 페이지의 QR 코드",
       "failed": "관측 장치를 등록할 수 없습니다.",
       "invalid": "장치 이름을 확인하세요.",
-      "eventNotFound": "이벤트를 찾을 수 없습니다.",
-      "kindLabel": "Kind",
-      "kind": {
-        "observation_page": "Observation page",
-        "camera": "Camera"
-      },
-      "cameraPageLabel": "연결할 관측 페이지",
-      "cameraPageDescription": "이 카메라를 사용할 관측 페이지를 선택하세요",
-      "cameraPagePlaceholder": "관측 페이지 선택",
-      "noObservationPages": "연결할 수 있는 관측 페이지가 없습니다. 먼저 관측 페이지를 등록하세요.",
-      "cameraRegistered": "Registered “{name}” as a camera. Open provisioning and write the settings to the device.",
-      "edgeDeviceIdLabel": "Edge device ID",
-      "openProvisioning": "Open provisioning",
-      "authorizeConnection": "Authorize observation page connection"
+      "eventNotFound": "이벤트를 찾을 수 없습니다."
     },
     "unregisterEdge": {
       "title": "관측 장치 등록 해제",
@@ -1010,7 +993,8 @@
         "unavailable": "카메라를 시작할 수 없습니다"
       },
       "cameraSource": "{camera}: {error}",
-      "unlinkedTargets": "Measurements are not sent because these are not linked to an observation point: {targets}"
+      "unlinkedTargets": "관측 지점에 연결되지 않아 측정값을 보내지 않습니다: {targets}",
+      "unlinkedTargetsHint": "영상 아래 목록에서 라인을 선택하고 “{newPoint}”에 이름을 입력한 뒤 “{addPoint}”을(를) 누르세요. 등록된 관측 지점은 “{pointLabel}”에서 선택할 수 있습니다. 라인이 두 개 이상이면 사용하지 않는 라인을 “{deleteLine}”(으)로 지울 수 있습니다."
     },
     "devSource": {
       "title": "영상 소스",
@@ -1062,6 +1046,47 @@
   },
   "ObservationDevices": {
     "title": "{tenantName} 관측 장치 관리"
+  },
+  "ObservationSetup": {
+    "title": "설정",
+    "close": "닫기",
+    "progress": "{current} / {total}",
+    "back": "뒤로",
+    "next": "다음",
+    "later": "나중에",
+    "equipment": "사용할 장비",
+    "single": "스마트폰·PC",
+    "singleNote": "한 대로 촬영하고 세기",
+    "esp": "ESP 카메라",
+    "espNote": "스마트폰·PC로 세기",
+    "page": "사람 수를 세는 단말",
+    "pageName": "단말 이름",
+    "newPage": "새 단말",
+    "camera": "ESP 카메라",
+    "cameraName": "카메라 이름",
+    "newCamera": "새 카메라",
+    "wifi": "Wi-Fi 설정",
+    "wifiNote": "ESP 카메라를 USB로 이 PC에 연결합니다.",
+    "wifiAction": "쓰기",
+    "wifiDone": "설정됨",
+    "connect": "영상 받기",
+    "connectNote": "“{page}”(으)로 ESP 카메라 영상을 보냅니다.",
+    "connectAction": "허용",
+    "connectFailed": "허용할 수 없었습니다. 다시 시도하세요.",
+    "open": "사람 수 세기",
+    "thisDevice": "이 단말",
+    "thisDeviceNote": "관측 전용이 되며 스태프는 로그아웃됩니다",
+    "otherDevice": "다른 단말",
+    "otherDeviceNote": "QR 코드로 열기",
+    "openNote": "단말에서 “{observe}”을(를) 누르세요.",
+    "pointNote": "단말에서 라인을 사람이 지나가는 곳에 맞추고 “{addPoint}”을(를) 누르세요.",
+    "onlineWaiting": "연결 대기 중",
+    "onlineDone": "연결됨",
+    "pointWaiting": "관측 지점 대기 중",
+    "pointDone": "관측 지점: {names}",
+    "done": "완료",
+    "link": "경로 지도에 연결",
+    "devices": "장치 목록"
   },
   "Guest": {
     "pageSubtitle": "게스트 페이지",

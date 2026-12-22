@@ -631,7 +631,6 @@
       "loading": "Cargando…",
       "empty": "No hay dispositivos de observación",
       "lastSeen": "Última respuesta: {time}",
-      "unknownTime": "Desconocida",
       "offline": "Sin conexión",
       "connect": "Ver vídeo",
       "disconnect": "Desconectar",
@@ -640,8 +639,8 @@
       "close": "Cerrar",
       "closeLabel": "Cerrar el vídeo de «{name}»",
       "loadError": "No se pudo cargar la lista de dispositivos de observación",
-      "openHere": "Abrir en este dispositivo",
-      "openHereLabel": "Abrir «{name}» en este dispositivo",
+      "observationPageUrl": "URL de la página de observación",
+      "observationPageUrlDescription": "Recarga la página en el mismo dispositivo o escanea el código QR en otro. Los ajustes de las líneas solo se conservan en el mismo dispositivo y con la misma cuenta.",
       "unregister": "Dar de baja",
       "actionsLabel": "Acciones de «{name}»",
       "cameraBadge": "Camera",
@@ -651,7 +650,6 @@
       "authorizeConnection": "Authorize observation page connection",
       "useAsMachine": "Use as observation page",
       "useAsMachineLabel": "Use {name} as an observation page",
-      "cameraConnectionHint": "Staff sessions start the connection authorization automatically when the observation page opens. For a machine session, use “Authorize observation page connection” in this screen to reauthorize.",
       "stop": "Stop",
       "reapprove": "Redo camera authorization",
       "unapprovedBadge": "Sin configurar",
@@ -666,7 +664,9 @@
         "login_required": "Reauthorizing the camera connection requires a staff login. Use “Authorize observation page connection” again.",
         "failed": "Could not authorize the camera connection. Try again."
       },
-      "observationPoints": "Puntos de observación"
+      "observationPoints": "Puntos de observación",
+      "reconnect": "Reconectar",
+      "reconnectLabel": "Reconectar «{name}»"
     },
     "receiver": {
       "stoppedTitle": "La observación se detuvo",
@@ -679,30 +679,13 @@
       "inactive": "Detenido"
     },
     "registerEdge": {
-      "title": "Registrar un dispositivo de observación",
-      "nameLabel": "Nombre del dispositivo",
-      "submit": "Registrar",
-      "registered": "Se registró «{name}». Abre esta URL en el dispositivo que se usará para observar. Añade sus puntos de observación en esa página de observación.",
       "urlLabel": "URL emitida",
       "copy": "Copiar URL",
       "copied": "Copiada",
-      "open": "Abrir en este dispositivo",
+      "qrLabel": "Código QR de la página de observación",
       "failed": "No se pudo registrar el dispositivo de observación.",
       "invalid": "Revisa el nombre del dispositivo.",
-      "eventNotFound": "No se encontró el evento.",
-      "kindLabel": "Kind",
-      "kind": {
-        "observation_page": "Observation page",
-        "camera": "Camera"
-      },
-      "cameraPageLabel": "Página de observación vinculada",
-      "cameraPageDescription": "Elige la página de observación que usa esta cámara",
-      "cameraPagePlaceholder": "Selecciona una página de observación",
-      "noObservationPages": "No hay ninguna página de observación disponible. Primero registra una página de observación.",
-      "cameraRegistered": "Registered “{name}” as a camera. Open provisioning and write the settings to the device.",
-      "edgeDeviceIdLabel": "Edge device ID",
-      "openProvisioning": "Open provisioning",
-      "authorizeConnection": "Authorize observation page connection"
+      "eventNotFound": "No se encontró el evento."
     },
     "unregisterEdge": {
       "title": "Dar de baja el dispositivo de observación",
@@ -1010,7 +993,8 @@
         "unavailable": "No se pudo iniciar la cámara"
       },
       "cameraSource": "{camera}: {error}",
-      "unlinkedTargets": "Measurements are not sent because these are not linked to an observation point: {targets}"
+      "unlinkedTargets": "No se envían las mediciones porque estas líneas no están vinculadas a un punto de observación: {targets}",
+      "unlinkedTargetsHint": "Selecciona la línea en la lista debajo del vídeo, escribe un nombre en «{newPoint}» y pulsa «{addPoint}». Para usar un punto de observación existente, elígelo en «{pointLabel}». Si hay dos o más líneas, puedes eliminar las que no necesites con «{deleteLine}»."
     },
     "devSource": {
       "title": "Fuente de vídeo",
@@ -1062,6 +1046,47 @@
   },
   "ObservationDevices": {
     "title": "{tenantName} Dispositivos de observación"
+  },
+  "ObservationSetup": {
+    "title": "Configurar",
+    "close": "Cerrar",
+    "progress": "{current} / {total}",
+    "back": "Atrás",
+    "next": "Siguiente",
+    "later": "Más tarde",
+    "equipment": "Equipo",
+    "single": "Móvil o PC",
+    "singleNote": "Graba y cuenta en un solo dispositivo",
+    "esp": "Cámara ESP",
+    "espNote": "Cuenta en un móvil o PC",
+    "page": "Dispositivo que cuenta personas",
+    "pageName": "Nombre del dispositivo",
+    "newPage": "Dispositivo nuevo",
+    "camera": "Cámara ESP",
+    "cameraName": "Nombre de la cámara",
+    "newCamera": "Cámara nueva",
+    "wifi": "Wi-Fi",
+    "wifiNote": "Conecta la cámara ESP a este PC por USB.",
+    "wifiAction": "Escribir ajustes",
+    "wifiDone": "Configurada",
+    "connect": "Recibir vídeo",
+    "connectNote": "Se enviará el vídeo de la cámara ESP a «{page}».",
+    "connectAction": "Permitir",
+    "connectFailed": "No se pudo permitir la conexión. Inténtalo de nuevo.",
+    "open": "Contar personas",
+    "thisDevice": "Este dispositivo",
+    "thisDeviceNote": "Solo para observación; se cerrará tu sesión de personal",
+    "otherDevice": "Otro dispositivo",
+    "otherDeviceNote": "Abrir con un código QR",
+    "openNote": "En el dispositivo, pulsa «{observe}».",
+    "pointNote": "En el dispositivo, mueve la línea a donde pasa la gente y pulsa «{addPoint}».",
+    "onlineWaiting": "Esperando conexión",
+    "onlineDone": "Conectado",
+    "pointWaiting": "Esperando un punto de observación",
+    "pointDone": "Punto de observación: {names}",
+    "done": "Listo",
+    "link": "Vincular en el mapa de rutas",
+    "devices": "Lista de dispositivos"
   },
   "Guest": {
     "pageSubtitle": "Página del visitante",

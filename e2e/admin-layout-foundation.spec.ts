@@ -14,6 +14,7 @@ const managementRoutes = [
   `${firstEvent}/management/graph/edit`,
   `${firstEvent}/management/guide-map/edit`,
   `${firstEvent}/observation`,
+  `${firstEvent}/observation/setup`,
   `${firstEvent}/observation/${deviceId}`,
 ];
 

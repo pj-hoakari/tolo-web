@@ -1231,4 +1231,25 @@ test.describe("カウントラインの保存", () => {
       page.getByText("観測点に紐づかないため、計測値を送りません"),
     ).toHaveCount(0);
   });
+
+  test("セットアップ手順どおりに最初のラインを動かして観測点を追加すると、警告が消える", async ({
+    page,
+  }) => {
+    await setUpUnlockCode(page, "1234");
+    await startButton(page).click();
+    const warning = page
+      .getByRole("status")
+      .filter({ hasText: "観測点に紐づかないため、計測値を送りません" });
+    await expect(warning).toContainText("ライン 1");
+
+    await dragOnCanvas(page, [0.5, 0.6], [0.5, 0.4]);
+    await page
+      .getByRole("textbox", { name: "新しい観測点の名前" })
+      .fill("受付");
+    await page.getByRole("button", { name: "観測点を追加" }).click();
+
+    await expect(lineButtons(page)).toHaveCount(1);
+    await expect(lineButtons(page)).toContainText(["ライン 1（受付）"]);
+    await expect(warning).toHaveCount(0);
+  });
 });

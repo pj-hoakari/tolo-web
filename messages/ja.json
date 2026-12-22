@@ -631,7 +631,6 @@
       "loading": "読み込み中…",
       "empty": "観測デバイスがありません",
       "lastSeen": "最終応答: {time}",
-      "unknownTime": "不明",
       "offline": "オフライン",
       "connect": "映像を見る",
       "disconnect": "切断",
@@ -640,8 +639,8 @@
       "close": "閉じる",
       "closeLabel": "「{name}」の映像を閉じる",
       "loadError": "観測デバイス一覧の取得に失敗しました",
-      "openHere": "この端末で開く",
-      "openHereLabel": "「{name}」をこの端末で開く",
+      "observationPageUrl": "観測ページの URL",
+      "observationPageUrlDescription": "同じ端末では再読み込みし、別の端末では QR コードを読み取ります。ラインの設定が残るのは、同じ端末で同じアカウントを使うときだけです。",
       "unregister": "登録解除",
       "actionsLabel": "「{name}」の操作",
       "cameraBadge": "カメラ",
@@ -651,7 +650,6 @@
       "authorizeConnection": "観測ページの接続を許可",
       "useAsMachine": "観測ページ端末にする",
       "useAsMachineLabel": "{name} を観測ページ端末にする",
-      "cameraConnectionHint": "スタッフが観測ページを開くと接続認可は自動で始まります。観測ページ端末（マシンセッション）では、この画面の「観測ページの接続を許可」からスタッフが再認可してください。",
       "stop": "停止",
       "reapprove": "カメラの認可をやり直す",
       "unapprovedBadge": "未設定",
@@ -666,7 +664,9 @@
         "login_required": "カメラ接続の認可にはスタッフの再ログインが必要です。もう一度「観測ページの接続を許可」からやり直してください。",
         "failed": "カメラ接続の認可に失敗しました。もう一度お試しください。"
       },
-      "observationPoints": "観測点"
+      "observationPoints": "観測点",
+      "reconnect": "再接続",
+      "reconnectLabel": "「{name}」を再接続"
     },
     "receiver": {
       "stoppedTitle": "観測が停止しました",
@@ -679,30 +679,13 @@
       "inactive": "停止中"
     },
     "registerEdge": {
-      "title": "観測デバイスを登録",
-      "nameLabel": "デバイス名",
-      "submit": "登録",
-      "registered": "「{name}」を登録しました。観測デバイスとして使う端末でこの URL を開いてください。観測点はその観測ページで追加します。",
       "urlLabel": "発行 URL",
       "copy": "URL をコピー",
       "copied": "コピーしました",
-      "open": "この端末で開く",
+      "qrLabel": "観測ページの QR コード",
       "failed": "観測デバイスを登録できませんでした。",
       "invalid": "デバイス名を確認してください。",
-      "eventNotFound": "イベントが見つかりませんでした。",
-      "kindLabel": "種類",
-      "kind": {
-        "observation_page": "観測ページ",
-        "camera": "カメラ"
-      },
-      "cameraPageLabel": "紐づける観測ページ",
-      "cameraPageDescription": "このカメラを使う観測ページを選んでください",
-      "cameraPagePlaceholder": "観測ページを選択",
-      "noObservationPages": "紐づけ先にできる観測ページがありません。先に観測ページを登録してください。",
-      "cameraRegistered": "「{name}」をカメラとして登録しました。初期設定を開き、端末に設定を書き込んでください。",
-      "edgeDeviceIdLabel": "エッジデバイス ID",
-      "openProvisioning": "初期設定を開く",
-      "authorizeConnection": "観測ページの接続を許可"
+      "eventNotFound": "イベントが見つかりませんでした。"
     },
     "unregisterEdge": {
       "title": "観測デバイスの登録を解除",
@@ -1010,7 +993,8 @@
         "unavailable": "カメラを起動できませんでした"
       },
       "cameraSource": "{camera}: {error}",
-      "unlinkedTargets": "観測点に紐づかないため、計測値を送りません: {targets}"
+      "unlinkedTargets": "観測点に紐づかないため、計測値を送りません: {targets}",
+      "unlinkedTargetsHint": "映像の下の一覧でラインを選び、「{newPoint}」に名前を入力して「{addPoint}」を押してください。登録済みの観測点は「{pointLabel}」で選べます。ラインが 2 本以上あるときは、使わないラインを「{deleteLine}」で消せます。"
     },
     "devSource": {
       "title": "映像ソース",
@@ -1062,6 +1046,47 @@
   },
   "ObservationDevices": {
     "title": "{tenantName} 観測デバイス管理"
+  },
+  "ObservationSetup": {
+    "title": "セットアップ",
+    "close": "閉じる",
+    "progress": "{current} / {total}",
+    "back": "戻る",
+    "next": "次へ",
+    "later": "あとで",
+    "equipment": "使う機材",
+    "single": "スマホ・PC",
+    "singleNote": "1 台で撮影して数える",
+    "esp": "ESP カメラ",
+    "espNote": "スマホ・PC で数える",
+    "page": "人数を数える端末",
+    "pageName": "端末の名前",
+    "newPage": "新しい端末",
+    "camera": "ESP カメラ",
+    "cameraName": "カメラの名前",
+    "newCamera": "新しいカメラ",
+    "wifi": "Wi-Fi 設定",
+    "wifiNote": "ESP カメラを USB でこの PC につなぎます。",
+    "wifiAction": "書き込む",
+    "wifiDone": "設定済み",
+    "connect": "映像の受け取り",
+    "connectNote": "「{page}」に ESP カメラの映像を送ります。",
+    "connectAction": "許可する",
+    "connectFailed": "許可できませんでした。もう一度お試しください。",
+    "open": "人数を数える",
+    "thisDevice": "この端末",
+    "thisDeviceNote": "観測専用になり、スタッフはログアウトされます",
+    "otherDevice": "別の端末",
+    "otherDeviceNote": "QR コードで開く",
+    "openNote": "端末で「{observe}」を押してください。",
+    "pointNote": "端末でラインを人の通り道に合わせ、「{addPoint}」を押してください。",
+    "onlineWaiting": "接続待ち",
+    "onlineDone": "接続済み",
+    "pointWaiting": "観測点待ち",
+    "pointDone": "観測点: {names}",
+    "done": "完了",
+    "link": "ルート図に紐づける",
+    "devices": "デバイス一覧"
   },
   "Guest": {
     "pageSubtitle": "ゲストページ",

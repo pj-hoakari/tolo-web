@@ -19,7 +19,10 @@ import { AliveEdgeList } from "./AliveEdgeList";
 
 enableMsw();
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
 const renderList = (
   receiveStatus: ConnectionStatus,
@@ -210,22 +213,21 @@ describe("AliveEdgeList", () => {
     },
   );
 
-  it("オフラインの端末の行にオフラインと最終応答時刻を表示し、映像を見るの代わりにこの端末で開くリンクを出す", () => {
+  it("オフラインの端末の行にオフラインと最終応答時刻を表示し、再接続と操作メニューだけを出す", () => {
     renderList("idle");
 
     const offline = within(row("倉庫カメラ") as HTMLElement);
     expect(offline.getByText("オフライン")).toBeTruthy();
     expect(offline.getByText(/^最終応答: \S+/)).toBeTruthy();
     expect(offline.queryByText(/不明/)).toBeNull();
-    expect(offline.queryByRole("button", { name: /の映像を見る$/ })).toBeNull();
     expect(
-      offline
-        .getByRole("link", { name: "「倉庫カメラ」をこの端末で開く" })
-        .getAttribute("href"),
-    ).toBe("/event/e/observation/edge-c");
+      offline.getAllByRole("button").map((button) => button.ariaLabel),
+    ).toEqual(["「倉庫カメラ」を再接続", "「倉庫カメラ」の操作"]);
+    expect(offline.queryByRole("link")).toBeNull();
 
     const online = within(row("ホールカメラ") as HTMLElement);
     expect(online.queryByText("オフライン")).toBeNull();
+    expect(online.queryByText(/最終応答/)).toBeNull();
     expect(online.queryByRole("link")).toBeNull();
     expect(
       online
@@ -245,9 +247,6 @@ describe("AliveEdgeList", () => {
       expect(
         connected.queryByRole("button", { name: /の映像を見る$/ }),
       ).toBeNull();
-      expect(
-        connected.getByRole("link", { name: "「入口カメラ」をこの端末で開く" }),
-      ).toBeTruthy();
 
       fireEvent.click(
         openMenu("入口カメラ").getByRole("menuitem", { name: "閉じる" }),
@@ -255,6 +254,72 @@ describe("AliveEdgeList", () => {
       expect(onDisconnect).toHaveBeenCalledOnce();
     },
   );
+
+  it.each([
+    {
+      status: "オンライン",
+      name: "ホールカメラ",
+      id: "edge-b",
+      title: "観測ページの URL",
+      open: () =>
+        openMenu("ホールカメラ").getByRole("menuitem", {
+          name: "観測ページの URL",
+        }),
+    },
+    {
+      status: "オフライン",
+      name: "倉庫カメラ",
+      id: "edge-c",
+      title: "「倉庫カメラ」を再接続",
+      open: () =>
+        screen.getByRole("button", { name: "「倉庫カメラ」を再接続" }),
+    },
+  ])(
+    "$status の観測ページの行から、QR コードを表示して URL をコピーできる",
+    async ({ id, title, open }) => {
+      const writeText = vi.fn().mockResolvedValue(undefined);
+      vi.stubGlobal("navigator", { ...navigator, clipboard: { writeText } });
+      renderList("idle");
+
+      fireEvent.click(open());
+
+      const dialog = within(screen.getByRole("dialog", { name: title }));
+      expect(
+        dialog.getByRole("img", { name: "観測ページの QR コード" }),
+      ).toBeTruthy();
+      expect(dialog.queryByRole("textbox")).toBeNull();
+
+      fireEvent.click(dialog.getByRole("button", { name: "URL をコピー" }));
+      expect(
+        await dialog.findByRole("button", { name: "コピーしました" }),
+      ).toBeTruthy();
+      expect(writeText).toHaveBeenCalledWith(
+        `${window.location.origin}/event/e/observation/${id}`,
+      );
+    },
+  );
+
+  it("URL をコピーできないときは、選んでコピーできる欄を出す", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.stubGlobal("navigator", {
+      ...navigator,
+      clipboard: { writeText: vi.fn().mockRejectedValue(new Error("denied")) },
+    });
+    renderList("idle");
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "「倉庫カメラ」を再接続" }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "URL をコピー" }));
+
+    expect(
+      (
+        await screen.findByRole<HTMLInputElement>("textbox", {
+          name: "発行 URL",
+        })
+      ).value,
+    ).toBe(`${window.location.origin}/event/e/observation/edge-c`);
+  });
 
   it("行ごとの映像を見ると切断のボタンの名前に観測デバイス名を含める", () => {
     renderList("connected");

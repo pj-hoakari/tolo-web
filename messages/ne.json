@@ -631,7 +631,6 @@
       "loading": "लोड हुँदै…",
       "empty": "कुनै अवलोकन उपकरण छैन",
       "lastSeen": "अन्तिम प्रतिक्रिया: {time}",
-      "unknownTime": "अज्ञात",
       "offline": "अफलाइन",
       "connect": "भिडियो हेर्नुहोस्",
       "disconnect": "विच्छेद गर्नुहोस्",
@@ -640,8 +639,8 @@
       "close": "बन्द गर्नुहोस्",
       "closeLabel": "“{name}” को भिडियो बन्द गर्नुहोस्",
       "loadError": "अवलोकन उपकरण सूची लोड गर्न सकिएन",
-      "openHere": "यो उपकरणमा खोल्नुहोस्",
-      "openHereLabel": "“{name}” यो उपकरणमा खोल्नुहोस्",
+      "observationPageUrl": "अवलोकन पृष्ठको URL",
+      "observationPageUrlDescription": "त्यही उपकरणमा पृष्ठ रिलोड गर्नुहोस्, अर्को उपकरणमा QR कोड स्क्यान गर्नुहोस्। लाइनका सेटिङ त्यही उपकरण र त्यही खातामा मात्र रहन्छन्।",
       "unregister": "दर्ता हटाउनुहोस्",
       "actionsLabel": "“{name}” का कार्यहरू",
       "cameraBadge": "Camera",
@@ -651,7 +650,6 @@
       "authorizeConnection": "Authorize observation page connection",
       "useAsMachine": "Use as observation page",
       "useAsMachineLabel": "Use {name} as an observation page",
-      "cameraConnectionHint": "Staff sessions start the connection authorization automatically when the observation page opens. For a machine session, use “Authorize observation page connection” in this screen to reauthorize.",
       "stop": "Stop",
       "reapprove": "Redo camera authorization",
       "unapprovedBadge": "सेटअप गरिएको छैन",
@@ -666,7 +664,9 @@
         "login_required": "Reauthorizing the camera connection requires a staff login. Use “Authorize observation page connection” again.",
         "failed": "Could not authorize the camera connection. Try again."
       },
-      "observationPoints": "अवलोकन बिन्दु"
+      "observationPoints": "अवलोकन बिन्दु",
+      "reconnect": "फेरि जोड्नुहोस्",
+      "reconnectLabel": "“{name}” फेरि जोड्नुहोस्"
     },
     "receiver": {
       "stoppedTitle": "अवलोकन रोकियो",
@@ -679,30 +679,13 @@
       "inactive": "रोकिएको"
     },
     "registerEdge": {
-      "title": "अवलोकन उपकरण दर्ता गर्नुहोस्",
-      "nameLabel": "उपकरणको नाम",
-      "submit": "दर्ता गर्नुहोस्",
-      "registered": "“{name}” दर्ता भयो। अवलोकनमा प्रयोग हुने उपकरणमा यो URL खोल्नुहोस्। अवलोकन बिन्दुहरू त्यही अवलोकन पृष्ठमा थपिन्छन्।",
       "urlLabel": "जारी गरिएको URL",
       "copy": "URL प्रतिलिपि गर्नुहोस्",
       "copied": "प्रतिलिपि गरियो",
-      "open": "यो उपकरणमा खोल्नुहोस्",
+      "qrLabel": "अवलोकन पृष्ठको QR कोड",
       "failed": "अवलोकन उपकरण दर्ता गर्न सकिएन।",
       "invalid": "उपकरणको नाम जाँच गर्नुहोस्।",
-      "eventNotFound": "कार्यक्रम फेला परेन।",
-      "kindLabel": "Kind",
-      "kind": {
-        "observation_page": "Observation page",
-        "camera": "Camera"
-      },
-      "cameraPageLabel": "जोड्ने अवलोकन पृष्ठ",
-      "cameraPageDescription": "यो क्यामेरा प्रयोग गर्ने अवलोकन पृष्ठ छान्नुहोस्",
-      "cameraPagePlaceholder": "अवलोकन पृष्ठ छान्नुहोस्",
-      "noObservationPages": "जोड्न मिल्ने अवलोकन पृष्ठ छैन। पहिले अवलोकन पृष्ठ दर्ता गर्नुहोस्।",
-      "cameraRegistered": "Registered “{name}” as a camera. Open provisioning and write the settings to the device.",
-      "edgeDeviceIdLabel": "Edge device ID",
-      "openProvisioning": "Open provisioning",
-      "authorizeConnection": "Authorize observation page connection"
+      "eventNotFound": "कार्यक्रम फेला परेन।"
     },
     "unregisterEdge": {
       "title": "अवलोकन उपकरणको दर्ता हटाउनुहोस्",
@@ -1010,7 +993,8 @@
         "unavailable": "क्यामेरा सुरु गर्न सकिएन"
       },
       "cameraSource": "{camera}: {error}",
-      "unlinkedTargets": "Measurements are not sent because these are not linked to an observation point: {targets}"
+      "unlinkedTargets": "अवलोकन बिन्दुसँग नजोडिएकाले मापन पठाइँदैन: {targets}",
+      "unlinkedTargetsHint": "भिडियो मुनिको सूचीमा लाइन छान्नुहोस्, “{newPoint}” मा नाम लेखेर “{addPoint}” थिच्नुहोस्। दर्ता भइसकेको अवलोकन बिन्दु “{pointLabel}” मा छान्न सकिन्छ। दुई वा बढी लाइन भएमा नचाहिने लाइन “{deleteLine}” ले हटाउन सकिन्छ।"
     },
     "devSource": {
       "title": "भिडियो स्रोत",
@@ -1062,6 +1046,47 @@
   },
   "ObservationDevices": {
     "title": "{tenantName} अवलोकन उपकरण व्यवस्थापन"
+  },
+  "ObservationSetup": {
+    "title": "सेटअप",
+    "close": "बन्द गर्नुहोस्",
+    "progress": "{current} / {total}",
+    "back": "पछाडि",
+    "next": "अर्को",
+    "later": "पछि",
+    "equipment": "प्रयोग गर्ने उपकरण",
+    "single": "फोन वा PC",
+    "singleNote": "एउटैले खिच्छ र गन्छ",
+    "esp": "ESP क्यामेरा",
+    "espNote": "फोन वा PC ले गन्छ",
+    "page": "मानिस गन्ने उपकरण",
+    "pageName": "उपकरणको नाम",
+    "newPage": "नयाँ उपकरण",
+    "camera": "ESP क्यामेरा",
+    "cameraName": "क्यामेराको नाम",
+    "newCamera": "नयाँ क्यामेरा",
+    "wifi": "Wi-Fi सेटिङ",
+    "wifiNote": "ESP क्यामेरा USB ले यो PC मा जोड्नुहोस्।",
+    "wifiAction": "लेख्नुहोस्",
+    "wifiDone": "सेट भयो",
+    "connect": "भिडियो प्राप्त गर्ने",
+    "connectNote": "ESP क्यामेराको भिडियो “{page}” मा पठाइन्छ।",
+    "connectAction": "अनुमति दिनुहोस्",
+    "connectFailed": "अनुमति दिन सकिएन। फेरि प्रयास गर्नुहोस्।",
+    "open": "मानिस गन्ने",
+    "thisDevice": "यो उपकरण",
+    "thisDeviceNote": "अवलोकनका लागि मात्र हुन्छ; कर्मचारी लगआउट हुन्छ",
+    "otherDevice": "अर्को उपकरण",
+    "otherDeviceNote": "QR कोडबाट खोल्नुहोस्",
+    "openNote": "उपकरणमा “{observe}” थिच्नुहोस्।",
+    "pointNote": "उपकरणमा लाइनलाई मानिस हिँड्ने ठाउँमा मिलाएर “{addPoint}” थिच्नुहोस्।",
+    "onlineWaiting": "जडानको प्रतीक्षा",
+    "onlineDone": "जडान भयो",
+    "pointWaiting": "अवलोकन बिन्दुको प्रतीक्षा",
+    "pointDone": "अवलोकन बिन्दु: {names}",
+    "done": "सम्पन्न",
+    "link": "मार्ग नक्सामा जोड्नुहोस्",
+    "devices": "उपकरण सूची"
   },
   "Guest": {
     "pageSubtitle": "पाहुना पृष्ठ",

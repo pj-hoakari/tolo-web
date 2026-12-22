@@ -28,8 +28,10 @@ const cameraRow = (page: Page, name: string) =>
   deviceRow(page, name).filter({
     has: page.getByText("カメラ", { exact: true }),
   });
-const registerButton = (page: Page) =>
-  main(page).getByRole("button", { name: "登録", exact: true });
+const nextButton = (page: Page) =>
+  main(page).getByRole("button", { name: "次へ", exact: true });
+const laterButton = (page: Page) =>
+  main(page).getByRole("button", { name: "あとで", exact: true });
 const cameraTabs = (page: Page) => page.getByRole("tab");
 const canvas = (page: Page) => page.locator("main canvas:visible").first();
 const lineName = (page: Page) =>
@@ -112,40 +114,39 @@ const assignPoint = async (page: Page, demo: DemoActor, name: string) => {
 };
 
 test("1. 観測デバイスを登録する", async ({ page, demo }) => {
+  const step = (name: string) =>
+    expect(
+      main(page).getByRole("heading", { level: 3, name, exact: true }),
+    ).toBeVisible();
   await openDevices(page);
   await demo.wait(1500);
 
+  await demo.press(main(page).getByRole("link", { name: "セットアップ" }));
+  await demo.press(main(page).getByRole("button", { name: /^ESP カメラ/ }));
+  await demo.press(main(page).getByRole("button", { name: "新しい端末" }));
   await demo.type(
-    main(page).getByRole("textbox", { name: "デバイス名" }),
+    main(page).getByRole("textbox", { name: "端末の名前" }),
     "受付ページ",
   );
-  await demo.press(registerButton(page));
-  const issuedUrl = main(page).getByRole("textbox", { name: "発行 URL" });
-  await expect(issuedUrl).toHaveValue(/\/observation\/[0-9a-f]{16}$/);
-  await expect(main(page)).toContainText("観測デバイス（6）");
-  await demo.hover(issuedUrl, 600);
-  await demo.wait(2000);
-
+  await demo.press(nextButton(page));
   await demo.type(
-    main(page).getByRole("textbox", { name: "デバイス名" }),
+    main(page).getByRole("textbox", { name: "カメラの名前" }),
     "受付カメラ",
   );
-  await demo.press(main(page).getByRole("button", { name: /種類/ }));
-  await demo.press(page.getByRole("option", { name: "カメラ", exact: true }));
-  await demo.press(
-    main(page).getByRole("button", { name: /紐づける観測ページ/ }),
-  );
-  await demo.press(
-    page.getByRole("option", { name: "受付ページ", exact: true }),
-  );
-  await demo.press(registerButton(page));
-  await expect(
-    main(page).getByText("「受付カメラ」をカメラとして登録しました。", {
-      exact: false,
-    }),
-  ).toBeVisible();
-  await expect(main(page)).toContainText("観測デバイス（7）");
+  await demo.press(nextButton(page));
+  await step("Wi-Fi 設定");
   await demo.wait(1500);
+  await demo.press(laterButton(page));
+  await step("映像の受け取り");
+  await demo.wait(1500);
+  await demo.press(laterButton(page));
+  await step("人数を数える");
+  await demo.press(main(page).getByRole("button", { name: /^別の端末/ }));
+  await demo.wait(2000);
+  await demo.press(laterButton(page));
+  await demo.press(main(page).getByRole("link", { name: "デバイス一覧" }));
+
+  await expect(main(page)).toContainText("観測デバイス（7）");
   const row = cameraRow(page, "受付カメラ");
   await expect(row).toContainText("紐づけ先: 受付ページ");
   await demo.hover(row, 800);

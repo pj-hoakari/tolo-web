@@ -631,7 +631,6 @@
       "loading": "載入中…",
       "empty": "沒有觀測裝置",
       "lastSeen": "最後回應：{time}",
-      "unknownTime": "未知",
       "offline": "離線",
       "connect": "查看影像",
       "disconnect": "中斷",
@@ -640,8 +639,8 @@
       "close": "關閉",
       "closeLabel": "關閉「{name}」的影像",
       "loadError": "取得觀測裝置清單失敗",
-      "openHere": "在此裝置上開啟",
-      "openHereLabel": "在此裝置上開啟「{name}」",
+      "observationPageUrl": "觀測頁面的 URL",
+      "observationPageUrlDescription": "在同一裝置上請重新載入頁面，在其他裝置上請掃描 QR 碼。僅在同一裝置上使用同一帳號時，才會保留線的設定。",
       "unregister": "取消註冊",
       "actionsLabel": "「{name}」的操作",
       "cameraBadge": "Camera",
@@ -651,7 +650,6 @@
       "authorizeConnection": "Authorize observation page connection",
       "useAsMachine": "Use as observation page",
       "useAsMachineLabel": "Use {name} as an observation page",
-      "cameraConnectionHint": "Staff sessions start the connection authorization automatically when the observation page opens. For a machine session, use “Authorize observation page connection” in this screen to reauthorize.",
       "stop": "Stop",
       "reapprove": "Redo camera authorization",
       "unapprovedBadge": "未設定",
@@ -666,7 +664,9 @@
         "login_required": "Reauthorizing the camera connection requires a staff login. Use “Authorize observation page connection” again.",
         "failed": "Could not authorize the camera connection. Try again."
       },
-      "observationPoints": "觀測點"
+      "observationPoints": "觀測點",
+      "reconnect": "重新連線",
+      "reconnectLabel": "重新連線「{name}」"
     },
     "receiver": {
       "stoppedTitle": "觀測已停止",
@@ -679,30 +679,13 @@
       "inactive": "已停止"
     },
     "registerEdge": {
-      "title": "註冊觀測裝置",
-      "nameLabel": "裝置名稱",
-      "submit": "註冊",
-      "registered": "已註冊「{name}」。請在用於觀測的裝置上開啟此 URL。觀測點在該觀測頁面中新增。",
       "urlLabel": "核發的 URL",
       "copy": "複製 URL",
       "copied": "已複製",
-      "open": "在此裝置上開啟",
+      "qrLabel": "觀測頁面的 QR 碼",
       "failed": "無法註冊觀測裝置。",
       "invalid": "請檢查裝置名稱。",
-      "eventNotFound": "找不到活動。",
-      "kindLabel": "Kind",
-      "kind": {
-        "observation_page": "Observation page",
-        "camera": "Camera"
-      },
-      "cameraPageLabel": "關聯的觀測頁面",
-      "cameraPageDescription": "選擇使用此攝影機的觀測頁面",
-      "cameraPagePlaceholder": "選擇觀測頁面",
-      "noObservationPages": "沒有可關聯的觀測頁面。請先註冊觀測頁面。",
-      "cameraRegistered": "Registered “{name}” as a camera. Open provisioning and write the settings to the device.",
-      "edgeDeviceIdLabel": "Edge device ID",
-      "openProvisioning": "Open provisioning",
-      "authorizeConnection": "Authorize observation page connection"
+      "eventNotFound": "找不到活動。"
     },
     "unregisterEdge": {
       "title": "取消註冊觀測裝置",
@@ -1010,7 +993,8 @@
         "unavailable": "無法啟動攝影機"
       },
       "cameraSource": "{camera}: {error}",
-      "unlinkedTargets": "Measurements are not sent because these are not linked to an observation point: {targets}"
+      "unlinkedTargets": "未連結觀測點，因此不傳送測量值：{targets}",
+      "unlinkedTargetsHint": "在影像下方的清單中選擇線，在「{newPoint}」中輸入名稱後點選「{addPoint}」。已登錄的觀測點可在「{pointLabel}」中選擇。有兩條或更多線時，不需要的線可用「{deleteLine}」刪除。"
     },
     "devSource": {
       "title": "視訊來源",
@@ -1062,6 +1046,47 @@
   },
   "ObservationDevices": {
     "title": "{tenantName} 觀測裝置管理"
+  },
+  "ObservationSetup": {
+    "title": "設定",
+    "close": "關閉",
+    "progress": "{current} / {total}",
+    "back": "返回",
+    "next": "下一步",
+    "later": "稍後",
+    "equipment": "使用的裝置",
+    "single": "手機或 PC",
+    "singleNote": "一台裝置拍攝並統計",
+    "esp": "ESP 攝影機",
+    "espNote": "用手機或 PC 統計",
+    "page": "統計人數的裝置",
+    "pageName": "裝置名稱",
+    "newPage": "新裝置",
+    "camera": "ESP 攝影機",
+    "cameraName": "攝影機名稱",
+    "newCamera": "新攝影機",
+    "wifi": "Wi-Fi 設定",
+    "wifiNote": "用 USB 將 ESP 攝影機連接到這台 PC。",
+    "wifiAction": "寫入",
+    "wifiDone": "已設定",
+    "connect": "接收影像",
+    "connectNote": "將 ESP 攝影機的影像傳送到「{page}」。",
+    "connectAction": "允許",
+    "connectFailed": "無法允許連線。請再試一次。",
+    "open": "統計人數",
+    "thisDevice": "這台裝置",
+    "thisDeviceNote": "將僅用於觀測，工作人員帳號會登出",
+    "otherDevice": "其他裝置",
+    "otherDeviceNote": "用 QR 碼開啟",
+    "openNote": "請在裝置上點選「{observe}」。",
+    "pointNote": "請在裝置上將線移到行人經過的位置，然後點選「{addPoint}」。",
+    "onlineWaiting": "等待連線",
+    "onlineDone": "已連線",
+    "pointWaiting": "等待觀測點",
+    "pointDone": "觀測點：{names}",
+    "done": "完成",
+    "link": "在路線圖中連結",
+    "devices": "裝置清單"
   },
   "Guest": {
     "pageSubtitle": "訪客頁面",

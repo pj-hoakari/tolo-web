@@ -99,7 +99,7 @@ export default async function TenantObservation({
                 </Alert>
               )}
               <ScreenWakeControl />
-              {viewer.type === "staff" && !machineFailed && !authMocking && (
+              {viewer.type !== "machine" && !machineFailed && !authMocking && (
                 <Link
                   variant="default"
                   href={machineSessionPath({
