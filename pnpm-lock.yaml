@@ -213,8 +213,8 @@ importers:
         specifier: 0.6.3
         version: 0.6.3(@connectrpc/connect@2.4.1(@bufbuild/protobuf@2.17.0))
       '@pj-hoakari/tolo-graph-authoring-client-es':
-        specifier: 0.8.0
-        version: 0.8.0(@connectrpc/connect@2.4.1(@bufbuild/protobuf@2.17.0))
+        specifier: 0.8.1
+        version: 0.8.1(@connectrpc/connect@2.4.1(@bufbuild/protobuf@2.17.0))
       '@pj-hoakari/tolo-guest-client-es':
         specifier: 0.3.0
         version: 0.3.0(@connectrpc/connect@2.4.1(@bufbuild/protobuf@2.17.0))
@@ -2207,8 +2207,8 @@ packages:
     peerDependencies:
       '@connectrpc/connect': ^2.1.1
 
-  '@pj-hoakari/tolo-graph-authoring-client-es@0.8.0':
-    resolution: {integrity: sha512-InXoqHp6YVSbT6Apz3r5cIFxeHBvMNWs6va6Yew3KOnS+9uPPw6T9YDGpRXdQRH4Ywlr3qE37Aw9IQW3l7FzaQ==, tarball: https://npm.pkg.github.com/download/@pj-hoakari/tolo-graph-authoring-client-es/0.8.0/f5befd019df321260043d00d8ee6de36c4acae1f}
+  '@pj-hoakari/tolo-graph-authoring-client-es@0.8.1':
+    resolution: {integrity: sha512-BlqZGrEd3QrFzOt4PpJ0heHpyMLoeNG6V3ynN963q2tCOhQ+slqZ+G9bkbeG2MoQ+UV8Hr6VjFc2O9/zxvbwQg==, tarball: https://npm.pkg.github.com/download/@pj-hoakari/tolo-graph-authoring-client-es/0.8.1/e9935e79fe13c1392f56921d0666c2635a05e149}
     peerDependencies:
       '@connectrpc/connect': ^2.1.1
 
@@ -6881,7 +6881,7 @@ snapshots:
       '@bufbuild/protobuf': 2.17.0
       '@connectrpc/connect': 2.4.1(@bufbuild/protobuf@2.17.0)
 
-  '@pj-hoakari/tolo-graph-authoring-client-es@0.8.0(@connectrpc/connect@2.4.1(@bufbuild/protobuf@2.17.0))':
+  '@pj-hoakari/tolo-graph-authoring-client-es@0.8.1(@connectrpc/connect@2.4.1(@bufbuild/protobuf@2.17.0))':
     dependencies:
       '@bufbuild/protobuf': 2.17.0
       '@connectrpc/connect': 2.4.1(@bufbuild/protobuf@2.17.0)
