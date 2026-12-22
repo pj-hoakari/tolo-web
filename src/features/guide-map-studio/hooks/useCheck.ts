@@ -22,6 +22,7 @@ export type CheckState = {
   pageId: string;
   issues: CheckIssue[] | null;
   forExport: boolean;
+  doc?: GuideMapDoc;
 };
 type CheckFocus = { pageId: string; issue: CheckIssue };
 /** 地図の上の印：物の外枠（boxes）か、階のタブ（floorId）を、重さの色で光らせる */
@@ -72,23 +73,35 @@ export function useCheck({
   const docOf = (pageId: string) =>
     pageId === activePageId ? doc : pages.find((p) => p.id === pageId)?.doc;
 
-  // 重い（道案内を全部の場所で試す）ので、「確認中」を出してから少し後で計算する。
-  // 書き出すときは、「直してください」「確認してください」が無ければ（非表示にしたものは除く）そのまま書き出す
   const runCheck = (pageId: string, forExport: boolean) => {
-    const d = docOf(pageId);
-    if (!d) return;
+    if (!docOf(pageId)) return;
     setFocus(null);
     setCheck({ pageId, issues: null, forExport });
-    window.setTimeout(() => {
-      const issues = issuesOf(d);
-      if (forExport && needsLookOf(d, issues).n === 0) {
+  };
+  const checkDoc = check ? docOf(check.pageId) : undefined;
+  // 重い（道案内を全部の場所で試す）ので、「確認中」を出してから少し後で計算する。
+  // 書き出すときは、「直してください」「確認してください」が無ければ（非表示にしたものは除く）そのまま書き出す
+  // biome-ignore lint/correctness/useExhaustiveDependencies: 開いているチェックか、その地図が変わったときだけ調べ直す（issuesOf・onExport は毎回作り直す関数なので入れない）
+  React.useEffect(() => {
+    if (!check || !checkDoc) return;
+    if (check.issues && check.doc === checkDoc) return;
+    const timer = window.setTimeout(() => {
+      const issues = issuesOf(checkDoc);
+      if (
+        !check.issues &&
+        check.forExport &&
+        needsLookOf(checkDoc, issues).n === 0
+      ) {
         setCheck(null);
-        onExport(pageId);
+        onExport(check.pageId);
         return;
       }
-      setCheck((c) => (c && c.pageId === pageId ? { ...c, issues } : c));
+      setCheck((c) =>
+        c && c.pageId === check.pageId ? { ...c, issues, doc: checkDoc } : c,
+      );
     }, 30);
-  };
+    return () => window.clearTimeout(timer);
+  }, [check, checkDoc]);
 
   // 項目を「指摘を非表示」にする（on）／表示に戻す。そのタブの地図に覚えておく
   const setIgnored = (pageId: string, is: CheckIssue, on: boolean) => {
@@ -148,7 +161,7 @@ export function useCheck({
   return {
     check,
     /** 開いているチェックのタブの地図 */
-    checkDoc: check ? docOf(check.pageId) : undefined,
+    checkDoc,
     closeCheck: () => setCheck(null),
     runCheck,
     messageOf,
