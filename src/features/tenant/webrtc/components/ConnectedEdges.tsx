@@ -12,6 +12,7 @@ import { useEdgeDevices } from "../hooks/useEdgeDevices";
 import { useVideoReceiver } from "../hooks/useVideoReceiver";
 import type { CameraConnectionNotice } from "../utils/cameraConnection";
 import { AliveEdgeList } from "./AliveEdgeList";
+import { DeviceSetupGuide } from "./DeviceSetupGuide";
 import { RegisterEdgeDeviceForm } from "./RegisterEdgeDeviceForm";
 import { VideoReceiverView } from "./VideoReceiverView";
 
@@ -57,6 +58,7 @@ export function ConnectedEdges({
 
   return (
     <div className="flex w-full flex-col items-center gap-4">
+      <DeviceSetupGuide noDevices={status === "ready" && edges.length === 0} />
       <RegisterEdgeDeviceForm
         eventId={eventId}
         onRegistered={refresh}

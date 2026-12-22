@@ -681,8 +681,8 @@
       "eventNotFound": "The event was not found.",
       "kindLabel": "Kind",
       "kind": {
-        "observation_page": "Observation page",
-        "camera": "Camera"
+        "observation_page": "Phone or PC (observation page)",
+        "camera": "ESP camera"
       },
       "cameraPageLabel": "Linked observation page",
       "cameraPageDescription": "Choose the observation page that uses this camera",
@@ -871,6 +871,32 @@
       "notSet": "Not set",
       "reviewStoredCredentials": "Use credentials stored on the device",
       "reviewConfigured": "Configured"
+    },
+    "setupGuide": {
+      "title": "First-time setup steps",
+      "intro": "Observation needs a camera that films and a device (phone or PC) that counts people in the video. Choose the option that matches your equipment.",
+      "tabsLabel": "Equipment combination",
+      "single": {
+        "tab": "Phone or PC only",
+        "description": "One phone or PC films and counts people on the same device.",
+        "prepare": "You need: one phone or PC with a camera"
+      },
+      "esp": {
+        "tab": "ESP camera + phone or PC",
+        "description": "An ESP camera films, and a phone or PC receives the video and counts people.",
+        "prepare": "You need: an ESP camera with its firmware installed, a phone or PC to count people, a PC for the initial setup (desktop Chrome or Edge), and a USB cable. The setup PC can also be the one that counts people."
+      },
+      "steps": {
+        "registerPage": "In “{registerTitle}”, set “{kind}” to “{page}”, enter a name for the device that counts people, and press “{register}”.",
+        "registerCamera": "Change “{kind}” to “{camera}”, enter a name for the ESP camera, choose the device from step 1 in “{linkedPage}”, and press “{register}”.",
+        "provision": "Open this screen on the setup PC and connect the ESP camera by USB. Press “{provisioning}” and write the Wi-Fi details. When a confirmation code appears, press “{approve}”.",
+        "openPage": "In the list below, press “…” on the device from step 1 and choose “{pageUrl}”. Open that URL in the browser of the device that counts people. The first time, set a code for unlocking the screen.",
+        "observe": "On the page that opens, press “{observe}” and log in. This browser becomes observation-only and can no longer open the management screens. Use another device or browser for management.",
+        "startCamera": "Press “{start}” and allow the browser to use the camera.",
+        "espVideo": "Wait until the ESP camera video appears automatically.",
+        "line": "Choose “{createLine}” and draw a line where people pass. Enter an observation point name and press “{addPoint}”. People who cross this line are counted.",
+        "finish": "In the list on this screen, check that “{offline}” is no longer shown for the device from step 1. Finally, open “{graph}” and link the observation point to a point or route."
+      }
     }
   },
   "Detection": {

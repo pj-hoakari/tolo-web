@@ -131,7 +131,9 @@ test("1. 観測デバイスを登録する", async ({ page, demo }) => {
     "受付カメラ",
   );
   await demo.press(main(page).getByRole("button", { name: /種類/ }));
-  await demo.press(page.getByRole("option", { name: "カメラ", exact: true }));
+  await demo.press(
+    page.getByRole("option", { name: "ESP カメラ", exact: true }),
+  );
   await demo.press(
     main(page).getByRole("button", { name: /紐づける観測ページ/ }),
   );

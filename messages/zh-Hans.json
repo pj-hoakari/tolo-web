@@ -681,8 +681,8 @@
       "eventNotFound": "未找到活动。",
       "kindLabel": "Kind",
       "kind": {
-        "observation_page": "Observation page",
-        "camera": "Camera"
+        "observation_page": "手机或电脑（观测页面）",
+        "camera": "ESP 摄像头"
       },
       "cameraPageLabel": "关联的观测页面",
       "cameraPageDescription": "选择使用此摄像头的观测页面",
@@ -871,6 +871,32 @@
       "notSet": "Not set",
       "reviewStoredCredentials": "Use credentials stored on the device",
       "reviewConfigured": "Configured"
+    },
+    "setupGuide": {
+      "title": "首次设置步骤",
+      "intro": "观测需要拍摄用的摄像头，以及从视频中统计人数的设备（手机或电脑）。请选择与您的设备相符的一项。",
+      "tabsLabel": "设备组合",
+      "single": {
+        "tab": "仅手机或电脑",
+        "description": "用一台手机或电脑拍摄，并在同一设备上统计人数。",
+        "prepare": "需要准备：一台带摄像头的手机或电脑"
+      },
+      "esp": {
+        "tab": "ESP 摄像头 + 手机或电脑",
+        "description": "由 ESP 摄像头拍摄，接收视频的手机或电脑统计人数。",
+        "prepare": "需要准备：已写入固件的 ESP 摄像头、用于统计人数的手机或电脑、用于初始设置的电脑（桌面版 Chrome 或 Edge）以及 USB 线。初始设置用的电脑也可以用来统计人数。"
+      },
+      "steps": {
+        "registerPage": "在“{registerTitle}”中将“{kind}”设为“{page}”，输入统计人数的设备名称，然后点击“{register}”。",
+        "registerCamera": "将“{kind}”改为“{camera}”，输入 ESP 摄像头的名称，在“{linkedPage}”中选择步骤 1 的设备，然后点击“{register}”。",
+        "provision": "在初始设置用的电脑上打开本页面，用 USB 连接 ESP 摄像头。点击“{provisioning}”写入 Wi-Fi 信息，显示确认码后点击“{approve}”。",
+        "openPage": "在下方列表中点击步骤 1 设备的“…”，选择“{pageUrl}”。在统计人数的设备的浏览器中打开显示的 URL。首次打开时，请设置屏幕解锁码。",
+        "observe": "在打开的页面中点击“{observe}”并登录。该浏览器将专用于观测，无法再打开管理页面。请使用其他设备或其他浏览器打开管理页面。",
+        "startCamera": "点击“{start}”，并允许浏览器使用摄像头。",
+        "espVideo": "等待 ESP 摄像头的视频自动显示。",
+        "line": "选择“{createLine}”，在行人经过的位置画线，输入观测点名称后点击“{addPoint}”。系统会统计越过这条线的人数。",
+        "finish": "在本页面的列表中，确认步骤 1 的设备不再显示“{offline}”。最后打开“{graph}”，将观测点关联到点位或路线。"
+      }
     }
   },
   "Detection": {

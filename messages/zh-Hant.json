@@ -681,8 +681,8 @@
       "eventNotFound": "找不到活動。",
       "kindLabel": "Kind",
       "kind": {
-        "observation_page": "Observation page",
-        "camera": "Camera"
+        "observation_page": "手機或電腦（觀測頁面）",
+        "camera": "ESP 攝影機"
       },
       "cameraPageLabel": "關聯的觀測頁面",
       "cameraPageDescription": "選擇使用此攝影機的觀測頁面",
@@ -871,6 +871,32 @@
       "notSet": "Not set",
       "reviewStoredCredentials": "Use credentials stored on the device",
       "reviewConfigured": "Configured"
+    },
+    "setupGuide": {
+      "title": "首次設定步驟",
+      "intro": "觀測需要拍攝用的攝影機，以及從影像中統計人數的裝置（手機或電腦）。請選擇與您的設備相符的一項。",
+      "tabsLabel": "設備組合",
+      "single": {
+        "tab": "僅手機或電腦",
+        "description": "用一台手機或電腦拍攝，並在同一裝置上統計人數。",
+        "prepare": "需要準備：一台附攝影機的手機或電腦"
+      },
+      "esp": {
+        "tab": "ESP 攝影機 + 手機或電腦",
+        "description": "由 ESP 攝影機拍攝，接收影像的手機或電腦統計人數。",
+        "prepare": "需要準備：已寫入韌體的 ESP 攝影機、用於統計人數的手機或電腦、用於初始設定的電腦（桌面版 Chrome 或 Edge）以及 USB 線。初始設定用的電腦也可以用來統計人數。"
+      },
+      "steps": {
+        "registerPage": "在「{registerTitle}」中將「{kind}」設為「{page}」，輸入統計人數的裝置名稱，然後點選「{register}」。",
+        "registerCamera": "將「{kind}」改為「{camera}」，輸入 ESP 攝影機的名稱，在「{linkedPage}」中選擇步驟 1 的裝置，然後點選「{register}」。",
+        "provision": "在初始設定用的電腦上開啟本頁面，用 USB 連接 ESP 攝影機。點選「{provisioning}」寫入 Wi-Fi 資訊，顯示確認碼後點選「{approve}」。",
+        "openPage": "在下方清單中點選步驟 1 裝置的「…」，選擇「{pageUrl}」。在統計人數的裝置的瀏覽器中開啟顯示的 URL。首次開啟時，請設定螢幕解鎖碼。",
+        "observe": "在開啟的頁面中點選「{observe}」並登入。該瀏覽器將專用於觀測，無法再開啟管理頁面。請使用其他裝置或其他瀏覽器開啟管理頁面。",
+        "startCamera": "點選「{start}」，並允許瀏覽器使用攝影機。",
+        "espVideo": "等待 ESP 攝影機的影像自動顯示。",
+        "line": "選擇「{createLine}」，在行人經過的位置畫線，輸入觀測點名稱後點選「{addPoint}」。系統會統計越過這條線的人數。",
+        "finish": "在本頁面的清單中，確認步驟 1 的裝置不再顯示「{offline}」。最後開啟「{graph}」，將觀測點關聯到點位或路線。"
+      }
     }
   },
   "Detection": {

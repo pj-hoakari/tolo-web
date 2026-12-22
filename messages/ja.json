@@ -681,8 +681,8 @@
       "eventNotFound": "イベントが見つかりませんでした。",
       "kindLabel": "種類",
       "kind": {
-        "observation_page": "観測ページ",
-        "camera": "カメラ"
+        "observation_page": "スマホ・PC（観測ページ）",
+        "camera": "ESP カメラ"
       },
       "cameraPageLabel": "紐づける観測ページ",
       "cameraPageDescription": "このカメラを使う観測ページを選んでください",
@@ -871,6 +871,32 @@
       "notSet": "未設定",
       "reviewStoredCredentials": "端末の保存済み資材を使用",
       "reviewConfigured": "設定済み"
+    },
+    "setupGuide": {
+      "title": "はじめてのセットアップ手順",
+      "intro": "観測には、撮影するカメラと、映像から人数を数える端末（スマホまたは PC）が必要です。使う機材に合うほうを選んでください。",
+      "tabsLabel": "機材の組み合わせ",
+      "single": {
+        "tab": "スマホ・PC だけ",
+        "description": "1 台のスマホまたは PC で撮影し、同じ端末で人数を数えます。",
+        "prepare": "用意するもの: カメラ付きのスマホまたは PC 1 台"
+      },
+      "esp": {
+        "tab": "ESP カメラとスマホ・PC",
+        "description": "ESP カメラが撮影し、その映像を受け取ったスマホまたは PC が人数を数えます。",
+        "prepare": "用意するもの: ファームウェアを書き込んだ ESP カメラ、人数を数えるスマホまたは PC、初期設定用の PC（デスクトップ版の Chrome または Edge）、USB ケーブル。初期設定用の PC で人数を数えることもできます。"
+      },
+      "steps": {
+        "registerPage": "「{registerTitle}」で「{kind}」を「{page}」にし、人数を数える端末のデバイス名を入力して「{register}」を押します。",
+        "registerCamera": "「{kind}」を「{camera}」に変えて ESP カメラのデバイス名を入力し、「{linkedPage}」で手順 1 の端末を選んで「{register}」を押します。",
+        "provision": "初期設定用の PC でこの画面を開き、ESP カメラを USB でつなぎます。「{provisioning}」を押して Wi-Fi の情報を書き込み、確認のコードが表示されたら「{approve}」を押します。",
+        "openPage": "下の一覧で手順 1 の端末の「…」を押し、「{pageUrl}」を選びます。表示された URL を、人数を数える端末のブラウザで開きます。はじめて開いたときは、画面ロックの解除コードを決めます。",
+        "observe": "開いた画面で「{observe}」を押してログインします。このブラウザは観測専用になり、管理画面を開けなくなります。管理画面は別の端末か別のブラウザで開いてください。",
+        "startCamera": "「{start}」を押し、ブラウザにカメラの使用を許可します。",
+        "espVideo": "ESP カメラの映像が自動で表示されるまで待ちます。",
+        "line": "「{createLine}」を選んで人が通る場所にラインを引き、観測点の名前を入力して「{addPoint}」を押します。このラインを越えた人数を数えます。",
+        "finish": "この画面の一覧で、手順 1 の端末から「{offline}」の表示が消えたことを確かめます。最後に「{graph}」を開き、観測点をポイントまたはルートに紐づけます。"
+      }
     }
   },
   "Detection": {

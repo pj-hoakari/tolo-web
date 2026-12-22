@@ -162,7 +162,7 @@ describe("RegisterEdgeDeviceForm", () => {
 
     expect(submit().hasAttribute("disabled")).toBe(false);
 
-    await chooseKind("カメラ");
+    await chooseKind("ESP カメラ");
 
     expect(submit().hasAttribute("disabled")).toBe(true);
 
@@ -173,7 +173,7 @@ describe("RegisterEdgeDeviceForm", () => {
 
   it("カメラの紐づけ先には観測ページだけが選択肢に出る", async () => {
     renderForm();
-    await chooseKind("カメラ");
+    await chooseKind("ESP カメラ");
 
     fireEvent.click(screen.getByRole("button", { name: /紐づける観測ページ/ }));
 
@@ -192,7 +192,7 @@ describe("RegisterEdgeDeviceForm", () => {
     const onRegistered = vi.fn();
     renderForm(onRegistered);
     fireEvent.change(nameField(), { target: { value: "監視カメラ" } });
-    await chooseKind("カメラ");
+    await chooseKind("ESP カメラ");
     await chooseCameraPage("受付ページ");
 
     fireEvent.click(submit());
@@ -209,7 +209,7 @@ describe("RegisterEdgeDeviceForm", () => {
     const onRegistered = vi.fn();
     renderForm(onRegistered);
     fireEvent.change(nameField(), { target: { value: "監視カメラ" } });
-    await chooseKind("カメラ");
+    await chooseKind("ESP カメラ");
     await chooseCameraPage("入口端末");
 
     fireEvent.click(submit());

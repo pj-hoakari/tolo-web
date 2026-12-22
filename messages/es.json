@@ -681,8 +681,8 @@
       "eventNotFound": "No se encontró el evento.",
       "kindLabel": "Kind",
       "kind": {
-        "observation_page": "Observation page",
-        "camera": "Camera"
+        "observation_page": "Móvil o PC (página de observación)",
+        "camera": "Cámara ESP"
       },
       "cameraPageLabel": "Página de observación vinculada",
       "cameraPageDescription": "Elige la página de observación que usa esta cámara",
@@ -871,6 +871,32 @@
       "notSet": "Not set",
       "reviewStoredCredentials": "Use credentials stored on the device",
       "reviewConfigured": "Configured"
+    },
+    "setupGuide": {
+      "title": "Pasos para la primera configuración",
+      "intro": "Para observar se necesita una cámara que grabe y un dispositivo (móvil o PC) que cuente a las personas del vídeo. Elige la opción que corresponda a tu equipo.",
+      "tabsLabel": "Combinación de equipos",
+      "single": {
+        "tab": "Solo móvil o PC",
+        "description": "Un móvil o PC graba y cuenta a las personas en el mismo dispositivo.",
+        "prepare": "Necesitas: un móvil o PC con cámara"
+      },
+      "esp": {
+        "tab": "Cámara ESP + móvil o PC",
+        "description": "Una cámara ESP graba, y un móvil o PC recibe el vídeo y cuenta a las personas.",
+        "prepare": "Necesitas: una cámara ESP con el firmware instalado, un móvil o PC para contar personas, un PC para la configuración inicial (Chrome o Edge de escritorio) y un cable USB. El PC de configuración también puede contar personas."
+      },
+      "steps": {
+        "registerPage": "En «{registerTitle}», pon «{kind}» en «{page}», escribe un nombre para el dispositivo que cuenta personas y pulsa «{register}».",
+        "registerCamera": "Cambia «{kind}» a «{camera}», escribe un nombre para la cámara ESP, elige el dispositivo del paso 1 en «{linkedPage}» y pulsa «{register}».",
+        "provision": "Abre esta pantalla en el PC de configuración y conecta la cámara ESP por USB. Pulsa «{provisioning}» y escribe los datos del Wi-Fi. Cuando aparezca un código de confirmación, pulsa «{approve}».",
+        "openPage": "En la lista de abajo, pulsa «…» en el dispositivo del paso 1 y elige «{pageUrl}». Abre esa URL en el navegador del dispositivo que cuenta personas. La primera vez, define un código para desbloquear la pantalla.",
+        "observe": "En la página que se abre, pulsa «{observe}» e inicia sesión. Ese navegador queda solo para observar y ya no puede abrir las pantallas de gestión. Usa otro dispositivo o navegador para la gestión.",
+        "startCamera": "Pulsa «{start}» y permite que el navegador use la cámara.",
+        "espVideo": "Espera a que el vídeo de la cámara ESP aparezca automáticamente.",
+        "line": "Elige «{createLine}» y traza una línea por donde pasa la gente. Escribe el nombre del punto de observación y pulsa «{addPoint}». Se cuentan las personas que cruzan esa línea.",
+        "finish": "En la lista de esta pantalla, comprueba que ya no aparezca «{offline}» en el dispositivo del paso 1. Por último, abre «{graph}» y vincula el punto de observación a un punto o una ruta."
+      }
     }
   },
   "Detection": {

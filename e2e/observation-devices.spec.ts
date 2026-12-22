@@ -330,7 +330,7 @@ test("観測点を持たない観測ページにも ESP カメラを紐づけら
     .getByRole("textbox", { name: "デバイス名" })
     .fill("監視カメラ");
   await main(page).getByRole("button", { name: /種類/ }).click();
-  await page.getByRole("option", { name: "カメラ", exact: true }).click();
+  await page.getByRole("option", { name: "ESP カメラ", exact: true }).click();
   await main(page)
     .getByRole("button", { name: /紐づける観測ページ/ })
     .click();
