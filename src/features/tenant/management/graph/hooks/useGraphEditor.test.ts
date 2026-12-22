@@ -622,6 +622,54 @@ describe("useGraphEditor: グループ（論理グルーピング）", () => {
     expect(moved?.position).toEqual({ x: 800, y: 800 });
   });
 
+  it("ドラッグ中だけ所属の変化を予告し、ドロップ後のグラフと保存データに残さない", () => {
+    const initial: GraphData = {
+      nodes: [
+        {
+          id: "g1",
+          type: "graphGroup",
+          position: { x: 500, y: 500 },
+          width: 480,
+          height: 320,
+          data: { labels: { ja: "1F" } },
+        },
+        node("n1", 0, 0),
+      ],
+      edges: [],
+    };
+    const { result } = renderHook(() => useGraphEditor(initial), {
+      wrapper: IntlTestProvider,
+    });
+    const drag = (x: number, y: number, dragging: boolean) =>
+      act(() => {
+        result.current.canvas.onNodesChange([
+          { id: "n1", type: "position", position: { x, y }, dragging },
+        ]);
+      });
+    const preview = () => {
+      const group = result.current.canvas.nodes.find((n) => n.id === "g1");
+      return group && isGroupNode(group) ? group.data.dropPreview : undefined;
+    };
+
+    drag(100, 100, true);
+    expect(preview()).toBeUndefined();
+    drag(700, 650, true);
+    expect(preview()).toEqual(["join"]);
+    expect(JSON.stringify(result.current.getGraphData())).not.toContain(
+      "dropPreview",
+    );
+
+    drag(700, 650, false);
+    expect(preview()).toBeUndefined();
+    act(() => {
+      result.current.canvas.editing.onNodeDragStop(["n1"]);
+    });
+    expect(
+      result.current.canvas.nodes.find((n) => n.id === "n1")?.parentId,
+    ).toBe("g1");
+    expect(preview()).toBeUndefined();
+  });
+
   it("グループはルートの端点にできない", () => {
     const initial: GraphData = {
       nodes: [

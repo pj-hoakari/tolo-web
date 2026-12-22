@@ -118,6 +118,8 @@ export type GraphEdgeData = {
 export type GraphNodeType = Node<GraphNodeData, "graph">;
 export type GraphEdgeType = Edge<GraphEdgeData, "graph">;
 
+export type GroupDropEffect = "join" | "leave";
+
 /**
  * 論理グルーピング（階・建物など）のコンテナノード。
  * UI 上の管理単位であり、エンジンへ渡すポイントではない。
@@ -141,6 +143,7 @@ export type GroupNodeData = {
    */
   minWidth?: number;
   minHeight?: number;
+  dropPreview?: GroupDropEffect[];
 };
 
 export type GroupNodeType = Node<GroupNodeData, "graphGroup">;

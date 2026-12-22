@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
-import type { GraphCanvasNode, GraphNodeType, GroupNodeType } from "../type";
+import {
+  type GraphCanvasNode,
+  type GraphNodeType,
+  type GroupNodeType,
+  isGroupNode,
+} from "../type";
 import {
   absolutePositionOf,
+  deriveDropPreview,
   descendantIdsOf,
   dissolveGroups,
   fitGroupsToChildren,
@@ -318,5 +324,80 @@ describe("reparentDroppedNodes: 一括ドロップ", () => {
       x: 800,
       y: 800,
     });
+  });
+});
+
+describe("deriveDropPreview: ドロップ前の所属の予告", () => {
+  const dragging = (n: GraphCanvasNode): GraphCanvasNode => ({
+    ...n,
+    dragging: true,
+  });
+  const previewOf = (nodes: GraphCanvasNode[]) =>
+    Object.fromEntries(
+      deriveDropPreview(nodes)
+        .filter(isGroupNode)
+        .flatMap((n) =>
+          n.data.dropPreview ? [[n.id, n.data.dropPreview]] : [],
+        ),
+    );
+
+  it("別のグループへ移すと、入る先と出る元の両方を示す", () => {
+    const nodes = [
+      group("a", 0, 0, 400, 300),
+      group("b", 1000, 0, 400, 300),
+      dragging(point("p", 1200, 100, "a")),
+    ];
+    expect(previewOf(nodes)).toEqual({ a: ["leave"], b: ["join"] });
+    expect(
+      reparentDroppedNodes(nodes, ["p"]).find((n) => n.id === "p")?.parentId,
+    ).toBe("b");
+  });
+
+  it("ネストの内側へ入るときは外側を出る扱いにせず、外側へ戻すときは両方を示す", () => {
+    const outer = group("outer", 0, 0, 1000, 1000);
+    const inner = group("inner", 500, 500, 300, 300, "outer");
+    expect(
+      previewOf([outer, inner, dragging(point("p", 600, 600, "outer"))]),
+    ).toEqual({ inner: ["join"] });
+    expect(
+      previewOf([outer, inner, dragging(point("p", -300, -300, "inner"))]),
+    ).toEqual({ outer: ["join"], inner: ["leave"] });
+  });
+
+  it("複数ノードで結果が分かれるときは同じグループに両方を示す", () => {
+    expect(
+      previewOf([
+        group("g", 0, 0, 400, 300),
+        dragging(point("in", 100, 100)),
+        dragging(point("out", 900, 900, "g")),
+      ]),
+    ).toEqual({ g: ["join", "leave"] });
+  });
+
+  it("グループ自体のドラッグは、入る先のグループだけに示す", () => {
+    expect(
+      previewOf([
+        group("outer", 0, 0, 1000, 1000),
+        dragging(group("g", 100, 100, 300, 200)),
+        dragging(point("p", 50, 50, "g")),
+      ]),
+    ).toEqual({ outer: ["join"] });
+  });
+
+  it("所属が変わらないとき、外部ノード、ドラッグしていないときは何も示さない", () => {
+    const g = group("g", 0, 0, 400, 300);
+    const external = point("e", 100, 100);
+    expect(previewOf([g, dragging(point("p", 100, 100, "g"))])).toEqual({});
+    expect(
+      previewOf([
+        g,
+        dragging({
+          ...external,
+          data: { ...external.data, nodeType: "EXTERNAL" },
+        } as GraphCanvasNode),
+      ]),
+    ).toEqual({});
+    const idle = [g, point("p", 100, 100)];
+    expect(deriveDropPreview(idle)).toBe(idle);
   });
 });

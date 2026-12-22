@@ -1,6 +1,7 @@
 import type { XYPosition } from "@xyflow/react";
 import {
   type GraphCanvasNode,
+  type GroupDropEffect,
   type GroupNodeType,
   isExternalNode,
   isGroupNode,
@@ -208,10 +209,10 @@ export function reparentNode(
  * 一括ドロップの所属を同一スナップショットから決める。
  * 移動した祖先の子は所属を維持し、移動グループ同士を新たな親にしない。
  */
-export function reparentDroppedNodes(
+function resolveDropDestinations(
   nodes: GraphCanvasNode[],
   ids: string[],
-): GraphCanvasNode[] {
+): { node: GraphCanvasNode; parentId: string | undefined }[] {
   const moving = new Set(ids);
   const byId = new Map(nodes.map((n) => [n.id, n]));
   const roots = nodes.filter((node) => {
@@ -231,14 +232,50 @@ export function reparentDroppedNodes(
     excluded.add(root.id);
     for (const id of descendantIdsOf(nodes, root.id)) excluded.add(id);
   }
-  const destinations = roots.map((n) => ({
-    id: n.id,
-    parentId: resolveParentGroup(n.id, nodes, excluded),
+  return roots.map((node) => ({
+    node,
+    parentId: resolveParentGroup(node.id, nodes, excluded),
   }));
+}
+
+export function reparentDroppedNodes(
+  nodes: GraphCanvasNode[],
+  ids: string[],
+): GraphCanvasNode[] {
   let next = nodes;
-  for (const { id, parentId } of destinations)
-    next = reparentNode(next, id, parentId);
+  for (const { node, parentId } of resolveDropDestinations(nodes, ids))
+    next = reparentNode(next, node.id, parentId);
   return next;
+}
+
+export function deriveDropPreview(nodes: GraphCanvasNode[]): GraphCanvasNode[] {
+  const draggingIds = nodes.filter((n) => n.dragging).map((n) => n.id);
+  if (draggingIds.length === 0) return nodes;
+
+  const joining = new Set<string>();
+  const leaving = new Set<string>();
+  for (const { node, parentId } of resolveDropDestinations(
+    nodes,
+    draggingIds,
+  )) {
+    if (node.parentId === parentId) continue;
+    if (parentId) joining.add(parentId);
+    if (
+      node.parentId &&
+      !(parentId && descendantIdsOf(nodes, node.parentId).has(parentId))
+    )
+      leaving.add(node.parentId);
+  }
+
+  return nodes.map((n) => {
+    if (!isGroupNode(n)) return n;
+    const dropPreview: GroupDropEffect[] = [];
+    if (joining.has(n.id)) dropPreview.push("join");
+    if (leaving.has(n.id)) dropPreview.push("leave");
+    return dropPreview.length > 0
+      ? { ...n, data: { ...n.data, dropPreview } }
+      : n;
+  });
 }
 
 /**

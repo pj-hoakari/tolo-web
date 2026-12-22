@@ -453,6 +453,8 @@
       "labelFieldWithLanguage": "ポイントのラベル（{language}）",
       "groupLabelField": "グループのラベル",
       "groupLabelFieldWithLanguage": "グループのラベル（{language}）",
+      "dropJoin": "このグループに入ります",
+      "dropLeave": "このグループから出ます",
       "gate": "ゲート"
     },
     "load": {

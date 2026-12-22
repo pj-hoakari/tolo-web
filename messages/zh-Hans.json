@@ -453,6 +453,8 @@
       "labelFieldWithLanguage": "节点标签（{language}）",
       "groupLabelField": "分组标签",
       "groupLabelFieldWithLanguage": "分组标签（{language}）",
+      "dropJoin": "将加入此分组",
+      "dropLeave": "将移出此分组",
       "gate": "闸口"
     },
     "load": {

@@ -419,6 +419,48 @@ test.describe("グループへの出し入れ", () => {
     );
   });
 
+  test("ドラッグ中に入る先と出る元のグループを示し、ドロップすると消える", async ({
+    page,
+  }) => {
+    const floor1 = node(page, "ph_floor1");
+    const floor2 = node(page, "ph_floor2");
+    const joinLabel = page.getByText("このグループに入ります");
+    const leaveLabel = page.getByText("このグループから出ます");
+    const box = await node(page, "ph_gallery2f").boundingBox();
+    if (!box) throw new Error("ph_gallery2f is not visible");
+    const start = { x: box.x + 16, y: box.y + 16 };
+    const scale = await zoom(page);
+    const moveBy = (dx: number, dy: number) =>
+      page.mouse.move(start.x + dx * scale, start.y + dy * scale, {
+        steps: 10,
+      });
+
+    await page.mouse.move(start.x, start.y);
+    await page.mouse.down();
+    await moveBy(10, 10);
+    await expect(joinLabel).toHaveCount(0);
+    await expect(leaveLabel).toHaveCount(0);
+
+    await moveBy(270, 450);
+    await expect(floor1.getByText("このグループに入ります")).toBeVisible();
+    await expect(floor2.getByText("このグループから出ます")).toBeVisible();
+
+    await moveBy(10, 10);
+    await expect(joinLabel).toHaveCount(0);
+    await expect(leaveLabel).toHaveCount(0);
+
+    await moveBy(270, 450);
+    await page.mouse.up();
+    await expect(joinLabel).toHaveCount(0);
+    await expect(leaveLabel).toHaveCount(0);
+    expect(
+      contains(
+        await flowBox(floor1),
+        await flowBox(node(page, "ph_gallery2f")),
+      ),
+    ).toBe(true);
+  });
+
   test("グループの中で右クリックして追加したポイントはそのグループと一緒に動く", async ({
     page,
   }) => {

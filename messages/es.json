@@ -453,6 +453,8 @@
       "labelFieldWithLanguage": "Etiqueta del punto ({language})",
       "groupLabelField": "Etiqueta del grupo",
       "groupLabelFieldWithLanguage": "Etiqueta del grupo ({language})",
+      "dropJoin": "Entrará en este grupo",
+      "dropLeave": "Saldrá de este grupo",
       "gate": "Puerta"
     },
     "load": {
