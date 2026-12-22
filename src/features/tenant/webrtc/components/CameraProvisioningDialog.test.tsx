@@ -33,6 +33,8 @@ class FakeTransport implements SerialTransport {
   reopenAttempts = 0;
   reopenSucceeds = true;
   failedReopens = 0;
+  replacedBy: string | null = null;
+  ignoredStatusCommands = 0;
   private readonly queued: string[] = [];
   private readers: PendingReader[] = [];
   private openState = false;
@@ -57,7 +59,7 @@ class FakeTransport implements SerialTransport {
     this.portClosed = false;
   }
 
-  async reopen({ baudRate }: { baudRate: number }): Promise<void> {
+  async reopen({ baudRate }: { baudRate: number }) {
     this.reopenAttempts += 1;
     if (!this.reopenSucceeds || this.reopenAttempts <= this.failedReopens) {
       throw new SerialPortClosedError();
@@ -65,10 +67,32 @@ class FakeTransport implements SerialTransport {
     this.openedAt = baudRate;
     this.openState = true;
     this.portClosed = false;
+    return { portReplaced: this.replacedBy !== null };
   }
 
   async writeLine(line: string): Promise<void> {
     this.written.push(line);
+    if (this.replacedBy === null) return;
+    const { type } = JSON.parse(line);
+    if (type === "status" && this.ignoredStatusCommands-- <= 0) {
+      this.push(
+        message({
+          type: "status",
+          configured: true,
+          edge_device_id: this.replacedBy,
+        }),
+      );
+    }
+    if (type === "device_authorization") {
+      this.push(
+        message({
+          type: "device_authorization",
+          user_code: "ABCD-EFGH",
+          verification_uri: "https://idp.example/device",
+          expires_in: 600,
+        }),
+      );
+    }
   }
 
   readLine(): Promise<string> {
@@ -500,6 +524,58 @@ describe("CameraProvisioningDialog", () => {
     ).toBeTruthy();
     expect(transport.reopenAttempts).toBe(4);
     expect(transport.selectCount).toBe(1);
+  });
+
+  it("continues on a new port once the camera reports the expected device ID", async () => {
+    const transport = new FakeTransport();
+    recordApprovals();
+    transport.push(message({ type: "config_result", ok: true }));
+
+    renderDialog(transport, 2_000, { reconnectTimeoutMs: 5_000 });
+    openDialog();
+    fillWifi();
+    start();
+
+    await screen.findByText("端末の認可コードを待っています…");
+    transport.replacedBy = edgeDeviceId;
+    transport.ignoredStatusCommands = 1;
+    transport.closePort();
+
+    expect(
+      await screen.findByRole(
+        "button",
+        { name: "承認する" },
+        { timeout: 3_000 },
+      ),
+    ).toBeTruthy();
+    expect(
+      transport.written.slice(1).map((line) => JSON.parse(line).type),
+    ).toEqual(["status", "status", "device_authorization"]);
+    expect(transport.selectCount).toBe(1);
+  });
+
+  it("does not start authorization on another camera that appeared on a new port", async () => {
+    const transport = new FakeTransport();
+    const approvals = recordApprovals();
+    transport.push(message({ type: "config_result", ok: true }));
+
+    renderDialog(transport);
+    openDialog();
+    fillWifi();
+    start();
+
+    await screen.findByText("端末の認可コードを待っています…");
+    transport.replacedBy = "fedcba9876543210";
+    transport.closePort();
+
+    expect(
+      await screen.findByText("シリアルポートが切断されました"),
+    ).toBeTruthy();
+    expect(
+      transport.written.slice(1).map((line) => JSON.parse(line).type),
+    ).toEqual(["status"]);
+    expect(transport.isOpen()).toBe(false);
+    expect(approvals).toEqual([]);
   });
 
   it("falls back to selecting the port again when the automatic reopen fails", async () => {

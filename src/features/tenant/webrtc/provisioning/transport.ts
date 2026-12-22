@@ -2,7 +2,7 @@ export interface SerialTransport {
   isAvailable(): boolean;
   selectPort(): Promise<void>;
   open(options: { baudRate: number }): Promise<void>;
-  reopen(options: { baudRate: number }): Promise<void>;
+  reopen(options: { baudRate: number }): Promise<{ portReplaced: boolean }>;
   isOpen(): boolean;
   writeLine(line: string): Promise<void>;
   readLine(): Promise<string>;
@@ -115,7 +115,11 @@ export class WebSerialTransport implements SerialTransport {
     this.openState = true;
   }
 
-  async reopen({ baudRate }: { baudRate: number }): Promise<void> {
+  async reopen({
+    baudRate,
+  }: {
+    baudRate: number;
+  }): Promise<{ portReplaced: boolean }> {
     const selected = this.port;
     if (!selected) {
       throw new SerialPortClosedError("No serial port has been selected");
@@ -142,6 +146,7 @@ export class WebSerialTransport implements SerialTransport {
     this.port = port;
     this.reader = port.readable.getReader();
     this.openState = true;
+    return { portReplaced: port !== selected };
   }
 
   private async findRebootedPort(

@@ -105,7 +105,9 @@ describe("WebSerialTransport", () => {
     );
     expect(transport.isOpen()).toBe(false);
 
-    await transport.reopen({ baudRate: 115_200 });
+    await expect(transport.reopen({ baudRate: 115_200 })).resolves.toEqual({
+      portReplaced: false,
+    });
     expect(transport.isOpen()).toBe(true);
     expect(port.opens).toEqual([115_200, 115_200]);
 
@@ -153,7 +155,9 @@ describe("WebSerialTransport", () => {
     expect(other.opens).toEqual([]);
 
     granted.ports = [other, unrelated, after];
-    await transport.reopen({ baudRate: 115_200 });
+    await expect(transport.reopen({ baudRate: 115_200 })).resolves.toEqual({
+      portReplaced: true,
+    });
     expect(transport.isOpen()).toBe(true);
     expect(after.opens).toEqual([115_200]);
     expect(other.opens).toEqual([]);
