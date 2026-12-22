@@ -138,10 +138,7 @@ export interface FlowWarning {
 }
 
 export type RouteCapacitySource =
-  | "entered"
-  | "dangerFlag"
-  | "history"
-  | "queuedThroughput";
+  "entered" | "dangerFlag" | "history" | "queuedThroughput";
 
 export interface RouteControl {
   routeId: string;
