@@ -10,9 +10,11 @@ import {
   readEventPageComponents,
   readMockEvents,
   readMockOverrides,
+  readObservationPointLinks,
   readSavedGuideMap,
   SAVED_GUIDE_MAP_KEY,
   writeEventPageComponents,
+  writeObservationPointLinks,
   writeSavedGuideMap,
 } from "./overrides";
 import { createMockRouter, DEFAULT_MOCK_EVENTS } from "./router";
@@ -230,5 +232,41 @@ describe("readMockEvents（見本のイベントを足す）", () => {
     await expect(
       call(router.observation.getSettings, { eventId: "0000000000000001" }),
     ).resolves.toMatchObject({ eventType: null });
+  });
+});
+
+describe("観測点の紐づけの保存", () => {
+  it("保存した紐づけを読み戻すと、作り直したモックでもグラフに残る", async () => {
+    const values: Record<string, string> = {};
+    const input = { eventId: "test" };
+    const router = createMockRouter({
+      onObservationPointLinksSaved: (byEvent) =>
+        writeObservationPointLinks(
+          {
+            setItem: (key, value) => {
+              values[key] = value;
+            },
+          },
+          byEvent,
+        ),
+    });
+    await call(router.graph.saveObservationPointLinks, {
+      ...input,
+      links: [
+        {
+          observationPointId: "cam-1",
+          element: { kind: "node", id: "ph_booth" },
+        },
+      ],
+    });
+
+    const reopened = createMockRouter({
+      observationPointLinksByEvent: readObservationPointLinks(storage(values)),
+    });
+    const graph = await call(reopened.graph.getGraph, input);
+
+    expect(graph.nodes.find((n) => n.id === "ph_booth")?.data).toMatchObject({
+      observationPointIds: ["cam-1"],
+    });
   });
 });

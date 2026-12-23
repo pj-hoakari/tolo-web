@@ -242,7 +242,12 @@
     "viewer": {
       "title": "Route diagram",
       "edit": "Edit route diagram",
-      "save": "Save"
+      "save": "Save",
+      "linkErrors": {
+        "qrLocation": "Observation points can't be linked to “{elements}” because it has a QR location. Remove the link or choose another point or route, then save again.",
+        "notLinkable": "Observation points can't be linked to “{elements}”. It is either a route connected to an external point, or a point or route that has already been deleted. Remove the link, then save again.",
+        "removalUnsupported": "The observation point link removed from “{elements}” could not be saved. Saving link removals is not supported yet. Your other changes have been saved."
+      }
     },
     "nodeType": {
       "GOAL": "Destination",
@@ -283,7 +288,7 @@
       "empty": "No observation points are online",
       "online": "Online",
       "offline": "Offline",
-      "usedByOther": "In use by another point / route"
+      "usedByOther": "In use by “{element}”"
     },
     "nodeTypeDescription": {
       "EXTERNAL": "A virtual point for outside the venue. Points connected to it become entry / exit points."

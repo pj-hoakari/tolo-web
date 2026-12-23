@@ -3,8 +3,12 @@ import type { GraphData } from "@/features/tenant/management/graph/type";
 import { orpc } from "@/lib/orpc";
 import {
   type GraphMeta,
+  type GraphPlacementRejection,
   type GraphViolation,
+  graphPlacementRejectionSchema,
   graphViolationsSchema,
+  type LinkableElement,
+  type ObservationPointLink,
 } from "./graphDataSchema";
 
 /** グラフを特定するためのキー。tenant / guest のどちらからも同じ値で引く */
@@ -38,6 +42,15 @@ export async function saveGraph(
   );
 }
 
+export async function saveObservationPointLinks(
+  { eventId }: GraphKey,
+  links: ObservationPointLink[],
+): Promise<GraphMeta> {
+  return withPlacementRejection(() =>
+    orpc.graph.saveObservationPointLinks({ eventId, links }),
+  );
+}
+
 export async function publishGraph({ eventId }: GraphKey): Promise<GraphMeta> {
   return withViolations("PRECONDITION_FAILED", () =>
     orpc.graph.publishRevision({ eventId }),
@@ -58,6 +71,32 @@ async function withViolations<T>(
       }
     }
     throw error;
+  }
+}
+
+async function withPlacementRejection<T>(
+  request: () => Promise<T>,
+): Promise<T> {
+  try {
+    return await request();
+  } catch (error) {
+    if (error instanceof ORPCError) {
+      const rejection = graphPlacementRejectionSchema.safeParse(error.data);
+      if (rejection.success) throw new GraphPlacementError(rejection.data);
+    }
+    throw error;
+  }
+}
+
+export class GraphPlacementError extends Error {
+  readonly reason: GraphPlacementRejection["reason"];
+  readonly elements: LinkableElement[];
+
+  constructor({ reason, elements }: GraphPlacementRejection) {
+    super(reason);
+    this.name = "GraphPlacementError";
+    this.reason = reason;
+    this.elements = elements;
   }
 }
 

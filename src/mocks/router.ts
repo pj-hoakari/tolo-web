@@ -13,6 +13,8 @@ import {
   type GraphMeta,
   type GraphViolation,
   graphDataSchema,
+  type LinkableElement,
+  observationPointLinksSchema,
 } from "@/features/graph/graphDataSchema";
 import { PLACEHOLDER_GRAPH } from "@/features/graph/placeholderGraph";
 import { guideMapLayoutSchema } from "@/features/guest/info/guideMapLayoutSchema";
@@ -29,6 +31,10 @@ import {
   type TenantEvent,
 } from "@/features/tenant/management/events/type";
 import type { GraphData } from "@/features/tenant/management/graph/type";
+import {
+  observationPointPlacements,
+  withObservationPointPlacements,
+} from "@/features/tenant/management/graph/utils/observationPoints";
 import type {
   CreatedInvitation,
   TenantInvitation,
@@ -75,6 +81,11 @@ export const DEFAULT_MOCK_EVENTS: readonly TenantEvent[] = [
   { eventId: "0000000000000005", name: "Event E", status: "archived" },
 ];
 
+export type MockObservationPointLinks = Record<
+  string,
+  Record<string, LinkableElement>
+>;
+
 export type MockRouterOverrides = {
   /** observation.listEdgeDevices が返すエッジ端末一覧（未指定なら sampleEdgeDevicesWire） */
   devices?: EdgeDevice[];
@@ -115,6 +126,9 @@ export type MockRouterOverrides = {
   /** イベントごとの graph.getGraph のグラフ（graph より先に使う。見本のイベントの「ルート図」など） */
   graphsByEvent?: Record<string, GraphData>;
   observationSettingsByEvent?: Record<string, ObservationSettings>;
+  observationPointLinksByEvent?: MockObservationPointLinks;
+  onObservationPointLinksSaved?: (byEvent: MockObservationPointLinks) => void;
+  qrLocationElements?: LinkableElement[];
   getGraphError?: boolean;
   saveGraphError?: {
     code: CommonORPCErrorCode;
@@ -232,6 +246,9 @@ export function createMockRouter(overrides: MockRouterOverrides = {}) {
     getFlowElementStatesError = false,
     graph = PLACEHOLDER_GRAPH,
     graphsByEvent = {},
+    observationPointLinksByEvent = {},
+    onObservationPointLinksSaved,
+    qrLocationElements = [],
     observationSettingsByEvent = {},
     getGraphError = false,
     saveGraphError,
@@ -275,6 +292,21 @@ export function createMockRouter(overrides: MockRouterOverrides = {}) {
       ? { revisionId: "revision-1", draftRevisionId: "revision-1" }
       : structuredClone(overrides.graphMeta);
   let nextRevisionNumber = 2;
+  const observationPointLinks = structuredClone(observationPointLinksByEvent);
+  const graphOf = (eventId: string): GraphData => {
+    const stored = structuredClone(graphsByEvent[eventId] ?? graph);
+    const links = observationPointLinks[eventId];
+    return links
+      ? withObservationPointPlacements(stored, new Map(Object.entries(links)))
+      : stored;
+  };
+  const advanceDraft = (): GraphMeta => {
+    graphMeta = {
+      revisionId: graphMeta?.revisionId ?? "",
+      draftRevisionId: `revision-${nextRevisionNumber++}`,
+    };
+    return structuredClone(graphMeta);
+  };
   const setAuthorizationState = (
     edgeDeviceId: string,
     authorizationState: CameraAuthorizationState,
@@ -320,7 +352,7 @@ export function createMockRouter(overrides: MockRouterOverrides = {}) {
           if (getGraphError) {
             throw new ORPCError("INTERNAL_SERVER_ERROR");
           }
-          return structuredClone(graphsByEvent[input.eventId] ?? graph);
+          return graphOf(input.eventId);
         }),
       getPublishedGraph: os
         .input(z.object({ eventId: z.string().min(1) }))
@@ -345,11 +377,61 @@ export function createMockRouter(overrides: MockRouterOverrides = {}) {
               data: violations && { violations },
             });
           }
-          graphMeta = {
-            revisionId: graphMeta?.revisionId ?? "",
-            draftRevisionId: `revision-${nextRevisionNumber++}`,
+          return advanceDraft();
+        }),
+      saveObservationPointLinks: os
+        .input(
+          z.object({
+            eventId: z.string().min(1),
+            links: observationPointLinksSchema,
+          }),
+        )
+        .handler(async ({ input: { eventId, links } }): Promise<GraphMeta> => {
+          const stored = Object.fromEntries(
+            observationPointPlacements(graphOf(eventId)),
+          );
+          let meta = graphMeta;
+          const store = () => {
+            observationPointLinks[eventId] = stored;
+            onObservationPointLinksSaved?.(
+              structuredClone(observationPointLinks),
+            );
+            meta = advanceDraft();
           };
-          return structuredClone(graphMeta);
+          const removed = links.filter(
+            (l) => !l.element && stored[l.observationPointId],
+          );
+          for (const { observationPointId, element } of links) {
+            const current = stored[observationPointId];
+            if (
+              !element ||
+              (current?.kind === element.kind && current.id === element.id)
+            )
+              continue;
+            if (
+              qrLocationElements.some(
+                (e) => e.kind === element.kind && e.id === element.id,
+              )
+            ) {
+              throw new ORPCError("PRECONDITION_FAILED", {
+                message: MOCK_SERVER_MESSAGE,
+                data: { reason: "qrLocation", elements: [element] },
+              });
+            }
+            stored[observationPointId] = element;
+            store();
+          }
+          if (removed.length > 0) {
+            throw new ORPCError("PRECONDITION_FAILED", {
+              message: MOCK_SERVER_MESSAGE,
+              data: {
+                reason: "removalUnsupported",
+                elements: removed.map((l) => stored[l.observationPointId]),
+              },
+            });
+          }
+          if (!meta) throw new ORPCError("NOT_FOUND");
+          return structuredClone(meta);
         }),
       publishRevision: os
         .input(z.object({ eventId: z.string().min(1) }))

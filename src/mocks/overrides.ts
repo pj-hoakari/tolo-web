@@ -3,7 +3,11 @@ import type { SavedGuideMap } from "@/server/router";
 import { mockEventFixture } from "./fixtures/events";
 import { flowConsoleFixture } from "./fixtures/flowConsole";
 import { LAYOUT_FIXTURE_KEY, layoutFixture } from "./fixtures/graphLayout";
-import { DEFAULT_MOCK_EVENTS, type MockRouterOverrides } from "./router";
+import {
+  DEFAULT_MOCK_EVENTS,
+  type MockObservationPointLinks,
+  type MockRouterOverrides,
+} from "./router";
 
 /**
  * 開発サーバーのモックで、案内マップエディタが保存した地図を残す場所。
@@ -52,6 +56,28 @@ export function writeEventPageComponents(
 ) {
   try {
     storage.setItem(EVENT_PAGE_COMPONENTS_KEY, JSON.stringify(byEvent));
+  } catch {}
+}
+
+export const OBSERVATION_POINT_LINKS_KEY = "msw:observation-point-links";
+
+export function readObservationPointLinks(
+  storage: Pick<Storage, "getItem">,
+): MockObservationPointLinks | undefined {
+  try {
+    const stored = storage.getItem(OBSERVATION_POINT_LINKS_KEY);
+    return stored ? JSON.parse(stored) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+export function writeObservationPointLinks(
+  storage: Pick<Storage, "setItem">,
+  byEvent: MockObservationPointLinks,
+) {
+  try {
+    storage.setItem(OBSERVATION_POINT_LINKS_KEY, JSON.stringify(byEvent));
   } catch {}
 }
 

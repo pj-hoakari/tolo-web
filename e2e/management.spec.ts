@@ -135,7 +135,7 @@ test("ルートに観測点を紐づけるとポイント側ではその観測�
 
   await expect(
     panel(page).getByRole("checkbox", {
-      name: `${pointA} 他のポイント / ルートで使用中`,
+      name: `${pointA} 「エントランスホール ⇌ ブースA」で使用中`,
     }),
   ).toBeDisabled();
 });
@@ -230,7 +230,7 @@ test("あるポイントに紐づけた観測点は他のポイントでは使�
 
   await expect(
     panel(page).getByRole("checkbox", {
-      name: `${pointA} 他のポイント / ルートで使用中`,
+      name: `${pointA} 「ブースA」で使用中`,
     }),
   ).toBeDisabled();
   await expect(

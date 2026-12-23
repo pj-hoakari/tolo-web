@@ -242,7 +242,12 @@
     "viewer": {
       "title": "路径图",
       "edit": "编辑路径图",
-      "save": "保存"
+      "save": "保存",
+      "linkErrors": {
+        "qrLocation": "“{elements}”已有二维码位置，无法关联观测点。请取消关联或改用其他节点或路径，然后重新保存。",
+        "notLinkable": "无法将观测点关联到“{elements}”。它是与外部节点相连的路径，或是已被删除的节点或路径。请取消关联后重新保存。",
+        "removalUnsupported": "未能保存“{elements}”的观测点关联解除。目前尚不支持保存解除关联。其他更改已保存。"
+      }
     },
     "nodeType": {
       "GOAL": "目的地",
@@ -283,7 +288,7 @@
       "empty": "没有运行中的观测点",
       "online": "运行中",
       "offline": "离线",
-      "usedByOther": "已被其他节点 / 路径使用"
+      "usedByOther": "已被“{element}”使用"
     },
     "nodeTypeDescription": {
       "EXTERNAL": "表示场馆外部的虚拟点。与外部连接的点将作为出入口。"

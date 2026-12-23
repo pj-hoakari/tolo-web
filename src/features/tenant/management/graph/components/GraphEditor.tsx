@@ -21,13 +21,12 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import {
-  fetchGraphMeta,
   type GraphKey,
-  type GraphMeta,
   GraphValidationError,
   publishGraph,
   saveGraph,
   useGraph,
+  useGraphMeta,
 } from "@/features/graph";
 import { errorMessageKey } from "@/lib/errorMessageKey";
 import { useEasyConnect } from "../hooks/useEasyConnect";
@@ -144,22 +143,9 @@ function GraphEditorInner({
   const easyConnect = useEasyConnect();
   const sidePanelRef = useRef<SidePanelHandle>(null);
   const [saveState, setSaveState] = useState<SaveState>({ status: "idle" });
-  const [meta, setMeta] = useState<GraphMeta | null>(null);
+  const [meta, setMeta] = useGraphMeta({ tenantId, eventId });
   const [confirmingPublish, setConfirmingPublish] = useState(false);
   const t = useTranslations("Graph.editor");
-
-  useEffect(() => {
-    let active = true;
-    fetchGraphMeta({ tenantId, eventId }).then(
-      (loaded) => {
-        if (active) setMeta(loaded);
-      },
-      () => {},
-    );
-    return () => {
-      active = false;
-    };
-  }, [tenantId, eventId]);
 
   // 親から ref 経由で編集済みデータを取得できるように
   useImperativeHandle(handleRef, () => ({ getGraphData }), [getGraphData]);

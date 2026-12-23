@@ -6,8 +6,9 @@ import { useEdgeDevices } from "@/features/tenant/webrtc/hooks/useEdgeDevices";
 import type { ObservationPointsSource } from "../components/observation";
 import type { GraphData } from "../type";
 import {
-  collectObservationPointIds,
   flowStatesByObservationPoint,
+  linkableElementLabel,
+  observationPointPlacements,
 } from "../utils/observationPoints";
 
 /**
@@ -31,8 +32,14 @@ export function useObservationPointSource({
   );
 
   // 使用中の観測点はグラフから導出する（別途状態として持たない）
-  const usedIds = useMemo(
-    () => collectObservationPointIds(graph.nodes, graph.edges),
+  const usedBy = useMemo(
+    () =>
+      new Map(
+        [...observationPointPlacements(graph)].map(([id, element]) => [
+          id,
+          linkableElementLabel(graph, element),
+        ]),
+      ),
     [graph],
   );
 
@@ -50,7 +57,7 @@ export function useObservationPointSource({
   return {
     available,
     status,
-    usedIds,
+    usedBy,
     flowStates,
     flowStatesFailed: flow.failed,
     onRefresh: () => {

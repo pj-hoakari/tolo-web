@@ -2,7 +2,6 @@ import { Pencil } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/components/ui/link";
-import { cn } from "@/lib/utils";
 import { type LabelLocaleBindings, LabelLocaleMenu } from "./LabelLocaleMenu";
 
 export type GraphViewerToolbarProps = LabelLocaleBindings & {
@@ -10,6 +9,7 @@ export type GraphViewerToolbarProps = LabelLocaleBindings & {
   editHref?: string;
   onSave: () => void;
   saveStatus: "idle" | "saving" | "saved" | "failed";
+  hasUnpublishedChanges: boolean;
 };
 
 /** 表示専用ビューのツールバー（ラベル言語・編集ページへの導線・紐づけの保存） */
@@ -17,6 +17,7 @@ export function GraphViewerToolbar({
   editHref,
   onSave,
   saveStatus,
+  hasUnpublishedChanges,
   labelLocale,
   onChangeLabelLocale,
   labelCounts,
@@ -44,20 +45,10 @@ export function GraphViewerToolbar({
           </Link>
         ) : null}
         <div className="ml-1 flex items-center gap-2 border-l border-border pl-2">
-          <span
-            role="status"
-            className={cn(
-              "text-sm",
-              saveStatus === "failed"
-                ? "text-destructive"
-                : "text-muted-foreground",
-            )}
-          >
+          <span role="status" className="text-sm text-muted-foreground">
             {saveStatus === "saved"
               ? tEditor("saved")
-              : saveStatus === "failed"
-                ? tEditor("saveFailed")
-                : null}
+              : hasUnpublishedChanges && tEditor("unpublishedChanges")}
           </span>
           <Button
             size="sm"

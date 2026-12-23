@@ -72,6 +72,33 @@ export type GraphViolation = z.infer<
   typeof graphViolationsSchema
 >["violations"][number];
 
+const linkableElement = z.object({
+  kind: z.enum(["node", "edge"]),
+  id: z.string().min(1),
+});
+
+export type LinkableElement = z.infer<typeof linkableElement>;
+
+export const observationPointLinksSchema = z.array(
+  z.object({
+    observationPointId: z.string().min(1),
+    element: linkableElement.nullable(),
+  }),
+);
+
+export type ObservationPointLink = z.infer<
+  typeof observationPointLinksSchema
+>[number];
+
+export const graphPlacementRejectionSchema = z.object({
+  reason: z.enum(["qrLocation", "notLinkable", "removalUnsupported"]),
+  elements: z.array(linkableElement),
+});
+
+export type GraphPlacementRejection = z.infer<
+  typeof graphPlacementRejectionSchema
+>;
+
 export type GraphMeta = {
   revisionId: string;
   draftRevisionId: string;

@@ -6,10 +6,13 @@ import {
   readEventPageComponents,
   readMockEvents,
   readMockOverrides,
+  readObservationPointLinks,
   readSavedGuideMap,
   writeEventPageComponents,
+  writeObservationPointLinks,
   writeSavedGuideMap,
 } from "./overrides";
+import type { MockObservationPointLinks } from "./router";
 
 // 案内マップエディタで保存した地図は localStorage に残し、開き直しても・ゲスト画面でも同じ地図を返す
 const storedOverrides = () => {
@@ -17,6 +20,7 @@ const storedOverrides = () => {
   return {
     savedGuideMap: readSavedGuideMap(localStorage),
     eventPageComponentsByEvent: readEventPageComponents(localStorage),
+    observationPointLinksByEvent: readObservationPointLinks(localStorage),
     // ?mockEvent=kcg-test で足した見本のイベント（「ルート図」が KCG本館のグラフ）
     ...readMockEvents(localStorage, window.location.search),
     ...overrides,
@@ -25,6 +29,8 @@ const storedOverrides = () => {
     onEventPageComponentsSaved: (
       byEvent: Record<string, GuestPageComponent[]>,
     ) => writeEventPageComponents(localStorage, byEvent),
+    onObservationPointLinksSaved: (byEvent: MockObservationPointLinks) =>
+      writeObservationPointLinks(localStorage, byEvent),
   };
 };
 

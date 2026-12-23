@@ -9,7 +9,7 @@ import type {
   GraphNodeType,
 } from "../type";
 import { isPointNode } from "../type";
-import { collectObservationPointIds } from "../utils/observationPoints";
+import { observationPointPlacements } from "../utils/observationPoints";
 import { useGraphViewer } from "./useGraphViewer";
 
 function node(id: string, x: number, y: number): GraphNodeType {
@@ -124,9 +124,9 @@ describe("useGraphViewer: 観測点の紐づけ", () => {
     });
 
     const { nodes, edges } = result.current.graph;
-    expect(collectObservationPointIds(nodes, edges)).toEqual(
-      new Set(["cam-a", "cam-b"]),
-    );
+    expect(
+      new Set(observationPointPlacements({ nodes, edges }).keys()),
+    ).toEqual(new Set(["cam-a", "cam-b"]));
   });
 
   it("紐づけを解除できる", () => {

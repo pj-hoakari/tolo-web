@@ -28,7 +28,7 @@ const meta = {
     linkedIds: [],
     available: OBSERVATION_POINTS,
     status: "ready",
-    usedIds: new Set<string>(),
+    usedBy: new Map<string, string>(),
     onRefresh: fn(),
     onChange: fn(),
   },
@@ -44,7 +44,7 @@ export const Default: Story = {};
 export const Linked: Story = {
   args: {
     linkedIds: ["op-booth-a"],
-    usedIds: new Set(["op-booth-a"]),
+    usedBy: new Map([["op-booth-a", "ブースA"]]),
   },
 };
 
@@ -52,14 +52,17 @@ export const Linked: Story = {
 export const WithOfflinePoint: Story = {
   args: {
     linkedIds: ["op-booth-a", "op-old"],
-    usedIds: new Set(["op-booth-a", "op-old"]),
+    usedBy: new Map([
+      ["op-booth-a", "ブースA"],
+      ["op-old", "ブースA"],
+    ]),
   },
 };
 
 /** 他のポイント / ルートで使用中の観測点は選択できない */
 export const UsedElsewhere: Story = {
   args: {
-    usedIds: new Set(["op-hall"]),
+    usedBy: new Map([["op-hall", "ホール"]]),
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

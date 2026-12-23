@@ -242,7 +242,12 @@
     "viewer": {
       "title": "路徑圖",
       "edit": "編輯路徑圖",
-      "save": "儲存"
+      "save": "儲存",
+      "linkErrors": {
+        "qrLocation": "「{elements}」已有 QR 碼位置，無法關聯觀測點。請取消關聯或改用其他節點或路徑，然後重新儲存。",
+        "notLinkable": "無法將觀測點關聯到「{elements}」。它是與外部節點相連的路徑，或是已被刪除的節點或路徑。請取消關聯後重新儲存。",
+        "removalUnsupported": "未能儲存「{elements}」的觀測點關聯解除。目前尚不支援儲存解除關聯。其他變更已儲存。"
+      }
     },
     "nodeType": {
       "GOAL": "目的地",
@@ -283,7 +288,7 @@
       "empty": "沒有運作中的觀測點",
       "online": "運作中",
       "offline": "離線",
-      "usedByOther": "已被其他節點 / 路徑使用"
+      "usedByOther": "已被「{element}」使用"
     },
     "nodeTypeDescription": {
       "EXTERNAL": "表示場館外部的虛擬點。與外部連接的點將作為出入口。"

@@ -242,7 +242,12 @@
     "viewer": {
       "title": "Diagrama de rutas",
       "edit": "Editar diagrama de rutas",
-      "save": "Guardar"
+      "save": "Guardar",
+      "linkErrors": {
+        "qrLocation": "No se pueden vincular puntos de observación a «{elements}» porque tiene una ubicación QR. Quita la vinculación o elige otro punto u otra ruta y vuelve a guardar.",
+        "notLinkable": "No se pueden vincular puntos de observación a «{elements}». Es una ruta conectada a un punto externo, o un punto o una ruta que ya se eliminó. Quita la vinculación y vuelve a guardar.",
+        "removalUnsupported": "No se pudo guardar la desvinculación del punto de observación de «{elements}». Todavía no es posible guardar desvinculaciones. Los demás cambios se han guardado."
+      }
     },
     "nodeType": {
       "GOAL": "Destino",
@@ -283,7 +288,7 @@
       "empty": "No hay puntos de observación en línea",
       "online": "En línea",
       "offline": "Sin conexión",
-      "usedByOther": "En uso por otro punto u otra ruta"
+      "usedByOther": "En uso por «{element}»"
     },
     "nodeTypeDescription": {
       "EXTERNAL": "Punto virtual que representa el exterior del recinto. Los puntos conectados a él pasan a ser puntos de entrada / salida."
