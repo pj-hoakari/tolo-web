@@ -106,12 +106,12 @@ export function drawCountingLine(
   const dx = countingLine.p2.x - countingLine.p1.x;
   const dy = countingLine.p2.y - countingLine.p1.y;
   const lineLength = Math.hypot(dx, dy);
+  const arrowLength = Math.max(24, width / 20);
   if (lineLength > 0) {
     const normalX = -dy / lineLength;
     const normalY = dx / lineLength;
     const midpointX = (countingLine.p1.x + countingLine.p2.x) / 2;
     const midpointY = (countingLine.p1.y + countingLine.p2.y) / 2;
-    const arrowLength = Math.max(24, width / 20);
     const arrowHeadLength = Math.max(8, width / 80);
     const arrowStartX = midpointX - (normalX * arrowLength) / 2;
     const arrowStartY = midpointY - (normalY * arrowLength) / 2;
@@ -146,7 +146,9 @@ export function drawCountingLine(
       context.measureText(countingLine.name).width + paddingX * 2;
     const labelHeight = fontSize + 8;
     const labelX = midpointX - labelWidth / 2;
-    const labelY = midpointY - labelHeight - 8;
+    const labelOffset = arrowLength / 2 + 8;
+    const labelAboveY = midpointY - labelOffset - labelHeight;
+    const labelY = labelAboveY >= 0 ? labelAboveY : midpointY + labelOffset;
     context.fillStyle = "rgba(17, 24, 39, 0.85)";
     context.fillRect(labelX, labelY, labelWidth, labelHeight);
     context.fillStyle = lineColor;
