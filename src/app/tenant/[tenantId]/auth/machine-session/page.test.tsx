@@ -38,7 +38,14 @@ it("offers a machine session its observation page and a way to log out", async (
 
   render(await MachineSession(), { wrapper: IntlTestProvider });
 
-  expect(screen.getByText("description")).toBeTruthy();
+  for (const key of [
+    "description",
+    "howTo",
+    "logoutTitle",
+    "logoutDescription",
+  ]) {
+    expect(screen.getByText(key)).toBeTruthy();
+  }
   expect(
     screen.getByRole("link", { name: "toObservation" }).getAttribute("href"),
   ).toBe("/event/fedcba9876543210/observation/1111111111111111");

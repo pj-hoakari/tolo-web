@@ -1,5 +1,7 @@
+import { TriangleAlert } from "lucide-react";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Link } from "@/components/ui/link";
 import { AuthScreen } from "@/features/auth/AuthScreen";
 import { LogoutButton } from "@/features/auth/LogoutButton";
@@ -14,7 +16,15 @@ export default async function MachineSession() {
 
   return (
     <AuthScreen title={t("title")}>
-      <p>{t("description")}</p>
+      <div className="flex flex-col gap-1">
+        <p className="text-lg font-semibold">{t("description")}</p>
+        <p>{t("howTo")}</p>
+      </div>
+      <Alert>
+        <TriangleAlert />
+        <AlertTitle>{t("logoutTitle")}</AlertTitle>
+        <AlertDescription>{t("logoutDescription")}</AlertDescription>
+      </Alert>
       <div className="flex flex-wrap items-center gap-2">
         <Link
           href={observationDevicePath(viewer.eventId, viewer.edgeDeviceId)}
