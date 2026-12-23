@@ -19,6 +19,7 @@ import {
   patchNodeLabel,
   removedIds,
   reverseEdgeById,
+  withoutClosedExternals,
   withoutEdge,
   withoutEdgesOf,
   withoutNode,
@@ -367,6 +368,31 @@ describe("keepLastExternal", () => {
     const toDelete = { nodes: [n1], edges: [edge("e1", "x1", "n1")] };
 
     expect(keepLastExternal(toDelete, all)).toEqual(toDelete);
+  });
+});
+
+describe("withoutClosedExternals", () => {
+  const points = [node("n1"), node("n2")];
+  const x1 = node("x1", "EXTERNAL");
+  const x2 = node("x2", "EXTERNAL");
+  const inner = edge("e1", "n1", "n2");
+
+  it("どの外部ポイントにもルートがなければすべて除く", () => {
+    expect(withoutClosedExternals([...points, x1, x2], [inner])).toEqual(
+      points,
+    );
+  });
+
+  it("ルートのある外部ポイントがあれば、つながっていないものも残す", () => {
+    const nodes = [...points, x1, x2];
+
+    expect(
+      withoutClosedExternals(nodes, [inner, edge("e2", "x1", "n1")]),
+    ).toEqual(nodes);
+  });
+
+  it("外部以外のポイントがなければ残す", () => {
+    expect(withoutClosedExternals([x1], [])).toEqual([x1]);
   });
 });
 

@@ -34,6 +34,7 @@ import {
   isLastExternal,
   keepGroupContents,
   keepLastExternal,
+  withoutClosedExternals,
 } from "../utils/graphMutations";
 import { newId } from "../utils/idGen";
 import { countLabeledNodes } from "../utils/labels";
@@ -400,7 +401,11 @@ export function useGraphEditor(initial: GraphData): GraphEditorApi {
   );
 
   const getGraphData = useCallback(
-    () => toGraphData(source.nodes, source.edges),
+    () =>
+      toGraphData(
+        withoutClosedExternals(source.nodes, source.edges),
+        source.edges,
+      ),
     [source],
   );
 

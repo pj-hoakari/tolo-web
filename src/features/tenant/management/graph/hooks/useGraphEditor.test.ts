@@ -751,6 +751,22 @@ describe("useGraphEditor: 外部ポイント", () => {
     expect(externals()).toHaveLength(1);
   });
 
+  it("自動で足した外部ポイントは、ルートをつなぐまで保存するデータに含めない", () => {
+    const initial: GraphData = { nodes: [node("n1", 0, 0)], edges: [] };
+    const { result } = renderHook(() => useGraphEditor(initial), {
+      wrapper: IntlTestProvider,
+    });
+    const savedIds = () => result.current.getGraphData().nodes.map((n) => n.id);
+
+    expect(result.current.canvas.nodes.some(isExternalNode)).toBe(true);
+    expect(savedIds()).toEqual(["n1"]);
+
+    act(() => {
+      result.current.canvas.editing.onConnect(connection("external", "n1"));
+    });
+    expect(savedIds()).toEqual(["n1", "external"]);
+  });
+
   it("最後の外部ポイントは削除できないが、2 つ目を追加すればどちらかは削除できる", () => {
     const initial: GraphData = { nodes: [node("n1", 0, 0)], edges: [] };
     const { result } = renderHook(() => useGraphEditor(initial), {

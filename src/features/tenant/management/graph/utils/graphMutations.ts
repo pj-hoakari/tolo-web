@@ -58,6 +58,19 @@ export function ensureExternalNode(
   return [...nodes, external];
 }
 
+export function withoutClosedExternals(
+  nodes: GraphCanvasNode[],
+  edges: GraphEdgeType[],
+): GraphCanvasNode[] {
+  const externalIds = new Set(nodes.filter(isExternalNode).map((n) => n.id));
+  const closed = !edges.some(
+    (e) => externalIds.has(e.source) || externalIds.has(e.target),
+  );
+  const hasPoint = nodes.some((n) => isPointNode(n) && !isExternalNode(n));
+  if (!closed || !hasPoint) return nodes;
+  return nodes.filter((n) => !externalIds.has(n.id));
+}
+
 export function isLastExternal(
   nodeId: string,
   nodes: GraphCanvasNode[],
