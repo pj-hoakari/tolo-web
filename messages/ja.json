@@ -682,10 +682,6 @@
       "connecting": "接続中…",
       "connectError": "接続に失敗しました"
     },
-    "broadcast": {
-      "active": "配信中",
-      "inactive": "停止中"
-    },
     "registerEdge": {
       "urlLabel": "発行 URL",
       "copy": "URL をコピー",
@@ -904,18 +900,18 @@
       "create": "ライン生成",
       "edit": "編集モード",
       "listLabel": "ライン一覧",
-      "reverseForward": "forward方向を反転",
+      "reverseForward": "矢印の向きを反転",
       "deleteSelected": "選択ラインを削除",
       "reset": "ラインを初期位置に戻す",
-      "count": "ライン {index}: forward {forward} / backward {backward}",
-      "namedCount": "{name}: forward {forward} / backward {backward}",
+      "count": "ライン {index}: 矢印の向き {forward}人 / 逆向き {backward}人",
+      "namedCount": "{name}: 矢印の向き {forward}人 / 逆向き {backward}人",
       "nameLabel": "選択ラインの名前（表示用）",
       "namePlaceholder": "例：ホールA入口、連絡通路北側",
       "areaWidthLabel": "選択ラインのエリアの幅（%）",
       "areaWidthDescription": "ラインを中心にした帯の全幅を、画面の短辺に対する割合で指定します。帯の中にいる人を、ラインに割り当てた観測点の人数として数えます。",
       "reRegisterNote": "ラインの位置やエリアの幅を変えたときは、人数の履歴を切り直すために新しい観測点を追加してラインに割り当ててください。",
       "areaOverlapWarning": "「{first}」と「{second}」のエリアが重なっています。重なった場所にいる人は両方の観測点に数えます。",
-      "pointCount": "{name}（{point}）: forward {forward} / backward {backward}",
+      "pointCount": "{name}（{point}）: 矢印の向き {forward}人 / 逆向き {backward}人",
       "pointLabel": "選択ラインの観測点",
       "unassigned": "未割り当て",
       "newPointLabel": "新しい観測点の名前",
@@ -943,17 +939,14 @@
       "label": "カメラ"
     },
     "cameraSource": {
-      "esp": "ESP カメラ",
       "local": "この PC のカメラ",
       "espUnavailable": "ESP カメラが紐づいていません",
-      "localUnavailable": "ESP カメラが紐づいているため、この PC のカメラは使えません",
       "loading": "使うカメラを確認中…",
       "current": "使うカメラ: {source}"
     },
     "status": {
       "detection": "検出状態: {status}",
-      "trackedCount": "追跡中人数: {count}人",
-      "fps": "FPS: {fps}",
+      "peopleCount": "写っている人数: {count}人",
       "idle": "停止中",
       "loading": "起動中",
       "detecting": "検出中",
@@ -1019,14 +1012,11 @@
     },
     "cameraStatus": {
       "label": "{camera}: {status}",
-      "waiting": "待機中",
-      "stale": "映像が届いていません",
-      "capturing": "撮影中",
-      "inferring": "人数を数えています",
-      "ready": "更新済み",
+      "preparing": "準備中",
+      "observing": "観測中",
+      "noVideo": "映像なし",
       "error": "エラー",
       "errorDetail": "{camera}: {error}",
-      "noFrames": "写真が届きませんでした",
       "people": "{people} 人",
       "labelWithPeople": "{camera}: {status}、{people}"
     },
@@ -1036,21 +1026,6 @@
       "clear": "記録を消す",
       "clearConfirm": "端末の記録 {count} 件を消します。書き出していない記録は失われます。",
       "writeFailed": "計測値を端末に記録できませんでした。記録を書き出してから消してください。"
-    },
-    "burst": {
-      "title": "直近の撮影",
-      "waiting": "最初の撮影を待っています",
-      "updated": "最終更新 {time}",
-      "frames": "写真ごとの人数",
-      "frame": "{index} 枚目: {people} 人",
-      "missingFrame": "届かなかった写真",
-      "partial": "写真 {requested} 枚のうち {missing} 枚が届きませんでした",
-      "empty": "写真が 1 枚も届きませんでした",
-      "received": "届いた写真",
-      "receivedValue": "{received}/{requested} 枚",
-      "people": "写っている人数（平均）",
-      "round": "更新の間隔",
-      "everySeconds": "{seconds} 秒ごと"
     }
   },
   "ObservationDevices": {

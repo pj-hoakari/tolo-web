@@ -682,10 +682,6 @@
       "connecting": "Connecting…",
       "connectError": "Failed to connect"
     },
-    "broadcast": {
-      "active": "Broadcasting",
-      "inactive": "Stopped"
-    },
     "registerEdge": {
       "urlLabel": "Issued URL",
       "copy": "Copy URL",
@@ -904,18 +900,18 @@
       "create": "Add line",
       "edit": "Edit mode",
       "listLabel": "Lines",
-      "reverseForward": "Reverse forward direction",
+      "reverseForward": "Reverse arrow direction",
       "deleteSelected": "Delete selected line",
       "reset": "Reset line positions",
-      "count": "Line {index}: forward {forward} / backward {backward}",
-      "namedCount": "{name}: forward {forward} / backward {backward}",
+      "count": "Line {index}: along the arrow {forward} / opposite {backward}",
+      "namedCount": "{name}: along the arrow {forward} / opposite {backward}",
       "nameLabel": "Selected line name (display only)",
       "namePlaceholder": "e.g. Hall A entrance, north corridor",
       "areaWidthLabel": "Area width of the selected line (%)",
       "areaWidthDescription": "The full width of the band centered on the line, as a percentage of the shorter side of the video. People inside the band are counted for the observation point assigned to the line.",
       "reRegisterNote": "If you move a line or change its area width, add a new observation point and assign it to the line so its people count history starts over.",
       "areaOverlapWarning": "The areas of \"{first}\" and \"{second}\" overlap. People in the overlap are counted for both observation points.",
-      "pointCount": "{name} ({point}): forward {forward} / backward {backward}",
+      "pointCount": "{name} ({point}): along the arrow {forward} / opposite {backward}",
       "pointLabel": "Observation point of the selected line",
       "unassigned": "Unassigned",
       "newPointLabel": "New observation point name",
@@ -943,17 +939,14 @@
       "label": "Camera"
     },
     "cameraSource": {
-      "esp": "ESP camera",
       "local": "This PC's camera",
       "espUnavailable": "No ESP camera is linked",
-      "localUnavailable": "This PC's camera cannot be used because an ESP camera is linked",
       "loading": "Checking which camera to use…",
       "current": "Camera in use: {source}"
     },
     "status": {
       "detection": "Detection status: {status}",
-      "trackedCount": "Tracked people: {count}",
-      "fps": "FPS: {fps}",
+      "peopleCount": "People in view: {count}",
       "idle": "Stopped",
       "loading": "Starting",
       "detecting": "Detecting",
@@ -1019,14 +1012,11 @@
     },
     "cameraStatus": {
       "label": "{camera}: {status}",
-      "waiting": "Waiting",
-      "stale": "No video",
-      "capturing": "Capturing",
-      "inferring": "Counting people",
-      "ready": "Up to date",
+      "preparing": "Preparing",
+      "observing": "Observing",
+      "noVideo": "No video",
       "error": "Error",
       "errorDetail": "{camera}: {error}",
-      "noFrames": "No photos arrived",
       "people": "{people} people",
       "labelWithPeople": "{camera}: {status}, {people}"
     },
@@ -1036,21 +1026,6 @@
       "clear": "Clear records",
       "clearConfirm": "Clear {count} records on this device? Records you have not exported will be lost.",
       "writeFailed": "Could not record measurements on this device. Export the records, then clear them."
-    },
-    "burst": {
-      "title": "Latest photos",
-      "waiting": "Waiting for the first photos",
-      "updated": "Updated {time}",
-      "frames": "People in each photo",
-      "frame": "Photo {index}: {people} people",
-      "missingFrame": "Photo did not arrive",
-      "partial": "{missing} of {requested} photos did not arrive",
-      "empty": "No photos arrived",
-      "received": "Photos received",
-      "receivedValue": "{received}/{requested}",
-      "people": "People in view (average)",
-      "round": "Updates",
-      "everySeconds": "Every {seconds} s"
     }
   },
   "ObservationDevices": {

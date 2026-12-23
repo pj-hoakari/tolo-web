@@ -83,7 +83,7 @@ describe("useMultiCameraDetectionLoop", () => {
         cameraViewStateStores: new Map(),
         cameraResultStores: new Map(),
         onCameraPhase,
-        onBurstTurn: vi.fn(),
+        onBurstPeople: vi.fn(),
         onBroadcastStreamChange: vi.fn(),
         onDetectionFrame: vi.fn(),
       };
@@ -140,7 +140,7 @@ it("keeps the working camera video, tracking state and cumulative results when a
     cameraViewStateStores: new Map(),
     cameraResultStores: new Map([["good", camera.resultStore]]),
     onCameraPhase: vi.fn(),
-    onBurstTurn: vi.fn(),
+    onBurstPeople: vi.fn(),
     onBroadcastStreamChange: vi.fn(),
     onDetectionFrame: vi.fn(),
   };
@@ -193,13 +193,13 @@ function burstCameraParams(
     cameraViewStateStores: new Map(),
     cameraResultStores: new Map([["esp", camera.resultStore]]),
     onCameraPhase: vi.fn(),
-    onBurstTurn: vi.fn(),
+    onBurstPeople: vi.fn(),
     onBroadcastStreamChange: vi.fn(),
     onDetectionFrame: vi.fn(),
   };
 }
 
-it("requests a burst from a burst camera, infers its frames and reports the turn", async () => {
+it("requests a burst from a burst camera, infers its frames and reports the mean number of people", async () => {
   const bitmaps = [{ close: vi.fn() }, { close: vi.fn() }];
   vi.stubGlobal(
     "createImageBitmap",
@@ -232,20 +232,11 @@ it("requests a burst from a burst camera, infers its frames and reports the turn
   for (const bitmap of bitmaps) expect(bitmap.close).toHaveBeenCalledOnce();
   expect(detectCapturedCrowdFrame).toHaveBeenCalledTimes(2);
   expect(params.onCameraPhase).toHaveBeenCalledWith("esp", "ready", undefined);
-  expect(params.onBurstTurn).toHaveBeenCalledExactlyOnceWith(
-    "esp",
-    expect.objectContaining({
-      outcome: "partial",
-      requested: 5,
-      people: [2, 1],
-      meanPeople: 1.5,
-      roundMs: null,
-    }),
-  );
+  expect(params.onBurstPeople).toHaveBeenCalledExactlyOnceWith("esp", 1.5);
   vi.unstubAllGlobals();
 });
 
-it("reports an empty turn when a burst brings no frames", async () => {
+it("reports no people count when a burst brings no frames", async () => {
   const request = vi.fn(
     async (): Promise<DeviceBurstResult> => ({
       kind: "timedOut",
@@ -261,13 +252,10 @@ it("reports an empty turn when a burst brings no frames", async () => {
 
   expect(detectCapturedCrowdFrame).not.toHaveBeenCalled();
   expect(params.onCameraPhase).toHaveBeenCalledWith("esp", "stale", undefined);
-  expect(params.onBurstTurn).toHaveBeenCalledExactlyOnceWith(
-    "esp",
-    expect.objectContaining({ outcome: "empty", people: [] }),
-  );
+  expect(params.onBurstPeople).toHaveBeenCalledExactlyOnceWith("esp", null);
 });
 
-it("keeps the previous turn when a burst could not be sent", async () => {
+it("keeps the previous people count when a burst could not be sent", async () => {
   const params = burstCameraParams(async () => ({
     kind: "notSent",
     reason: "channelClosed",
@@ -278,5 +266,5 @@ it("keeps the previous turn when a burst could not be sent", async () => {
   await act(async () => {});
 
   expect(params.onCameraPhase).toHaveBeenCalledWith("esp", "stale", undefined);
-  expect(params.onBurstTurn).not.toHaveBeenCalled();
+  expect(params.onBurstPeople).not.toHaveBeenCalled();
 });

@@ -91,7 +91,7 @@ export type UseCrowdDetectionLoopParams = {
 /**
  * 検出ループ
  *
- * 検出結果（追跡人数 / FPS / ライン通過数）は React state ではなく
+ * 検出結果（追跡人数 / ライン通過数）は React state ではなく
  * resultStore に書き込む。
  * 設定も settingsStore から直接読み，設定変更のたびにループを
  * 組み直さないようにする。
@@ -173,7 +173,6 @@ export function useCrowdDetectionLoop({
     let cancelled = false;
     let detectTimeoutId = 0;
     let renderRafId = 0;
-    let previousDetectionAt = performance.now();
 
     const isVideoReady = (
       video: HTMLVideoElement | null,
@@ -216,13 +215,7 @@ export function useCrowdDetectionLoop({
         latestFrameRef.current = frame;
 
         applyLineCounts(resultStore, frame.lineCounts);
-        const detectionAt = performance.now();
-        const fps = 1000 / Math.max(1, detectionAt - previousDetectionAt);
-        previousDetectionAt = detectionAt;
-        applyMetrics(resultStore, {
-          trackedCount: frame.detections.length,
-          fps,
-        });
+        applyMetrics(resultStore, { trackedCount: frame.detections.length });
         applyFrameSize(resultStore, video.videoWidth, video.videoHeight);
         recordDetectedPeople(
           resultStore,

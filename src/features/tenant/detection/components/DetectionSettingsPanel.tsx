@@ -52,6 +52,7 @@ export type DetectionSettingsPanelProps = {
   viewStateStore: DetectionViewStateStore;
   resultStore: DetectionResultStore;
   showLineCreationModeToggle?: boolean;
+  showDetectionTuning?: boolean;
   observationPoints?: LineObservationPoints;
 };
 
@@ -102,6 +103,7 @@ function DetectionSettingsPanelComponent({
   viewStateStore,
   resultStore,
   showLineCreationModeToggle,
+  showDetectionTuning = true,
   observationPoints,
 }: DetectionSettingsPanelProps) {
   const t = useTranslations("Detection");
@@ -131,28 +133,32 @@ function DetectionSettingsPanelComponent({
           resultStore={resultStore}
         />
       </div>
-      <DetectionPresetGroup
-        title={t("fields.confidence")}
-        settingKey="confidenceThreshold"
-        presets={translatePresets(CONFIDENCE_PRESETS)}
-        formatValue={formatThreshold}
-        settingsStore={settingsStore}
-      />
-      <DetectionPresetGroup
-        title={t("fields.tracking")}
-        settingKey="trackingDistanceThreshold"
-        presets={translatePresets(TRACKING_PRESETS)}
-        formatValue={formatThreshold}
-        settingsStore={settingsStore}
-      />
-      <DetectionPresetGroup
-        title={t("fields.frequency")}
-        settingKey="detectionInterval"
-        presets={translatePresets(DETECTION_INTERVAL_PRESETS)}
-        formatValue={formatMilliseconds}
-        settingsStore={settingsStore}
-      />
-      <DetectionAdvancedSettings settingsStore={settingsStore} />
+      {showDetectionTuning && (
+        <>
+          <DetectionPresetGroup
+            title={t("fields.confidence")}
+            settingKey="confidenceThreshold"
+            presets={translatePresets(CONFIDENCE_PRESETS)}
+            formatValue={formatThreshold}
+            settingsStore={settingsStore}
+          />
+          <DetectionPresetGroup
+            title={t("fields.tracking")}
+            settingKey="trackingDistanceThreshold"
+            presets={translatePresets(TRACKING_PRESETS)}
+            formatValue={formatThreshold}
+            settingsStore={settingsStore}
+          />
+          <DetectionPresetGroup
+            title={t("fields.frequency")}
+            settingKey="detectionInterval"
+            presets={translatePresets(DETECTION_INTERVAL_PRESETS)}
+            formatValue={formatMilliseconds}
+            settingsStore={settingsStore}
+          />
+          <DetectionAdvancedSettings settingsStore={settingsStore} />
+        </>
+      )}
     </section>
   );
 }

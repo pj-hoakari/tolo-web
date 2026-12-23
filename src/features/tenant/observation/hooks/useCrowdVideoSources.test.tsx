@@ -208,3 +208,31 @@ it("clears the failed camera's connection error after a successful individual re
   ]);
   expect(result.current.videoSource).toMatchObject({ url: "blob:recovered" });
 });
+
+it("treats a newly opened camera as fresh until it stays without a frame for too long", async () => {
+  vi.useFakeTimers();
+  try {
+    const cameraSpecs: CameraSourceSpec[] = [
+      {
+        cameraEdgeId: "camera-1",
+        createSource: () => ({
+          label: "camera",
+          open: async () => ({ kind: "stream", stream: {} as MediaStream }),
+          close: vi.fn(),
+          lastFrameAt: () => null,
+        }),
+      },
+    ];
+    const { result } = renderHook(() => useCrowdVideoSources(cameraSpecs), {
+      wrapper: IntlTestProvider,
+    });
+    await act(async () => result.current.start());
+    expect(result.current.freshness.get("camera-1")).toBe(true);
+    expect(result.current.isFresh("camera-1")).toBe(false);
+
+    await act(async () => vi.advanceTimersByTimeAsync(17_000));
+    expect(result.current.freshness.get("camera-1")).toBe(false);
+  } finally {
+    vi.useRealTimers();
+  }
+});

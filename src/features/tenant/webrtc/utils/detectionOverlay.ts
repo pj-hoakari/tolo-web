@@ -106,7 +106,7 @@ export function drawCountingLine(
   const dx = countingLine.p2.x - countingLine.p1.x;
   const dy = countingLine.p2.y - countingLine.p1.y;
   const lineLength = Math.hypot(dx, dy);
-  if (isHighlighted && lineLength > 0) {
+  if (lineLength > 0) {
     const normalX = -dy / lineLength;
     const normalY = dx / lineLength;
     const midpointX = (countingLine.p1.x + countingLine.p2.x) / 2;
@@ -180,6 +180,7 @@ export function drawDetectionOverlay(
   options: {
     highlightedLineId?: string | null;
     lineCanvas?: HTMLCanvasElement | null;
+    showDetectionLabels?: boolean;
   } = {},
 ): void {
   const { width } = frame;
@@ -212,12 +213,13 @@ export function drawDetectionOverlay(
   for (const detection of frame.detections) {
     const boxWidth = detection.x2 - detection.x1;
     const boxHeight = detection.y2 - detection.y1;
+    context.strokeStyle = "#22c55e";
+    context.strokeRect(detection.x1, detection.y1, boxWidth, boxHeight);
+
+    if (options.showDetectionLabels === false) continue;
     const label = `Person #${detection.trackId} ${Math.round(
       detection.score * 100,
     )}%`;
-
-    context.strokeStyle = "#22c55e";
-    context.strokeRect(detection.x1, detection.y1, boxWidth, boxHeight);
 
     const labelWidth = context.measureText(label).width + 12;
     const labelHeight = Math.max(22, width / 32);

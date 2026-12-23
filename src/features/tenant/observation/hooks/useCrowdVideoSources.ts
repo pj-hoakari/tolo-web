@@ -82,6 +82,7 @@ export function useCrowdVideoSources(
   const openedRef = useRef<CrowdVideoSource[]>([]);
   const sourceByKeyRef = useRef<Map<string, CrowdVideoSource>>(new Map());
   const lastFrameAtRef = useRef<Map<string, number | null>>(new Map());
+  const openedAtRef = useRef(new WeakMap<CrowdVideoSource, number>());
   const descriptorsRef = useRef<Map<string, VideoSourceDescriptor>>(new Map());
   const operationIdRef = useRef(0);
   const retryingRef = useRef(new Set<string>());
@@ -145,7 +146,9 @@ export function useCrowdVideoSources(
     for (const [key, source] of sourceByKeyRef.current) {
       const lastFrameAt = source.lastFrameAt();
       lastFrameAtRef.current.set(key, lastFrameAt);
-      next.set(key, isFrameFresh(lastFrameAt, now));
+      const openedAt = openedAtRef.current.get(source) ?? now;
+      openedAtRef.current.set(source, openedAt);
+      next.set(key, isFrameFresh(lastFrameAt ?? openedAt, now));
     }
     return next;
   }, []);

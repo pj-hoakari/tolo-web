@@ -1,7 +1,7 @@
 "use client";
 
-import { CircleAlert } from "lucide-react";
-import { useFormatter, useTranslations } from "next-intl";
+import { CircleAlert, Users } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useStore } from "zustand";
 import { useStaffStorageScope } from "@/components/pwa/staff-storage-provider";
@@ -14,7 +14,6 @@ import {
   selectCountingLines,
   useDetectionStores,
 } from "@/features/tenant/detection/stores/detectionStore";
-import { BroadcastIndicator } from "@/features/tenant/webrtc/components/BroadcastIndicator";
 import { useFirebaseConfig } from "@/features/tenant/webrtc/components/FirebaseConfigProvider";
 import { useVideoSender } from "@/features/tenant/webrtc/hooks/useVideoSender";
 import { clearCameraConnectionAutoStart } from "@/features/tenant/webrtc/utils/cameraConnection";
@@ -31,7 +30,6 @@ import {
   type ObservationReportingCamera,
   useObservationReporting,
 } from "../hooks/useObservationReporting";
-import type { BurstTurn } from "../utils/burstTurn";
 import {
   selectCameraSettingsStore,
   selectCameraViewStateStore,
@@ -52,7 +50,6 @@ import {
   type CrowdVideoSourceFactory,
   createCameraVideoSource,
 } from "../utils/videoSource";
-import { BurstTurnPanel } from "./BurstTurnPanel";
 import { CameraConnectionAuthorizationNotice } from "./CameraConnectionAuthorizationNotice";
 import { CrowdDetectionControls } from "./CrowdDetectionControls";
 import { CrowdDetectionView } from "./CrowdDetectionView";
@@ -86,7 +83,6 @@ export function CrowdDetection({
   const tControls = useTranslations("Observation.controls");
   const tCameraStatus = useTranslations("Observation.cameraStatus");
   const tLines = useTranslations("Detection.lines");
-  const format = useFormatter();
   const firebaseConfig = useFirebaseConfig();
   const storageScope = useStaffStorageScope();
 
@@ -300,12 +296,14 @@ export function CrowdDetection({
   const [cameraPhases, setCameraPhases] = useState<
     Record<string, { phase: CameraCyclePhase; error: string | null }>
   >({});
-  const [burstTurns, setBurstTurns] = useState<Record<string, BurstTurn>>({});
+  const [burstPeople, setBurstPeople] = useState<Record<string, number | null>>(
+    {},
+  );
   const videoRef = useRef<HTMLVideoElement>(null);
   const overlayCanvasRef = useRef<HTMLCanvasElement>(null);
   const lineCanvasRef = useRef<HTMLCanvasElement>(null);
 
-  const { active, edgeId, sendDetectionFrame } = useVideoSender({
+  const { edgeId, sendDetectionFrame } = useVideoSender({
     tenantId,
     eventId,
     edgeDeviceId,
@@ -392,6 +390,12 @@ export function CrowdDetection({
           : null;
       setCameraPhases((previous) => {
         const current = previous[key];
+        if (
+          phase === "capturing" ||
+          (phase === "inferring" && current?.phase === "error")
+        ) {
+          return previous;
+        }
         if (current?.phase === phase && current.error === error) {
           return previous;
         }
@@ -401,9 +405,15 @@ export function CrowdDetection({
     [t],
   );
 
-  const handleBurstTurn = useCallback((key: string, turn: BurstTurn) => {
-    setBurstTurns((previous) => ({ ...previous, [key]: turn }));
-  }, []);
+  const handleBurstPeople = useCallback(
+    (key: string, meanPeople: number | null) => {
+      const people = meanPeople === null ? null : Math.round(meanPeople);
+      setBurstPeople((previous) =>
+        previous[key] === people ? previous : { ...previous, [key]: people },
+      );
+    },
+    [],
+  );
 
   useEffect(() => {
     if (status === "detecting") {
@@ -412,7 +422,7 @@ export function CrowdDetection({
     setCameraPhases((previous) =>
       Object.keys(previous).length === 0 ? previous : {},
     );
-    setBurstTurns((previous) =>
+    setBurstPeople((previous) =>
       Object.keys(previous).length === 0 ? previous : {},
     );
   }, [status]);
@@ -431,7 +441,7 @@ export function CrowdDetection({
     cameraViewStateStores,
     cameraResultStores,
     onCameraPhase: handleCameraPhase,
-    onBurstTurn: handleBurstTurn,
+    onBurstPeople: handleBurstPeople,
     onBroadcastStreamChange: setBroadcastStream,
     onDetectionFrame: sendDetectionFrame,
   });
@@ -466,6 +476,20 @@ export function CrowdDetection({
       ? sourceStates.filter((state) => state.status === "error")
       : [];
   const cameraErrorKeys = new Set(cameraErrors.map((state) => state.key));
+  const cameraStatusKey = (key: string) =>
+    resolveCameraStatusKey({
+      phase: cameraPhases[key]?.phase,
+      stale: freshness.get(key) === false,
+      hasError: status === "error" || cameraErrorKeys.has(key),
+    });
+  const cameraPeople = (key: string) =>
+    cameraStatusKey(key) === "observing" ? burstPeople[key] : null;
+  const selectedPeople =
+    effectiveMode !== "esp" || !selectedKey
+      ? undefined
+      : selectedIsBurst || cameraStatusKey(selectedKey) !== "observing"
+        ? (cameraPeople(selectedKey) ?? null)
+        : undefined;
 
   return (
     <div className="flex w-full flex-col items-center gap-4">
@@ -475,25 +499,6 @@ export function CrowdDetection({
           <CircleAlert aria-hidden />
           <AlertTitle>{t("unregistered")}</AlertTitle>
         </Alert>
-      )}
-      {canReport && unlinkedTargets.length > 0 && (
-        <Alert variant="destructive" role="status" className="w-auto max-w-3xl">
-          <CircleAlert aria-hidden />
-          <AlertTitle>
-            {t("unlinkedTargets", { targets: unlinkedTargets.join(", ") })}
-          </AlertTitle>
-          <AlertDescription>
-            {t("unlinkedTargetsHint", {
-              newPoint: tLines("newPointLabel"),
-              addPoint: tLines("addPoint"),
-              pointLabel: tLines("pointLabel"),
-              deleteLine: tLines("deleteSelected"),
-            })}
-          </AlertDescription>
-        </Alert>
-      )}
-      {canReport && (
-        <MeasurementRecordPanel eventId={eventId} edgeDeviceId={edgeDeviceId} />
       )}
       {cameraListConnectionError?.cameraEdgeDeviceId && (
         <Alert variant="destructive" className="w-auto">
@@ -528,13 +533,6 @@ export function CrowdDetection({
           </div>
         </Alert>
       )}
-      {status === "detecting" && (
-        <div className="flex w-full max-w-3xl justify-end">
-          <DetectionLineCreationModeToggle
-            viewStateStore={selectedViewStateStore}
-          />
-        </div>
-      )}
       {DEV_VIDEO_SOURCE_ENABLED && (
         <DevVideoSourcePanel
           status={status}
@@ -544,145 +542,180 @@ export function CrowdDetection({
         />
       )}
       {!cameraListFailed && (
-        <CameraSourceNotice
-          mode={effectiveMode}
-          loading={camerasStatus === "loading"}
-        />
-      )}
-      {!cameraListFailed &&
-        (effectiveMode === "local" ? (
-          <CrowdDetectionControls
-            status={status}
-            onStart={start}
-            onStop={stop}
-            disabled={camerasStatus === "loading"}
-          />
-        ) : status === "error" ? (
-          <Button type="button" variant="secondary" size="sm" onPress={start}>
-            {tControls("retry")}
-          </Button>
-        ) : null)}
-      {effectiveMode === "esp" && cameras.length > 0 && (
-        <Tabs
-          selectedKey={selectedKey ?? undefined}
-          onSelectionChange={(key) => selectSource(String(key))}
-          className="w-full max-w-3xl"
-        >
-          <TabsList className="w-full justify-start overflow-x-auto">
-            {cameras.map((camera) => {
-              const loop = cameraPhases[camera.edgeDeviceId];
-              const turn = burstTurns[camera.edgeDeviceId];
-              const name = camera.name || camera.edgeDeviceId;
-              const statusKey = resolveCameraStatusKey({
-                phase: loop?.phase,
-                stale:
-                  loop?.phase === "stale" ||
-                  freshness.get(camera.edgeDeviceId) === false,
-                hasError:
-                  status === "error" ||
-                  Boolean(loop?.error) ||
-                  cameraErrorKeys.has(camera.edgeDeviceId),
-                lastOutcome: turn?.outcome,
-              });
-              const statusText = tCameraStatus(statusKey);
-              const peopleText =
-                turn && turn.outcome !== "empty"
-                  ? tCameraStatus("people", {
-                      people: format.number(turn.meanPeople, {
-                        maximumFractionDigits: 1,
-                      }),
-                    })
-                  : null;
-              return (
-                <TabsTrigger
-                  key={camera.edgeDeviceId}
-                  id={camera.edgeDeviceId}
-                  aria-label={
-                    peopleText
-                      ? tCameraStatus("labelWithPeople", {
-                          camera: name,
-                          status: statusText,
-                          people: peopleText,
-                        })
-                      : tCameraStatus("label", {
-                          camera: name,
-                          status: statusText,
-                        })
-                  }
-                  className="shrink-0 items-center gap-2"
-                >
-                  <span>{name}</span>
-                  <span className="flex items-center gap-1 text-xs font-normal text-muted-foreground">
-                    <span
-                      aria-hidden="true"
-                      className={cn(
-                        "size-2 shrink-0 rounded-full",
-                        CAMERA_STATUS_DOT_CLASS[statusKey],
-                      )}
-                    />
-                    {statusText}
-                  </span>
-                  {peopleText && (
-                    <span className="text-xs font-normal text-muted-foreground tabular-nums">
-                      {peopleText}
-                    </span>
-                  )}
-                </TabsTrigger>
-              );
-            })}
-          </TabsList>
-        </Tabs>
-      )}
-      {selectedKey && selectedIsBurst && (
-        <BurstTurnPanel turn={burstTurns[selectedKey] ?? null} />
-      )}
-      {cameraErrors.map((state) => {
-        const camera = cameras.find(
-          (entry) => entry.edgeDeviceId === state.key,
-        );
-        return (
-          <Alert
-            key={state.key}
-            variant="destructive"
-            className="w-auto max-w-3xl"
-          >
-            <CircleAlert aria-hidden />
-            <AlertTitle>
-              {t("cameraSource", {
-                camera: camera?.name || state.key,
-                error: state.error ?? "",
-              })}
-            </AlertTitle>
-            <div className="col-start-2 mt-2 flex justify-end">
-              <Button size="sm" onPress={() => retryCamera(state.key)}>
-                {tControls("retryCamera", {
-                  camera: camera?.name || state.key,
-                })}
+        <>
+          <div className="flex min-h-11 w-full max-w-3xl items-center">
+            <CameraSourceNotice
+              mode={effectiveMode}
+              loading={camerasStatus === "loading"}
+            />
+            {effectiveMode === "esp" && cameras.length > 0 && (
+              <Tabs
+                selectedKey={selectedKey ?? undefined}
+                onSelectionChange={(key) => selectSource(String(key))}
+                className="w-full max-w-3xl"
+              >
+                <TabsList className="w-full justify-start overflow-x-auto">
+                  {cameras.map((camera) => {
+                    const people = cameraPeople(camera.edgeDeviceId);
+                    const name = camera.name || camera.edgeDeviceId;
+                    const statusKey = cameraStatusKey(camera.edgeDeviceId);
+                    const statusText = tCameraStatus(statusKey);
+                    const peopleText =
+                      people == null
+                        ? null
+                        : tCameraStatus("people", { people });
+                    return (
+                      <TabsTrigger
+                        key={camera.edgeDeviceId}
+                        id={camera.edgeDeviceId}
+                        aria-label={
+                          peopleText
+                            ? tCameraStatus("labelWithPeople", {
+                                camera: name,
+                                status: statusText,
+                                people: peopleText,
+                              })
+                            : tCameraStatus("label", {
+                                camera: name,
+                                status: statusText,
+                              })
+                        }
+                        className="shrink-0 items-center gap-2"
+                      >
+                        <span>{name}</span>
+                        <span className="flex items-center gap-1 text-xs font-normal text-muted-foreground">
+                          <span
+                            aria-hidden="true"
+                            className={cn(
+                              "size-2 shrink-0 rounded-full",
+                              CAMERA_STATUS_DOT_CLASS[statusKey],
+                            )}
+                          />
+                          <span className="min-w-[4em] text-left">
+                            {statusText}
+                          </span>
+                        </span>
+                        <span
+                          className={cn(
+                            "flex items-center gap-1 text-xs font-normal text-muted-foreground",
+                            people === undefined && "invisible",
+                          )}
+                        >
+                          <Users aria-hidden="true" className="size-3.5" />
+                          <span className="min-w-[3ch] text-left tabular-nums">
+                            {people ?? "-"}
+                          </span>
+                        </span>
+                      </TabsTrigger>
+                    );
+                  })}
+                </TabsList>
+              </Tabs>
+            )}
+          </div>
+          <div className="flex min-h-11 w-full max-w-3xl flex-wrap items-center justify-between gap-2">
+            {effectiveMode === "local" ? (
+              <CrowdDetectionControls
+                status={status}
+                onStart={start}
+                onStop={stop}
+                disabled={camerasStatus === "loading"}
+              />
+            ) : status === "error" ? (
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onPress={start}
+              >
+                {tControls("retry")}
               </Button>
-            </div>
-          </Alert>
-        );
-      })}
+            ) : null}
+            {status === "detecting" && (
+              <div className="ml-auto max-sm:w-full">
+                <DetectionLineCreationModeToggle
+                  viewStateStore={selectedViewStateStore}
+                />
+              </div>
+            )}
+          </div>
+        </>
+      )}
       <CrowdDetectionView
         videoSource={videoSource}
         status={status}
-        error={connectionAuthorizationError ? null : error}
+        error={
+          connectionAuthorizationError ||
+          cameraErrors.some((state) => state.error === error)
+            ? null
+            : error
+        }
         videoRef={videoRef}
         overlayCanvasRef={overlayCanvasRef}
         lineCanvasRef={lineCanvasRef}
         settingsStore={selectedSettingsStore}
         resultStore={resultStore}
         viewStateStore={selectedViewStateStore}
-        statusPanel={
-          selectedIsBurst
-            ? "none"
-            : effectiveMode === "esp"
-              ? "metrics"
-              : "full"
+        mode={effectiveMode === "local" ? "local" : "esp"}
+        people={selectedPeople}
+        notices={
+          <>
+            {cameraErrors.map((state) => {
+              const camera = cameras.find(
+                (entry) => entry.edgeDeviceId === state.key,
+              );
+              return (
+                <Alert
+                  key={state.key}
+                  variant="destructive"
+                  className="w-auto max-w-3xl"
+                >
+                  <CircleAlert aria-hidden />
+                  <AlertTitle>
+                    {t("cameraSource", {
+                      camera: camera?.name || state.key,
+                      error: state.error ?? "",
+                    })}
+                  </AlertTitle>
+                  <div className="col-start-2 mt-2 flex justify-end">
+                    <Button size="sm" onPress={() => retryCamera(state.key)}>
+                      {tControls("retryCamera", {
+                        camera: camera?.name || state.key,
+                      })}
+                    </Button>
+                  </div>
+                </Alert>
+              );
+            })}
+            {canReport && unlinkedTargets.length > 0 && (
+              <Alert
+                variant="destructive"
+                role="status"
+                className="w-auto max-w-3xl"
+              >
+                <CircleAlert aria-hidden />
+                <AlertTitle>
+                  {t("unlinkedTargets", {
+                    targets: unlinkedTargets.join(", "),
+                  })}
+                </AlertTitle>
+                <AlertDescription>
+                  {t("unlinkedTargetsHint", {
+                    newPoint: tLines("newPointLabel"),
+                    addPoint: tLines("addPoint"),
+                    pointLabel: tLines("pointLabel"),
+                    deleteLine: tLines("deleteSelected"),
+                  })}
+                </AlertDescription>
+              </Alert>
+            )}
+          </>
         }
         observationPoints={lineObservationPoints}
       />
-      <BroadcastIndicator active={active} edgeId={edgeId} />
+      {canReport && (
+        <MeasurementRecordPanel eventId={eventId} edgeDeviceId={edgeDeviceId} />
+      )}
     </div>
   );
 }
@@ -702,15 +735,13 @@ function CameraSourceNotice({
       </p>
     );
   }
-  if (mode === null) {
+  if (mode !== "local") {
     return null;
   }
   return (
     <div className="flex w-full max-w-3xl flex-col gap-0.5 text-sm">
-      <p className="font-medium">{t("current", { source: t(mode) })}</p>
-      <p className="text-muted-foreground">
-        {mode === "esp" ? t("localUnavailable") : t("espUnavailable")}
-      </p>
+      <p className="font-medium">{t("current", { source: t("local") })}</p>
+      <p className="text-muted-foreground">{t("espUnavailable")}</p>
     </div>
   );
 }

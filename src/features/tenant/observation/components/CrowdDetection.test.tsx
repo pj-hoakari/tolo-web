@@ -18,7 +18,7 @@ import {
 import { connectAsSender } from "@/features/tenant/webrtc/utils/webrtcSender";
 import { createStaffStorageScope } from "@/lib/pwa/staff-storage";
 import { IntlTestProvider } from "@/test/IntlTestProvider";
-import type { BurstTurn } from "../utils/burstTurn";
+import type { CameraCyclePhase } from "../utils/cameraScheduler";
 import type { VideoSourceDescriptor } from "../utils/videoSource";
 import { CrowdDetection } from "./CrowdDetection";
 
@@ -50,7 +50,8 @@ const mocks = vi.hoisted(() => {
     noCameras: false,
     points: null as { observationPointId: string; name: string }[] | null,
     videoSource: null as VideoSourceDescriptor | null,
-    burstTurns: {} as Record<string, BurstTurn>,
+    burstPeople: {} as Record<string, number | null>,
+    phases: [] as [string, CameraCyclePhase][],
   };
 });
 vi.mock("firebase/firestore", () => ({ onSnapshot: vi.fn() }));
@@ -120,20 +121,23 @@ vi.mock("../hooks/useMultiCameraDetectionLoop", async () => {
   return {
     useMultiCameraDetectionLoop: ({
       onBroadcastStreamChange,
-      onBurstTurn,
+      onBurstPeople,
+      onCameraPhase,
     }: {
       onBroadcastStreamChange: (stream: MediaStream) => void;
-      onBurstTurn: (key: string, turn: BurstTurn) => void;
+      onBurstPeople: (key: string, meanPeople: number | null) => void;
+      onCameraPhase: (key: string, phase: CameraCyclePhase) => void;
     }) => {
       useEffect(
         () => onBroadcastStreamChange(mocks.stream),
         [onBroadcastStreamChange],
       );
       useEffect(() => {
-        for (const [key, turn] of Object.entries(mocks.burstTurns)) {
-          onBurstTurn(key, turn);
+        for (const [key, people] of Object.entries(mocks.burstPeople)) {
+          onBurstPeople(key, people);
         }
-      }, [onBurstTurn]);
+        for (const [key, phase] of mocks.phases) onCameraPhase(key, phase);
+      }, [onBurstPeople, onCameraPhase]);
     },
   };
 });
@@ -151,12 +155,22 @@ vi.mock("./ObservationSoftLock", () => ({ ObservationLockButton: () => null }));
 vi.mock("./CameraConnectionAuthorizationNotice", () => ({
   CameraConnectionAuthorizationNotice: () => null,
 }));
-vi.mock("./CrowdDetectionView", () => ({ CrowdDetectionView: () => null }));
+vi.mock("./CrowdDetectionView", () => ({
+  CrowdDetectionView: ({
+    notices,
+    people,
+  }: {
+    notices: ReactNode;
+    people?: number | null;
+  }) => (
+    <>
+      <output aria-label="people">{String(people)}</output>
+      {notices}
+    </>
+  ),
+}));
 vi.mock("@/features/tenant/detection/components/DetectionLineActions", () => ({
   DetectionLineCreationModeToggle: () => null,
-}));
-vi.mock("@/features/tenant/webrtc/components/BroadcastIndicator", () => ({
-  BroadcastIndicator: () => null,
 }));
 const cameras = [
   { edgeDeviceId: "one", name: "Camera one" },
@@ -173,7 +187,8 @@ afterEach(() => {
   mocks.noCameras = false;
   mocks.points = null;
   mocks.videoSource = null;
-  mocks.burstTurns = {};
+  mocks.burstPeople = {};
+  mocks.phases = [];
 });
 
 it("does not offer the local camera when the camera list fails", () => {
@@ -195,7 +210,7 @@ it("does not offer the local camera when the camera list fails", () => {
   expect(screen.queryByRole("button", { name: "カメラを起動" })).toBeNull();
 });
 
-it("ESP カメラが紐づくページでは ESP カメラを使うことと、PC カメラを使えない理由を示す", () => {
+it("ESP カメラが紐づくページでは、カメラの種類の説明を出さない", () => {
   render(
     <CrowdDetection
       canReport={false}
@@ -205,15 +220,9 @@ it("ESP カメラが紐づくページでは ESP カメラを使うことと、P
     />,
     { wrapper: CrowdDetectionTestProvider },
   );
-  expect(screen.getByText("使うカメラ: ESP カメラ")).toBeDefined();
-  expect(
-    screen.getByText(
-      "ESP カメラが紐づいているため、この PC のカメラは使えません",
-    ),
-  ).toBeDefined();
-  expect(
-    screen.queryByRole("radio", { name: /ESP カメラ|この PC のカメラ/ }),
-  ).toBeNull();
+  expect(screen.getAllByRole("tab")).toHaveLength(2);
+  expect(screen.queryByText(/使うカメラ/)).toBeNull();
+  expect(screen.queryByRole("button", { name: "カメラを起動" })).toBeNull();
 });
 
 it("ESP カメラが紐づかないページでは PC カメラを使うことと、その理由を示す", () => {
@@ -231,7 +240,7 @@ it("ESP カメラが紐づかないページでは PC カメラを使うこと�
   expect(screen.getByText("ESP カメラが紐づいていません")).toBeDefined();
 });
 
-it("shows each camera's latest burst in its tab and the selected camera's burst below the tabs", () => {
+it("shows each camera's rounded people count in its tab and passes the selected one to the view", () => {
   mocks.videoSource = {
     kind: "stream",
     stream: mocks.stream,
@@ -240,20 +249,11 @@ it("shows each camera's latest burst in its tab and the selected camera's burst 
       request: async () => ({ kind: "notSent", reason: "inactive" }),
     },
   };
-  const turn = {
-    requested: 5,
-    roundMs: null,
-    finishedAt: Date.now(),
-  };
-  mocks.burstTurns = {
-    one: {
-      ...turn,
-      outcome: "partial",
-      people: [2, 3, 3],
-      meanPeople: 8 / 3,
-    },
-    two: { ...turn, outcome: "empty", people: [] },
-  };
+  mocks.burstPeople = { one: 8 / 3, two: null };
+  mocks.phases = [
+    ["one", "ready"],
+    ["two", "stale"],
+  ];
   render(
     <CrowdDetection
       canReport={false}
@@ -264,19 +264,58 @@ it("shows each camera's latest burst in its tab and the selected camera's burst 
     { wrapper: CrowdDetectionTestProvider },
   );
   expect(
-    screen.getByRole("tab", { name: "Camera one: 待機中、2.7 人" }),
+    screen.getByRole("tab", { name: "Camera one: 観測中、3 人" }),
   ).toBeDefined();
-  expect(
-    screen.getByRole("tab", { name: "Camera two: 写真が届きませんでした" }),
-  ).toBeDefined();
-  const panel = screen.getByRole("region", { name: "直近の撮影" });
-  expect(panel.textContent).toContain("写真 5 枚のうち 2 枚が届きませんでした");
-  expect(panel.textContent).toContain("3/5 枚");
+  expect(screen.getByLabelText("people").textContent).toBe("3");
 
-  fireEvent.click(screen.getByRole("tab", { name: /Camera two/ }));
+  fireEvent.click(screen.getByRole("tab", { name: "Camera two: 映像なし" }));
+  expect(screen.getByLabelText("people").textContent).toBe("null");
+});
+
+it("映像が途切れたカメラやエラーのカメラでは、古い人数を出さない", () => {
+  mocks.burstPeople = { one: 3, two: 2 };
+  mocks.phases = [
+    ["one", "ready"],
+    ["one", "stale"],
+    ["two", "error"],
+    ["two", "inferring"],
+  ];
+  render(
+    <CrowdDetection
+      canReport={false}
+      tenantId="tenant"
+      eventId="event"
+      edgeDeviceId="page"
+    />,
+    { wrapper: CrowdDetectionTestProvider },
+  );
   expect(
-    screen.getByRole("region", { name: "直近の撮影" }).textContent,
-  ).toContain("写真が 1 枚も届きませんでした");
+    screen.getByRole("tab", { name: "Camera one: 映像なし" }),
+  ).toBeDefined();
+  expect(screen.getByRole("tab", { name: "Camera two: エラー" })).toBeDefined();
+  expect(screen.getByLabelText("people").textContent).toBe("null");
+});
+
+it("keeps each camera's last status while the next capture is in progress", () => {
+  mocks.phases = [
+    ["one", "ready"],
+    ["one", "capturing"],
+    ["two", "stale"],
+    ["two", "capturing"],
+  ];
+  render(
+    <CrowdDetection
+      canReport={false}
+      tenantId="tenant"
+      eventId="event"
+      edgeDeviceId="page"
+    />,
+    { wrapper: CrowdDetectionTestProvider },
+  );
+  expect(screen.getByRole("tab", { name: "Camera one: 観測中" })).toBeDefined();
+  expect(
+    screen.getByRole("tab", { name: "Camera two: 映像なし" }),
+  ).toBeDefined();
 });
 
 it("sends and receives settings for the selected ESP camera across tab switches", async () => {

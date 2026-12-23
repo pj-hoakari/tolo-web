@@ -93,8 +93,10 @@ describe("CrowdDetectionView", () => {
         .getByRole("radio", { name: "広め" })
         .getAttribute("aria-checked"),
     ).toBe("true");
-    expect(screen.getByText("入口A: forward 3 / backward 1")).toBeDefined();
-    expect(screen.queryByText("入口B: forward 8 / backward 2")).toBeNull();
+    expect(
+      screen.getByText("入口A: 矢印の向き 3人 / 逆向き 1人"),
+    ).toBeDefined();
+    expect(screen.queryByText("入口B: 矢印の向き 8人 / 逆向き 2人")).toBeNull();
 
     rerender(
       <CrowdDetectionView
@@ -113,7 +115,33 @@ describe("CrowdDetectionView", () => {
         .getByRole("radio", { name: "厳しめ" })
         .getAttribute("aria-checked"),
     ).toBe("true");
-    expect(screen.getByText("入口B: forward 8 / backward 2")).toBeDefined();
-    expect(screen.queryByText("入口A: forward 3 / backward 1")).toBeNull();
+    expect(
+      screen.getByText("入口B: 矢印の向き 8人 / 逆向き 2人"),
+    ).toBeDefined();
+    expect(screen.queryByText("入口A: 矢印の向き 3人 / 逆向き 1人")).toBeNull();
+  });
+
+  it("ESP カメラでは検出の調整と検出状態を出さず、人数とラインの操作を残す", () => {
+    vi.spyOn(HTMLMediaElement.prototype, "load").mockImplementation(() => {});
+    render(
+      <CrowdDetectionView
+        {...createDetectionStores()}
+        mode="esp"
+        people={3}
+        videoSource={null}
+        status="detecting"
+        error={null}
+        videoRef={createRef<HTMLVideoElement>()}
+        overlayCanvasRef={createRef<HTMLCanvasElement>()}
+      />,
+      { wrapper: IntlTestProvider },
+    );
+    expect(screen.getByText("写っている人数: 3人")).toBeDefined();
+    expect(screen.queryByText(/検出状態/)).toBeNull();
+    expect(screen.queryByRole("radiogroup", { name: "検出感度" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "詳細調整" })).toBeNull();
+    expect(
+      screen.getByRole("button", { name: "矢印の向きを反転" }),
+    ).toBeDefined();
   });
 });

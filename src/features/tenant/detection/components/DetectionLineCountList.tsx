@@ -4,6 +4,7 @@ import { memo, useCallback, useEffect } from "react";
 import { useStore } from "zustand";
 import { useShallow } from "zustand/react/shallow";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import type { ObservationPoint } from "@/server/router";
 import {
   DEFAULT_LINE_ID,
@@ -59,7 +60,10 @@ function DetectionLineCountButtonComponent({
     <Button
       type="button"
       variant={isEditing ? "default" : "outline"}
-      className={isEditing ? "ring-2 ring-primary ring-offset-2" : undefined}
+      className={cn(
+        "h-auto min-h-8 w-full justify-start py-1 text-left whitespace-normal tabular-nums",
+        isEditing && "ring-2 ring-primary ring-offset-2",
+      )}
       size="sm"
       aria-label={t(isEditing ? "stopEditingLine" : "editLine", {
         name: displayName,
@@ -118,7 +122,7 @@ function DetectionLineCountListComponent({
   }, [lineIds, viewStateStore]);
 
   return (
-    <div className="flex w-full max-w-3xl flex-wrap gap-3 text-sm">
+    <div className="grid w-full max-w-3xl gap-3 text-sm sm:grid-cols-2">
       {lines.map((line, index) => (
         <DetectionLineCountButton
           key={line.id}

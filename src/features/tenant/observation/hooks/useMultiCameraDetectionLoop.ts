@@ -22,7 +22,6 @@ import {
   type BroadcastStreamHandle,
   createBroadcastStream,
 } from "../utils/broadcastStream";
-import { type BurstTurn, buildBurstTurn } from "../utils/burstTurn";
 import {
   selectCameraSettingsStore,
   selectCameraViewStateStore,
@@ -166,7 +165,7 @@ export type MultiCameraDetectionLoopParams = {
     phase: CameraCyclePhase,
     error?: unknown,
   ) => void;
-  onBurstTurn: (key: string, turn: BurstTurn) => void;
+  onBurstPeople: (key: string, meanPeople: number | null) => void;
   onBroadcastStreamChange: (stream: MediaStream | null) => void;
   onDetectionFrame: (frame: DetectionOverlayFrame | null) => void;
 };
@@ -193,7 +192,7 @@ export function useMultiCameraDetectionLoop({
   cameraViewStateStores,
   cameraResultStores,
   onCameraPhase,
-  onBurstTurn,
+  onBurstPeople,
   onBroadcastStreamChange,
   onDetectionFrame,
 }: MultiCameraDetectionLoopParams): void {
@@ -213,12 +212,12 @@ export function useMultiCameraDetectionLoop({
   );
   const selectedKeyRef = useRef<string | null>(selectedKey);
   const onCameraPhaseRef = useRef(onCameraPhase);
-  const onBurstTurnRef = useRef(onBurstTurn);
+  const onBurstPeopleRef = useRef(onBurstPeople);
   const onDetectionFrameRef = useRef(onDetectionFrame);
 
   selectedKeyRef.current = selectedKey;
   onCameraPhaseRef.current = onCameraPhase;
-  onBurstTurnRef.current = onBurstTurn;
+  onBurstPeopleRef.current = onBurstPeople;
   onDetectionFrameRef.current = onDetectionFrame;
 
   const disposeBroadcast = useCallback(() => {
@@ -434,7 +433,6 @@ export function useMultiCameraDetectionLoop({
     let renderRafId = 0;
     const hiddenVideos = new Map<string, HTMLVideoElement>();
     const detectionStates = detectionStatesRef.current;
-    const lastDetectionAt = new Map<string, number>();
 
     for (const [key, entry] of videosRef.current) {
       if (sources.get(key) === entry.descriptor) continue;
@@ -468,17 +466,7 @@ export function useMultiCameraDetectionLoop({
       frame: CrowdDetectionFrame,
       countingLines: DetectionOverlayLine[],
     ) => {
-      const now = performance.now();
-      const previousDetectionAt = lastDetectionAt.get(key);
-      const fps =
-        previousDetectionAt === undefined
-          ? 0
-          : 1000 / Math.max(1, now - previousDetectionAt);
-      lastDetectionAt.set(key, now);
-      const metrics = {
-        trackedCount: frame.detections.length,
-        fps,
-      };
+      const metrics = { trackedCount: frame.detections.length };
 
       const store = cameraResultStores.get(key);
       if (store) {
@@ -501,28 +489,6 @@ export function useMultiCameraDetectionLoop({
         recordDetectedPeople(resultStore, frame.detections.length);
         onDetectionFrameRef.current(overlayFrame);
       }
-    };
-
-    const lastTurnAt = new Map<string, number>();
-    const finishTurn = (
-      key: string,
-      burst: DeviceBurstReceived,
-      people: readonly number[],
-    ) => {
-      if (cancelled) {
-        return;
-      }
-      const finishedAt = Date.now();
-      onBurstTurnRef.current(
-        key,
-        buildBurstTurn({
-          burst,
-          people,
-          finishedAt,
-          previousFinishedAt: lastTurnAt.get(key) ?? null,
-        }),
-      );
-      lastTurnAt.set(key, finishedAt);
     };
 
     const scheduledCameras: ScheduledCamera<CapturedCrowdFrame>[] = [];
@@ -562,7 +528,7 @@ export function useMultiCameraDetectionLoop({
                 }
               }
               if (captured.length === 0) {
-                finishTurn(key, result, []);
+                if (!cancelled) onBurstPeopleRef.current(key, null);
               } else {
                 turn = { burst: result, people: [] };
               }
@@ -603,7 +569,11 @@ export function useMultiCameraDetectionLoop({
           if (turn) {
             turn.people.push(frame.detections.length);
             if (turn.people.length === turn.burst.frames.length) {
-              finishTurn(key, turn.burst, turn.people);
+              onBurstPeopleRef.current(
+                key,
+                turn.people.reduce((sum, count) => sum + count, 0) /
+                  turn.people.length,
+              );
               turn = null;
             }
           }
@@ -702,6 +672,7 @@ export function useMultiCameraDetectionLoop({
                 emptyFrame,
               {
                 highlightedLineId: selectedViewState.editingLineId,
+                showDetectionLabels: false,
                 lineCanvas: lineCanvasRef?.current,
               },
             );

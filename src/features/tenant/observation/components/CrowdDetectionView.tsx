@@ -1,5 +1,5 @@
 import { CircleAlert } from "lucide-react";
-import { memo, type RefObject } from "react";
+import { memo, type ReactNode, type RefObject } from "react";
 import { Alert, AlertTitle } from "@/components/ui/alert";
 import type { LineObservationPoints } from "@/features/tenant/detection/components/DetectionLineActions";
 import { DetectionLineCountList } from "@/features/tenant/detection/components/DetectionLineCountList";
@@ -24,7 +24,10 @@ export type CrowdDetectionViewProps = {
   settingsStore: DetectionSettingsStore;
   resultStore: DetectionResultStore;
   viewStateStore: DetectionViewStateStore;
-  statusPanel?: "full" | "metrics" | "none";
+  /** ESP カメラでは検出状態と検出の調整を出さない。 */
+  mode?: "local" | "esp";
+  people?: number | null;
+  notices?: ReactNode;
   observationPoints?: LineObservationPoints;
 };
 
@@ -41,7 +44,9 @@ function CrowdDetectionViewComponent({
   settingsStore,
   resultStore,
   viewStateStore,
-  statusPanel = "full",
+  mode = "local",
+  people,
+  notices,
   observationPoints,
 }: CrowdDetectionViewProps) {
   return (
@@ -55,25 +60,11 @@ function CrowdDetectionViewComponent({
         settingsStore={settingsStore}
         viewStateStore={viewStateStore}
       />
-      <DetectionLineCountList
-        settingsStore={settingsStore}
+      <DetectionStatusPanel
+        status={status}
         resultStore={resultStore}
-        viewStateStore={viewStateStore}
-        observationPoints={observationPoints?.points}
-      />
-      {statusPanel !== "none" && (
-        <DetectionStatusPanel
-          status={status}
-          resultStore={resultStore}
-          showDetectionStatus={statusPanel === "full"}
-        />
-      )}
-      <DetectionSettingsPanel
-        settingsStore={settingsStore}
-        viewStateStore={viewStateStore}
-        resultStore={resultStore}
-        showLineCreationModeToggle={false}
-        observationPoints={observationPoints}
+        showDetectionStatus={mode === "local"}
+        people={people}
       />
       {status === "error" && error && (
         <Alert variant="destructive" className="w-auto">
@@ -81,6 +72,21 @@ function CrowdDetectionViewComponent({
           <AlertTitle>{error}</AlertTitle>
         </Alert>
       )}
+      {notices}
+      <DetectionLineCountList
+        settingsStore={settingsStore}
+        resultStore={resultStore}
+        viewStateStore={viewStateStore}
+        observationPoints={observationPoints?.points}
+      />
+      <DetectionSettingsPanel
+        settingsStore={settingsStore}
+        viewStateStore={viewStateStore}
+        resultStore={resultStore}
+        showLineCreationModeToggle={false}
+        showDetectionTuning={mode === "local"}
+        observationPoints={observationPoints}
+      />
     </div>
   );
 }

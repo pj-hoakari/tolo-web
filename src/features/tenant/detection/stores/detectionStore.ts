@@ -6,7 +6,6 @@ import { createStore } from "zustand/vanilla";
 
 export type DetectionMetrics = {
   trackedCount: number;
-  fps: number;
 };
 
 export type DetectionPoint = {
@@ -80,7 +79,6 @@ export const DEFAULT_COUNTING_LINES: DetectionCountingLineSetting[] = [
 
 export const INITIAL_METRICS: DetectionMetrics = {
   trackedCount: 0,
-  fps: 0,
 };
 
 export const INITIAL_DETECTED_PEOPLE: DetectedPeopleTally = {
@@ -257,7 +255,7 @@ export function areMetricsEqual(
   a: DetectionMetrics,
   b: DetectionMetrics,
 ): boolean {
-  return a.trackedCount === b.trackedCount && a.fps === b.fps;
+  return a.trackedCount === b.trackedCount;
 }
 
 export function areCountingLinesEqual(

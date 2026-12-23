@@ -66,7 +66,6 @@ function CrowdDetectionViewStory({
 
 const detectingMetrics: DetectionMetrics = {
   trackedCount: 2,
-  fps: 23.4,
 };
 
 const meta = {
