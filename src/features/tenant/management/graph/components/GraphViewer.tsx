@@ -49,7 +49,6 @@ const LINK_REJECTION_MESSAGES = {
   qrLocation: "qrLocation",
   notLinkable: "notLinkable",
   linkedElementRemoved: "notLinkable",
-  removalUnsupported: "removalUnsupported",
 } as const;
 
 function LinkSaveErrorAlert({
@@ -71,11 +70,9 @@ function LinkSaveErrorAlert({
       <AlertTitle className="text-pretty">
         {error instanceof GraphPlacementError
           ? t(LINK_REJECTION_MESSAGES[error.reason], {
-              elements: format.list([
-                ...new Set(
-                  error.elements.map((e) => linkableElementLabel(graph, e)),
-                ),
-              ]),
+              elements: format.list(
+                error.elements.map((e) => linkableElementLabel(graph, e)),
+              ),
             })
           : tEditor(
               errorMessageKey(error, {
