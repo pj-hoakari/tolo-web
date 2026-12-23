@@ -7,7 +7,6 @@ import {
   isSingleOrigin,
   isSingleOriginRootHost,
   resolveTenant,
-  rootOrigin,
   TENANT_CONTEXT_HEADER,
   TENANT_CONTEXT_TENANT,
 } from "@/lib/control/tenant";
@@ -143,7 +142,7 @@ export async function requireStaff(returnPath: string): Promise<void> {
   const viewer = await getViewer();
   if (viewer.type === "staff") return;
   if (viewer.type === "machine") {
-    redirect(`${rootOrigin()}/auth/error?error=machine_session_forbidden`);
+    redirect("/auth/machine-session");
   }
   redirect(`/auth/login?return=${encodeURIComponent(returnPath)}`);
 }
