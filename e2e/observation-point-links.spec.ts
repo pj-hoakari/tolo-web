@@ -177,6 +177,13 @@ test("観測点の一覧を取得できなくても、紐づけ済みの観測�
   await expect(panel(page)).toContainText("観測点の取得に失敗しました");
   await row(page, offlinePointId).click();
   await expect(checkbox(page, offlinePointId)).toHaveCount(0);
+  await save(page);
+  await expect(status(page)).toHaveText("保存しました");
+  await page.reload();
+
+  await booth(page).click();
+  await expect(panel(page)).toContainText("観測点の取得に失敗しました");
+  await expect(checkbox(page, offlinePointId)).toHaveCount(0);
 });
 
 test("観測点が紐づいたポイントを削除した編集は、要素名と対処を示して保存を断る", async ({
@@ -203,19 +210,24 @@ test("観測点が紐づいたポイントを削除した編集は、要素名�
   await expect(booth(page)).toHaveCount(0);
 });
 
-test("観測点の紐づけの解除は、保存できなかったことを示して編集を残す", async ({
+test("観測点の紐づけを外して保存すると、開き直しても外れたままで他の要素から選べる", async ({
   page,
 }) => {
   await booth(page).click();
   await row(page, pointA).click();
   await save(page);
   await expect(status(page)).toHaveText("保存しました");
+  await page.reload();
 
+  await booth(page).click();
+  await expect(checkbox(page, pointA)).toBeChecked();
   await row(page, pointA).click();
   await save(page);
+  await expect(status(page)).toHaveText("保存しました");
+  await page.reload();
 
-  await expect(alert(page)).toHaveText(
-    "「ブースA」の観測点の紐づけは、解除を保存できませんでした。解除の保存にはまだ対応していません。ほかの変更は保存されています。",
-  );
+  await booth(page).click();
   await expect(checkbox(page, pointA)).not.toBeChecked();
+  await wall(page).click();
+  await expect(checkbox(page, pointA)).toBeEnabled();
 });

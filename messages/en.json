@@ -245,8 +245,7 @@
       "save": "Save",
       "linkErrors": {
         "qrLocation": "Observation points can't be linked to “{elements}” because it has a QR location. Remove the link or choose another point or route, then save again.",
-        "notLinkable": "Observation points can't be linked to “{elements}”. It is either a route connected to an external point, or a point or route that has already been deleted. Remove the link, then save again.",
-        "removalUnsupported": "The observation point link removed from “{elements}” could not be saved. Saving link removals is not supported yet. Your other changes have been saved."
+        "notLinkable": "Observation points can't be linked to “{elements}”. It is either a route connected to an external point, or a point or route that has already been deleted. Remove the link, then save again."
       }
     },
     "nodeType": {

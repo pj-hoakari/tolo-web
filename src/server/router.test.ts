@@ -12,6 +12,7 @@ import {
   GraphViolationsSchema,
   MapObservationPointResponseSchema,
   type ObservationPointMappingSchema,
+  UnmapObservationPointResponseSchema,
   ViolationKind,
 } from "@pj-hoakari/tolo-graph-authoring-client-es/tolo/graph/v1/graph_pb";
 import {
@@ -761,8 +762,19 @@ describe("graph.saveObservationPointLinks", () => {
         revision += 1;
         return create(MapObservationPointResponseSchema, { meta: meta() });
       });
-    return { stored, mapObservationPoint };
+    const unmapObservationPoint = vi
+      .spyOn(graphAuthoringClient, "unmapObservationPoint")
+      .mockImplementation(async ({ observationPointId = "" }) => {
+        stored.delete(observationPointId);
+        revision += 1;
+        return create(UnmapObservationPointResponseSchema, { meta: meta() });
+      });
+    return { stored, mapObservationPoint, unmapObservationPoint };
   }
+  const linkedToBooth = (observationPointId: string) => ({
+    observationPointId,
+    anchor: { target: { case: "pointId" as const, value: "ph_booth" } },
+  });
   const booth = { kind: "node", id: "ph_booth" } as const;
   const wall = { kind: "node", id: "ph_wall" } as const;
   const route = { kind: "edge", id: "ph_e2" } as const;
@@ -869,25 +881,62 @@ describe("graph.saveObservationPointLinks", () => {
     expect((error as ORPCError<string, unknown>).data).toBeUndefined();
   });
 
-  it("reports that a removal could not be saved after storing the other links", async () => {
-    const { stored } = stubAuthoring({
-      mappings: [
-        {
-          observationPointId: "cam-1",
-          anchor: { target: { case: "pointId", value: "ph_booth" } },
-        },
-      ],
+  it("removes only the unlinked observation points and returns the new draft revision", async () => {
+    const { stored, unmapObservationPoint } = stubAuthoring({
+      mappings: [linkedToBooth("cam-1"), linkedToBooth("cam-2")],
     });
 
-    await expect(
-      save([
+    expect(
+      await save([
         { observationPointId: "cam-1", element: null },
-        { observationPointId: "cam-2", element: route },
+        { observationPointId: "never-linked", element: null },
       ]),
-    ).rejects.toMatchObject({
-      data: { reason: "removalUnsupported", elements: [booth] },
+    ).toEqual({ revisionId: "r1", draftRevisionId: "r2" });
+    expect([...stored.keys()]).toEqual(["cam-2"]);
+    expect(unmapObservationPoint.mock.calls.map(([req]) => req)).toEqual([
+      { eventId, observationPointId: "cam-1" },
+    ]);
+  });
+
+  it("treats a link that someone else removed in the meantime as removed", async () => {
+    const { unmapObservationPoint } = stubAuthoring({
+      mappings: [linkedToBooth("cam-1")],
     });
-    expect([...stored.keys()]).toEqual(["cam-1", "cam-2"]);
+    unmapObservationPoint.mockRejectedValue(
+      new ConnectError("not found", Code.NotFound),
+    );
+
+    expect(
+      await save([{ observationPointId: "cam-1", element: null }]),
+    ).toEqual({ revisionId: "r1", draftRevisionId: "r1" });
+  });
+
+  it("finishes the remaining removals when saved again after a failure midway", async () => {
+    const { stored, unmapObservationPoint } = stubAuthoring({
+      mappings: [linkedToBooth("cam-1"), linkedToBooth("cam-2")],
+    });
+    const links = [
+      { observationPointId: "cam-1", element: null },
+      { observationPointId: "cam-2", element: null },
+      { observationPointId: "cam-3", element: route },
+    ];
+    const remove = unmapObservationPoint.getMockImplementation();
+    unmapObservationPoint.mockImplementation(async (req) => {
+      if (req.observationPointId === "cam-2") {
+        throw new ConnectError("unavailable", Code.Unavailable);
+      }
+      if (!remove) throw new Error("no stub");
+      return remove(req);
+    });
+
+    await expect(save(links)).rejects.toBeInstanceOf(ConnectError);
+    expect([...stored.keys()]).toEqual(["cam-2", "cam-3"]);
+
+    if (remove) unmapObservationPoint.mockReset().mockImplementation(remove);
+    await save(links);
+
+    expect([...stored.keys()]).toEqual(["cam-3"]);
+    expect(unmapObservationPoint).toHaveBeenCalledTimes(1);
   });
 });
 

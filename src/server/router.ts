@@ -187,7 +187,6 @@ import {
   listEdgeDevicesWithAccessToken,
 } from "./observation";
 import {
-  anchoredElement,
   hasAnchorOn,
   isLinkable,
   placementsOf,
@@ -1396,13 +1395,16 @@ export const router = {
               );
             }
           }
-          if (plan.unmap.length > 0) {
-            throw placementRejection({
-              reason: "removalUnsupported",
-              elements: stored.observationPointMappings
-                .filter((m) => plan.unmap.includes(m.observationPointId))
-                .flatMap((m) => anchoredElement(m) ?? []),
-            });
+          for (const observationPointId of plan.unmap) {
+            try {
+              ({ meta } = await graphAuthoringClient.unmapObservationPoint({
+                eventId,
+                observationPointId,
+              }));
+            } catch (err) {
+              if (!(err instanceof ConnectError && err.code === Code.NotFound))
+                throw err;
+            }
           }
           if (!meta) throw new Error("graph-authoring returned no graph meta");
           return toGraphMeta(meta);

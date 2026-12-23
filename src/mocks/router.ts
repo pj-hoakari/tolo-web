@@ -400,15 +400,16 @@ export function createMockRouter(overrides: MockRouterOverrides = {}) {
             );
             meta = advanceDraft();
           };
-          const removed = links.filter(
-            (l) => !l.element && stored[l.observationPointId],
-          );
           for (const { observationPointId, element } of links) {
             const current = stored[observationPointId];
-            if (
-              !element ||
-              (current?.kind === element.kind && current.id === element.id)
-            )
+            if (!element) {
+              if (current) {
+                delete stored[observationPointId];
+                store();
+              }
+              continue;
+            }
+            if (current?.kind === element.kind && current.id === element.id)
               continue;
             if (
               qrLocationElements.some(
@@ -422,15 +423,6 @@ export function createMockRouter(overrides: MockRouterOverrides = {}) {
             }
             stored[observationPointId] = element;
             store();
-          }
-          if (removed.length > 0) {
-            throw new ORPCError("PRECONDITION_FAILED", {
-              message: MOCK_SERVER_MESSAGE,
-              data: {
-                reason: "removalUnsupported",
-                elements: removed.map((l) => stored[l.observationPointId]),
-              },
-            });
           }
           if (!meta) throw new ORPCError("NOT_FOUND");
           return structuredClone(meta);
