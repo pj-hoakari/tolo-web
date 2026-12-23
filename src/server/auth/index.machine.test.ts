@@ -57,7 +57,7 @@ afterEach(() => {
 });
 
 describe("requireStaff", () => {
-  it("sends a machine session to the forbidden error page instead of the staff login", async () => {
+  it("sends a machine session to its explanation page instead of the staff login", async () => {
     state.viewer = {
       type: "machine",
       userId: "user-1",
@@ -67,9 +67,7 @@ describe("requireStaff", () => {
     };
 
     await expect(requireStaff("/management")).rejects.toThrow("NEXT_REDIRECT");
-    expect(redirect).toHaveBeenCalledWith(
-      "http://localhost/auth/error?error=machine_session_forbidden",
-    );
+    expect(redirect).toHaveBeenCalledWith("/auth/machine-session");
   });
 
   it("lets a staff session through", async () => {

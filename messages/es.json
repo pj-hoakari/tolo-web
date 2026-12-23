@@ -1232,6 +1232,11 @@
     "close": "Cerrar"
   },
   "Auth": {
+    "machineSession": {
+      "title": "Este navegador es un dispositivo de observación",
+      "description": "Este navegador se está usando como dispositivo de observación, por lo que no puede abrir las páginas de administración. Para usarlas, cierra la sesión y vuelve a iniciarla. Al cerrar la sesión, la observación se detiene en este dispositivo y tendrás que configurarlo de nuevo para reanudarla.",
+      "toObservation": "Volver a la página de observación"
+    },
     "error": {
       "title": "No se pudo iniciar sesión",
       "retry": "Volver a iniciar sesión",

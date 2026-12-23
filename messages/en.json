@@ -1232,6 +1232,11 @@
     "close": "Close"
   },
   "Auth": {
+    "machineSession": {
+      "title": "This browser is an observation device",
+      "description": "This browser is being used as an observation device, so it cannot open the management pages. To use them, log out and then log in again. Logging out stops observation on this device, and you will need to set the device up again to resume.",
+      "toObservation": "Back to the observation page"
+    },
     "error": {
       "title": "Could not log in",
       "retry": "Log in again",
