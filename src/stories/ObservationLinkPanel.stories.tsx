@@ -60,7 +60,10 @@ export const NodeWithObservationPoints: Story = {
       },
     },
     observationPoints: observationPointsSource({
-      usedIds: new Set(["op-booth-a", "op-old"]),
+      usedBy: new Map([
+        ["op-booth-a", "ブースA"],
+        ["op-old", "ブースA"],
+      ]),
       onRefresh: fn(),
     }),
   },
@@ -78,7 +81,7 @@ export const ObservationPointUsedElsewhere: Story = {
   args: {
     selectedNode: graphNode("ph_booth"),
     observationPoints: observationPointsSource({
-      usedIds: new Set(["op-hall"]),
+      usedBy: new Map([["op-hall", "ホール"]]),
       onRefresh: fn(),
     }),
   },

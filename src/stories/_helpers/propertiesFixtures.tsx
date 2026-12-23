@@ -56,7 +56,7 @@ export function observationPointsSource(
   return {
     available: OBSERVATION_POINTS,
     status: "ready",
-    usedIds: new Set<string>(),
+    usedBy: new Map<string, string>(),
     ...overrides,
   };
 }

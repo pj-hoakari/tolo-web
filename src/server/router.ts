@@ -13,6 +13,7 @@ import { os as baseOs, ORPCError } from "@orpc/server";
 import type { SignalingService } from "@pj-hoakari/tolo-edge-bridge-client-es/tolo/edgebridge/v1/signaling_pb";
 import {
   ElementKind,
+  type GraphDocument,
   type GraphViolations,
   GraphViolationsSchema,
   ViolationKind,
@@ -85,8 +86,11 @@ import type {
 } from "@/features/flowState/type";
 import {
   type GraphMeta,
+  type GraphPlacementRejection,
   type GraphViolation,
   graphDataSchema,
+  type LinkableElement,
+  observationPointLinksSchema,
 } from "@/features/graph/graphDataSchema";
 import type { GuestGuideMapGraph } from "@/features/guest/info/guideMapGraph";
 import type { LocalizedGuideMapLayout } from "@/features/guest/info/guideMapLayout";
@@ -104,6 +108,7 @@ import type {
   GraphData,
   LocalizedLabel,
 } from "@/features/tenant/management/graph/type";
+import { withObservationPointPlacements } from "@/features/tenant/management/graph/utils/observationPoints";
 import type {
   CreatedInvitation,
   TenantInvitation,
@@ -181,6 +186,15 @@ import {
   edgeMeasurementIngestClient,
   listEdgeDevicesWithAccessToken,
 } from "./observation";
+import {
+  anchoredElement,
+  hasAnchorOn,
+  isLinkable,
+  placementsOf,
+  planObservationPointLinks,
+  toObservationPointMapping,
+  unlinkableElements,
+} from "./observationPointLinks";
 import { claimTenantOwnership } from "./registration";
 import {
   connectionSignalingClient,
@@ -995,6 +1009,48 @@ function toGraphViolationsError(err: unknown, code: Code): unknown {
   });
 }
 
+const placementRejection = (data: GraphPlacementRejection) =>
+  new ORPCError("PRECONDITION_FAILED", { data });
+
+async function rereadAfterFailedPrecondition(err: unknown, eventId: string) {
+  if (!(err instanceof ConnectError) || err.code !== Code.FailedPrecondition) {
+    return undefined;
+  }
+  return graphAuthoringClient.getGraph({ eventId }).catch(() => undefined);
+}
+
+async function linkRejectedError(
+  err: unknown,
+  eventId: string,
+  element: LinkableElement,
+) {
+  const stored = await rereadAfterFailedPrecondition(err, eventId);
+  if (!stored) return undefined;
+  if (hasAnchorOn(stored.qrLocations, element)) {
+    return placementRejection({ reason: "qrLocation", elements: [element] });
+  }
+  if (!isLinkable(stored.document, element)) {
+    return placementRejection({ reason: "notLinkable", elements: [element] });
+  }
+  return undefined;
+}
+
+async function linkedElementRemovedError(
+  err: unknown,
+  eventId: string,
+  document: GraphDocument,
+) {
+  const stored = await rereadAfterFailedPrecondition(err, eventId);
+  if (!stored) return undefined;
+  const elements = unlinkableElements(document, [
+    ...stored.observationPointMappings,
+    ...stored.qrLocations,
+  ]);
+  return elements.length > 0
+    ? placementRejection({ reason: "linkedElementRemoved", elements })
+    : undefined;
+}
+
 function toGraphMeta({
   revisionId,
   draftRevisionId,
@@ -1255,7 +1311,10 @@ export const router = {
         try {
           const res = await graphAuthoringClient.getGraph(input);
           return res.document
-            ? fromGraphDocument(res.document)
+            ? withObservationPointPlacements(
+                fromGraphDocument(res.document),
+                placementsOf(res.observationPointMappings),
+              )
             : { nodes: [], edges: [] };
         } catch (err) {
           if (err instanceof ConnectError && err.code === Code.NotFound) {
@@ -1295,15 +1354,60 @@ export const router = {
     saveGraph: os
       .input(z.object({ eventId: z.string().min(1), graph: graphDataSchema }))
       .handler(async ({ input }): Promise<GraphMeta> => {
+        const document = toGraphDocument(input.graph);
         try {
           return toGraphMeta(
             await graphAuthoringClient.saveGraph({
               eventId: input.eventId,
-              document: toGraphDocument(input.graph),
+              document,
             }),
           );
         } catch (err) {
-          throw toGraphViolationsError(err, Code.InvalidArgument);
+          throw (
+            (await linkedElementRemovedError(err, input.eventId, document)) ??
+            toGraphViolationsError(err, Code.InvalidArgument)
+          );
+        }
+      }),
+    saveObservationPointLinks: os
+      .input(
+        z.object({
+          eventId: z.string().min(1),
+          links: observationPointLinksSchema,
+        }),
+      )
+      .handler(async ({ input: { eventId, links } }): Promise<GraphMeta> => {
+        try {
+          const stored = await graphAuthoringClient.getGraph({ eventId });
+          const plan = planObservationPointLinks(
+            stored.observationPointMappings,
+            links,
+          );
+          let { meta } = stored;
+          for (const link of plan.map) {
+            try {
+              ({ meta } = await graphAuthoringClient.mapObservationPoint({
+                eventId,
+                mapping: toObservationPointMapping(link),
+              }));
+            } catch (err) {
+              throw (
+                (await linkRejectedError(err, eventId, link.element)) ?? err
+              );
+            }
+          }
+          if (plan.unmap.length > 0) {
+            throw placementRejection({
+              reason: "removalUnsupported",
+              elements: stored.observationPointMappings
+                .filter((m) => plan.unmap.includes(m.observationPointId))
+                .flatMap((m) => anchoredElement(m) ?? []),
+            });
+          }
+          if (!meta) throw new Error("graph-authoring returned no graph meta");
+          return toGraphMeta(meta);
+        } catch (err) {
+          throw toORPCError(err);
         }
       }),
     publishRevision: os

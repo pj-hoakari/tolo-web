@@ -2,7 +2,7 @@
 
 import { ReactFlowProvider, useReactFlow } from "@xyflow/react";
 import { CircleAlert } from "lucide-react";
-import { useMessages, useTranslations } from "next-intl";
+import { useFormatter, useMessages, useTranslations } from "next-intl";
 import {
   type KeyboardEvent,
   type Ref,
@@ -21,18 +21,20 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import {
-  fetchGraphMeta,
   type GraphKey,
-  type GraphMeta,
+  GraphPlacementError,
   GraphValidationError,
   publishGraph,
   saveGraph,
   useGraph,
+  useGraphMeta,
 } from "@/features/graph";
 import { errorMessageKey } from "@/lib/errorMessageKey";
 import { useEasyConnect } from "../hooks/useEasyConnect";
 import { useGraphEditor } from "../hooks/useGraphEditor";
 import { type GraphData, isExternalNode, isPointNode } from "../type";
+import { deriveNodeLabels } from "../utils/labels";
+import { linkableElementLabel } from "../utils/observationPoints";
 import { FIT_VIEW_OPTIONS, GraphCanvas } from "./GraphCanvas";
 import { GraphCreationGuide } from "./GraphCreationGuide";
 import { GraphEditorToolbar } from "./GraphEditorToolbar";
@@ -82,13 +84,19 @@ function SaveErrorAlert({
   action,
   error,
   pointCount,
+  loadedGraph,
+  labelLocale,
 }: {
   action: GraphAction;
   error: unknown;
   pointCount: number;
+  loadedGraph: GraphData;
+  labelLocale: string;
 }) {
   const messages = ERROR_MESSAGES[action];
   const t = useTranslations("Graph.editor");
+  const tType = useTranslations("Graph.nodeType");
+  const format = useFormatter();
   const violationMessages = useMessages().Graph.editor.violations;
   const violationKey = (kind: string) =>
     Object.hasOwn(violationMessages, kind)
@@ -113,6 +121,29 @@ function SaveErrorAlert({
             ].map((key) => (
               <p key={key}>{t(`violations.${key}`)}</p>
             ))}
+          </AlertDescription>
+        </>
+      ) : error instanceof GraphPlacementError ? (
+        <>
+          <AlertTitle>{t(messages.invalid)}</AlertTitle>
+          <AlertDescription className="text-pretty">
+            {t("linkedElementRemoved", {
+              elements: format.list(
+                error.elements.map((element) =>
+                  linkableElementLabel(
+                    {
+                      nodes: deriveNodeLabels(
+                        loadedGraph.nodes,
+                        labelLocale,
+                        tType("EXTERNAL"),
+                      ),
+                      edges: loadedGraph.edges,
+                    },
+                    element,
+                  ),
+                ),
+              ),
+            })}
           </AlertDescription>
         </>
       ) : (
@@ -144,22 +175,9 @@ function GraphEditorInner({
   const easyConnect = useEasyConnect();
   const sidePanelRef = useRef<SidePanelHandle>(null);
   const [saveState, setSaveState] = useState<SaveState>({ status: "idle" });
-  const [meta, setMeta] = useState<GraphMeta | null>(null);
+  const [meta, setMeta] = useGraphMeta({ tenantId, eventId });
   const [confirmingPublish, setConfirmingPublish] = useState(false);
   const t = useTranslations("Graph.editor");
-
-  useEffect(() => {
-    let active = true;
-    fetchGraphMeta({ tenantId, eventId }).then(
-      (loaded) => {
-        if (active) setMeta(loaded);
-      },
-      () => {},
-    );
-    return () => {
-      active = false;
-    };
-  }, [tenantId, eventId]);
 
   // 親から ref 経由で編集済みデータを取得できるように
   useImperativeHandle(handleRef, () => ({ getGraphData }), [getGraphData]);
@@ -303,6 +321,8 @@ function GraphEditorInner({
             action={saveState.action}
             error={saveState.error}
             pointCount={saveState.pointCount}
+            loadedGraph={initialGraph}
+            labelLocale={toolbar.labelLocale}
           />
         )}
         <div className="flex min-h-0 flex-1" onKeyDownCapture={handleEscape}>

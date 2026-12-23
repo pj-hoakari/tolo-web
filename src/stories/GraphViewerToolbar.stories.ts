@@ -16,6 +16,7 @@ const meta = {
     editHref: graphEditPath(SAMPLE_EVENT_ID),
     onSave: fn(),
     saveStatus: "idle",
+    hasUnpublishedChanges: false,
     labelLocale: "ja",
     onChangeLabelLocale: fn(),
     labelCounts: { ja: 13, en: 13 },

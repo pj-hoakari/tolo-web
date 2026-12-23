@@ -17,8 +17,8 @@ export type ObservationPointsSource = {
   /** 稼働中のエッジ端末の観測点 */
   available: ObservationPoint[];
   status?: EdgeDevicesStatus;
-  /** いずれかの要素で使用中（＝他では選択不可）の観測点 ID 集合 */
-  usedIds: ReadonlySet<string>;
+  /** いずれかの要素で使用中（＝他では選択不可）の観測点 ID と、その要素の表示名 */
+  usedBy: ReadonlyMap<string, string>;
   flowStates?: ReadonlyMap<string, FlowElementState>;
   flowStatesFailed?: boolean;
   onRefresh?: () => void;
@@ -39,7 +39,7 @@ export function ObservationPointPicker({
   linkedIds,
   available,
   status,
-  usedIds,
+  usedBy,
   flowStates,
   flowStatesFailed,
   onRefresh,
@@ -74,11 +74,14 @@ export function ObservationPointPicker({
         <p className="mb-1 text-xs text-destructive">{tFlow("error")}</p>
       ) : null}
       {status === "error" ? (
-        <p className="text-xs text-destructive">{t("error")}</p>
-      ) : rows.length === 0 ? (
-        <p className="text-xs text-muted-foreground">
-          {loading ? t("loading") : t("empty")}
-        </p>
+        <p className="mb-1 text-xs text-destructive">{t("error")}</p>
+      ) : null}
+      {rows.length === 0 ? (
+        status === "error" ? null : (
+          <p className="text-xs text-muted-foreground">
+            {loading ? t("loading") : t("empty")}
+          </p>
+        )
       ) : (
         <CheckboxGroup
           aria-label={t("title")}
@@ -89,7 +92,7 @@ export function ObservationPointPicker({
           {rows.map((row) => {
             const checked = linkedIds.includes(row.id);
             // 自分で選択済みは解除可。他で使用中の未選択のみ選択不可
-            const disabled = !checked && usedIds.has(row.id);
+            const disabled = !checked && usedBy.has(row.id);
             return (
               <CheckboxField
                 key={row.id}
@@ -116,7 +119,9 @@ export function ObservationPointPicker({
                   </span>
                   {disabled ? (
                     <span className="block text-xs text-amber-600 dark:text-amber-400">
-                      {t("usedByOther")}
+                      {t("usedByOther", {
+                        element: usedBy.get(row.id) ?? "",
+                      })}
                     </span>
                   ) : !row.online ? (
                     <span className="block text-xs text-muted-foreground">

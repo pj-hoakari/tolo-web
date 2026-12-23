@@ -1,4 +1,4 @@
-import { create } from "@bufbuild/protobuf";
+import { create, type MessageInitShape } from "@bufbuild/protobuf";
 import { timestampFromDate } from "@bufbuild/protobuf/wkt";
 import { Code, ConnectError } from "@connectrpc/connect";
 import { call, ORPCError } from "@orpc/server";
@@ -8,7 +8,10 @@ import {
 } from "@pj-hoakari/tolo-edge-bridge-client-es/tolo/edgebridge/v1/signaling_pb";
 import {
   ElementKind,
+  GetGraphResponseSchema,
   GraphViolationsSchema,
+  MapObservationPointResponseSchema,
+  type ObservationPointMappingSchema,
   ViolationKind,
 } from "@pj-hoakari/tolo-graph-authoring-client-es/tolo/graph/v1/graph_pb";
 import {
@@ -61,8 +64,10 @@ import {
   it,
   vi,
 } from "vitest";
+import type { ObservationPointLink } from "@/features/graph/graphDataSchema";
 import { PLACEHOLDER_GRAPH } from "@/features/graph/placeholderGraph";
 import type { GraphData } from "@/features/tenant/management/graph/type";
+import { observationPointPlacements } from "@/features/tenant/management/graph/utils/observationPoints";
 import { sampleObservationDevicesWire } from "@/mocks/fixtures/edges";
 import {
   authMockingEnabled,
@@ -86,6 +91,7 @@ import {
   revokeMachineSessionsForEvent,
 } from "./auth/machineSessionRevocation";
 import { graphAuthoringClient } from "./graphAuthoring";
+import { toGraphDocument } from "./graphDocument";
 import { guestPageClient, guestSettingsClient } from "./guest";
 import * as observationModule from "./observation";
 
@@ -566,6 +572,51 @@ describe("graph.saveGraph", () => {
   });
 });
 
+describe("graph.saveGraph with a removed element", () => {
+  it("names the removed points that still hold an observation point or a QR location", async () => {
+    vi.spyOn(graphAuthoringClient, "saveGraph").mockRejectedValue(
+      new ConnectError("rejected", Code.FailedPrecondition),
+    );
+    vi.spyOn(graphAuthoringClient, "getGraph").mockResolvedValue(
+      create(GetGraphResponseSchema, {
+        observationPointMappings: [
+          {
+            observationPointId: "cam-1",
+            anchor: { target: { case: "pointId", value: "ph_booth" } },
+          },
+          {
+            observationPointId: "cam-2",
+            anchor: { target: { case: "pointId", value: "ph_wall" } },
+          },
+        ],
+        qrLocations: [
+          {
+            qrLocationId: "qr-1",
+            anchor: { target: { case: "pointId", value: "gone" } },
+          },
+        ],
+      }),
+    );
+    const graph = {
+      ...PLACEHOLDER_GRAPH,
+      nodes: PLACEHOLDER_GRAPH.nodes.filter((n) => n.id !== "ph_booth"),
+    };
+
+    await expect(
+      call(router.graph.saveGraph, { eventId, graph }),
+    ).rejects.toMatchObject({
+      code: "PRECONDITION_FAILED",
+      data: {
+        reason: "linkedElementRemoved",
+        elements: [
+          { kind: "node", id: "ph_booth" },
+          { kind: "node", id: "gone" },
+        ],
+      },
+    });
+  });
+});
+
 describe("graph.publishRevision", () => {
   const publish = () => call(router.graph.publishRevision, { eventId });
 
@@ -634,6 +685,209 @@ describe("graph.publishRevision", () => {
     );
 
     await expect(publish()).rejects.toMatchObject({ code: "NOT_FOUND" });
+  });
+});
+
+describe("graph.getGraph", () => {
+  it("puts the stored observation point links on the points and routes", async () => {
+    vi.spyOn(graphAuthoringClient, "getGraph").mockResolvedValue(
+      create(GetGraphResponseSchema, {
+        document: toGraphDocument(PLACEHOLDER_GRAPH),
+        observationPointMappings: [
+          {
+            observationPointId: "cam-1",
+            anchor: { target: { case: "pointId", value: "ph_booth" } },
+          },
+          {
+            observationPointId: "cam-2",
+            anchor: {
+              target: { case: "routeId", value: "ph_e2" },
+              routePosition: 0.25,
+            },
+          },
+        ],
+      }),
+    );
+
+    const graph = await call(router.graph.getGraph, { eventId });
+
+    expect(observationPointPlacements(graph)).toEqual(
+      new Map([
+        ["cam-1", { kind: "node", id: "ph_booth" }],
+        ["cam-2", { kind: "edge", id: "ph_e2" }],
+      ]),
+    );
+  });
+});
+
+describe("graph.saveObservationPointLinks", () => {
+  function stubAuthoring({
+    mappings = [],
+    qrPointIds = [],
+  }: {
+    mappings?: MessageInitShape<typeof ObservationPointMappingSchema>[];
+    qrPointIds?: string[];
+  } = {}) {
+    const stored = new Map(mappings.map((m) => [m.observationPointId, m]));
+    let revision = 1;
+    const meta = () => ({
+      eventId,
+      revisionId: "r1",
+      draftRevisionId: `r${revision}`,
+    });
+    vi.spyOn(graphAuthoringClient, "getGraph").mockImplementation(async () =>
+      create(GetGraphResponseSchema, {
+        meta: meta(),
+        document: toGraphDocument(PLACEHOLDER_GRAPH),
+        observationPointMappings: [...stored.values()],
+        qrLocations: qrPointIds.map((id) => ({
+          qrLocationId: `qr-${id}`,
+          anchor: { target: { case: "pointId" as const, value: id } },
+        })),
+      }),
+    );
+    const mapObservationPoint = vi
+      .spyOn(graphAuthoringClient, "mapObservationPoint")
+      .mockImplementation(async ({ mapping }) => {
+        const target = mapping?.anchor?.target;
+        if (
+          target?.case === "pointId" &&
+          target.value &&
+          qrPointIds.includes(target.value)
+        ) {
+          throw new ConnectError("rejected", Code.FailedPrecondition);
+        }
+        if (mapping) stored.set(mapping.observationPointId, mapping);
+        revision += 1;
+        return create(MapObservationPointResponseSchema, { meta: meta() });
+      });
+    return { stored, mapObservationPoint };
+  }
+  const booth = { kind: "node", id: "ph_booth" } as const;
+  const wall = { kind: "node", id: "ph_wall" } as const;
+  const route = { kind: "edge", id: "ph_e2" } as const;
+  const save = (links: ObservationPointLink[]) =>
+    call(router.graph.saveObservationPointLinks, { eventId, links });
+
+  it("stores new links and returns the new draft revision", async () => {
+    const { mapObservationPoint } = stubAuthoring();
+
+    expect(
+      await save([
+        { observationPointId: "cam-1", element: booth },
+        { observationPointId: "cam-2", element: route },
+      ]),
+    ).toEqual({ revisionId: "r1", draftRevisionId: "r3" });
+    expect(mapObservationPoint.mock.calls.map(([req]) => req)).toEqual([
+      {
+        eventId,
+        mapping: {
+          observationPointId: "cam-1",
+          anchor: { target: { case: "pointId", value: "ph_booth" } },
+        },
+      },
+      {
+        eventId,
+        mapping: {
+          observationPointId: "cam-2",
+          anchor: { target: { case: "routeId", value: "ph_e2" } },
+        },
+      },
+    ]);
+  });
+
+  it("does not rewrite a link that is already stored, so its route position survives", async () => {
+    const { stored, mapObservationPoint } = stubAuthoring({
+      mappings: [
+        {
+          observationPointId: "cam-1",
+          anchor: {
+            target: { case: "routeId", value: "ph_e2" },
+            routePosition: 0.25,
+          },
+        },
+      ],
+    });
+
+    expect(
+      await save([{ observationPointId: "cam-1", element: route }]),
+    ).toEqual({ revisionId: "r1", draftRevisionId: "r1" });
+    expect(mapObservationPoint).not.toHaveBeenCalled();
+    expect(stored.get("cam-1")?.anchor?.routePosition).toBe(0.25);
+  });
+
+  it("names the element that a QR location already occupies, and converges once that link is changed", async () => {
+    const { stored, mapObservationPoint } = stubAuthoring({
+      qrPointIds: ["ph_wall"],
+    });
+
+    await expect(
+      save([
+        { observationPointId: "cam-1", element: booth },
+        { observationPointId: "cam-2", element: wall },
+      ]),
+    ).rejects.toMatchObject({
+      code: "PRECONDITION_FAILED",
+      data: { reason: "qrLocation", elements: [wall] },
+    });
+
+    mapObservationPoint.mockClear();
+    await save([
+      { observationPointId: "cam-1", element: booth },
+      { observationPointId: "cam-2", element: booth },
+    ]);
+
+    expect(mapObservationPoint).toHaveBeenCalledTimes(1);
+    expect([...stored.keys()]).toEqual(["cam-1", "cam-2"]);
+  });
+
+  it("names an element that is no longer in the graph", async () => {
+    const { mapObservationPoint } = stubAuthoring();
+    mapObservationPoint.mockRejectedValue(
+      new ConnectError("rejected", Code.FailedPrecondition),
+    );
+    const gone = { kind: "node", id: "gone" } as const;
+
+    await expect(
+      save([{ observationPointId: "cam-1", element: gone }]),
+    ).rejects.toMatchObject({
+      data: { reason: "notLinkable", elements: [gone] },
+    });
+  });
+
+  it("passes other precondition failures without a reason", async () => {
+    const { mapObservationPoint } = stubAuthoring();
+    mapObservationPoint.mockRejectedValue(
+      new ConnectError("event is archived", Code.FailedPrecondition),
+    );
+
+    const error = await save([
+      { observationPointId: "cam-1", element: booth },
+    ]).catch((e: unknown) => e);
+
+    expect(error).toMatchObject({ code: "PRECONDITION_FAILED" });
+    expect((error as ORPCError<string, unknown>).data).toBeUndefined();
+  });
+
+  it("reports that a removal could not be saved after storing the other links", async () => {
+    const { stored } = stubAuthoring({
+      mappings: [
+        {
+          observationPointId: "cam-1",
+          anchor: { target: { case: "pointId", value: "ph_booth" } },
+        },
+      ],
+    });
+
+    await expect(
+      save([
+        { observationPointId: "cam-1", element: null },
+        { observationPointId: "cam-2", element: route },
+      ]),
+    ).rejects.toMatchObject({
+      data: { reason: "removalUnsupported", elements: [booth] },
+    });
+    expect([...stored.keys()]).toEqual(["cam-1", "cam-2"]);
   });
 });
 

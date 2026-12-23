@@ -242,7 +242,12 @@
     "viewer": {
       "title": "路徑圖",
       "edit": "編輯路徑圖",
-      "save": "儲存"
+      "save": "儲存",
+      "linkErrors": {
+        "qrLocation": "「{elements}」已有 QR 碼位置，無法關聯觀測點。請取消關聯或改用其他節點或路徑，然後重新儲存。",
+        "notLinkable": "無法將觀測點關聯到「{elements}」。它是與外部節點相連的路徑，或是已被刪除的節點或路徑。請取消關聯後重新儲存。",
+        "removalUnsupported": "未能儲存「{elements}」的觀測點關聯解除。目前尚不支援儲存解除關聯。其他變更已儲存。"
+      }
     },
     "nodeType": {
       "GOAL": "目的地",
@@ -283,7 +288,7 @@
       "empty": "沒有運作中的觀測點",
       "online": "運作中",
       "offline": "離線",
-      "usedByOther": "已被其他節點 / 路徑使用"
+      "usedByOther": "已被「{element}」使用"
     },
     "nodeTypeDescription": {
       "EXTERNAL": "表示場館外部的虛擬點。與外部連接的點將作為出入口。"
@@ -318,6 +323,7 @@
       "saveInvalid": "有無法儲存的部分",
       "tooFewPoints": "至少需要 2 個節點。外部節點不計入。",
       "saveUnavailable": "找不到該活動或活動已封存，無法儲存。如已封存，請先還原再編輯。",
+      "linkedElementRemoved": "「{elements}」已關聯觀測點或 QR 碼位置，無法儲存刪除或改為外部節點的變更。如果關聯的是觀測點，請在路徑圖頁面取消關聯後重新儲存。",
       "violations": {
         "UNSPECIFIED": "路徑圖的結構有問題。",
         "EMPTY_NODE_ID": "有 ID 為空的節點。",

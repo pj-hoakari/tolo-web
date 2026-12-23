@@ -13,7 +13,7 @@ import type {
 import { isExternalNode, isGroupNode, isPointNode } from "../type";
 import { absolutePositionOf } from "../utils/groups";
 import { parseHandleId } from "../utils/handles";
-import { collectObservationPointIds } from "../utils/observationPoints";
+import { observationPointPlacements } from "../utils/observationPoints";
 import { useGraphEditor } from "./useGraphEditor";
 
 const SIDES: HandleSide[] = ["top", "right", "bottom", "left"];
@@ -417,7 +417,9 @@ describe("useGraphEditor: 観測点の紐づけとグラフの整合", () => {
     });
 
     const { nodes, edges } = result.current.getGraphData();
-    expect(collectObservationPointIds(nodes, edges)).toEqual(new Set());
+    expect(
+      new Set(observationPointPlacements({ nodes, edges }).keys()),
+    ).toEqual(new Set());
   });
 
   it("紐づけを張り替えるとグラフ側の紐づけも入れ替わる", () => {
@@ -432,9 +434,9 @@ describe("useGraphEditor: 観測点の紐づけとグラフの整合", () => {
     });
 
     const { nodes, edges } = result.current.getGraphData();
-    expect(collectObservationPointIds(nodes, edges)).toEqual(
-      new Set(["cam-2", "cam-e1"]),
-    );
+    expect(
+      new Set(observationPointPlacements({ nodes, edges }).keys()),
+    ).toEqual(new Set(["cam-2", "cam-e1"]));
   });
 });
 
