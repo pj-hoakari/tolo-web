@@ -6,7 +6,11 @@ import {
   ObservationPointMappingSchema,
 } from "@pj-hoakari/tolo-graph-authoring-client-es/tolo/graph/v1/graph_pb";
 import { describe, expect, it } from "vitest";
-import { isLinkable, planObservationPointLinks } from "./observationPointLinks";
+import {
+  isLinkable,
+  planObservationPointLinks,
+  unlinkableElements,
+} from "./observationPointLinks";
 
 const onPoint = (observationPointId: string, id: string) =>
   create(ObservationPointMappingSchema, {
@@ -109,5 +113,21 @@ describe("isLinkable", () => {
     ["ないポイント", { kind: "node", id: "gone" }, false],
   ] as const)("%s", (_, element, expected) => {
     expect(isLinkable(document, element)).toBe(expected);
+  });
+});
+
+describe("unlinkableElements", () => {
+  it("紐づけ先がなくなった要素を重複なく返す", () => {
+    expect(
+      unlinkableElements(document, [
+        onPoint("a", "gone"),
+        onPoint("b", "gone"),
+        onPoint("c", "p1"),
+        onRoute("d", "gone-route"),
+      ]),
+    ).toEqual([
+      { kind: "node", id: "gone" },
+      { kind: "edge", id: "gone-route" },
+    ]);
   });
 });

@@ -11,6 +11,7 @@ import type {
 } from "@/features/flowState/type";
 import {
   type GraphMeta,
+  type GraphPlacementRejection,
   type GraphViolation,
   graphDataSchema,
   type LinkableElement,
@@ -133,6 +134,7 @@ export type MockRouterOverrides = {
   saveGraphError?: {
     code: CommonORPCErrorCode;
     violations?: GraphViolation[];
+    placement?: GraphPlacementRejection;
   };
   graphMeta?: GraphMeta | null;
   publishRevisionError?: {
@@ -371,10 +373,10 @@ export function createMockRouter(overrides: MockRouterOverrides = {}) {
         .input(z.object({ eventId: z.string().min(1), graph: graphDataSchema }))
         .handler(async (): Promise<GraphMeta> => {
           if (saveGraphError !== undefined) {
-            const { code, violations } = saveGraphError;
+            const { code, violations, placement } = saveGraphError;
             throw new ORPCError(code, {
               message: MOCK_SERVER_MESSAGE,
-              data: violations && { violations },
+              data: placement ?? (violations && { violations }),
             });
           }
           return advanceDraft();

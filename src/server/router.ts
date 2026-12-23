@@ -13,6 +13,7 @@ import { os as baseOs, ORPCError } from "@orpc/server";
 import type { SignalingService } from "@pj-hoakari/tolo-edge-bridge-client-es/tolo/edgebridge/v1/signaling_pb";
 import {
   ElementKind,
+  type GraphDocument,
   type GraphViolations,
   GraphViolationsSchema,
   ViolationKind,
@@ -192,6 +193,7 @@ import {
   placementsOf,
   planObservationPointLinks,
   toObservationPointMapping,
+  unlinkableElements,
 } from "./observationPointLinks";
 import { claimTenantOwnership } from "./registration";
 import {
@@ -1033,6 +1035,22 @@ async function linkRejectedError(
   return undefined;
 }
 
+async function linkedElementRemovedError(
+  err: unknown,
+  eventId: string,
+  document: GraphDocument,
+) {
+  const stored = await rereadAfterFailedPrecondition(err, eventId);
+  if (!stored) return undefined;
+  const elements = unlinkableElements(document, [
+    ...stored.observationPointMappings,
+    ...stored.qrLocations,
+  ]);
+  return elements.length > 0
+    ? placementRejection({ reason: "linkedElementRemoved", elements })
+    : undefined;
+}
+
 function toGraphMeta({
   revisionId,
   draftRevisionId,
@@ -1336,15 +1354,19 @@ export const router = {
     saveGraph: os
       .input(z.object({ eventId: z.string().min(1), graph: graphDataSchema }))
       .handler(async ({ input }): Promise<GraphMeta> => {
+        const document = toGraphDocument(input.graph);
         try {
           return toGraphMeta(
             await graphAuthoringClient.saveGraph({
               eventId: input.eventId,
-              document: toGraphDocument(input.graph),
+              document,
             }),
           );
         } catch (err) {
-          throw toGraphViolationsError(err, Code.InvalidArgument);
+          throw (
+            (await linkedElementRemovedError(err, input.eventId, document)) ??
+            toGraphViolationsError(err, Code.InvalidArgument)
+          );
         }
       }),
     saveObservationPointLinks: os

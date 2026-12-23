@@ -572,6 +572,51 @@ describe("graph.saveGraph", () => {
   });
 });
 
+describe("graph.saveGraph with a removed element", () => {
+  it("names the removed points that still hold an observation point or a QR location", async () => {
+    vi.spyOn(graphAuthoringClient, "saveGraph").mockRejectedValue(
+      new ConnectError("rejected", Code.FailedPrecondition),
+    );
+    vi.spyOn(graphAuthoringClient, "getGraph").mockResolvedValue(
+      create(GetGraphResponseSchema, {
+        observationPointMappings: [
+          {
+            observationPointId: "cam-1",
+            anchor: { target: { case: "pointId", value: "ph_booth" } },
+          },
+          {
+            observationPointId: "cam-2",
+            anchor: { target: { case: "pointId", value: "ph_wall" } },
+          },
+        ],
+        qrLocations: [
+          {
+            qrLocationId: "qr-1",
+            anchor: { target: { case: "pointId", value: "gone" } },
+          },
+        ],
+      }),
+    );
+    const graph = {
+      ...PLACEHOLDER_GRAPH,
+      nodes: PLACEHOLDER_GRAPH.nodes.filter((n) => n.id !== "ph_booth"),
+    };
+
+    await expect(
+      call(router.graph.saveGraph, { eventId, graph }),
+    ).rejects.toMatchObject({
+      code: "PRECONDITION_FAILED",
+      data: {
+        reason: "linkedElementRemoved",
+        elements: [
+          { kind: "node", id: "ph_booth" },
+          { kind: "node", id: "gone" },
+        ],
+      },
+    });
+  });
+});
+
 describe("graph.publishRevision", () => {
   const publish = () => call(router.graph.publishRevision, { eventId });
 

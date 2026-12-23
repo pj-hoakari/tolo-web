@@ -91,7 +91,12 @@ export type ObservationPointLink = z.infer<
 >[number];
 
 export const graphPlacementRejectionSchema = z.object({
-  reason: z.enum(["qrLocation", "notLinkable", "removalUnsupported"]),
+  reason: z.enum([
+    "qrLocation",
+    "notLinkable",
+    "linkedElementRemoved",
+    "removalUnsupported",
+  ]),
   elements: z.array(linkableElement),
 });
 

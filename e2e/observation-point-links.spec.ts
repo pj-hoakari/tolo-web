@@ -5,7 +5,7 @@ import { MOCK_SERVER_MESSAGE, type MockRouterOverrides } from "@/mocks/router";
 
 type MockOverrides = Pick<
   MockRouterOverrides,
-  "devicesError" | "graph" | "qrLocationElements"
+  "devicesError" | "graph" | "qrLocationElements" | "saveGraphError"
 >;
 
 const graphPath = "/event/test/management/graph";
@@ -177,6 +177,30 @@ test("観測点の一覧を取得できなくても、紐づけ済みの観測�
   await expect(panel(page)).toContainText("観測点の取得に失敗しました");
   await row(page, offlinePointId).click();
   await expect(checkbox(page, offlinePointId)).toHaveCount(0);
+});
+
+test("観測点が紐づいたポイントを削除した編集は、要素名と対処を示して保存を断る", async ({
+  page,
+}) => {
+  await page.goto(`${graphPath}/edit`);
+  await overrideMock(page, {
+    saveGraphError: {
+      code: "PRECONDITION_FAILED",
+      placement: {
+        reason: "linkedElementRemoved",
+        elements: [{ kind: "node", id: "ph_booth" }],
+      },
+    },
+  });
+  await booth(page).click({ position: { x: 8, y: 8 } });
+  await page.keyboard.press("Delete");
+  await expect(booth(page)).toHaveCount(0);
+  await save(page);
+
+  await expect(alert(page)).toContainText(
+    "「ブースA」には観測点または QR の地点が紐づいているため、削除や外部ポイントへの変更を保存できません。",
+  );
+  await expect(booth(page)).toHaveCount(0);
 });
 
 test("観測点の紐づけの解除は、保存できなかったことを示して編集を残す", async ({

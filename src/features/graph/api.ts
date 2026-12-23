@@ -37,8 +37,10 @@ export async function saveGraph(
   { eventId }: GraphKey,
   graph: GraphData,
 ): Promise<GraphMeta> {
-  return withViolations("BAD_REQUEST", () =>
-    orpc.graph.saveGraph({ eventId, graph }),
+  return withPlacementRejection(() =>
+    withViolations("BAD_REQUEST", () =>
+      orpc.graph.saveGraph({ eventId, graph }),
+    ),
   );
 }
 

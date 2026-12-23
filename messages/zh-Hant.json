@@ -323,6 +323,7 @@
       "saveInvalid": "有無法儲存的部分",
       "tooFewPoints": "至少需要 2 個節點。外部節點不計入。",
       "saveUnavailable": "找不到該活動或活動已封存，無法儲存。如已封存，請先還原再編輯。",
+      "linkedElementRemoved": "「{elements}」已關聯觀測點或 QR 碼位置，無法儲存刪除或改為外部節點的變更。如果關聯的是觀測點，請在路徑圖頁面取消關聯後重新儲存。",
       "violations": {
         "UNSPECIFIED": "路徑圖的結構有問題。",
         "EMPTY_NODE_ID": "有 ID 為空的節點。",

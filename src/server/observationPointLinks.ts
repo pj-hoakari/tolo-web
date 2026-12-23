@@ -96,3 +96,17 @@ export function hasAnchorOn(
 ): boolean {
   return anchored.some((a) => isSameElement(anchoredElement(a), element));
 }
+
+export function unlinkableElements(
+  document: GraphDocument,
+  anchored: readonly Anchored[],
+): LinkableElement[] {
+  const elements = new Map<string, LinkableElement>();
+  for (const a of anchored) {
+    const element = anchoredElement(a);
+    if (element && !isLinkable(document, element)) {
+      elements.set(`${element.kind}:${element.id}`, element);
+    }
+  }
+  return [...elements.values()];
+}
