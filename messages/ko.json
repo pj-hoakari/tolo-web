@@ -523,6 +523,13 @@
     "elementPlaceholder": "장소를 검색해 선택",
     "noElementMatch": "일치하는 장소가 없습니다.",
     "observed": "관측점이 있어 선택할 수 없습니다",
+    "map": {
+      "open": "경로도에서 선택",
+      "title": "경로도에서 장소 선택",
+      "description": "지점 또는 경로를 선택하세요. 흐리게 표시된 장소는 선택할 수 없습니다.",
+      "empty": "선택한 장소가 없습니다.",
+      "confirm": "이 장소로 지정"
+    },
     "cancel": "취소",
     "save": "저장",
     "remove": {

@@ -1,6 +1,11 @@
 "use client";
 
-import { ReactFlowProvider, useReactFlow } from "@xyflow/react";
+import {
+  type EdgeChange,
+  type NodeChange,
+  ReactFlowProvider,
+  useReactFlow,
+} from "@xyflow/react";
 import { useEffect } from "react";
 import { GraphCanvas } from "@/features/tenant/management/graph/components/GraphCanvas";
 import { useGraphViewer } from "@/features/tenant/management/graph/hooks/useGraphViewer";
@@ -16,6 +21,13 @@ type FlowRouteMapProps = {
   marks: FlowMapMarks;
   selected: FlowTarget | null;
   onSelect: (target: FlowTarget | null) => void;
+};
+
+const onlySelectedId = (changes: (NodeChange | EdgeChange)[]) => {
+  const ids = changes.flatMap((c) =>
+    c.type === "select" && c.selected ? [c.id] : [],
+  );
+  return ids.length === 1 ? ids[0] : undefined;
 };
 
 export function FlowRouteMap(props: FlowRouteMapProps) {
@@ -74,21 +86,33 @@ function FlowRouteMapInner({
     selected: selected?.kind === "route" && selected.id === edge.id,
     data: edge.data && { ...edge.data, flow: marks.routes.get(edge.id) },
   }));
+  const selectNode = (id: string) => {
+    const node = nodes.find((n) => n.id === id);
+    select(
+      node && isPointNode(node) && node.data.nodeType !== "EXTERNAL"
+        ? { kind: "point", id }
+        : null,
+    );
+  };
+  const selectEdge = (id: string) => select({ kind: "route", id });
 
   return (
     <GraphCanvas
       {...canvas}
       nodes={nodes}
       edges={edges}
-      onSelectNode={(id) => {
-        const node = nodes.find((n) => n.id === id);
-        select(
-          node && isPointNode(node) && node.data.nodeType !== "EXTERNAL"
-            ? { kind: "point", id }
-            : null,
-        );
+      onNodesChange={(changes) => {
+        canvas.onNodesChange(changes);
+        const id = onlySelectedId(changes);
+        if (id) selectNode(id);
       }}
-      onSelectEdge={(id) => select({ kind: "route", id })}
+      onEdgesChange={(changes) => {
+        canvas.onEdgesChange(changes);
+        const id = onlySelectedId(changes);
+        if (id) selectEdge(id);
+      }}
+      onSelectNode={selectNode}
+      onSelectEdge={selectEdge}
       onClearSelection={() => select(null)}
       showMiniMap={false}
     />

@@ -523,6 +523,13 @@
     "elementPlaceholder": "場所を検索して選択",
     "noElementMatch": "一致する場所がありません。",
     "observed": "観測点があるため選べません",
+    "map": {
+      "open": "ルート図から選ぶ",
+      "title": "ルート図から場所を選ぶ",
+      "description": "ポイントまたはルートを選択してください。薄く表示している場所は選べません。",
+      "empty": "場所が選択されていません。",
+      "confirm": "この場所にする"
+    },
     "cancel": "キャンセル",
     "save": "保存",
     "remove": {

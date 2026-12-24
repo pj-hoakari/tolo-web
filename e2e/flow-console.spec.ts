@@ -245,6 +245,13 @@ test("ルート図のルートとポイントを直接選ぶとパネルに出�
 
   await map.locator(".react-flow__pane").click({ position: { x: 10, y: 10 } });
   await expect(panel.getByText(/ルートかポイントを選ぶと/)).toBeVisible();
+
+  await map.locator('.react-flow__edge[data-id="ph_e2"]').press("Enter");
+  await expect(panel.getByText("両通行・方向変更可")).toBeVisible();
+  await map.locator('.react-flow__node[data-id="ph_junction"]').press("Enter");
+  await expect(
+    panel.getByRole("button", { name: "危険フラグを下げる" }),
+  ).toBeVisible();
 });
 
 test("見本のデータを URL で指定すると、混雑と提案がルート図に出る", async ({

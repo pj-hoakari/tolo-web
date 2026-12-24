@@ -523,6 +523,13 @@
     "elementPlaceholder": "搜索并选择地点",
     "noElementMatch": "没有匹配的地点。",
     "observed": "已有观测点，无法选择",
+    "map": {
+      "open": "从路径图选择",
+      "title": "从路径图选择地点",
+      "description": "请选择节点或路径。淡色显示的地点无法选择。",
+      "empty": "未选择地点。",
+      "confirm": "使用此地点"
+    },
     "cancel": "取消",
     "save": "保存",
     "remove": {

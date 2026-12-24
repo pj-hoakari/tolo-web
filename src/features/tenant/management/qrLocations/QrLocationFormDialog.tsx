@@ -29,7 +29,9 @@ import {
   updateQrLocation,
 } from "@/features/graph";
 import { errorMessageKey } from "@/lib/errorMessageKey";
+import type { GraphData } from "../graph/type";
 import { QR_LOCATION_ERROR_MESSAGES } from "./errorMessages";
+import { QrLocationMapPicker } from "./QrLocationMapPicker";
 import { elementKey, type QrElementOption } from "./qrLocationElements";
 
 type Values = { name: string; kind: string; selected: Key | null };
@@ -42,11 +44,13 @@ const valuesOf = (location?: QrLocation): Values => ({
 
 export function QrLocationFormDialog({
   graphKey,
+  graph,
   location,
   options,
   onChanged,
 }: {
   graphKey: GraphKey;
+  graph: GraphData;
   location?: QrLocation;
   options: QrElementOption[];
   onChanged: () => void;
@@ -183,6 +187,13 @@ export function QrLocationFormDialog({
               </ComboboxList>
             </ComboboxContent>
           </Combobox>
+          <QrLocationMapPicker
+            graph={graph}
+            options={options}
+            selected={values.selected}
+            onSelect={(selected) => setValues({ ...values, selected })}
+            isDisabled={submitting}
+          />
           {error && (
             <p role="alert" className="text-sm text-destructive">
               {error}

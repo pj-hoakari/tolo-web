@@ -1,7 +1,11 @@
 import { expect, it } from "vitest";
 import { PLACEHOLDER_GRAPH } from "@/features/graph";
 import { withObservationPointPlacements } from "../graph/utils/observationPoints";
-import { qrElementOptions, withGroupedLabels } from "./qrLocationElements";
+import {
+  qrElementOptions,
+  withGroupedLabels,
+  withUnselectableDimmed,
+} from "./qrLocationElements";
 
 const options = qrElementOptions(
   withGroupedLabels(
@@ -52,4 +56,16 @@ it("観測点がある要素だけに印を付ける", () => {
   expect(options.filter((o) => o.observed).map((o) => o.element.id)).toEqual([
     "ph_e2",
   ]);
+});
+
+it("観測点がある要素と、外部ポイントとつながる要素だけを薄くする", () => {
+  const { nodes, edges } = withUnselectableDimmed(PLACEHOLDER_GRAPH, options);
+  const dimmed = [...nodes, ...edges]
+    .filter((e) => e.className)
+    .map((e) => e.id);
+  expect(dimmed).toContain("ph_e2");
+  expect(dimmed).toContain("ph_e_external_in");
+  expect(dimmed).not.toContain("ph_floor1");
+  expect(dimmed).not.toContain("ph_booth");
+  expect(dimmed).not.toContain("ph_e8");
 });

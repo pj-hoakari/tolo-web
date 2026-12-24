@@ -77,3 +77,20 @@ export function qrElementOptions(
       .map((e) => option("edge", e.id, e.data?.observationPointIds)),
   ];
 }
+
+export function withUnselectableDimmed(
+  { nodes, edges }: GraphData,
+  options: QrElementOption[],
+): GraphData {
+  const selectable = new Set(
+    options.filter((o) => !o.observed).map((o) => o.key),
+  );
+  const classNameOf = (kind: LinkableElement["kind"], id: string) =>
+    selectable.has(elementKey({ kind, id })) ? undefined : "opacity-40";
+  return {
+    nodes: nodes.map((n) =>
+      isPointNode(n) ? { ...n, className: classNameOf("node", n.id) } : n,
+    ),
+    edges: edges.map((e) => ({ ...e, className: classNameOf("edge", e.id) })),
+  };
+}
