@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import { PLACEHOLDER_GRAPH } from "@/features/graph";
+import { isExternalNode } from "../graph/type";
 import { withObservationPointPlacements } from "../graph/utils/observationPoints";
 import {
   qrElementOptions,
@@ -68,4 +69,15 @@ it("観測点がある要素と、外部ポイントとつながる要素だけ�
   expect(dimmed).not.toContain("ph_floor1");
   expect(dimmed).not.toContain("ph_booth");
   expect(dimmed).not.toContain("ph_e8");
+});
+
+it("グラフに外部ポイントがなくても、図に足される外部ポイントを薄くする", () => {
+  const { nodes } = withUnselectableDimmed(
+    {
+      nodes: PLACEHOLDER_GRAPH.nodes.filter((n) => !isExternalNode(n)),
+      edges: [],
+    },
+    options,
+  );
+  expect(nodes.find((n) => n.id === "external")?.className).toBeTruthy();
 });
