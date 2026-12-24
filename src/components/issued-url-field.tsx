@@ -29,7 +29,7 @@ export function IssuedUrlField({
   }
 
   return (
-    <div className="flex flex-col items-center gap-3">
+    <div className="flex min-w-0 flex-col items-center gap-3">
       <QRCodeSVG
         value={url}
         size={200}
@@ -44,6 +44,7 @@ export function IssuedUrlField({
           value={url}
           description={copy === "failed" ? t("copyFailed") : undefined}
           isReadOnly
+          textArea
         />
       )}
       <Button variant="outline" size="sm" onPress={copyUrl}>
