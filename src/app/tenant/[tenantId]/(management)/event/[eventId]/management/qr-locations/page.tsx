@@ -29,7 +29,10 @@ export default async function EventQrLocations({
 
   return (
     <div className="flex flex-col">
-      <ManagementPageHeading title={t("pageTitle", { tenantName })} />
+      <ManagementPageHeading
+        title={t("pageTitle", { tenantName })}
+        className="mx-auto w-full max-w-3xl sm:px-4"
+      />
       <ManagementMain className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 py-4">
         <QrLocations
           key={eventId}

@@ -116,7 +116,7 @@ function QrLocationList({
           {qrLocations.map((location) => (
             <li
               key={location.qrLocationId}
-              className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
+              className="flex flex-col items-start justify-between gap-3 px-4 py-3 sm:flex-row sm:items-center"
             >
               <div className="min-w-0 wrap-anywhere">
                 <p className="font-medium">{location.name}</p>
@@ -130,7 +130,7 @@ function QrLocationList({
                 </p>
               </div>
               {canEdit && (
-                <div className="flex gap-2">
+                <div className="flex shrink-0 gap-2">
                   <QrLocationFormDialog
                     graphKey={graphKey}
                     location={location}
