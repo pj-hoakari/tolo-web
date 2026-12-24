@@ -51,7 +51,7 @@ export function ObservationSettingsFields({
             </SelectItem>
           )}
         </FormSelect>
-        <TextField className="flex w-40 flex-col gap-2" isDisabled={isDisabled}>
+        <TextField className="flex w-40 flex-col gap-3" isDisabled={isDisabled}>
           <Label>{t("historyWindowDays")}</Label>
           <Input
             type="number"
