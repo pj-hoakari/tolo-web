@@ -435,9 +435,10 @@
       "edgeTarget": "連接目標",
       "edgeTargetPlaceholder": "選擇要連接的節點",
       "addEdge": "從此節點新增路徑",
+      "parentGroup": "所屬群組",
       "noParentGroup": "無所屬群組",
+      "selectParentGroup": "選擇此群組",
       "related": {
-        "parent": "所屬群組",
         "routes": "相連的路徑",
         "children": "包含的元素"
       },

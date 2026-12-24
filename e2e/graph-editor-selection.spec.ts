@@ -733,8 +733,8 @@ test("ポイントのパネルに接続しているルートと所属グルー�
     "ブースA → 出口",
   ]);
   await expect(
-    panel(page).getByRole("list", { name: "所属グループ" }).getByRole("button"),
-  ).toHaveText(["1F"]);
+    panel(page).getByRole("button", { name: /所属グループ/ }),
+  ).toHaveText("1F");
   await routes.getByRole("button", { name: "ブースA → 出口" }).click();
   await expect(selectedNodes(page)).toHaveCount(0);
   await expect(selectedEdges(page)).toHaveCount(1);
@@ -759,13 +759,14 @@ test("グループのパネルで含まれる要素を押すとその要素を�
     "出口",
   ]);
   await expect(
-    panel(page).getByRole("list", { name: "所属グループ" }),
-  ).toHaveCount(0);
+    panel(page).getByRole("button", { name: /所属グループ/ }),
+  ).toHaveText("所属なし");
+  await expect(panelLink(page, "このグループを選択")).toHaveCount(0);
   await panelLink(page, "ブースA").click();
   await expect(selectedNodes(page)).toHaveCount(1);
   await expect(node(page, "ph_booth")).toHaveClass(/selected/);
   await expect(labelField(page)).toHaveValue("ブースA");
-  await panelLink(page, "1F").click();
+  await panelLink(page, "このグループを選択").click();
   await expect(selectedNodes(page)).toHaveCount(1);
   await expect(node(page, "ph_floor1")).toHaveClass(/selected/);
   await expect(labelField(page)).toHaveValue("1F");

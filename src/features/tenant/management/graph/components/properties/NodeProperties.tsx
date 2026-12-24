@@ -59,6 +59,8 @@ export function NodeProperties({
         />
       </TextField>
 
+      {children}
+
       <NodeTypeSelector
         options={typeOptions}
         notices={node.data.notices}
@@ -79,8 +81,6 @@ export function NodeProperties({
           </span>
         </span>
       </CheckboxField>
-
-      {children}
     </div>
   );
 }

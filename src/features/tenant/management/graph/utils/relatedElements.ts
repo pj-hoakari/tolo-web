@@ -79,6 +79,10 @@ export function relatedElementsOf(
   selected: GraphNodeType,
 ): NodeRelations;
 export function relatedElementsOf(
+  graph: GraphData,
+  selected: GraphCanvasNode,
+): NodeRelations | GroupRelations;
+export function relatedElementsOf(
   { nodes, edges }: GraphData,
   selected: GraphCanvasNode | GraphEdgeType,
 ): RelatedElements {

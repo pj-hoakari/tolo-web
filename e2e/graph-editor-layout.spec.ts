@@ -333,11 +333,6 @@ test.describe("プロパティパネルからの所属の変更", () => {
     await page.getByRole("option", { name: /2F/ }).click();
 
     await expect(parentField(page)).toContainText("2F");
-    await expect(
-      panel(page)
-        .getByRole("list", { name: "所属グループ" })
-        .getByRole("button"),
-    ).toHaveText(["2F"]);
     await waitForGraphLayout(page);
     expectSeparated(await flowBoxes(page, ids), {
       ph_floor1: staying,

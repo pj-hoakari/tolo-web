@@ -1,63 +1,33 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import type { Key } from "react-aria-components";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectItem,
-  SelectList,
-  SelectPopover,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-
-export type EdgeTarget = { id: string; label: string };
+import { type ElementOption, ElementSelect } from "./ElementSelect";
 
 export type EdgeCreationFieldProps = {
-  targets: EdgeTarget[];
+  targets: ElementOption[];
   onAdd: (target: string) => void;
 };
 
 export function EdgeCreationField({ targets, onAdd }: EdgeCreationFieldProps) {
   const t = useTranslations("Graph.properties");
-  const [target, setTarget] = useState<Key | null>(null);
+  const [target, setTarget] = useState<string>();
 
   return (
-    <div className="space-y-2 rounded-md border border-border bg-card p-3">
-      <Select
+    <div className="space-y-2">
+      <ElementSelect
+        label={t("edgeTarget")}
+        options={targets}
+        selectedId={target}
+        onSelect={setTarget}
         placeholder={t("edgeTargetPlaceholder")}
-        selectedKey={target}
-        onSelectionChange={setTarget}
-        isDisabled={targets.length === 0}
-        className="flex flex-col gap-1"
-      >
-        <Label className="text-[11px] text-muted-foreground">
-          {t("edgeTarget")}
-        </Label>
-        <SelectTrigger className="h-auto px-2 py-1 text-xs">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectPopover>
-          <SelectList items={targets}>
-            {(item) => (
-              <SelectItem id={item.id} textValue={`${item.label} (${item.id})`}>
-                {item.label}
-                <span className="ml-auto pl-2 font-mono text-[10px] text-muted-foreground">
-                  {item.id}
-                </span>
-              </SelectItem>
-            )}
-          </SelectList>
-        </SelectPopover>
-      </Select>
+      />
       <Button
         variant="outline"
         size="sm"
         className="w-full"
-        isDisabled={target === null}
+        isDisabled={target === undefined}
         onPress={() => {
-          if (target !== null) onAdd(String(target));
+          if (target !== undefined) onAdd(target);
         }}
       >
         {t("addEdge")}

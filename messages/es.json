@@ -435,9 +435,10 @@
       "edgeTarget": "Conectar con",
       "edgeTargetPlaceholder": "Selecciona el punto al que conectar",
       "addEdge": "Añadir una ruta desde este punto",
+      "parentGroup": "Grupo superior",
       "noParentGroup": "Sin grupo",
+      "selectParentGroup": "Seleccionar este grupo",
       "related": {
-        "parent": "Grupo superior",
         "routes": "Rutas conectadas",
         "children": "Contenido"
       },
