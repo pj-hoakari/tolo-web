@@ -33,6 +33,7 @@ const meta = {
     labelLocale: "ja",
     onUpdateNode: fn(),
     onSetNodeLabel: fn(),
+    onSetNodeParent: fn(),
     onUpdateEdge: fn(),
     onReverseEdge: fn(),
     edgeTargets: [],

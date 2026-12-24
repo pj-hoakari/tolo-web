@@ -282,7 +282,7 @@ export function deriveDropPreview(nodes: GraphCanvasNode[]): GraphCanvasNode[] {
  * 1 つのグループを直下の子のバウンディングボックスへフィットさせる。
  * 子の絶対位置を変えないよう、グループの移動分だけ子の相対座標を逆補正する。
  */
-function fitGroup(
+export function fitGroup(
   nodes: GraphCanvasNode[],
   groupId: string,
 ): GraphCanvasNode[] {
@@ -352,6 +352,13 @@ function fitGroup(
   });
 }
 
+export function groupIdsInnermostFirst(nodes: GraphCanvasNode[]): string[] {
+  return sortByNesting(nodes)
+    .filter(isGroupNode)
+    .map((g) => g.id)
+    .reverse();
+}
+
 /**
  * すべてのグループを直下の子に合わせて拡縮する。
  * ネストは内側（深い方）から順にフィットさせ、外側は内側の
@@ -361,28 +368,8 @@ function fitGroup(
 export function fitGroupsToChildren(
   nodes: GraphCanvasNode[],
 ): GraphCanvasNode[] {
-  const byId = new Map(nodes.map((n) => [n.id, n]));
-  const depthOf = (node: GraphCanvasNode): number => {
-    let depth = 0;
-    const visited = new Set([node.id]);
-    let parentId = node.parentId;
-    while (parentId && !visited.has(parentId)) {
-      const parent = byId.get(parentId);
-      if (!parent) break;
-      visited.add(parent.id);
-      depth += 1;
-      parentId = parent.parentId;
-    }
-    return depth;
-  };
-  const groupIds = nodes
-    .filter(isGroupNode)
-    .map((g) => ({ id: g.id, depth: depthOf(g) }))
-    .sort((a, b) => b.depth - a.depth)
-    .map((g) => g.id);
-
   let next = nodes;
-  for (const id of groupIds) next = fitGroup(next, id);
+  for (const id of groupIdsInnermostFirst(nodes)) next = fitGroup(next, id);
   return next;
 }
 

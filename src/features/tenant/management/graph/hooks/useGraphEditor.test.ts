@@ -1229,3 +1229,37 @@ describe("useGraphEditor: プロパティパネルからのルート追加", () 
     });
   });
 });
+
+describe("useGraphEditor: プロパティパネルからの所属の変更", () => {
+  it("所属を変えると保存データに反映し、選択を保つ", () => {
+    const { result } = renderHook(
+      () =>
+        useGraphEditor({
+          nodes: [
+            {
+              id: "g",
+              type: "graphGroup",
+              position: { x: 0, y: 0 },
+              width: 480,
+              height: 320,
+              data: { labels: {} },
+            },
+            node("a", 900, 0),
+          ],
+          edges: [],
+        }),
+      { wrapper: IntlTestProvider },
+    );
+    const savedParent = () =>
+      result.current.getGraphData().nodes.find((n) => n.id === "a")?.parentId;
+    act(() => result.current.canvas.onSelectNode("a"));
+
+    act(() => result.current.properties.onSetNodeParent("a", "g"));
+    expect(savedParent()).toBe("g");
+    expect(result.current.selection.nodeIds).toEqual(["a"]);
+
+    act(() => result.current.properties.onSetNodeParent("a", undefined));
+    expect(savedParent()).toBeUndefined();
+    expect(result.current.selection.nodeIds).toEqual(["a"]);
+  });
+});

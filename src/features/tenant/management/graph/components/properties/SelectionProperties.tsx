@@ -2,6 +2,7 @@ import { useTranslations } from "next-intl";
 import type { Locale } from "@/i18n/locale";
 import type { GraphData, GraphEdgeData, GraphNodeData } from "../../type";
 import { isExternalNode, isGroupNode } from "../../type";
+import { selectableParentGroups } from "../../utils/moveToGroup";
 import {
   type GraphElementEntry,
   relatedElementsOf,
@@ -14,6 +15,7 @@ import { resolveEdgeDirectionState } from "./edgeDirectionState";
 import { GroupProperties } from "./GroupProperties";
 import { NodeProperties } from "./NodeProperties";
 import { buildNodeTypeOptions } from "./nodeTypeOptions";
+import { ParentGroupField } from "./ParentGroupField";
 import { RelatedElementLinks } from "./RelatedElementLinks";
 
 export type SelectionPropertiesBindings = {
@@ -22,6 +24,7 @@ export type SelectionPropertiesBindings = {
   onUpdateNode: (id: string, patch: Partial<GraphNodeData>) => void;
   /** 編集言語のポイントラベルを更新する */
   onSetNodeLabel: (id: string, label: string) => void;
+  onSetNodeParent: (id: string, parentId: string | undefined) => void;
   onUpdateEdge: (id: string, patch: Partial<GraphEdgeData>) => void;
   onReverseEdge: (id: string) => void;
   edgeTargets: EdgeTarget[];
@@ -41,6 +44,7 @@ export function SelectionProperties({
   labelLocale,
   onUpdateNode,
   onSetNodeLabel,
+  onSetNodeParent,
   onUpdateEdge,
   onReverseEdge,
   edgeTargets,
@@ -72,6 +76,13 @@ export function SelectionProperties({
   }
 
   const { node } = selection;
+  const parentGroupField = (
+    <ParentGroupField
+      groups={selectableParentGroups(nodes, node.id)}
+      parentId={node.parentId}
+      onChange={(parentId) => onSetNodeParent(node.id, parentId)}
+    />
+  );
   if (isGroupNode(node)) {
     return (
       <GroupProperties
@@ -79,6 +90,7 @@ export function SelectionProperties({
         labelLocale={labelLocale}
         onChangeLabel={(label) => onSetNodeLabel(node.id, label)}
       >
+        {parentGroupField}
         <RelatedElementLinks
           related={relatedElementsOf(graph, node)}
           onSelect={onSelectRelated}
@@ -110,6 +122,7 @@ export function SelectionProperties({
           onChange={(patch) => onUpdateNode(node.id, patch)}
           onChangeLabel={(label) => onSetNodeLabel(node.id, label)}
         >
+          {parentGroupField}
           <RelatedElementLinks
             related={relatedElementsOf(graph, node)}
             onSelect={onSelectRelated}
