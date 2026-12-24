@@ -108,6 +108,7 @@
       "unavailable": "This event is unavailable.",
       "settings": "Event settings",
       "graph": "Route map",
+      "qrLocations": "QR location management",
       "staff": "Event staff management",
       "guest": "Open guest page",
       "title": "Event management",
@@ -499,6 +500,43 @@
         "TRANSIT_ONLY": "Transit only (walkway)",
         "EXTERNAL": "Outside (outside the venue)"
       }
+    }
+  },
+  "QrLocations": {
+    "pageTitle": "{tenantName} QR location management",
+    "loading": "Loading QR locations…",
+    "loadFailed": "Failed to load the QR locations",
+    "retry": "Retry",
+    "empty": "There are no QR locations yet.",
+    "noElements": "To add a QR location, create points in the route diagram first.",
+    "unpublished": "Guests will see them after you publish from the route diagram editor.",
+    "inGroup": "{element} ({group})",
+    "kindValue": "Type: {kind}",
+    "elementValue": "Place: {element}",
+    "add": "Add QR location",
+    "edit": "Edit",
+    "editTitle": "Edit QR location",
+    "name": "Name",
+    "kind": "Type",
+    "kindDescription": "The type decides the layout of the guest page. Types without their own layout use the standard one.",
+    "element": "Place (point or route)",
+    "elementPlaceholder": "Select a place",
+    "observed": "Unavailable because it has an observation point",
+    "cancel": "Cancel",
+    "save": "Save",
+    "remove": {
+      "button": "Delete",
+      "title": "Delete QR location",
+      "description": "“{name}” will be deleted. Once you publish the route diagram, QR codes already posted for it stop working and their scans are no longer counted. Adding it again creates a different QR code.",
+      "confirm": "Delete"
+    },
+    "errors": {
+      "observationPoint": "“{element}” can't be a QR location because it has an observation point. Choose another place, then save again.",
+      "notLinkable": "“{element}” can't be a QR location. It is either a route connected to an external point, or a point or route that has already been deleted. Choose another place, then save again.",
+      "unavailable": "The change could not be made because the event is archived. Restore it first.",
+      "notFound": "This QR location has already been deleted.",
+      "saveFailed": "Failed to save. Please try again later.",
+      "removeFailed": "Failed to delete. Please try again later."
     }
   },
   "FlowState": {

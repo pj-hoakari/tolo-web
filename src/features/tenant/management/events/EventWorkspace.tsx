@@ -7,6 +7,7 @@ import {
   ExternalLink,
   LayoutList,
   Map as MapIcon,
+  QrCode,
   Radio,
   Route,
   Settings,
@@ -24,6 +25,7 @@ import {
   eventSettingsPath,
   flowConsolePath,
   guestPageEditPath,
+  qrLocationsPath,
 } from "../routes";
 import { ArchiveEventDialog } from "./ArchiveEventDialog";
 import { EventOverview } from "./EventOverview";
@@ -83,6 +85,11 @@ export function EventWorkspace({
       href: eventGraphPath(id),
       label: t("eventWorkspace.graph"),
       icon: Route,
+    },
+    {
+      href: qrLocationsPath(id),
+      label: t("eventWorkspace.qrLocations"),
+      icon: QrCode,
     },
     ...(canEdit
       ? [

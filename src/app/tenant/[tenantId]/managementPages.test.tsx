@@ -10,6 +10,7 @@ import TenantGuestPageEdit from "./(management)/event/[eventId]/management/guest
 import TenantGuideMapEdit from "./(management)/event/[eventId]/management/guide-map/edit/page";
 import EventMembers from "./(management)/event/[eventId]/management/members/page";
 import EventManagement from "./(management)/event/[eventId]/management/page";
+import EventQrLocations from "./(management)/event/[eventId]/management/qr-locations/page";
 import EventSettings from "./(management)/event/[eventId]/management/settings/page";
 import LegacyEventManagement from "./(management)/event/[eventId]/management/tenant/page";
 import TenantObservationDevices from "./(management)/event/[eventId]/observation/page";
@@ -56,6 +57,7 @@ it.each([
   ["/event/e1/management/settings", () => EventSettings({ params })],
   ["/event/e1/management/members", () => EventMembers({ params })],
   ["/event/e1/management/graph", () => EventGraph({ params })],
+  ["/event/e1/management/qr-locations", () => EventQrLocations({ params })],
   ["/event/e1/management/graph/edit", () => TenantGraphEdit({ params })],
   ["/event/e1/management/guide-map/edit", () => TenantGuideMapEdit({ params })],
   [
@@ -91,7 +93,7 @@ it("redirects the former event workspace URL to event management", async () => {
   );
 });
 
-it.each([EventManagement, EventMembers])(
+it.each([EventManagement, EventMembers, EventQrLocations])(
   "refuses the event workspace when the tenant's event grant is unavailable",
   async (render) => {
     signInAsStaff();

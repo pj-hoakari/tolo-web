@@ -108,6 +108,7 @@
       "unavailable": "无法显示此活动。",
       "settings": "活动设置",
       "graph": "路线图",
+      "qrLocations": "二维码位置管理",
       "staff": "活动人员管理",
       "guest": "打开访客页面",
       "title": "活动管理",
@@ -499,6 +500,43 @@
         "TRANSIT_ONLY": "仅通行（通道）",
         "EXTERNAL": "外部（会场外）"
       }
+    }
+  },
+  "QrLocations": {
+    "pageTitle": "{tenantName} 二维码位置管理",
+    "loading": "正在加载二维码位置…",
+    "loadFailed": "加载二维码位置失败",
+    "retry": "重试",
+    "empty": "还没有二维码位置。",
+    "noElements": "要添加二维码位置，请先在路径图中创建节点。",
+    "unpublished": "在路径图编辑页面发布后，访客即可看到。",
+    "inGroup": "{element}（{group}）",
+    "kindValue": "类型：{kind}",
+    "elementValue": "地点：{element}",
+    "add": "添加二维码位置",
+    "edit": "编辑",
+    "editTitle": "编辑二维码位置",
+    "name": "名称",
+    "kind": "类型",
+    "kindDescription": "访客页面的布局由类型决定。未设置布局的类型使用标准布局。",
+    "element": "地点（节点或路径）",
+    "elementPlaceholder": "选择地点",
+    "observed": "已有观测点，无法选择",
+    "cancel": "取消",
+    "save": "保存",
+    "remove": {
+      "button": "删除",
+      "title": "删除二维码位置",
+      "description": "将删除“{name}”。发布路径图后，已张贴的二维码将无法使用，扫描也不再计入统计。即使以相同内容重新添加，也会生成不同的二维码。",
+      "confirm": "删除"
+    },
+    "errors": {
+      "observationPoint": "“{element}”已有观测点，无法设为二维码位置。请选择其他地点，然后重新保存。",
+      "notLinkable": "无法将“{element}”设为二维码位置。它是与外部节点相连的路径，或是已被删除的节点或路径。请选择其他地点，然后重新保存。",
+      "unavailable": "活动已归档，无法更改。请先恢复活动。",
+      "notFound": "该二维码位置已被删除。",
+      "saveFailed": "保存失败。请稍后重试。",
+      "removeFailed": "删除失败。请稍后重试。"
     }
   },
   "FlowState": {

@@ -108,6 +108,7 @@
       "unavailable": "対象イベントを表示できません。",
       "settings": "イベント設定",
       "graph": "ルート図",
+      "qrLocations": "QR 設置箇所の管理",
       "staff": "イベントスタッフ管理",
       "guest": "ゲストページを開く",
       "title": "イベント管理",
@@ -499,6 +500,43 @@
         "TRANSIT_ONLY": "通過のみ（通り道）",
         "EXTERNAL": "外部（会場の外）"
       }
+    }
+  },
+  "QrLocations": {
+    "pageTitle": "{tenantName} QR 設置箇所の管理",
+    "loading": "QR 設置箇所を読み込み中…",
+    "loadFailed": "QR 設置箇所の取得に失敗しました",
+    "retry": "再試行",
+    "empty": "QR 設置箇所はまだありません。",
+    "noElements": "QR 設置箇所を追加するには、先にルート図でポイントを作成してください。",
+    "unpublished": "ルート図の編集ページで公開すると、ゲストに反映されます。",
+    "inGroup": "{element}（{group}）",
+    "kindValue": "種類: {kind}",
+    "elementValue": "場所: {element}",
+    "add": "QR 設置箇所を追加",
+    "edit": "編集",
+    "editTitle": "QR 設置箇所を編集",
+    "name": "名前",
+    "kind": "種類",
+    "kindDescription": "ゲストページの構成は種類ごとに決まります。構成を設定していない種類では標準の構成で表示します。",
+    "element": "場所（ポイントまたはルート）",
+    "elementPlaceholder": "場所を選択",
+    "observed": "観測点があるため選べません",
+    "cancel": "キャンセル",
+    "save": "保存",
+    "remove": {
+      "button": "削除",
+      "title": "QR 設置箇所を削除",
+      "description": "「{name}」を削除します。ルート図を公開すると、掲示済みの QR コードは使えなくなり、読み取っても集計されません。同じ内容で追加し直しても、別の QR コードになります。",
+      "confirm": "削除する"
+    },
+    "errors": {
+      "observationPoint": "「{element}」には観測点があるため、QR 設置箇所にできません。別の場所を選んで、もう一度保存してください。",
+      "notLinkable": "「{element}」は QR 設置箇所にできません。外部ポイントとつながるルートか、すでに削除されたポイントまたはルートです。別の場所を選んで、もう一度保存してください。",
+      "unavailable": "イベントがアーカイブ済みのため、変更できませんでした。復元してから操作してください。",
+      "notFound": "この QR 設置箇所はすでに削除されています。",
+      "saveFailed": "保存に失敗しました。時間をおいてもう一度お試しください。",
+      "removeFailed": "削除に失敗しました。時間をおいてもう一度お試しください。"
     }
   },
   "FlowState": {
