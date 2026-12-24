@@ -435,8 +435,10 @@
       "edgeTarget": "连接目标",
       "edgeTargetPlaceholder": "选择要连接的节点",
       "addEdge": "从此节点添加路径",
+      "parentGroup": "所属分组",
+      "noParentGroup": "无所属分组",
+      "selectParentGroup": "选择此分组",
       "related": {
-        "parent": "所属分组",
         "routes": "相连的路径",
         "children": "包含的元素"
       },

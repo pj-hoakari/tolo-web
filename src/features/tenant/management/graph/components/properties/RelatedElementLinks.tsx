@@ -17,28 +17,13 @@ export function RelatedElementLinks({
   onSelect,
 }: RelatedElementLinksProps) {
   const t = useTranslations("Graph.properties.related");
-  const sections = [
-    { title: t("parent"), entries: related.parent ? [related.parent] : [] },
+  const { title, entries } =
     related.kind === "node"
       ? { title: t("routes"), entries: related.routes }
-      : { title: t("children"), entries: related.children },
-  ].filter((section) => section.entries.length > 0);
-
-  return sections.map((section) => (
-    <RelatedElementList key={section.title} {...section} onSelect={onSelect} />
-  ));
-}
-
-function RelatedElementList({
-  title,
-  entries,
-  onSelect,
-}: {
-  title: string;
-  entries: GraphElementEntry[];
-  onSelect: (entry: GraphElementEntry) => void;
-}) {
+      : { title: t("children"), entries: related.children };
   const titleId = useId();
+
+  if (entries.length === 0) return null;
 
   return (
     <div className="flex flex-col gap-1">

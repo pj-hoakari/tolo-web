@@ -300,6 +300,62 @@ test.describe("プロパティパネルからの接続", () => {
   });
 });
 
+test.describe("プロパティパネルからの所属の変更", () => {
+  const parentField = (page: Page) =>
+    panel(page).getByRole("button", { name: /所属グループ/ });
+
+  test("1F のポイントを 2F に移してから所属なしにすると、どのグループも無関係な要素を覆わない", async ({
+    page,
+  }) => {
+    const ids = [...points, "ph_floor1", "ph_floor2"];
+    const staying = floor1Points.filter((id) => id !== "ph_booth");
+    const expectSeparated = (
+      boxes: Record<string, Box>,
+      members: Record<string, string[]>,
+    ) => {
+      expect(overlaps(boxes.ph_floor1, boxes.ph_floor2)).toBe(false);
+      for (const [groupId, memberIds] of Object.entries(members)) {
+        for (const id of points) {
+          const inside = memberIds.includes(id);
+          expect(
+            inside
+              ? contains(boxes[groupId], boxes[id])
+              : !overlaps(boxes[groupId], boxes[id]),
+            `${groupId} と ${id}`,
+          ).toBe(true);
+        }
+      }
+    };
+    await node(page, "ph_booth").click({ position: { x: 8, y: 8 } });
+    await expect(parentField(page)).toContainText("1F");
+
+    await parentField(page).click();
+    await page.getByRole("option", { name: /2F/ }).click();
+
+    await expect(parentField(page)).toContainText("2F");
+    await waitForGraphLayout(page);
+    expectSeparated(await flowBoxes(page, ids), {
+      ph_floor1: staying,
+      ph_floor2: [...floor2Points, "ph_booth"],
+    });
+
+    await parentField(page).focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("option", { name: /2F/ })).toBeFocused();
+    await page.keyboard.press("Home");
+    await expect(page.getByRole("option", { name: "所属なし" })).toBeFocused();
+    await page.keyboard.press("Enter");
+
+    await expect(parentField(page)).toContainText("所属なし");
+    await expect(node(page, "ph_booth")).toHaveClass(/selected/);
+    await waitForGraphLayout(page);
+    expectSeparated(await flowBoxes(page, ids), {
+      ph_floor1: staying,
+      ph_floor2: floor2Points,
+    });
+  });
+});
+
 test.describe("ルート追加モード", () => {
   test("ルートを追加モードではポイント間のドラッグでルートが追加されモードが続き Esc で終わる", async ({
     page,

@@ -435,8 +435,10 @@
       "edgeTarget": "जोड्ने बिन्दु",
       "edgeTargetPlaceholder": "जोड्ने बिन्दु छान्नुहोस्",
       "addEdge": "यो बिन्दुबाट मार्ग थप्नुहोस्",
+      "parentGroup": "मूल समूह",
+      "noParentGroup": "कुनै समूह छैन",
+      "selectParentGroup": "यो समूह छान्नुहोस्",
       "related": {
-        "parent": "मूल समूह",
         "routes": "जोडिएका मार्गहरू",
         "children": "समावेश भएका तत्वहरू"
       },

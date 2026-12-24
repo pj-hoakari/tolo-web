@@ -2,18 +2,22 @@ import { useTranslations } from "next-intl";
 import type { Locale } from "@/i18n/locale";
 import type { GraphData, GraphEdgeData, GraphNodeData } from "../../type";
 import { isExternalNode, isGroupNode } from "../../type";
+import { selectableParentGroups } from "../../utils/moveToGroup";
 import {
   type GraphElementEntry,
+  nodeEntry,
   relatedElementsOf,
 } from "../../utils/relatedElements";
 import type { SingleSelection } from "../sidePanel/sidePanelView";
-import { EdgeCreationField, type EdgeTarget } from "./EdgeCreationField";
+import { EdgeCreationField } from "./EdgeCreationField";
 import { EdgeProperties } from "./EdgeProperties";
+import type { ElementOption } from "./ElementSelect";
 import { ExternalProperties } from "./ExternalProperties";
 import { resolveEdgeDirectionState } from "./edgeDirectionState";
 import { GroupProperties } from "./GroupProperties";
 import { NodeProperties } from "./NodeProperties";
 import { buildNodeTypeOptions } from "./nodeTypeOptions";
+import { ParentGroupField } from "./ParentGroupField";
 import { RelatedElementLinks } from "./RelatedElementLinks";
 
 export type SelectionPropertiesBindings = {
@@ -22,9 +26,10 @@ export type SelectionPropertiesBindings = {
   onUpdateNode: (id: string, patch: Partial<GraphNodeData>) => void;
   /** 編集言語のポイントラベルを更新する */
   onSetNodeLabel: (id: string, label: string) => void;
+  onSetNodeParent: (id: string, parentId: string | undefined) => void;
   onUpdateEdge: (id: string, patch: Partial<GraphEdgeData>) => void;
   onReverseEdge: (id: string) => void;
-  edgeTargets: EdgeTarget[];
+  edgeTargets: ElementOption[];
   onAddEdge: (target: string) => void;
 };
 
@@ -41,6 +46,7 @@ export function SelectionProperties({
   labelLocale,
   onUpdateNode,
   onSetNodeLabel,
+  onSetNodeParent,
   onUpdateEdge,
   onReverseEdge,
   edgeTargets,
@@ -72,30 +78,31 @@ export function SelectionProperties({
   }
 
   const { node } = selection;
-  if (isGroupNode(node)) {
-    return (
-      <GroupProperties
-        group={node}
-        labelLocale={labelLocale}
-        onChangeLabel={(label) => onSetNodeLabel(node.id, label)}
-      >
-        <RelatedElementLinks
-          related={relatedElementsOf(graph, node)}
-          onSelect={onSelectRelated}
-        />
-      </GroupProperties>
-    );
-  }
+  const related = relatedElementsOf(graph, node);
+  const { parent } = related;
+  const parentGroupField = (
+    <ParentGroupField
+      groups={selectableParentGroups(nodes, node.id).map(nodeEntry)}
+      parentId={node.parentId}
+      onChange={(parentId) => onSetNodeParent(node.id, parentId)}
+      onSelectParent={() => {
+        if (parent) onSelectRelated(parent);
+      }}
+    />
+  );
 
   return (
     <div className="space-y-3">
-      {isExternalNode(node) ? (
-        <ExternalProperties node={node}>
-          <RelatedElementLinks
-            related={relatedElementsOf(graph, node)}
-            onSelect={onSelectRelated}
-          />
-        </ExternalProperties>
+      {isGroupNode(node) ? (
+        <GroupProperties
+          group={node}
+          labelLocale={labelLocale}
+          onChangeLabel={(label) => onSetNodeLabel(node.id, label)}
+        >
+          {parentGroupField}
+        </GroupProperties>
+      ) : isExternalNode(node) ? (
+        <ExternalProperties node={node} />
       ) : (
         <NodeProperties
           node={node}
@@ -110,17 +117,21 @@ export function SelectionProperties({
           onChange={(patch) => onUpdateNode(node.id, patch)}
           onChangeLabel={(label) => onSetNodeLabel(node.id, label)}
         >
-          <RelatedElementLinks
-            related={relatedElementsOf(graph, node)}
-            onSelect={onSelectRelated}
-          />
+          {parentGroupField}
         </NodeProperties>
       )}
-      <EdgeCreationField
-        key={node.id}
-        targets={edgeTargets}
-        onAdd={onAddEdge}
-      />
+      {related.kind === "group" && related.children.length === 0 ? null : (
+        <div className="space-y-3 rounded-md border border-border bg-card p-3">
+          <RelatedElementLinks related={related} onSelect={onSelectRelated} />
+          {related.kind === "node" ? (
+            <EdgeCreationField
+              key={node.id}
+              targets={edgeTargets}
+              onAdd={onAddEdge}
+            />
+          ) : null}
+        </div>
+      )}
     </div>
   );
 }

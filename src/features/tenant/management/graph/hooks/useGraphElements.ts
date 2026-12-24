@@ -44,6 +44,7 @@ import {
 } from "../utils/groups";
 import { assignHandlesByPosition, deriveNodeHandles } from "../utils/handles";
 import { deriveNodeLabels } from "../utils/labels";
+import { moveToGroup } from "../utils/moveToGroup";
 import {
   deleteSelectedElements,
   groupSelectedPoints,
@@ -221,6 +222,13 @@ export function useGraphElements(initial: GraphData, labelLocale: string) {
     setNodes((nds) => fitGroupsToChildren(reparentDroppedNodes(nds, ids)));
   }, []);
 
+  const setNodeParent = useCallback(
+    (id: string, parentId: string | undefined) => {
+      setNodes((nds) => moveToGroup(nds, id, parentId));
+    },
+    [],
+  );
+
   /**
    * グループの手動リサイズを確定する。指定サイズを最小サイズ
    * （フィットの下限）として保存し、実サイズは子へのフィットで決め直す。
@@ -299,6 +307,7 @@ export function useGraphElements(initial: GraphData, labelLocale: string) {
     removeSelection,
     groupSelection,
     reparentByDrop,
+    setNodeParent,
     setGroupMinSize,
     autoAlign,
     removeEdge,

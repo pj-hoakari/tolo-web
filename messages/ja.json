@@ -435,8 +435,10 @@
       "edgeTarget": "接続先",
       "edgeTargetPlaceholder": "接続先のポイントを選択",
       "addEdge": "このポイントからルートを追加",
+      "parentGroup": "所属グループ",
+      "noParentGroup": "所属なし",
+      "selectParentGroup": "このグループを選択",
       "related": {
-        "parent": "所属グループ",
         "routes": "接続しているルート",
         "children": "含まれる要素"
       },
