@@ -1937,6 +1937,25 @@ export const router = {
           }
         },
       ),
+    listIssuedUrls: os.input(z.object({ eventId: z.string().min(1) })).handler(
+      async ({
+        input,
+      }): Promise<{
+        issuedUrls: { qrLocationId: string; path: string }[];
+      }> => {
+        try {
+          const res = await guestSettingsClient.listIssuedUrls(input);
+          return {
+            issuedUrls: res.issuedUrls.map(({ qrLocationId, path }) => ({
+              qrLocationId,
+              path,
+            })),
+          };
+        } catch (err) {
+          throw toORPCError(err);
+        }
+      },
+    ),
     getCrowd: os
       .input(guestContentInput)
       .handler(async ({ input }): Promise<GuestCrowdSnapshot> => {

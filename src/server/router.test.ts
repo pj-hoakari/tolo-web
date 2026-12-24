@@ -26,6 +26,7 @@ import {
   GuestComponent,
   GuestSettingsSchema,
   ListGuestMessagesResponseSchema,
+  ListIssuedUrlsResponseSchema,
   OpenGuestPageResponseSchema,
 } from "@pj-hoakari/tolo-guest-client-es/tolo/guest/v1/guest_pb";
 import { DirectionAttribute } from "@pj-hoakari/tolo-observation-client-es/tolo/kernel/v1/kernel_pb";
@@ -1888,6 +1889,32 @@ describe("guest", () => {
       ],
       eventPageComponents: [GuestComponent.CROWD, GuestComponent.QUEUES],
     });
+  });
+
+  it("lists the issued URLs with only their QR location and path", async () => {
+    const list = vi
+      .spyOn(guestSettingsClient, "listIssuedUrls")
+      .mockResolvedValue(
+        create(ListIssuedUrlsResponseSchema, {
+          issuedUrls: [
+            {
+              qrLocationId: "qr-1",
+              name: "Front gate",
+              kind: "gate",
+              path: `/event/${eventId}/guest/qr-1`,
+            },
+          ],
+        }),
+      );
+
+    await expect(
+      call(router.guest.listIssuedUrls, { eventId }),
+    ).resolves.toEqual({
+      issuedUrls: [
+        { qrLocationId: "qr-1", path: `/event/${eventId}/guest/qr-1` },
+      ],
+    });
+    expect(list).toHaveBeenCalledWith({ eventId });
   });
 
   it.each([

@@ -133,6 +133,8 @@ export type MockRouterOverrides = {
   observationPointLinksByEvent?: MockObservationPointLinks;
   onObservationPointLinksSaved?: (byEvent: MockObservationPointLinks) => void;
   qrLocations?: QrLocation[];
+  issuedQrLocationIds?: string[];
+  listIssuedUrlsError?: boolean;
   getGraphError?: boolean;
   saveGraphError?: {
     code: CommonORPCErrorCode;
@@ -274,6 +276,7 @@ export function createMockRouter(overrides: MockRouterOverrides = {}) {
     eventPageComponentsByEvent = {},
     onEventPageComponentsSaved,
     updateEventPageComponentsError,
+    listIssuedUrlsError = false,
     guideMap,
     getGuideMapError = false,
     transitionEventStatusError,
@@ -312,6 +315,8 @@ export function createMockRouter(overrides: MockRouterOverrides = {}) {
     return structuredClone(graphMeta);
   };
   let qrLocations = structuredClone(overrides.qrLocations ?? []);
+  let issuedQrLocationIds =
+    overrides.issuedQrLocationIds ?? qrLocations.map((q) => q.qrLocationId);
   let nextQrLocationNumber = 1;
   const rejectOccupied = (
     reason: "qrLocation" | "observationPoint",
@@ -513,6 +518,7 @@ export function createMockRouter(overrides: MockRouterOverrides = {}) {
             revisionId: graphMeta.draftRevisionId,
             draftRevisionId: graphMeta.draftRevisionId,
           };
+          issuedQrLocationIds = qrLocations.map((q) => q.qrLocationId);
           return structuredClone(graphMeta);
         }),
       getGuideMapLayout: os
@@ -1204,6 +1210,25 @@ export function createMockRouter(overrides: MockRouterOverrides = {}) {
               Object.fromEntries(eventPageComponents),
             );
             return { components };
+          },
+        ),
+      listIssuedUrls: os
+        .input(z.object({ eventId: z.string().min(1) }))
+        .handler(
+          async ({
+            input: { eventId },
+          }): Promise<{
+            issuedUrls: { qrLocationId: string; path: string }[];
+          }> => {
+            if (listIssuedUrlsError) {
+              throw new ORPCError("INTERNAL_SERVER_ERROR");
+            }
+            return {
+              issuedUrls: issuedQrLocationIds.map((qrLocationId) => ({
+                qrLocationId,
+                path: `/event/${eventId}/guest/${qrLocationId}`,
+              })),
+            };
           },
         ),
       getCrowd: os

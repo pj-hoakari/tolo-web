@@ -19,6 +19,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { IssuedUrlField } from "@/components/issued-url-field";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/components/ui/link";
 import { FormTextField } from "@/components/ui/textfield";
@@ -44,7 +45,6 @@ import {
   type SetupStep,
 } from "../utils/deviceSetup";
 import { CameraProvisioningDialog } from "./CameraProvisioningDialog";
-import { ObservationPageUrlField } from "./ObservationPageUrlField";
 
 const REGISTER_ERRORS: ErrorMessageKeys<
   "invalid" | "eventNotFound" | "failed"
@@ -71,6 +71,7 @@ export function DeviceSetupWizard({
   const t = useTranslations("ObservationSetup");
   const tControls = useTranslations("Observation.controls");
   const tLines = useTranslations("Detection.lines");
+  const tRegister = useTranslations("Webrtc.registerEdge");
   const search = useSearchParams();
   const setup = readDeviceSetup(new URLSearchParams(search.toString()));
   const { edges, status, error, refresh } = useEdgeDevices({
@@ -278,7 +279,8 @@ export function DeviceSetupWizard({
             </>
           )}
           {loaded && otherDevice && !page?.online && (
-            <ObservationPageUrlField
+            <IssuedUrlField
+              qrLabel={tRegister("qrLabel")}
               url={new URL(pagePath, window.location.origin).href}
             />
           )}

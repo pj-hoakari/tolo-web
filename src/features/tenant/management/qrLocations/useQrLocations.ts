@@ -6,9 +6,23 @@ import {
   type GraphKey,
   type QrLocationsSnapshot,
 } from "@/features/graph";
+import { orpc } from "@/lib/orpc";
+
+type LoadedQrLocations = {
+  snapshot: QrLocationsSnapshot;
+  issuedPaths: Map<string, string> | null;
+};
+
+function fetchIssuedPaths(eventId: string) {
+  return orpc.guest.listIssuedUrls({ eventId }).then(
+    ({ issuedUrls }) =>
+      new Map(issuedUrls.map((issued) => [issued.qrLocationId, issued.path])),
+    () => null,
+  );
+}
 
 export function useQrLocations({ tenantId, eventId }: GraphKey) {
-  const [snapshot, setSnapshot] = useState<QrLocationsSnapshot | null>(null);
+  const [loaded, setLoaded] = useState<LoadedQrLocations | null>(null);
   const [failed, setFailed] = useState(false);
   const [request, setRequest] = useState<GraphKey>({ tenantId, eventId });
   const refresh = useCallback(
@@ -18,10 +32,13 @@ export function useQrLocations({ tenantId, eventId }: GraphKey) {
 
   useEffect(() => {
     let active = true;
-    fetchQrLocations(request).then(
-      (loaded) => {
+    Promise.all([
+      fetchQrLocations(request),
+      fetchIssuedPaths(request.eventId),
+    ]).then(
+      ([snapshot, issuedPaths]) => {
         if (!active) return;
-        setSnapshot(loaded);
+        setLoaded({ snapshot, issuedPaths });
         setFailed(false);
       },
       () => active && setFailed(true),
@@ -31,5 +48,5 @@ export function useQrLocations({ tenantId, eventId }: GraphKey) {
     };
   }, [request]);
 
-  return { snapshot, failed, refresh };
+  return { loaded, failed, refresh };
 }
