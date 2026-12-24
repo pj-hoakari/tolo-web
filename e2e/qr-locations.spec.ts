@@ -2,6 +2,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { PLACEHOLDER_GRAPH } from "@/features/graph/placeholderGraph";
 import { withObservationPointPlacements } from "@/features/tenant/management/graph/utils/observationPoints";
 import { MOCK_SERVER_MESSAGE, type MockRouterOverrides } from "@/mocks/router";
+import { waitForGraphLayout } from "./graph-layout-helpers";
 
 const event = "/event/0000000000000002/management";
 const row = (page: Page, name: string) =>
@@ -153,4 +154,68 @@ test("場所は名前や階で絞り込め、一致しなければその旨を�
   await place(page).press("Tab");
   await expect(place(page)).toHaveValue("");
   await expect(save(page)).toBeDisabled();
+});
+
+test("ルート図からポイントとルートを選んで登録できる", async ({ page }) => {
+  await page.goto(`${event}/qr-locations`);
+  await add(page).click();
+  await nameField(page).fill("正面の掲示");
+  await kindField(page).fill("展示");
+
+  const picker = page.getByRole("dialog", { name: "ルート図から場所を選ぶ" });
+  const open = page.getByRole("button", { name: "ルート図から選ぶ" });
+  const confirm = picker.getByRole("button", { name: "この場所にする" });
+  await open.click();
+  await expect(confirm).toBeDisabled();
+  await waitForGraphLayout(page);
+  await picker.locator('.react-flow__node[data-id="ph_booth"]').click();
+  await expect(picker.getByRole("status")).toHaveText("場所: ブースA（1F）");
+  await confirm.click();
+  await expect(picker).toHaveCount(0);
+  await expect(nameField(page)).toHaveValue("正面の掲示");
+  await expect(place(page)).toHaveValue("ブースA（1F）");
+  await save(page).click();
+  await expect(row(page, "正面の掲示")).toContainText("場所: ブースA（1F）");
+
+  await row(page, "正面の掲示").getByRole("button", { name: "編集" }).click();
+  await open.click();
+  await expect(picker.getByRole("status")).toHaveText("場所: ブースA（1F）");
+  await waitForGraphLayout(page);
+  await picker.locator('.react-flow__edge[data-id="ph_e8"]').press("Enter");
+  await expect(picker.getByRole("status")).toHaveText(
+    "場所: 1F 階段（1F） ⇌ 2F 階段（2F）",
+  );
+  await picker.getByRole("button", { name: "キャンセル" }).click();
+  await expect(place(page)).toHaveValue("ブースA（1F）");
+
+  await open.click();
+  await waitForGraphLayout(page);
+  await picker.locator('.react-flow__edge[data-id="ph_e8"]').press("Enter");
+  await confirm.click();
+  await expect(place(page)).toHaveValue("1F 階段（1F） ⇌ 2F 階段（2F）");
+  await save(page).click();
+  await expect(row(page, "正面の掲示")).toContainText(
+    "場所: 1F 階段（1F） ⇌ 2F 階段（2F）",
+  );
+});
+
+test("ルート図でも、観測点がある場所は理由を示して選べない", async ({
+  page,
+}) => {
+  await page.goto(`${event}/qr-locations`);
+  await expect(add(page)).toBeVisible();
+  await overrideMock(page, { graph: graphWithCameraOnBooth });
+  await page.reload();
+  await add(page).click();
+  await page.getByRole("button", { name: "ルート図から選ぶ" }).click();
+
+  const picker = page.getByRole("dialog", { name: "ルート図から場所を選ぶ" });
+  await waitForGraphLayout(page);
+  await picker.locator('.react-flow__node[data-id="ph_booth"]').click();
+  await expect(picker.getByRole("status")).toContainText(
+    "観測点があるため選べません",
+  );
+  await expect(
+    picker.getByRole("button", { name: "この場所にする" }),
+  ).toBeDisabled();
 });

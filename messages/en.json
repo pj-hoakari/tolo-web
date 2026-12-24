@@ -523,6 +523,13 @@
     "elementPlaceholder": "Search and select a place",
     "noElementMatch": "No matching places.",
     "observed": "Unavailable because it has an observation point",
+    "map": {
+      "open": "Select on route diagram",
+      "title": "Select a place on the route diagram",
+      "description": "Select a point or route. Dimmed places are unavailable.",
+      "empty": "No place selected.",
+      "confirm": "Use this place"
+    },
     "cancel": "Cancel",
     "save": "Save",
     "remove": {

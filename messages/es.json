@@ -523,6 +523,13 @@
     "elementPlaceholder": "Busca y selecciona un lugar",
     "noElementMatch": "No hay lugares que coincidan.",
     "observed": "No disponible porque tiene un punto de observación",
+    "map": {
+      "open": "Seleccionar en el diagrama de rutas",
+      "title": "Seleccionar un lugar en el diagrama de rutas",
+      "description": "Selecciona un punto o una ruta. Los lugares atenuados no están disponibles.",
+      "empty": "No hay ningún lugar seleccionado.",
+      "confirm": "Usar este lugar"
+    },
     "cancel": "Cancelar",
     "save": "Guardar",
     "remove": {

@@ -100,6 +100,7 @@ function QrLocationList({
         (options.length > 0 ? (
           <QrLocationFormDialog
             graphKey={graphKey}
+            graph={graph}
             options={options}
             onChanged={onChanged}
           />
@@ -136,6 +137,7 @@ function QrLocationList({
                 <div className="flex shrink-0 gap-2">
                   <QrLocationFormDialog
                     graphKey={graphKey}
+                    graph={graph}
                     location={location}
                     options={options}
                     onChanged={onChanged}
