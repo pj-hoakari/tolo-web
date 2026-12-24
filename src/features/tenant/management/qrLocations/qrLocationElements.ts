@@ -1,5 +1,6 @@
 import type { LinkableElement } from "@/features/graph";
 import { type GraphData, isPointNode } from "../graph/type";
+import { ensureExternalNode } from "../graph/utils/graphMutations";
 import { deriveNodeLabels } from "../graph/utils/labels";
 import { linkableElementLabel } from "../graph/utils/observationPoints";
 import { nodeEntry } from "../graph/utils/relatedElements";
@@ -88,7 +89,7 @@ export function withUnselectableDimmed(
   const classNameOf = (kind: LinkableElement["kind"], id: string) =>
     selectable.has(elementKey({ kind, id })) ? undefined : "opacity-40";
   return {
-    nodes: nodes.map((n) =>
+    nodes: ensureExternalNode(nodes).map((n) =>
       isPointNode(n) ? { ...n, className: classNameOf("node", n.id) } : n,
     ),
     edges: edges.map((e) => ({ ...e, className: classNameOf("edge", e.id) })),
