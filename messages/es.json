@@ -527,7 +527,7 @@
     "remove": {
       "button": "Eliminar",
       "title": "Eliminar ubicación QR",
-      "description": "Se eliminará «{name}». Cuando publiques el diagrama de rutas, los códigos QR ya colocados dejarán de funcionar y sus lecturas no se contarán. Si la vuelves a añadir, se creará un código QR distinto.",
+      "description": "Se eliminará «{name}». Cuando publiques el diagrama de rutas, los códigos QR ya colocados abrirán la página de visitantes estándar, sin mostrar la ubicación actual, y sus lecturas no se contarán. Si la vuelves a añadir, se creará un código QR distinto.",
       "confirm": "Eliminar"
     },
     "errors": {
