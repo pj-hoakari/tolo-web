@@ -106,12 +106,12 @@ export function drawCountingLine(
   const dx = countingLine.p2.x - countingLine.p1.x;
   const dy = countingLine.p2.y - countingLine.p1.y;
   const lineLength = Math.hypot(dx, dy);
+  const arrowLength = Math.max(24, width / 20);
   if (isHighlighted && lineLength > 0) {
     const normalX = -dy / lineLength;
     const normalY = dx / lineLength;
     const midpointX = (countingLine.p1.x + countingLine.p2.x) / 2;
     const midpointY = (countingLine.p1.y + countingLine.p2.y) / 2;
-    const arrowLength = Math.max(24, width / 20);
     const arrowHeadLength = Math.max(8, width / 80);
     const arrowStartX = midpointX - (normalX * arrowLength) / 2;
     const arrowStartY = midpointY - (normalY * arrowLength) / 2;
@@ -146,7 +146,9 @@ export function drawCountingLine(
       context.measureText(countingLine.name).width + paddingX * 2;
     const labelHeight = fontSize + 8;
     const labelX = midpointX - labelWidth / 2;
-    const labelY = midpointY - labelHeight - 8;
+    const labelOffset = (isHighlighted ? arrowLength / 2 : 0) + 8;
+    const labelAboveY = midpointY - labelOffset - labelHeight;
+    const labelY = labelAboveY >= 0 ? labelAboveY : midpointY + labelOffset;
     context.fillStyle = "rgba(17, 24, 39, 0.85)";
     context.fillRect(labelX, labelY, labelWidth, labelHeight);
     context.fillStyle = lineColor;
@@ -180,6 +182,7 @@ export function drawDetectionOverlay(
   options: {
     highlightedLineId?: string | null;
     lineCanvas?: HTMLCanvasElement | null;
+    showDetectionLabels?: boolean;
   } = {},
 ): void {
   const { width } = frame;
@@ -212,12 +215,13 @@ export function drawDetectionOverlay(
   for (const detection of frame.detections) {
     const boxWidth = detection.x2 - detection.x1;
     const boxHeight = detection.y2 - detection.y1;
+    context.strokeStyle = "#22c55e";
+    context.strokeRect(detection.x1, detection.y1, boxWidth, boxHeight);
+
+    if (options.showDetectionLabels === false) continue;
     const label = `Person #${detection.trackId} ${Math.round(
       detection.score * 100,
     )}%`;
-
-    context.strokeStyle = "#22c55e";
-    context.strokeRect(detection.x1, detection.y1, boxWidth, boxHeight);
 
     const labelWidth = context.measureText(label).width + 12;
     const labelHeight = Math.max(22, width / 32);

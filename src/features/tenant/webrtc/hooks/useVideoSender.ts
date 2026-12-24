@@ -38,7 +38,6 @@ interface SessionsListener {
 }
 
 export interface VideoSenderController {
-  active: boolean;
   edgeId: string | null;
   /** 検出結果を全視聴セッションへ送る。null はオーバーレイのクリア通知 */
   sendDetectionFrame: (frame: DetectionOverlayFrame | null) => void;
@@ -63,8 +62,7 @@ export function useVideoSender(params: {
   settingsStore: DetectionSettingsStore;
 }): VideoSenderController {
   const { tenantId, eventId, edgeDeviceId, stream, settingsStore } = params;
-  const active = stream !== null;
-  const edgeId = active ? edgeDeviceId : null;
+  const edgeId = stream !== null ? edgeDeviceId : null;
   const firebaseConfig = useFirebaseConfig();
 
   const streamRef = useRef<MediaStream | null>(stream);
@@ -298,5 +296,5 @@ export function useVideoSender(params: {
     };
   }, [tenantId, eventId, edgeId, settingsStore, firebaseConfig]);
 
-  return { active, edgeId, sendDetectionFrame };
+  return { edgeId, sendDetectionFrame };
 }

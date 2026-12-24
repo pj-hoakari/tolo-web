@@ -285,16 +285,14 @@ export function ObservationLockButton() {
   const lock = useContext(LockContext);
   const t = useTranslations("Observation.lock");
 
-  if (!lock) {
-    return null;
-  }
-
   return (
-    <div className="flex w-full max-w-3xl justify-end">
-      <Button type="button" variant="outline" size="sm" onPress={lock}>
-        <LockKeyhole className="mr-2 size-4" />
-        {t("lockButton")}
-      </Button>
+    <div className="flex min-h-8 w-full max-w-3xl justify-end">
+      {lock && (
+        <Button type="button" variant="outline" size="sm" onPress={lock}>
+          <LockKeyhole className="mr-2 size-4" />
+          {t("lockButton")}
+        </Button>
+      )}
     </div>
   );
 }

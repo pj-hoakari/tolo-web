@@ -682,10 +682,6 @@
       "connecting": "जोड्दै…",
       "connectError": "जडान गर्न सकिएन"
     },
-    "broadcast": {
-      "active": "प्रसारण हुँदै",
-      "inactive": "रोकिएको"
-    },
     "registerEdge": {
       "urlLabel": "जारी गरिएको URL",
       "copy": "URL प्रतिलिपि गर्नुहोस्",
@@ -904,18 +900,18 @@
       "create": "लाइन सिर्जना",
       "edit": "सम्पादन मोड",
       "listLabel": "लाइनहरू",
-      "reverseForward": "forward दिशा उल्टाउनुहोस्",
+      "reverseForward": "तीरको दिशा उल्टाउनुहोस्",
       "deleteSelected": "छानिएको लाइन मेट्नुहोस्",
       "reset": "लाइन रिसेट गर्नुहोस्",
-      "count": "लाइन {index}: forward {forward} / backward {backward}",
-      "namedCount": "{name}: forward {forward} / backward {backward}",
+      "count": "लाइन {index}: तीरको दिशा {forward} / उल्टो दिशा {backward}",
+      "namedCount": "{name}: तीरको दिशा {forward} / उल्टो दिशा {backward}",
       "nameLabel": "छानिएको लाइनको नाम (देखाउनका लागि मात्र)",
       "namePlaceholder": "जस्तै: हल A प्रवेशद्वार, उत्तर करिडोर",
       "areaWidthLabel": "छानिएको लाइनको क्षेत्रको चौडाइ (%)",
       "areaWidthDescription": "लाइनलाई केन्द्र बनाएर बनेको पट्टीको पूरा चौडाइ, भिडियोको छोटो भुजाको प्रतिशतमा। पट्टीभित्र भएका मानिसहरूलाई लाइनमा तोकिएको अवलोकन बिन्दुमा गनिन्छ।",
       "reRegisterNote": "लाइन सारेमा वा क्षेत्रको चौडाइ बदलेमा, मानिस गणनाको इतिहास नयाँ सुरु गर्न नयाँ अवलोकन बिन्दु थपेर लाइनमा तोक्नुहोस्।",
       "areaOverlapWarning": "\"{first}\" र \"{second}\" का क्षेत्रहरू खप्टिएका छन्। खप्टिएको ठाउँका मानिसहरू दुवै अवलोकन बिन्दुमा गनिन्छन्।",
-      "pointCount": "{name} ({point}): forward {forward} / backward {backward}",
+      "pointCount": "{name} ({point}): तीरको दिशा {forward} / उल्टो दिशा {backward}",
       "pointLabel": "छानिएको लाइनको अवलोकन बिन्दु",
       "unassigned": "नतोकिएको",
       "newPointLabel": "नयाँ अवलोकन बिन्दुको नाम",
@@ -943,17 +939,14 @@
       "label": "क्यामेरा"
     },
     "cameraSource": {
-      "esp": "ESP क्यामेरा",
       "local": "यो PC को क्यामेरा",
       "espUnavailable": "ESP क्यामेरा जोडिएको छैन",
-      "localUnavailable": "ESP क्यामेरा जोडिएको हुनाले यो PC को क्यामेरा प्रयोग गर्न सकिँदैन",
       "loading": "कुन क्यामेरा प्रयोग गर्ने जाँच्दै…",
       "current": "प्रयोगमा रहेको क्यामेरा: {source}"
     },
     "status": {
       "detection": "पहिचान स्थिति: {status}",
-      "trackedCount": "ट्र्याक भइरहेका मानिस: {count}",
-      "fps": "FPS: {fps}",
+      "peopleCount": "देखिएका मानिस: {count}",
       "idle": "रोकिएको",
       "loading": "सुरु हुँदै",
       "detecting": "पहिचान हुँदै",
@@ -1019,14 +1012,11 @@
     },
     "cameraStatus": {
       "label": "{camera}: {status}",
-      "waiting": "प्रतीक्षामा",
-      "stale": "भिडियो आएको छैन",
-      "capturing": "क्याप्चर गर्दै",
-      "inferring": "मानिस गन्दै",
-      "ready": "अद्यावधिक भयो",
+      "preparing": "तयारी हुँदै",
+      "observing": "अवलोकन हुँदै",
+      "noVideo": "भिडियो छैन",
       "error": "त्रुटि",
       "errorDetail": "{camera}: {error}",
-      "noFrames": "फोटो आएन",
       "people": "{people} जना",
       "labelWithPeople": "{camera}: {status}, {people}"
     },
@@ -1036,21 +1026,6 @@
       "clear": "Clear records",
       "clearConfirm": "Clear {count} records on this device? Records you have not exported will be lost.",
       "writeFailed": "Could not record measurements on this device. Export the records, then clear them."
-    },
-    "burst": {
-      "title": "पछिल्ला फोटो",
-      "waiting": "पहिलो फोटोको प्रतीक्षा गर्दै",
-      "updated": "पछिल्लो अद्यावधिक {time}",
-      "frames": "प्रत्येक फोटोमा मानिस",
-      "frame": "फोटो {index}: {people} जना",
-      "missingFrame": "नआएको फोटो",
-      "partial": "{requested} फोटोमध्ये {missing} फोटो आएनन्",
-      "empty": "एउटा पनि फोटो आएन",
-      "received": "आएका फोटो",
-      "receivedValue": "{received}/{requested} फोटो",
-      "people": "देखिएका मानिस (औसत)",
-      "round": "अद्यावधिक अन्तराल",
-      "everySeconds": "हरेक {seconds} सेकेन्डमा"
     }
   },
   "ObservationDevices": {

@@ -54,6 +54,8 @@ export type EspCameraSourceOptions = {
 };
 
 const APP_NAME_PREFIX = "esp-camera-console";
+const ESP_FRAME_WIDTH = 1280;
+const ESP_FRAME_HEIGHT = 720;
 const RECONNECT_BASE_MS = 2_000;
 const RECONNECT_MAX_MS = 15_000;
 const ANSWER_TIMEOUT_MS = 20_000;
@@ -168,6 +170,8 @@ class EspCameraLink {
 
     this.lastDecodedFrameAt = null;
     this.canvas = document.createElement("canvas");
+    this.canvas.width = ESP_FRAME_WIDTH;
+    this.canvas.height = ESP_FRAME_HEIGHT;
     const context = this.canvas.getContext("2d");
     if (!context) {
       throw new Error("ESP カメラ用の canvas を初期化できませんでした");

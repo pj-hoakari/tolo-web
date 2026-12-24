@@ -34,7 +34,7 @@ description: 画面に出る文言（ラベル・見出し・ボタン・aria-la
 {
   "Observation": {
     "controls": { "start": "カメラを起動", "stop": "停止" },
-    "status": { "trackedCount": "追跡中人数: {count}人" }
+    "status": { "peopleCount": "写っている人数: {count}人" }
   }
 }
 ```

@@ -682,10 +682,6 @@
       "connecting": "连接中…",
       "connectError": "连接失败"
     },
-    "broadcast": {
-      "active": "推流中",
-      "inactive": "已停止"
-    },
     "registerEdge": {
       "urlLabel": "签发的 URL",
       "copy": "复制 URL",
@@ -904,18 +900,18 @@
       "create": "生成线",
       "edit": "编辑模式",
       "listLabel": "线列表",
-      "reverseForward": "反转 forward 方向",
+      "reverseForward": "反转箭头方向",
       "deleteSelected": "删除选中的线",
       "reset": "重置线位置",
-      "count": "线 {index}：forward {forward} / backward {backward}",
-      "namedCount": "{name}：forward {forward} / backward {backward}",
+      "count": "线 {index}：箭头方向 {forward}人 / 反方向 {backward}人",
+      "namedCount": "{name}：箭头方向 {forward}人 / 反方向 {backward}人",
       "nameLabel": "所选线的名称（仅用于显示）",
       "namePlaceholder": "例如：A厅入口、北侧连廊",
       "areaWidthLabel": "所选线的区域宽度（%）",
       "areaWidthDescription": "以线为中心的带状区域的总宽度，以画面短边的百分比表示。带内的人计入分配给该线的观测点。",
       "reRegisterNote": "移动了线或更改了区域宽度时，请添加新的观测点并分配给该线，以重新开始人数记录。",
       "areaOverlapWarning": "“{first}”和“{second}”的区域重叠。位于重叠处的人会同时计入两个观测点。",
-      "pointCount": "{name}（{point}）：forward {forward} / backward {backward}",
+      "pointCount": "{name}（{point}）：箭头方向 {forward}人 / 反方向 {backward}人",
       "pointLabel": "所选线的观测点",
       "unassigned": "未分配",
       "newPointLabel": "新观测点的名称",
@@ -943,17 +939,14 @@
       "label": "摄像头"
     },
     "cameraSource": {
-      "esp": "ESP 摄像头",
       "local": "此 PC 的摄像头",
       "espUnavailable": "未关联 ESP 摄像头",
-      "localUnavailable": "已关联 ESP 摄像头，因此无法使用此 PC 的摄像头",
       "loading": "正在确认使用哪个摄像头…",
       "current": "使用的摄像头：{source}"
     },
     "status": {
       "detection": "检测状态：{status}",
-      "trackedCount": "跟踪人数：{count}人",
-      "fps": "FPS：{fps}",
+      "peopleCount": "画面中的人数：{count}人",
       "idle": "已停止",
       "loading": "启动中",
       "detecting": "检测中",
@@ -1019,14 +1012,11 @@
     },
     "cameraStatus": {
       "label": "{camera}: {status}",
-      "waiting": "等待中",
-      "stale": "没有视频",
-      "capturing": "拍摄中",
-      "inferring": "正在数人数",
-      "ready": "已更新",
+      "preparing": "准备中",
+      "observing": "观测中",
+      "noVideo": "没有视频",
       "error": "错误",
       "errorDetail": "{camera}: {error}",
-      "noFrames": "没有收到照片",
       "people": "{people} 人",
       "labelWithPeople": "{camera}: {status}，{people}"
     },
@@ -1036,21 +1026,6 @@
       "clear": "Clear records",
       "clearConfirm": "Clear {count} records on this device? Records you have not exported will be lost.",
       "writeFailed": "Could not record measurements on this device. Export the records, then clear them."
-    },
-    "burst": {
-      "title": "最近的照片",
-      "waiting": "正在等待第一批照片",
-      "updated": "最后更新 {time}",
-      "frames": "每张照片的人数",
-      "frame": "第 {index} 张：{people} 人",
-      "missingFrame": "未收到的照片",
-      "partial": "{requested} 张照片中有 {missing} 张未收到",
-      "empty": "一张照片也没有收到",
-      "received": "收到的照片",
-      "receivedValue": "{received}/{requested} 张",
-      "people": "拍到的人数（平均）",
-      "round": "更新间隔",
-      "everySeconds": "每 {seconds} 秒"
     }
   },
   "ObservationDevices": {

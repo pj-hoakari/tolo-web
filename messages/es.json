@@ -682,10 +682,6 @@
       "connecting": "Conectando…",
       "connectError": "No se pudo conectar"
     },
-    "broadcast": {
-      "active": "Transmitiendo",
-      "inactive": "Detenido"
-    },
     "registerEdge": {
       "urlLabel": "URL emitida",
       "copy": "Copiar URL",
@@ -904,18 +900,18 @@
       "create": "Crear línea",
       "edit": "Modo de edición",
       "listLabel": "Líneas",
-      "reverseForward": "Invertir dirección forward",
+      "reverseForward": "Invertir la flecha",
       "deleteSelected": "Eliminar la línea seleccionada",
       "reset": "Restablecer las líneas",
-      "count": "Línea {index}: forward {forward} / backward {backward}",
-      "namedCount": "{name}: forward {forward} / backward {backward}",
+      "count": "Línea {index}: sentido de la flecha {forward} / sentido contrario {backward}",
+      "namedCount": "{name}: sentido de la flecha {forward} / sentido contrario {backward}",
       "nameLabel": "Nombre de la línea seleccionada (solo para mostrar)",
       "namePlaceholder": "p. ej., entrada del salón A, pasillo norte",
       "areaWidthLabel": "Ancho del área de la línea seleccionada (%)",
       "areaWidthDescription": "Ancho total de la franja centrada en la línea, como porcentaje del lado más corto del video. Las personas dentro de la franja se cuentan para el punto de observación asignado a la línea.",
       "reRegisterNote": "Si mueves una línea o cambias el ancho de su área, añade un nuevo punto de observación y asígnalo a la línea para reiniciar el historial de personas.",
       "areaOverlapWarning": "Las áreas de «{first}» y «{second}» se superponen. Las personas en la superposición se cuentan para ambos puntos de observación.",
-      "pointCount": "{name} ({point}): forward {forward} / backward {backward}",
+      "pointCount": "{name} ({point}): sentido de la flecha {forward} / sentido contrario {backward}",
       "pointLabel": "Punto de observación de la línea seleccionada",
       "unassigned": "Sin asignar",
       "newPointLabel": "Nombre del nuevo punto de observación",
@@ -943,17 +939,14 @@
       "label": "Cámara"
     },
     "cameraSource": {
-      "esp": "Cámara ESP",
       "local": "Cámara de este PC",
       "espUnavailable": "No hay ninguna cámara ESP vinculada",
-      "localUnavailable": "La cámara de este PC no se puede usar porque hay una cámara ESP vinculada",
       "loading": "Comprobando qué cámara usar…",
       "current": "Cámara en uso: {source}"
     },
     "status": {
       "detection": "Estado de detección: {status}",
-      "trackedCount": "Personas rastreadas: {count}",
-      "fps": "FPS: {fps}",
+      "peopleCount": "Personas a la vista: {count}",
       "idle": "Detenido",
       "loading": "Iniciando",
       "detecting": "Detectando",
@@ -1019,14 +1012,11 @@
     },
     "cameraStatus": {
       "label": "{camera}: {status}",
-      "waiting": "En espera",
-      "stale": "Sin vídeo",
-      "capturing": "Capturando",
-      "inferring": "Contando personas",
-      "ready": "Actualizado",
+      "preparing": "Preparando",
+      "observing": "Observando",
+      "noVideo": "Sin vídeo",
       "error": "Error",
       "errorDetail": "{camera}: {error}",
-      "noFrames": "No llegaron fotos",
       "people": "{people} personas",
       "labelWithPeople": "{camera}: {status}, {people}"
     },
@@ -1036,21 +1026,6 @@
       "clear": "Clear records",
       "clearConfirm": "Clear {count} records on this device? Records you have not exported will be lost.",
       "writeFailed": "Could not record measurements on this device. Export the records, then clear them."
-    },
-    "burst": {
-      "title": "Últimas fotos",
-      "waiting": "Esperando las primeras fotos",
-      "updated": "Actualizado {time}",
-      "frames": "Personas en cada foto",
-      "frame": "Foto {index}: {people} personas",
-      "missingFrame": "Foto no recibida",
-      "partial": "No llegaron {missing} de {requested} fotos",
-      "empty": "No llegó ninguna foto",
-      "received": "Fotos recibidas",
-      "receivedValue": "{received}/{requested}",
-      "people": "Personas a la vista (media)",
-      "round": "Actualización",
-      "everySeconds": "Cada {seconds} s"
     }
   },
   "ObservationDevices": {

@@ -536,7 +536,7 @@ test.describe("カウントライン", () => {
     const [first, second] = await savedLines();
     expect(second.p1).not.toEqual(second.p2);
 
-    const reverse = page.getByRole("button", { name: "forward方向を反転" });
+    const reverse = page.getByRole("button", { name: "矢印の向きを反転" });
     await tabTo(page, reverse);
     await page.keyboard.press("Enter");
     await expect
@@ -816,9 +816,7 @@ test.describe("計測値の送信", () => {
       .poll(
         async () => {
           const labels = await page.getByRole("tab").allTextContents();
-          return labels.some((label) =>
-            /撮影中|人数を数えています|更新済み/.test(label),
-          );
+          return labels.some((label) => /観測中/.test(label));
         },
         { timeout: 20_000 },
       )

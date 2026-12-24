@@ -346,10 +346,10 @@ describe("applyMetrics", () => {
     const listener = vi.fn();
     resultStore.subscribe(listener);
 
-    applyMetrics(resultStore, { trackedCount: 0, fps: 0 });
+    applyMetrics(resultStore, { trackedCount: 0 });
     expect(listener).not.toHaveBeenCalled();
 
-    applyMetrics(resultStore, { trackedCount: 3, fps: 12.5 });
+    applyMetrics(resultStore, { trackedCount: 3 });
     expect(listener).toHaveBeenCalledTimes(1);
     // 通過数を購読している側が再レンダリングされないよう参照は据え置き
     expect(resultStore.getState().lineCounts).toBe(before.lineCounts);

@@ -1,5 +1,11 @@
 import { useTranslations } from "next-intl";
-import { memo, type RefObject, useEffect } from "react";
+import {
+  memo,
+  type RefObject,
+  type SyntheticEvent,
+  useEffect,
+  useState,
+} from "react";
 import { useCountingLineEditor } from "@/features/tenant/detection/hooks/useCountingLineEditor";
 import type {
   DetectionSettingsStore,
@@ -38,6 +44,14 @@ function DetectionVideoStageComponent({
     viewStateStore,
   });
   const t = useTranslations("Observation.controls");
+  const [aspectRatio, setAspectRatio] = useState(16 / 9);
+
+  const updateAspectRatio = (event: SyntheticEvent<HTMLVideoElement>) => {
+    const { videoWidth, videoHeight } = event.currentTarget;
+    if (videoWidth > 0 && videoHeight > 0) {
+      setAspectRatio(videoWidth / videoHeight);
+    }
+  };
 
   useEffect(() => {
     const video = videoRef.current;
@@ -71,6 +85,9 @@ function DetectionVideoStageComponent({
         autoPlay
         playsInline
         muted
+        onLoadedMetadata={updateAspectRatio}
+        onResize={updateAspectRatio}
+        style={{ aspectRatio }}
         className="block h-auto w-full rounded bg-black"
       >
         <track kind="captions" />

@@ -93,12 +93,9 @@ const openObservationPage = async (page: Page) => {
       { timeout: 20_000 },
     )
     .toBeGreaterThan(0);
-  await expect(cameraTabs(page).first()).toContainText(
-    /人数を数えています|更新済み/,
-    {
-      timeout: 20_000,
-    },
-  );
+  await expect(cameraTabs(page).first()).toContainText(/観測中/, {
+    timeout: 20_000,
+  });
 };
 
 const onCanvas = async (page: Page, u: number, v: number) => {
@@ -164,12 +161,9 @@ test("2. カメラの映像を見る", async ({ page, demo }) => {
     "true",
   );
   await expect(cameraTabs(page).nth(1)).toContainText(secondCamera);
-  await expect(cameraTabs(page).nth(1)).toContainText(
-    /人数を数えています|更新済み/,
-    {
-      timeout: 20_000,
-    },
-  );
+  await expect(cameraTabs(page).nth(1)).toContainText(/観測中/, {
+    timeout: 20_000,
+  });
   await demo.wait(3500);
 
   await demo.press(cameraTabs(page).first());
@@ -210,7 +204,7 @@ test("3. 観測ラインを引く", async ({ page, demo }) => {
   await scrollToTop(page, demo, lineName(page));
   await demo.type(lineName(page), "ホール入口");
   await assignPoint(page, demo, "入口");
-  await demo.press(page.getByRole("button", { name: "forward方向を反転" }));
+  await demo.press(page.getByRole("button", { name: "矢印の向きを反転" }));
   await demo.wait(800);
 
   await scrollToTop(page, demo, cameraTabs(page).first());
@@ -281,14 +275,16 @@ test("5. カメラの初期設定", async ({ page, demo }) => {
 
 test("6. 人を検知して通過人数を数える", async ({ page, demo }) => {
   await openObservationPage(page);
-  await expect(page.getByText(/追跡中人数: [1-9]\d*人/).first()).toBeVisible({
+  await expect(
+    page.getByText(/写っている人数: [1-9]\d*人/).first(),
+  ).toBeVisible({
     timeout: 20_000,
   });
   await demo.hover(canvas(page), 800);
   await demo.wait(2000);
-  const counts = page.getByText(/ライン 1: forward \d+ \/ backward \d+/);
+  const counts = page.getByText(/ライン 1: 矢印の向き \d+人 \/ 逆向き \d+人/);
   await demo.hover(counts, 600);
-  await expect(counts).not.toHaveText("ライン 1: forward 0 / backward 0", {
+  await expect(counts).not.toHaveText("ライン 1: 矢印の向き 0人 / 逆向き 0人", {
     timeout: 30_000,
   });
   await demo.wait(6000);
