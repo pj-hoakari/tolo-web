@@ -47,6 +47,7 @@ export type GraphViewerHandle = {
 
 const LINK_REJECTION_MESSAGES = {
   qrLocation: "qrLocation",
+  observationPoint: "notLinkable",
   notLinkable: "notLinkable",
   linkedElementRemoved: "notLinkable",
 } as const;

@@ -24,6 +24,10 @@ export function eventGraphPath(eventId: string): string {
   return `${managementPath(eventId)}/graph`;
 }
 
+export function qrLocationsPath(eventId: string): string {
+  return `${managementPath(eventId)}/qr-locations`;
+}
+
 /** グラフの編集ページ */
 export function graphEditPath(eventId: string): string {
   return `${managementPath(eventId)}/graph/edit`;

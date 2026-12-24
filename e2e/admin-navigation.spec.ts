@@ -109,6 +109,7 @@ test("イベント管理から現在のイベントの機能を開ける", async
   const destinations = [
     ["イベント設定", `${event}/management/settings`],
     ["ルート図", `${event}/management/graph`],
+    ["QR 設置箇所の管理", `${event}/management/qr-locations`],
     ["案内マップを編集", `${event}/management/guide-map/edit`],
     ["観測デバイス管理", `${event}/observation`],
     ["流れの提案と通路の状態", `${event}/management/console`],

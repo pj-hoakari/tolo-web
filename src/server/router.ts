@@ -13,6 +13,7 @@ import { os as baseOs, ORPCError } from "@orpc/server";
 import type { SignalingService } from "@pj-hoakari/tolo-edge-bridge-client-es/tolo/edgebridge/v1/signaling_pb";
 import {
   ElementKind,
+  type GetGraphResponse,
   type GraphDocument,
   type GraphViolations,
   GraphViolationsSchema,
@@ -91,6 +92,8 @@ import {
   graphDataSchema,
   type LinkableElement,
   observationPointLinksSchema,
+  type QrLocationsSnapshot,
+  qrLocationInputSchema,
 } from "@/features/graph/graphDataSchema";
 import type { GuestGuideMapGraph } from "@/features/guest/info/guideMapGraph";
 import type { LocalizedGuideMapLayout } from "@/features/guest/info/guideMapLayout";
@@ -187,6 +190,8 @@ import {
   listEdgeDevicesWithAccessToken,
 } from "./observation";
 import {
+  anchorOn,
+  fromQrLocationMessages,
   hasAnchorOn,
   isLinkable,
   placementsOf,
@@ -1022,17 +1027,30 @@ async function linkRejectedError(
   err: unknown,
   eventId: string,
   element: LinkableElement,
+  occupiedBy: "qrLocation" | "observationPoint",
 ) {
   const stored = await rereadAfterFailedPrecondition(err, eventId);
   if (!stored) return undefined;
-  if (hasAnchorOn(stored.qrLocations, element)) {
-    return placementRejection({ reason: "qrLocation", elements: [element] });
+  const occupants =
+    occupiedBy === "qrLocation"
+      ? stored.qrLocations
+      : stored.observationPointMappings;
+  if (hasAnchorOn(occupants, element)) {
+    return placementRejection({ reason: occupiedBy, elements: [element] });
   }
   if (!isLinkable(stored.document, element)) {
     return placementRejection({ reason: "notLinkable", elements: [element] });
   }
   return undefined;
 }
+
+const qrLocationError = async (
+  err: unknown,
+  eventId: string,
+  element: LinkableElement,
+) =>
+  (await linkRejectedError(err, eventId, element, "observationPoint")) ??
+  toORPCError(err);
 
 async function linkedElementRemovedError(
   err: unknown,
@@ -1049,6 +1067,17 @@ async function linkedElementRemovedError(
     ? placementRejection({ reason: "linkedElementRemoved", elements })
     : undefined;
 }
+
+const toPlacedGraph = ({
+  document,
+  observationPointMappings,
+}: GetGraphResponse): GraphData =>
+  document
+    ? withObservationPointPlacements(
+        fromGraphDocument(document),
+        placementsOf(observationPointMappings),
+      )
+    : { nodes: [], edges: [] };
 
 function toGraphMeta({
   revisionId,
@@ -1308,13 +1337,7 @@ export const router = {
       .input(z.object({ eventId: z.string().min(1) }))
       .handler(async ({ input }): Promise<GraphData> => {
         try {
-          const res = await graphAuthoringClient.getGraph(input);
-          return res.document
-            ? withObservationPointPlacements(
-                fromGraphDocument(res.document),
-                placementsOf(res.observationPointMappings),
-              )
-            : { nodes: [], edges: [] };
+          return toPlacedGraph(await graphAuthoringClient.getGraph(input));
         } catch (err) {
           if (err instanceof ConnectError && err.code === Code.NotFound) {
             return { nodes: [], edges: [] };
@@ -1391,7 +1414,12 @@ export const router = {
               }));
             } catch (err) {
               throw (
-                (await linkRejectedError(err, eventId, link.element)) ?? err
+                (await linkRejectedError(
+                  err,
+                  eventId,
+                  link.element,
+                  "qrLocation",
+                )) ?? err
               );
             }
           }
@@ -1409,6 +1437,88 @@ export const router = {
           if (!meta) throw new Error("graph-authoring returned no graph meta");
           return toGraphMeta(meta);
         } catch (err) {
+          throw toORPCError(err);
+        }
+      }),
+    getQrLocations: os
+      .input(z.object({ eventId: z.string().min(1) }))
+      .handler(async ({ input }): Promise<QrLocationsSnapshot> => {
+        try {
+          const res = await graphAuthoringClient.getGraph(input);
+          return {
+            graph: toPlacedGraph(res),
+            qrLocations: fromQrLocationMessages(res.qrLocations),
+            meta: res.meta ? toGraphMeta(res.meta) : null,
+          };
+        } catch (err) {
+          if (err instanceof ConnectError && err.code === Code.NotFound) {
+            return {
+              graph: { nodes: [], edges: [] },
+              qrLocations: [],
+              meta: null,
+            };
+          }
+          throw toORPCError(err);
+        }
+      }),
+    addQrLocation: os
+      .input(qrLocationInputSchema.extend({ eventId: z.string().min(1) }))
+      .handler(
+        async ({ input: { eventId, name, kind, element } }): Promise<void> => {
+          try {
+            await graphAuthoringClient.addQrLocation({
+              eventId,
+              qrLocation: { name, kind, anchor: anchorOn(element) },
+            });
+          } catch (err) {
+            throw await qrLocationError(err, eventId, element);
+          }
+        },
+      ),
+    updateQrLocation: os
+      .input(
+        qrLocationInputSchema.extend({
+          eventId: z.string().min(1),
+          qrLocationId: z.string().min(1),
+        }),
+      )
+      .handler(
+        async ({
+          input: { eventId, qrLocationId, name, kind, element },
+        }): Promise<void> => {
+          try {
+            const { qrLocations } = await graphAuthoringClient.getGraph({
+              eventId,
+            });
+            const stored = qrLocations.find(
+              (q) => q.qrLocationId === qrLocationId,
+            );
+            await graphAuthoringClient.updateQrLocation({
+              eventId,
+              qrLocation: {
+                qrLocationId,
+                name,
+                kind,
+                anchor: anchorOn(element, stored),
+              },
+            });
+          } catch (err) {
+            throw await qrLocationError(err, eventId, element);
+          }
+        },
+      ),
+    removeQrLocation: os
+      .input(
+        z.object({
+          eventId: z.string().min(1),
+          qrLocationId: z.string().min(1),
+        }),
+      )
+      .handler(async ({ input }): Promise<void> => {
+        try {
+          await graphAuthoringClient.removeQrLocation(input);
+        } catch (err) {
+          if (err instanceof ConnectError && err.code === Code.NotFound) return;
           throw toORPCError(err);
         }
       }),

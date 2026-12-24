@@ -16,6 +16,9 @@ import {
   graphDataSchema,
   type LinkableElement,
   observationPointLinksSchema,
+  type QrLocation,
+  type QrLocationsSnapshot,
+  qrLocationInputSchema,
 } from "@/features/graph/graphDataSchema";
 import { PLACEHOLDER_GRAPH } from "@/features/graph/placeholderGraph";
 import { guideMapLayoutSchema } from "@/features/guest/info/guideMapLayoutSchema";
@@ -129,7 +132,7 @@ export type MockRouterOverrides = {
   observationSettingsByEvent?: Record<string, ObservationSettings>;
   observationPointLinksByEvent?: MockObservationPointLinks;
   onObservationPointLinksSaved?: (byEvent: MockObservationPointLinks) => void;
-  qrLocationElements?: LinkableElement[];
+  qrLocations?: QrLocation[];
   getGraphError?: boolean;
   saveGraphError?: {
     code: CommonORPCErrorCode;
@@ -250,7 +253,6 @@ export function createMockRouter(overrides: MockRouterOverrides = {}) {
     graphsByEvent = {},
     observationPointLinksByEvent = {},
     onObservationPointLinksSaved,
-    qrLocationElements = [],
     observationSettingsByEvent = {},
     getGraphError = false,
     saveGraphError,
@@ -309,6 +311,26 @@ export function createMockRouter(overrides: MockRouterOverrides = {}) {
     };
     return structuredClone(graphMeta);
   };
+  let qrLocations = structuredClone(overrides.qrLocations ?? []);
+  let nextQrLocationNumber = 1;
+  const rejectOccupied = (
+    reason: "qrLocation" | "observationPoint",
+    occupied: LinkableElement[],
+    element: LinkableElement,
+  ) => {
+    if (occupied.some((e) => e.kind === element.kind && e.id === element.id)) {
+      throw new ORPCError("PRECONDITION_FAILED", {
+        message: MOCK_SERVER_MESSAGE,
+        data: { reason, elements: [element] },
+      });
+    }
+  };
+  const rejectObserved = (eventId: string, element: LinkableElement) =>
+    rejectOccupied(
+      "observationPoint",
+      [...observationPointPlacements(graphOf(eventId)).values()],
+      element,
+    );
   const setAuthorizationState = (
     edgeDeviceId: string,
     authorizationState: CameraAuthorizationState,
@@ -411,21 +433,70 @@ export function createMockRouter(overrides: MockRouterOverrides = {}) {
             }
             if (current?.kind === element.kind && current.id === element.id)
               continue;
-            if (
-              qrLocationElements.some(
-                (e) => e.kind === element.kind && e.id === element.id,
-              )
-            ) {
-              throw new ORPCError("PRECONDITION_FAILED", {
-                message: MOCK_SERVER_MESSAGE,
-                data: { reason: "qrLocation", elements: [element] },
-              });
-            }
+            rejectOccupied(
+              "qrLocation",
+              qrLocations.map((q) => q.element),
+              element,
+            );
             stored[observationPointId] = element;
             store();
           }
           if (!meta) throw new ORPCError("NOT_FOUND");
           return structuredClone(meta);
+        }),
+      getQrLocations: os
+        .input(z.object({ eventId: z.string().min(1) }))
+        .handler(async ({ input }): Promise<QrLocationsSnapshot> => {
+          if (getGraphError) {
+            throw new ORPCError("INTERNAL_SERVER_ERROR");
+          }
+          return structuredClone({
+            graph: graphOf(input.eventId),
+            qrLocations,
+            meta: graphMeta,
+          });
+        }),
+      addQrLocation: os
+        .input(qrLocationInputSchema.extend({ eventId: z.string().min(1) }))
+        .handler(async ({ input: { eventId, ...input } }): Promise<void> => {
+          rejectObserved(eventId, input.element);
+          qrLocations.push({
+            ...input,
+            qrLocationId: `qr-location-${nextQrLocationNumber++}`,
+          });
+          advanceDraft();
+        }),
+      updateQrLocation: os
+        .input(
+          qrLocationInputSchema.extend({
+            eventId: z.string().min(1),
+            qrLocationId: z.string().min(1),
+          }),
+        )
+        .handler(async ({ input: { eventId, ...location } }): Promise<void> => {
+          const index = qrLocations.findIndex(
+            (q) => q.qrLocationId === location.qrLocationId,
+          );
+          if (index < 0) {
+            throw new ORPCError("NOT_FOUND", { message: MOCK_SERVER_MESSAGE });
+          }
+          rejectObserved(eventId, location.element);
+          qrLocations[index] = location;
+          advanceDraft();
+        }),
+      removeQrLocation: os
+        .input(
+          z.object({
+            eventId: z.string().min(1),
+            qrLocationId: z.string().min(1),
+          }),
+        )
+        .handler(async ({ input: { qrLocationId } }): Promise<void> => {
+          if (!qrLocations.some((q) => q.qrLocationId === qrLocationId)) return;
+          qrLocations = qrLocations.filter(
+            (q) => q.qrLocationId !== qrLocationId,
+          );
+          advanceDraft();
         }),
       publishRevision: os
         .input(z.object({ eventId: z.string().min(1) }))

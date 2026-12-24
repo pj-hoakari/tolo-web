@@ -108,6 +108,7 @@
       "unavailable": "無法顯示此活動。",
       "settings": "活動設定",
       "graph": "路線圖",
+      "qrLocations": "QR 碼位置管理",
       "staff": "活動人員管理",
       "guest": "開啟訪客頁面",
       "title": "活動管理",
@@ -322,7 +323,7 @@
       "saveInvalid": "有無法儲存的部分",
       "tooFewPoints": "至少需要 2 個節點。外部節點不計入。",
       "saveUnavailable": "找不到該活動或活動已封存，無法儲存。如已封存，請先還原再編輯。",
-      "linkedElementRemoved": "「{elements}」已關聯觀測點或 QR 碼位置，無法儲存刪除或改為外部節點的變更。如果關聯的是觀測點，請在路徑圖頁面取消關聯後重新儲存。",
+      "linkedElementRemoved": "「{elements}」已關聯觀測點或 QR 碼位置，無法儲存刪除或改為外部節點的變更。如果是觀測點，請在路徑圖頁面取消關聯；如果是 QR 碼位置，請在 QR 碼位置管理頁面移動或刪除。然後重新儲存。",
       "violations": {
         "UNSPECIFIED": "路徑圖的結構有問題。",
         "EMPTY_NODE_ID": "有 ID 為空的節點。",
@@ -499,6 +500,43 @@
         "TRANSIT_ONLY": "僅通行（通道）",
         "EXTERNAL": "外部（會場外）"
       }
+    }
+  },
+  "QrLocations": {
+    "pageTitle": "{tenantName} QR 碼位置管理",
+    "loading": "正在載入 QR 碼位置…",
+    "loadFailed": "載入 QR 碼位置失敗",
+    "retry": "重試",
+    "empty": "還沒有 QR 碼位置。",
+    "noElements": "要新增 QR 碼位置，請先在路徑圖中建立節點。",
+    "unpublished": "在路徑圖編輯頁面發布後，訪客即可看到。",
+    "inGroup": "{element}（{group}）",
+    "kindValue": "類型：{kind}",
+    "elementValue": "地點：{element}",
+    "add": "新增 QR 碼位置",
+    "edit": "編輯",
+    "editTitle": "編輯 QR 碼位置",
+    "name": "名稱",
+    "kind": "類型",
+    "kindDescription": "訪客頁面的版面由類型決定。未設定版面的類型使用標準版面。",
+    "element": "地點（節點或路徑）",
+    "elementPlaceholder": "選擇地點",
+    "observed": "已有觀測點，無法選擇",
+    "cancel": "取消",
+    "save": "儲存",
+    "remove": {
+      "button": "刪除",
+      "title": "刪除 QR 碼位置",
+      "description": "將刪除「{name}」。發布路徑圖後，掃描已張貼的 QR 碼會開啟標準版面的訪客頁面，不再顯示目前位置，掃描也不再計入統計。即使以相同內容重新新增，也會產生不同的 QR 碼。",
+      "confirm": "刪除"
+    },
+    "errors": {
+      "observationPoint": "「{element}」已有觀測點，無法設為 QR 碼位置。請選擇其他地點，然後重新儲存。",
+      "notLinkable": "無法將「{element}」設為 QR 碼位置。它是與外部節點相連的路徑，或是已被刪除的節點或路徑。請選擇其他地點，然後重新儲存。",
+      "unavailable": "活動已封存，無法變更。請先還原活動。",
+      "notFound": "此 QR 碼位置已被刪除。",
+      "saveFailed": "儲存失敗。請稍後再試。",
+      "removeFailed": "刪除失敗。請稍後再試。"
     }
   },
   "FlowState": {

@@ -108,6 +108,7 @@
       "unavailable": "Este evento no está disponible.",
       "settings": "Configuración del evento",
       "graph": "Mapa de rutas",
+      "qrLocations": "Gestión de ubicaciones QR",
       "staff": "Gestión del personal del evento",
       "guest": "Abrir página de invitados",
       "title": "Gestión del evento",
@@ -322,7 +323,7 @@
       "saveInvalid": "Hay partes del mapa que no se pueden guardar",
       "tooFewPoints": "Se necesitan al menos dos puntos. Los puntos exteriores no cuentan.",
       "saveUnavailable": "No se pudo guardar porque el evento no se encontró o está archivado. Si está archivado, restáuralo antes de editarlo.",
-      "linkedElementRemoved": "No se puede eliminar «{elements}» ni cambiarlo a punto externo porque tiene vinculado un punto de observación o una ubicación QR. Si es un punto de observación, quita la vinculación en la página del diagrama de rutas y vuelve a guardar.",
+      "linkedElementRemoved": "No se puede eliminar «{elements}» ni cambiarlo a punto externo porque tiene vinculado un punto de observación o una ubicación QR. Si es un punto de observación, quita la vinculación en la página del diagrama de rutas; si es una ubicación QR, muévela o elimínala en la página de gestión de ubicaciones QR. Después, vuelve a guardar.",
       "violations": {
         "UNSPECIFIED": "El diagrama de rutas tiene un problema de estructura.",
         "EMPTY_NODE_ID": "Hay un punto con el ID vacío.",
@@ -499,6 +500,43 @@
         "TRANSIT_ONLY": "Solo tránsito (pasillo)",
         "EXTERNAL": "Exterior (fuera del recinto)"
       }
+    }
+  },
+  "QrLocations": {
+    "pageTitle": "{tenantName} Gestión de ubicaciones QR",
+    "loading": "Cargando las ubicaciones QR…",
+    "loadFailed": "No se pudieron cargar las ubicaciones QR",
+    "retry": "Reintentar",
+    "empty": "Todavía no hay ubicaciones QR.",
+    "noElements": "Para añadir una ubicación QR, crea primero puntos en el diagrama de rutas.",
+    "unpublished": "Los visitantes los verán cuando los publiques desde el editor del diagrama de rutas.",
+    "inGroup": "{element} ({group})",
+    "kindValue": "Tipo: {kind}",
+    "elementValue": "Lugar: {element}",
+    "add": "Añadir ubicación QR",
+    "edit": "Editar",
+    "editTitle": "Editar ubicación QR",
+    "name": "Nombre",
+    "kind": "Tipo",
+    "kindDescription": "El tipo determina el diseño de la página de visitantes. Los tipos sin diseño propio usan el estándar.",
+    "element": "Lugar (punto o ruta)",
+    "elementPlaceholder": "Selecciona un lugar",
+    "observed": "No disponible porque tiene un punto de observación",
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "remove": {
+      "button": "Eliminar",
+      "title": "Eliminar ubicación QR",
+      "description": "Se eliminará «{name}». Cuando publiques el diagrama de rutas, los códigos QR ya colocados abrirán la página de visitantes estándar, sin mostrar la ubicación actual, y sus lecturas no se contarán. Si la vuelves a añadir, se creará un código QR distinto.",
+      "confirm": "Eliminar"
+    },
+    "errors": {
+      "observationPoint": "«{element}» no puede ser una ubicación QR porque tiene un punto de observación. Elige otro lugar y vuelve a guardar.",
+      "notLinkable": "«{element}» no puede ser una ubicación QR. Es una ruta conectada a un punto externo, o un punto o una ruta que ya se eliminó. Elige otro lugar y vuelve a guardar.",
+      "unavailable": "No se pudo hacer el cambio porque el evento está archivado. Restáuralo primero.",
+      "notFound": "Esta ubicación QR ya se eliminó.",
+      "saveFailed": "No se pudo guardar. Inténtalo de nuevo más tarde.",
+      "removeFailed": "No se pudo eliminar. Inténtalo de nuevo más tarde."
     }
   },
   "FlowState": {
