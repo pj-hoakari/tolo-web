@@ -532,6 +532,15 @@
       "empty": "未選擇地點。",
       "confirm": "使用此地點"
     },
+    "code": {
+      "open": "顯示 QR 碼",
+      "title": "「{name}」的 QR 碼",
+      "description": "掃描後會開啟此位置的訪客頁面。",
+      "qrLabel": "訪客頁面的 QR 碼",
+      "unpublished": "QR 碼：發布後顯示",
+      "pending": "QR 碼：正在等待已發布的內容生效。請稍後重新載入頁面。",
+      "loadFailed": "載入 QR 碼和 URL 失敗"
+    },
     "cancel": "取消",
     "save": "儲存",
     "remove": {
@@ -548,6 +557,12 @@
       "saveFailed": "儲存失敗。請稍後再試。",
       "removeFailed": "刪除失敗。請稍後再試。"
     }
+  },
+  "IssuedUrl": {
+    "urlLabel": "核發的 URL",
+    "copy": "複製 URL",
+    "copied": "已複製",
+    "copyFailed": "無法複製。請選取 URL 進行複製。"
   },
   "FlowState": {
     "error": "無法取得判定狀態",
@@ -731,9 +746,6 @@
       "connectError": "連線失敗"
     },
     "registerEdge": {
-      "urlLabel": "核發的 URL",
-      "copy": "複製 URL",
-      "copied": "已複製",
       "qrLabel": "觀測頁面的 QR 碼",
       "failed": "無法註冊觀測裝置。",
       "invalid": "請檢查裝置名稱。",

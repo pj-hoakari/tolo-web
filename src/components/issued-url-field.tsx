@@ -6,8 +6,16 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { FormTextField } from "@/components/ui/textfield";
 
-export function ObservationPageUrlField({ url }: { url: string }) {
-  const t = useTranslations("Webrtc.registerEdge");
+export function IssuedUrlField({
+  url,
+  qrLabel,
+  showUrl = false,
+}: {
+  url: string;
+  qrLabel: string;
+  showUrl?: boolean;
+}) {
+  const t = useTranslations("IssuedUrl");
   const [copy, setCopy] = useState<"idle" | "copied" | "failed">("idle");
 
   async function copyUrl() {
@@ -26,21 +34,21 @@ export function ObservationPageUrlField({ url }: { url: string }) {
         value={url}
         size={200}
         marginSize={4}
-        title={t("qrLabel")}
+        title={qrLabel}
         className="rounded-md border"
       />
-      {copy === "failed" ? (
+      {(showUrl || copy === "failed") && (
         <FormTextField
           className="w-full"
           label={t("urlLabel")}
           value={url}
+          description={copy === "failed" ? t("copyFailed") : undefined}
           isReadOnly
         />
-      ) : (
-        <Button variant="outline" size="sm" onPress={copyUrl}>
-          {t(copy === "copied" ? "copied" : "copy")}
-        </Button>
       )}
+      <Button variant="outline" size="sm" onPress={copyUrl}>
+        {t(copy === "copied" ? "copied" : "copy")}
+      </Button>
     </div>
   );
 }

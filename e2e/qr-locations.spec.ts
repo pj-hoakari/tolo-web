@@ -30,6 +30,18 @@ const overrideMock = async (page: Page, overrides: MockRouterOverrides) => {
     window.dispatchEvent(new Event("msw:overrides"));
   }, JSON.stringify(overrides));
 };
+const showCode = (page: Page) =>
+  row(page, "正面の掲示").getByRole("button", { name: "QR コードを表示" });
+const publishedLocation: MockRouterOverrides = {
+  qrLocations: [
+    {
+      qrLocationId: "qr-front",
+      name: "正面の掲示",
+      kind: "展示",
+      element: { kind: "node", id: "ph_booth" },
+    },
+  ],
+};
 const graphWithCameraOnBooth = withObservationPointPlacements(
   PLACEHOLDER_GRAPH,
   new Map([["a1b2c3d4e5f60718", { kind: "node", id: "ph_booth" }]]),
@@ -218,4 +230,86 @@ test("ルート図でも、観測点がある場所は理由を示して選べ�
   await expect(
     picker.getByRole("button", { name: "この場所にする" }),
   ).toBeDisabled();
+});
+
+test("公開した QR 設置箇所の QR コードと URL を取得し、その URL からゲストページを開ける", async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto(`${event}/qr-locations`);
+  await add(page).click();
+  await nameField(page).fill("正面の掲示");
+  await kindField(page).fill("展示");
+  await choosePlace(page, "ブースA（1F）");
+  await save(page).click();
+  await expect(row(page, "正面の掲示")).toContainText(
+    "QR コード: 公開すると表示されます",
+  );
+  await expect(showCode(page)).toHaveCount(0);
+
+  await unpublished(page).getByRole("link", { name: "ルート図を編集" }).click();
+  await page.getByRole("button", { name: "公開", exact: true }).click();
+  await page
+    .getByRole("alertdialog")
+    .getByRole("button", { name: "公開", exact: true })
+    .click();
+  await expect(page.getByRole("status")).toHaveText("公開しました");
+  await page.goBack();
+
+  await showCode(page).click();
+  await expect(
+    page.getByRole("dialog", { name: "「正面の掲示」の QR コード" }),
+  ).toBeVisible();
+  await expect(
+    dialog(page).getByRole("img", { name: "ゲストページの QR コード" }),
+  ).toBeVisible();
+  const url = new URL("/event/0000000000000002/guest/qr-location-1", page.url())
+    .href;
+  await expect(
+    dialog(page).getByRole("textbox", { name: "発行 URL" }),
+  ).toHaveValue(url);
+  await dialog(page).getByRole("button", { name: "URL をコピー" }).click();
+  await expect(
+    dialog(page).getByRole("button", { name: "コピーしました" }),
+  ).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(url);
+
+  await page.goto(url);
+  await expect(
+    page.getByRole("heading", { level: 2, name: "案内マップ" }),
+  ).toBeVisible();
+});
+
+test("公開した内容の反映を待っている間は、その旨を示す", async ({ page }) => {
+  await page.goto(`${event}/qr-locations`);
+  await expect(add(page)).toBeVisible();
+  await overrideMock(page, { ...publishedLocation, issuedQrLocationIds: [] });
+  await page.reload();
+
+  await expect(row(page, "正面の掲示")).toContainText(
+    "QR コード: 公開した内容の反映を待っています。",
+  );
+  await expect(showCode(page)).toHaveCount(0);
+});
+
+test("QR コードの取得に失敗しても QR 設置箇所を示し、再試行できる", async ({
+  page,
+}) => {
+  await page.goto(`${event}/qr-locations`);
+  await expect(add(page)).toBeVisible();
+  await overrideMock(page, { ...publishedLocation, listIssuedUrlsError: true });
+  await page.reload();
+
+  const alert = page
+    .getByRole("alert")
+    .filter({ hasText: "QR コードと URL の取得に失敗しました" });
+  await expect(alert).toBeVisible();
+  await expect(row(page, "正面の掲示")).toContainText("場所: ブースA（1F）");
+  await expect(showCode(page)).toHaveCount(0);
+
+  await overrideMock(page, publishedLocation);
+  await alert.getByRole("button", { name: "再試行" }).click();
+  await expect(showCode(page)).toBeVisible();
+  await expect(alert).toHaveCount(0);
 });

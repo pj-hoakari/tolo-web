@@ -532,6 +532,15 @@
       "empty": "場所が選択されていません。",
       "confirm": "この場所にする"
     },
+    "code": {
+      "open": "QR コードを表示",
+      "title": "「{name}」の QR コード",
+      "description": "読み取ると、この設置箇所のゲストページが開きます。",
+      "qrLabel": "ゲストページの QR コード",
+      "unpublished": "QR コード: 公開すると表示されます",
+      "pending": "QR コード: 公開した内容の反映を待っています。しばらくしてからページを再読み込みしてください。",
+      "loadFailed": "QR コードと URL の取得に失敗しました"
+    },
     "cancel": "キャンセル",
     "save": "保存",
     "remove": {
@@ -548,6 +557,12 @@
       "saveFailed": "保存に失敗しました。時間をおいてもう一度お試しください。",
       "removeFailed": "削除に失敗しました。時間をおいてもう一度お試しください。"
     }
+  },
+  "IssuedUrl": {
+    "urlLabel": "発行 URL",
+    "copy": "URL をコピー",
+    "copied": "コピーしました",
+    "copyFailed": "コピーできませんでした。URL を選択してコピーしてください。"
   },
   "FlowState": {
     "error": "判定の状態を取得できませんでした",
@@ -731,9 +746,6 @@
       "connectError": "接続に失敗しました"
     },
     "registerEdge": {
-      "urlLabel": "発行 URL",
-      "copy": "URL をコピー",
-      "copied": "コピーしました",
       "qrLabel": "観測ページの QR コード",
       "failed": "観測デバイスを登録できませんでした。",
       "invalid": "デバイス名を確認してください。",

@@ -9,6 +9,7 @@ import { Link } from "@/components/ui/link";
 import type { GraphKey, QrLocationsSnapshot } from "@/features/graph";
 import { linkableElementLabel } from "../graph/utils/observationPoints";
 import { graphEditPath } from "../routes";
+import { QrLocationCodeDialog } from "./QrLocationCodeDialog";
 import { QrLocationFormDialog } from "./QrLocationFormDialog";
 import { qrElementOptions, withGroupedLabels } from "./qrLocationElements";
 import { RemoveQrLocationDialog } from "./RemoveQrLocationDialog";
@@ -18,31 +19,21 @@ type Props = GraphKey & { canEdit: boolean };
 
 export function QrLocations({ tenantId, eventId, canEdit }: Props) {
   const t = useTranslations("QrLocations");
-  const { snapshot, failed, refresh } = useQrLocations({ tenantId, eventId });
+  const { loaded, failed, refresh } = useQrLocations({ tenantId, eventId });
 
   return (
     <>
-      {failed && (
-        <Alert
-          variant="destructive"
-          className="flex items-center gap-2 *:[svg]:translate-y-0"
-        >
-          <CircleAlert aria-hidden />
-          <AlertTitle className="flex-1">{t("loadFailed")}</AlertTitle>
-          <Button size="sm" onPress={refresh}>
-            {t("retry")}
-          </Button>
-        </Alert>
-      )}
-      {snapshot && (
+      {failed && <LoadFailedAlert title={t("loadFailed")} onRetry={refresh} />}
+      {loaded && (
         <QrLocationList
           graphKey={{ tenantId, eventId }}
-          snapshot={snapshot}
+          snapshot={loaded.snapshot}
+          issuedPaths={loaded.issuedPaths}
           canEdit={canEdit}
           onChanged={refresh}
         />
       )}
-      {!snapshot && !failed && (
+      {!loaded && !failed && (
         <p role="status" className="text-sm text-muted-foreground">
           {t("loading")}
         </p>
@@ -51,14 +42,38 @@ export function QrLocations({ tenantId, eventId, canEdit }: Props) {
   );
 }
 
+function LoadFailedAlert({
+  title,
+  onRetry,
+}: {
+  title: string;
+  onRetry: () => void;
+}) {
+  const t = useTranslations("QrLocations");
+  return (
+    <Alert
+      variant="destructive"
+      className="flex items-center gap-2 *:[svg]:translate-y-0"
+    >
+      <CircleAlert aria-hidden />
+      <AlertTitle className="flex-1">{title}</AlertTitle>
+      <Button size="sm" onPress={onRetry}>
+        {t("retry")}
+      </Button>
+    </Alert>
+  );
+}
+
 function QrLocationList({
   graphKey,
   snapshot,
+  issuedPaths,
   canEdit,
   onChanged,
 }: {
   graphKey: GraphKey;
   snapshot: QrLocationsSnapshot;
+  issuedPaths: Map<string, string> | null;
   canEdit: boolean;
   onChanged: () => void;
 }) {
@@ -66,6 +81,7 @@ function QrLocationList({
   const tGraph = useTranslations("Graph");
   const locale = useLocale();
   const { qrLocations, meta } = snapshot;
+  const unpublished = meta && meta.draftRevisionId !== meta.revisionId;
   const graph = useMemo(
     () =>
       withGroupedLabels(
@@ -86,7 +102,7 @@ function QrLocationList({
 
   return (
     <>
-      {meta && meta.draftRevisionId !== meta.revisionId && (
+      {unpublished && (
         <Alert role="status">
           <Info aria-hidden />
           <AlertTitle>{tGraph("editor.unpublishedChanges")}</AlertTitle>
@@ -113,44 +129,62 @@ function QrLocationList({
             </AlertDescription>
           </Alert>
         ))}
+      {issuedPaths === null && qrLocations.length > 0 && (
+        <LoadFailedAlert title={t("code.loadFailed")} onRetry={onChanged} />
+      )}
       {qrLocations.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t("empty")}</p>
       ) : (
         <ul className="divide-y rounded-md border">
-          {qrLocations.map((location) => (
-            <li
-              key={location.qrLocationId}
-              className="flex flex-col items-start justify-between gap-3 px-4 py-3 sm:flex-row sm:items-center"
-            >
-              <div className="min-w-0 wrap-anywhere">
-                <p className="font-medium">{location.name}</p>
-                <p className="text-sm text-muted-foreground">
-                  {t("kindValue", { kind: location.kind })}
-                </p>
-                <p className="text-sm text-muted-foreground">
-                  {t("elementValue", {
-                    element: linkableElementLabel(graph, location.element),
-                  })}
-                </p>
-              </div>
-              {canEdit && (
-                <div className="flex shrink-0 gap-2">
-                  <QrLocationFormDialog
-                    graphKey={graphKey}
-                    graph={graph}
-                    location={location}
-                    options={options}
-                    onChanged={onChanged}
-                  />
-                  <RemoveQrLocationDialog
-                    graphKey={graphKey}
-                    location={location}
-                    onRemoved={onChanged}
-                  />
+          {qrLocations.map((location) => {
+            const path = issuedPaths?.get(location.qrLocationId);
+            return (
+              <li
+                key={location.qrLocationId}
+                className="flex flex-col items-start justify-between gap-3 px-4 py-3 sm:flex-row sm:items-center"
+              >
+                <div className="min-w-0 wrap-anywhere">
+                  <p className="font-medium">{location.name}</p>
+                  <p className="text-sm text-muted-foreground">
+                    {t("kindValue", { kind: location.kind })}
+                  </p>
+                  <p className="text-sm text-muted-foreground">
+                    {t("elementValue", {
+                      element: linkableElementLabel(graph, location.element),
+                    })}
+                  </p>
+                  {issuedPaths && !path && (
+                    <p className="text-sm text-muted-foreground">
+                      {t(unpublished ? "code.unpublished" : "code.pending")}
+                    </p>
+                  )}
                 </div>
-              )}
-            </li>
-          ))}
+                {(canEdit || path) && (
+                  <div className="flex shrink-0 flex-wrap gap-2">
+                    {path && (
+                      <QrLocationCodeDialog name={location.name} path={path} />
+                    )}
+                    {canEdit && (
+                      <>
+                        <QrLocationFormDialog
+                          graphKey={graphKey}
+                          graph={graph}
+                          location={location}
+                          options={options}
+                          onChanged={onChanged}
+                        />
+                        <RemoveQrLocationDialog
+                          graphKey={graphKey}
+                          location={location}
+                          onRemoved={onChanged}
+                        />
+                      </>
+                    )}
+                  </div>
+                )}
+              </li>
+            );
+          })}
         </ul>
       )}
     </>

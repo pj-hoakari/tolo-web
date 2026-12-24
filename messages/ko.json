@@ -532,6 +532,15 @@
       "empty": "선택한 장소가 없습니다.",
       "confirm": "이 장소로 지정"
     },
+    "code": {
+      "open": "QR 코드 보기",
+      "title": "“{name}”의 QR 코드",
+      "description": "스캔하면 이 위치의 게스트 페이지가 열립니다.",
+      "qrLabel": "게스트 페이지의 QR 코드",
+      "unpublished": "QR 코드: 공개하면 표시됩니다",
+      "pending": "QR 코드: 공개한 내용이 반영되기를 기다리고 있습니다. 잠시 후 페이지를 새로고침해 주세요.",
+      "loadFailed": "QR 코드와 URL을 불러오지 못했습니다"
+    },
     "cancel": "취소",
     "save": "저장",
     "remove": {
@@ -548,6 +557,12 @@
       "saveFailed": "저장하지 못했습니다. 잠시 후 다시 시도해 주세요.",
       "removeFailed": "삭제하지 못했습니다. 잠시 후 다시 시도해 주세요."
     }
+  },
+  "IssuedUrl": {
+    "urlLabel": "발급 URL",
+    "copy": "URL 복사",
+    "copied": "복사했습니다",
+    "copyFailed": "복사하지 못했습니다. URL을 선택하여 복사해 주세요."
   },
   "FlowState": {
     "error": "판정 상태를 가져오지 못했습니다",
@@ -731,9 +746,6 @@
       "connectError": "연결에 실패했습니다"
     },
     "registerEdge": {
-      "urlLabel": "발급 URL",
-      "copy": "URL 복사",
-      "copied": "복사했습니다",
       "qrLabel": "관측 페이지의 QR 코드",
       "failed": "관측 장치를 등록할 수 없습니다.",
       "invalid": "장치 이름을 확인하세요.",

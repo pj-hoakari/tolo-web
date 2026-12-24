@@ -532,6 +532,15 @@
       "empty": "未选择地点。",
       "confirm": "使用此地点"
     },
+    "code": {
+      "open": "显示二维码",
+      "title": "“{name}”的二维码",
+      "description": "扫描后会打开此位置的访客页面。",
+      "qrLabel": "访客页面的二维码",
+      "unpublished": "二维码：发布后显示",
+      "pending": "二维码：正在等待已发布的内容生效。请稍后重新加载页面。",
+      "loadFailed": "加载二维码和 URL 失败"
+    },
     "cancel": "取消",
     "save": "保存",
     "remove": {
@@ -548,6 +557,12 @@
       "saveFailed": "保存失败。请稍后重试。",
       "removeFailed": "删除失败。请稍后重试。"
     }
+  },
+  "IssuedUrl": {
+    "urlLabel": "签发的 URL",
+    "copy": "复制 URL",
+    "copied": "已复制",
+    "copyFailed": "无法复制。请选择 URL 进行复制。"
   },
   "FlowState": {
     "error": "无法获取判定状态",
@@ -731,9 +746,6 @@
       "connectError": "连接失败"
     },
     "registerEdge": {
-      "urlLabel": "签发的 URL",
-      "copy": "复制 URL",
-      "copied": "已复制",
       "qrLabel": "观测页面的二维码",
       "failed": "无法注册观测设备。",
       "invalid": "请检查设备名称。",

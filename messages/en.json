@@ -532,6 +532,15 @@
       "empty": "No place selected.",
       "confirm": "Use this place"
     },
+    "code": {
+      "open": "Show QR code",
+      "title": "QR code for “{name}”",
+      "description": "Scanning it opens the guest page for this location.",
+      "qrLabel": "QR code for the guest page",
+      "unpublished": "QR code: Available after you publish",
+      "pending": "QR code: Waiting for the published changes to take effect. Reload the page in a little while.",
+      "loadFailed": "Failed to load the QR codes and URLs"
+    },
     "cancel": "Cancel",
     "save": "Save",
     "remove": {
@@ -548,6 +557,12 @@
       "saveFailed": "Failed to save. Please try again later.",
       "removeFailed": "Failed to delete. Please try again later."
     }
+  },
+  "IssuedUrl": {
+    "urlLabel": "Issued URL",
+    "copy": "Copy URL",
+    "copied": "Copied",
+    "copyFailed": "Could not copy. Select the URL and copy it."
   },
   "FlowState": {
     "error": "Failed to load the judgement status",
@@ -731,9 +746,6 @@
       "connectError": "Failed to connect"
     },
     "registerEdge": {
-      "urlLabel": "Issued URL",
-      "copy": "Copy URL",
-      "copied": "Copied",
       "qrLabel": "QR code for the observation page",
       "failed": "Could not register the observation device.",
       "invalid": "Check the device name.",

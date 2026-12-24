@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { IssuedUrlField } from "@/components/issued-url-field";
 import {
   Dialog,
   DialogDescription,
@@ -8,7 +9,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { observationDevicePath } from "@/features/tenant/observation/routes";
-import { ObservationPageUrlField } from "./ObservationPageUrlField";
 
 type Props = {
   eventId: string;
@@ -26,6 +26,7 @@ export function ObservationPageUrlDialog({
   onOpenChange,
 }: Props) {
   const t = useTranslations("Webrtc.aliveEdges");
+  const tRegister = useTranslations("Webrtc.registerEdge");
 
   return (
     <Dialog isOpen={isOpen} onOpenChange={onOpenChange}>
@@ -37,7 +38,8 @@ export function ObservationPageUrlDialog({
               {t("observationPageUrlDescription")}
             </DialogDescription>
           </DialogHeader>
-          <ObservationPageUrlField
+          <IssuedUrlField
+            qrLabel={tRegister("qrLabel")}
             url={
               new URL(
                 observationDevicePath(eventId, edgeDeviceId),

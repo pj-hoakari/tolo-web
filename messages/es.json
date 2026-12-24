@@ -532,6 +532,15 @@
       "empty": "No hay ningún lugar seleccionado.",
       "confirm": "Usar este lugar"
     },
+    "code": {
+      "open": "Mostrar código QR",
+      "title": "Código QR de «{name}»",
+      "description": "Al escanearlo se abre la página de visitantes de esta ubicación.",
+      "qrLabel": "Código QR de la página de visitantes",
+      "unpublished": "Código QR: disponible cuando publiques",
+      "pending": "Código QR: esperando a que se apliquen los cambios publicados. Vuelve a cargar la página dentro de un rato.",
+      "loadFailed": "No se pudieron cargar los códigos QR y las URL"
+    },
     "cancel": "Cancelar",
     "save": "Guardar",
     "remove": {
@@ -548,6 +557,12 @@
       "saveFailed": "No se pudo guardar. Inténtalo de nuevo más tarde.",
       "removeFailed": "No se pudo eliminar. Inténtalo de nuevo más tarde."
     }
+  },
+  "IssuedUrl": {
+    "urlLabel": "URL emitida",
+    "copy": "Copiar URL",
+    "copied": "Copiada",
+    "copyFailed": "No se pudo copiar. Selecciona la URL y cópiala."
   },
   "FlowState": {
     "error": "No se pudo obtener el estado de evaluación",
@@ -731,9 +746,6 @@
       "connectError": "No se pudo conectar"
     },
     "registerEdge": {
-      "urlLabel": "URL emitida",
-      "copy": "Copiar URL",
-      "copied": "Copiada",
       "qrLabel": "Código QR de la página de observación",
       "failed": "No se pudo registrar el dispositivo de observación.",
       "invalid": "Revisa el nombre del dispositivo.",
