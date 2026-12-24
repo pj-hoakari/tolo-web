@@ -323,7 +323,7 @@
       "saveInvalid": "Hay partes del mapa que no se pueden guardar",
       "tooFewPoints": "Se necesitan al menos dos puntos. Los puntos exteriores no cuentan.",
       "saveUnavailable": "No se pudo guardar porque el evento no se encontró o está archivado. Si está archivado, restáuralo antes de editarlo.",
-      "linkedElementRemoved": "No se puede eliminar «{elements}» ni cambiarlo a punto externo porque tiene vinculado un punto de observación o una ubicación QR. Si es un punto de observación, quita la vinculación en la página del diagrama de rutas y vuelve a guardar.",
+      "linkedElementRemoved": "No se puede eliminar «{elements}» ni cambiarlo a punto externo porque tiene vinculado un punto de observación o una ubicación QR. Si es un punto de observación, quita la vinculación en la página del diagrama de rutas; si es una ubicación QR, muévela o elimínala en la página de gestión de ubicaciones QR. Después, vuelve a guardar.",
       "violations": {
         "UNSPECIFIED": "El diagrama de rutas tiene un problema de estructura.",
         "EMPTY_NODE_ID": "Hay un punto con el ID vacío.",

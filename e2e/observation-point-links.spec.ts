@@ -117,7 +117,7 @@ test("保存済みの観測点は紐づけ先の名前を示して他の要素�
   await expect(checkbox(page, pointA)).toBeDisabled();
 });
 
-test("QR の地点がある要素への紐づけは理由と要素名を示して弾き、編集を残して付け替えれば保存できる", async ({
+test("QR 設置箇所がある要素への紐づけは理由と要素名を示して弾き、編集を残して付け替えれば保存できる", async ({
   page,
 }) => {
   await overrideMock(page, {
@@ -137,7 +137,7 @@ test("QR の地点がある要素への紐づけは理由と要素名を示し�
   await save(page);
 
   await expect(alert(page)).toHaveText(
-    "「ブースA」には QR の地点があるため、観測点を紐づけられません。観測点の紐づけを外すか、別のポイントまたはルートに変えて、もう一度保存してください。",
+    "「ブースA」には QR 設置箇所があるため、観測点を紐づけられません。観測点の紐づけを外すか、別のポイントまたはルートに変えて、もう一度保存してください。",
   );
   await expect(page.getByText(MOCK_SERVER_MESSAGE)).toHaveCount(0);
   await expect(checkbox(page, pointA)).toBeChecked();
@@ -212,7 +212,7 @@ test("観測点が紐づいたポイントを削除した編集は、要素名�
   await save(page);
 
   await expect(alert(page)).toContainText(
-    "「ブースA」には観測点または QR の地点が紐づいているため、削除や外部ポイントへの変更を保存できません。",
+    "「ブースA」には観測点または QR 設置箇所が紐づいているため、削除や外部ポイントへの変更を保存できません。",
   );
   await expect(booth(page)).toHaveCount(0);
 });

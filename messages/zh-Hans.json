@@ -323,7 +323,7 @@
       "saveInvalid": "有无法保存的部分",
       "tooFewPoints": "至少需要 2 个节点。外部节点不计入。",
       "saveUnavailable": "找不到该活动或活动已归档，无法保存。如已归档，请先恢复再编辑。",
-      "linkedElementRemoved": "“{elements}”已关联观测点或二维码位置，无法保存删除或改为外部节点的更改。如果关联的是观测点，请在路径图页面取消关联后重新保存。",
+      "linkedElementRemoved": "“{elements}”已关联观测点或二维码位置，无法保存删除或改为外部节点的更改。如果是观测点，请在路径图页面取消关联；如果是二维码位置，请在二维码位置管理页面移动或删除。然后重新保存。",
       "violations": {
         "UNSPECIFIED": "路径图的结构有问题。",
         "EMPTY_NODE_ID": "有 ID 为空的节点。",

@@ -323,7 +323,7 @@
       "saveInvalid": "Some parts of the route diagram can't be saved",
       "tooFewPoints": "At least two points are required. Outside points do not count.",
       "saveUnavailable": "Could not save because the event was not found or has been archived. If it is archived, restore it before editing.",
-      "linkedElementRemoved": "“{elements}” can't be deleted or changed to an external point because an observation point or a QR location is linked to it. If it is an observation point, remove the link on the route diagram page, then save again.",
+      "linkedElementRemoved": "“{elements}” can't be deleted or changed to an external point because an observation point or a QR location is linked to it. Remove an observation point link on the route diagram page, or move or delete a QR location on the QR location management page, then save again.",
       "violations": {
         "UNSPECIFIED": "The route diagram has a structural problem.",
         "EMPTY_NODE_ID": "A point has an empty ID.",
