@@ -7,12 +7,15 @@ import {
   RequestConnectionResponseSchema,
 } from "@pj-hoakari/tolo-edge-bridge-client-es/tolo/edgebridge/v1/signaling_pb";
 import {
+  AddQrLocationResponseSchema,
   ElementKind,
   GetGraphResponseSchema,
   GraphViolationsSchema,
   MapObservationPointResponseSchema,
   type ObservationPointMappingSchema,
+  RemoveQrLocationResponseSchema,
   UnmapObservationPointResponseSchema,
+  UpdateQrLocationResponseSchema,
   ViolationKind,
 } from "@pj-hoakari/tolo-graph-authoring-client-es/tolo/graph/v1/graph_pb";
 import {
@@ -937,6 +940,182 @@ describe("graph.saveObservationPointLinks", () => {
 
     expect([...stored.keys()]).toEqual(["cam-3"]);
     expect(unmapObservationPoint).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("graph QR locations", () => {
+  const booth = { kind: "node", id: "ph_booth" } as const;
+  const wall = { kind: "node", id: "ph_wall" } as const;
+  const route = { kind: "edge", id: "ph_e2" } as const;
+  const input = { eventId, name: "Entrance sign", kind: "exhibit" };
+  const rejected = new ConnectError("rejected", Code.FailedPrecondition);
+
+  beforeEach(() => {
+    vi.spyOn(graphAuthoringClient, "getGraph").mockResolvedValue(
+      create(GetGraphResponseSchema, {
+        meta: { eventId, revisionId: "r1", draftRevisionId: "r2" },
+        document: toGraphDocument(PLACEHOLDER_GRAPH),
+        observationPointMappings: [
+          {
+            observationPointId: "cam-1",
+            anchor: { target: { case: "pointId", value: "ph_wall" } },
+          },
+        ],
+        qrLocations: [
+          {
+            qrLocationId: "qr-1",
+            name: "Aisle",
+            kind: "guide",
+            anchor: {
+              target: { case: "routeId", value: "ph_e2" },
+              routePosition: 0.25,
+            },
+          },
+          { qrLocationId: "qr-broken", name: "Nowhere", kind: "guide" },
+        ],
+      }),
+    );
+  });
+
+  it("returns the draft's locations with the graph, its cameras and the revisions from one read", async () => {
+    const snapshot = await call(router.graph.getQrLocations, { eventId });
+
+    expect(snapshot.qrLocations).toEqual([
+      { qrLocationId: "qr-1", name: "Aisle", kind: "guide", element: route },
+    ]);
+    expect(snapshot.meta).toEqual({ revisionId: "r1", draftRevisionId: "r2" });
+    expect(observationPointPlacements(snapshot.graph)).toEqual(
+      new Map([["cam-1", wall]]),
+    );
+    expect(graphAuthoringClient.getGraph).toHaveBeenCalledTimes(1);
+  });
+
+  it("returns an empty snapshot for an event without a saved graph", async () => {
+    vi.mocked(graphAuthoringClient.getGraph).mockRejectedValue(
+      new ConnectError("graph not found", Code.NotFound),
+    );
+
+    expect(await call(router.graph.getQrLocations, { eventId })).toEqual({
+      graph: { nodes: [], edges: [] },
+      qrLocations: [],
+      meta: null,
+    });
+  });
+
+  it("adds a location with trimmed text on the chosen point", async () => {
+    const add = vi
+      .spyOn(graphAuthoringClient, "addQrLocation")
+      .mockResolvedValue(create(AddQrLocationResponseSchema));
+
+    await call(router.graph.addQrLocation, {
+      ...input,
+      name: " Entrance sign ",
+      element: booth,
+    });
+
+    expect(add).toHaveBeenCalledWith({
+      eventId,
+      qrLocation: {
+        name: "Entrance sign",
+        kind: "exhibit",
+        anchor: { target: { case: "pointId", value: "ph_booth" } },
+      },
+    });
+  });
+
+  it.each([
+    { change: "renamed", element: route, routePosition: 0.25 },
+    { change: "moved", element: booth, routePosition: undefined },
+  ])(
+    "sends route position $routePosition when a location is $change",
+    async ({ element, routePosition }) => {
+      const update = vi
+        .spyOn(graphAuthoringClient, "updateQrLocation")
+        .mockResolvedValue(create(UpdateQrLocationResponseSchema));
+
+      await call(router.graph.updateQrLocation, {
+        ...input,
+        qrLocationId: "qr-1",
+        element,
+      });
+
+      const sent = update.mock.calls[0][0].qrLocation;
+      expect(sent).toMatchObject({
+        qrLocationId: "qr-1",
+        name: "Entrance sign",
+        anchor: { target: { value: element.id } },
+      });
+      expect(sent?.anchor?.routePosition).toBe(routePosition);
+    },
+  );
+
+  it.each([
+    { reason: "observationPoint", element: wall },
+    { reason: "notLinkable", element: { kind: "node", id: "gone" } as const },
+  ])(
+    "names the element when adding or moving is rejected as $reason",
+    async ({ reason, element }) => {
+      vi.spyOn(graphAuthoringClient, "addQrLocation").mockRejectedValue(
+        rejected,
+      );
+      vi.spyOn(graphAuthoringClient, "updateQrLocation").mockRejectedValue(
+        rejected,
+      );
+      const rejection = {
+        code: "PRECONDITION_FAILED",
+        data: { reason, elements: [element] },
+      };
+
+      await expect(
+        call(router.graph.addQrLocation, { ...input, element }),
+      ).rejects.toMatchObject(rejection);
+      await expect(
+        call(router.graph.updateQrLocation, {
+          ...input,
+          qrLocationId: "qr-1",
+          element,
+        }),
+      ).rejects.toMatchObject(rejection);
+    },
+  );
+
+  it("passes an archived event as a precondition failure without a reason", async () => {
+    vi.spyOn(graphAuthoringClient, "addQrLocation").mockRejectedValue(rejected);
+
+    const error = await call(router.graph.addQrLocation, {
+      ...input,
+      element: booth,
+    }).catch((e: unknown) => e);
+
+    expect(error).toMatchObject({ code: "PRECONDITION_FAILED" });
+    expect((error as ORPCError<string, unknown>).data).toBeUndefined();
+  });
+
+  it("reports an update of a location that is already gone", async () => {
+    vi.spyOn(graphAuthoringClient, "updateQrLocation").mockRejectedValue(
+      new ConnectError("not found", Code.NotFound),
+    );
+
+    await expect(
+      call(router.graph.updateQrLocation, {
+        ...input,
+        qrLocationId: "gone",
+        element: booth,
+      }),
+    ).rejects.toMatchObject({ code: "NOT_FOUND" });
+  });
+
+  it("removes a location and treats one that is already gone as removed", async () => {
+    const remove = vi
+      .spyOn(graphAuthoringClient, "removeQrLocation")
+      .mockResolvedValueOnce(create(RemoveQrLocationResponseSchema))
+      .mockRejectedValueOnce(new ConnectError("not found", Code.NotFound));
+    const target = { eventId, qrLocationId: "qr-1" };
+
+    await call(router.graph.removeQrLocation, target);
+    await call(router.graph.removeQrLocation, target);
+
+    expect(remove).toHaveBeenCalledWith(target);
   });
 });
 

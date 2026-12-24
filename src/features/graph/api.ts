@@ -9,6 +9,9 @@ import {
   graphViolationsSchema,
   type LinkableElement,
   type ObservationPointLink,
+  type QrLocation,
+  type QrLocationInput,
+  type QrLocationsSnapshot,
 } from "./graphDataSchema";
 
 /** グラフを特定するためのキー。tenant / guest のどちらからも同じ値で引く */
@@ -51,6 +54,37 @@ export async function saveObservationPointLinks(
   return withPlacementRejection(() =>
     orpc.graph.saveObservationPointLinks({ eventId, links }),
   );
+}
+
+export async function fetchQrLocations({
+  eventId,
+}: GraphKey): Promise<QrLocationsSnapshot> {
+  return orpc.graph.getQrLocations({ eventId });
+}
+
+export async function addQrLocation(
+  { eventId }: GraphKey,
+  input: QrLocationInput,
+): Promise<void> {
+  return withPlacementRejection(() =>
+    orpc.graph.addQrLocation({ eventId, ...input }),
+  );
+}
+
+export async function updateQrLocation(
+  { eventId }: GraphKey,
+  location: QrLocation,
+): Promise<void> {
+  return withPlacementRejection(() =>
+    orpc.graph.updateQrLocation({ eventId, ...location }),
+  );
+}
+
+export async function removeQrLocation(
+  { eventId }: GraphKey,
+  qrLocationId: string,
+): Promise<void> {
+  return orpc.graph.removeQrLocation({ eventId, qrLocationId });
 }
 
 export async function publishGraph({ eventId }: GraphKey): Promise<GraphMeta> {

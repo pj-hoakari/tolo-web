@@ -5,7 +5,7 @@ import { MOCK_SERVER_MESSAGE, type MockRouterOverrides } from "@/mocks/router";
 
 type MockOverrides = Pick<
   MockRouterOverrides,
-  "devicesError" | "graph" | "qrLocationElements" | "saveGraphError"
+  "devicesError" | "graph" | "qrLocations" | "saveGraphError"
 >;
 
 const graphPath = "/event/test/management/graph";
@@ -121,7 +121,14 @@ test("QR の地点がある要素への紐づけは理由と要素名を示し�
   page,
 }) => {
   await overrideMock(page, {
-    qrLocationElements: [{ kind: "node", id: "ph_booth" }],
+    qrLocations: [
+      {
+        qrLocationId: "qr-1",
+        name: "ブースの掲示",
+        kind: "展示",
+        element: { kind: "node", id: "ph_booth" },
+      },
+    ],
   });
   await route(page).click({ force: true });
   await row(page, pointB).click();

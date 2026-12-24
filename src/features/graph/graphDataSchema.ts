@@ -90,8 +90,23 @@ export type ObservationPointLink = z.infer<
   typeof observationPointLinksSchema
 >[number];
 
+export const qrLocationInputSchema = z.object({
+  name: z.string().trim().min(1),
+  kind: z.string().trim().min(1),
+  element: linkableElement,
+});
+
+export type QrLocationInput = z.infer<typeof qrLocationInputSchema>;
+
+export type QrLocation = QrLocationInput & { qrLocationId: string };
+
 export const graphPlacementRejectionSchema = z.object({
-  reason: z.enum(["qrLocation", "notLinkable", "linkedElementRemoved"]),
+  reason: z.enum([
+    "qrLocation",
+    "observationPoint",
+    "notLinkable",
+    "linkedElementRemoved",
+  ]),
   elements: z.array(linkableElement),
 });
 
@@ -102,4 +117,10 @@ export type GraphPlacementRejection = z.infer<
 export type GraphMeta = {
   revisionId: string;
   draftRevisionId: string;
+};
+
+export type QrLocationsSnapshot = {
+  graph: GraphData;
+  qrLocations: QrLocation[];
+  meta: GraphMeta | null;
 };

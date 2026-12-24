@@ -4,10 +4,13 @@ import {
   NodeType,
   type ObservationPointMapping,
   type ObservationPointMappingSchema,
+  type QrLocation as QrLocationMessage,
 } from "@pj-hoakari/tolo-graph-authoring-client-es/tolo/graph/v1/graph_pb";
+import type { GraphAnchorSchema } from "@pj-hoakari/tolo-graph-authoring-client-es/tolo/kernel/v1/kernel_pb";
 import type {
   LinkableElement,
   ObservationPointLink,
+  QrLocation,
 } from "@/features/graph/graphDataSchema";
 
 export type PlacedLink = {
@@ -58,19 +61,33 @@ export function planObservationPointLinks(
   return { map, unmap };
 }
 
+const toGraphAnchor = ({
+  kind,
+  id,
+}: LinkableElement): MessageInitShape<typeof GraphAnchorSchema> => ({
+  target: { case: kind === "node" ? "pointId" : "routeId", value: id },
+});
+
+export const anchorOn = (element: LinkableElement, stored?: Anchored) =>
+  stored && isSameElement(anchoredElement(stored), element)
+    ? stored.anchor
+    : toGraphAnchor(element);
+
 export function toObservationPointMapping({
   observationPointId,
   element,
 }: PlacedLink): MessageInitShape<typeof ObservationPointMappingSchema> {
-  return {
-    observationPointId,
-    anchor: {
-      target: {
-        case: element.kind === "node" ? "pointId" : "routeId",
-        value: element.id,
-      },
-    },
-  };
+  return { observationPointId, anchor: toGraphAnchor(element) };
+}
+
+export function fromQrLocationMessages(
+  messages: readonly QrLocationMessage[],
+): QrLocation[] {
+  return messages.flatMap((message) => {
+    const { qrLocationId, name, kind } = message;
+    const element = anchoredElement(message);
+    return element ? [{ qrLocationId, name, kind, element }] : [];
+  });
 }
 
 export function isLinkable(
