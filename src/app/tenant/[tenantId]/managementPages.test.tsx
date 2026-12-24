@@ -174,7 +174,7 @@ it("refuses direct access to guide map editing from a machine session", async ()
   );
 
   expect(getURLFromRedirectError(interrupt as never)).toBe(
-    "http://localhost/auth/error?error=machine_session_forbidden",
+    "/auth/machine-session",
   );
 });
 

@@ -1207,6 +1207,14 @@
     "close": "關閉"
   },
   "Auth": {
+    "machineSession": {
+      "title": "此瀏覽器正作為觀測裝置使用",
+      "description": "此瀏覽器無法開啟管理頁面。",
+      "howTo": "如需使用管理頁面，請先登出，然後重新登入。",
+      "logoutTitle": "登出後，此裝置將停止觀測",
+      "logoutDescription": "如需恢復，需要重新設定裝置。",
+      "toObservation": "返回觀測頁面"
+    },
     "error": {
       "title": "無法登入",
       "retry": "重新登入",

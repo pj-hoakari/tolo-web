@@ -16,7 +16,7 @@ services:
       - firebase-emulator
 
   tunnel:
-    image: cloudflare/cloudflared:2026.12.0@sha256:cfe98613e211b393c5dd7dfd7adc4d302a16d87d7601b5f193edf343cc1e0254
+    image: cloudflare/cloudflared:2026.12.1@sha256:f982e967f083fdb1c6da08954f21e839e117c269f914ec84bfb364f944788cc7
     command: tunnel --protocol http2 --url http://tunnel-proxy:8080 --allowed-mail ${TUNNEL_ALLOWED_MAIL:?set TUNNEL_ALLOWED_MAIL}
     depends_on:
       - tunnel-proxy
