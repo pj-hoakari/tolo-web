@@ -216,8 +216,8 @@ importers:
         specifier: 0.10.0
         version: 0.10.0(@connectrpc/connect@2.4.2(@bufbuild/protobuf@2.17.0))
       '@pj-hoakari/tolo-guest-client-es':
-        specifier: 0.3.0
-        version: 0.3.0(@connectrpc/connect@2.4.2(@bufbuild/protobuf@2.17.0))
+        specifier: 0.3.1
+        version: 0.3.1(@connectrpc/connect@2.4.2(@bufbuild/protobuf@2.17.0))
       '@pj-hoakari/tolo-observation-client-es':
         specifier: 0.20.0
         version: 0.20.0(@connectrpc/connect@2.4.2(@bufbuild/protobuf@2.17.0))
@@ -2192,8 +2192,8 @@ packages:
     peerDependencies:
       '@connectrpc/connect': ^2.1.1
 
-  '@pj-hoakari/tolo-guest-client-es@0.3.0':
-    resolution: {integrity: sha512-vfDviGd+2VV1jPqeBNV0U+zmrrCS1xPFFzQt0kN3GhEd+m6w04MdlOGTVmMFA8w7op2OUwbSYeY/g+BT8SfPgA==, tarball: https://npm.pkg.github.com/download/@pj-hoakari/tolo-guest-client-es/0.3.0/888ce32f4f37f6f50d91aae32bad5a823a372c25}
+  '@pj-hoakari/tolo-guest-client-es@0.3.1':
+    resolution: {integrity: sha512-3TpXQcf3zkCngOZW5Ly3QF2mJ5OXBuvkDTXimC5Re3kAraWoESRt8Hm2+6gb/hZxRTfB4kBUWoRqZ9R3T9PnbA==, tarball: https://npm.pkg.github.com/download/@pj-hoakari/tolo-guest-client-es/0.3.1/07800b0f00a4b042373dbf6b95ef07da2da11c61}
     peerDependencies:
       '@connectrpc/connect': ^2.1.1
 
@@ -6647,7 +6647,7 @@ snapshots:
       '@bufbuild/protobuf': 2.17.0
       '@connectrpc/connect': 2.4.2(@bufbuild/protobuf@2.17.0)
 
-  '@pj-hoakari/tolo-guest-client-es@0.3.0(@connectrpc/connect@2.4.2(@bufbuild/protobuf@2.17.0))':
+  '@pj-hoakari/tolo-guest-client-es@0.3.1(@connectrpc/connect@2.4.2(@bufbuild/protobuf@2.17.0))':
     dependencies:
       '@bufbuild/protobuf': 2.17.0
       '@connectrpc/connect': 2.4.2(@bufbuild/protobuf@2.17.0)
