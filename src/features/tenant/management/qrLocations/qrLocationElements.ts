@@ -35,11 +35,23 @@ export function withGroupedLabels(
   };
 }
 
-export function qrElementOptions(graph: GraphData): QrElementOption[] {
+export function qrElementOptions(
+  graph: GraphData,
+  locale: string,
+): QrElementOption[] {
+  const { compare } = new Intl.Collator(locale, { numeric: true });
+  const labels = new Map(graph.nodes.map((n) => [n.id, nodeEntry(n).label]));
+  const labelOf = (id = "") => labels.get(id) ?? "";
   const points = graph.nodes
     .filter(isPointNode)
-    .filter((n) => n.data.nodeType !== "EXTERNAL");
-  const pointIds = new Set(points.map((n) => n.id));
+    .filter((n) => n.data.nodeType !== "EXTERNAL")
+    .toSorted(
+      (a, b) =>
+        compare(labelOf(a.parentId), labelOf(b.parentId)) ||
+        compare(labelOf(a.id), labelOf(b.id)),
+    );
+  const order = new Map(points.map((n, i) => [n.id, i]));
+  const orderOf = (id: string) => order.get(id) ?? 0;
   const option = (
     kind: LinkableElement["kind"],
     id: string,
@@ -56,7 +68,12 @@ export function qrElementOptions(graph: GraphData): QrElementOption[] {
   return [
     ...points.map((n) => option("node", n.id, n.data.observationPointIds)),
     ...graph.edges
-      .filter((e) => pointIds.has(e.source) && pointIds.has(e.target))
+      .filter((e) => order.has(e.source) && order.has(e.target))
+      .toSorted(
+        (a, b) =>
+          orderOf(a.source) - orderOf(b.source) ||
+          orderOf(a.target) - orderOf(b.target),
+      )
       .map((e) => option("edge", e.id, e.data?.observationPointIds)),
   ];
 }

@@ -6,14 +6,20 @@ import { type FormEvent, useState } from "react";
 import type { Key } from "react-aria-components";
 import { Button } from "@/components/ui/button";
 import {
+  Combobox,
+  ComboboxContent,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+} from "@/components/ui/combobox";
+import {
   Dialog,
   DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { FormSelect } from "@/components/ui/form-select";
-import { SelectItem } from "@/components/ui/select";
+import { Label } from "@/components/ui/label";
 import { FormTextField } from "@/components/ui/textfield";
 import {
   addQrLocation,
@@ -141,23 +147,42 @@ export function QrLocationFormDialog({
             onChange={(kind) => setValues({ ...values, kind })}
             isDisabled={submitting}
           />
-          <FormSelect
-            label={t("element")}
-            placeholder={t("elementPlaceholder")}
-            items={options}
+          <Combobox
+            className="flex flex-col gap-3"
+            defaultItems={options}
             selectedKey={values.selected}
             onSelectionChange={(selected) => setValues({ ...values, selected })}
             isDisabled={submitting}
+            allowsEmptyCollection
           >
-            {({ key, label, observed }) => (
-              <SelectItem id={key} textValue={label} isDisabled={observed}>
-                <span className="flex min-w-0 flex-col wrap-anywhere whitespace-normal in-[button]:whitespace-nowrap">
-                  {label}
-                  {observed && <span>{t("observed")}</span>}
-                </span>
-              </SelectItem>
-            )}
-          </FormSelect>
+            <Label>{t("element")}</Label>
+            <ComboboxInput
+              placeholder={t("elementPlaceholder")}
+              disabled={submitting}
+            />
+            <ComboboxContent>
+              <ComboboxList<QrElementOption>
+                renderEmptyState={() => (
+                  <p className="px-2 py-1.5 text-sm text-muted-foreground">
+                    {t("noElementMatch")}
+                  </p>
+                )}
+              >
+                {({ key, label, observed }) => (
+                  <ComboboxItem
+                    id={key}
+                    textValue={label}
+                    isDisabled={observed}
+                  >
+                    <span className="flex min-w-0 flex-col wrap-anywhere">
+                      {label}
+                      {observed && <span>{t("observed")}</span>}
+                    </span>
+                  </ComboboxItem>
+                )}
+              </ComboboxList>
+            </ComboboxContent>
+          </Combobox>
           {error && (
             <p role="alert" className="text-sm text-destructive">
               {error}

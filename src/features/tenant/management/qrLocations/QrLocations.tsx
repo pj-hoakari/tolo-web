@@ -76,7 +76,10 @@ function QrLocationList({
       ),
     [snapshot.graph, locale, t, tGraph],
   );
-  const options = useMemo(() => qrElementOptions(graph), [graph]);
+  const options = useMemo(
+    () => qrElementOptions(graph, locale),
+    [graph, locale],
+  );
   const graphEditLink = (
     <Link href={graphEditPath(graphKey.eventId)}>{tGraph("viewer.edit")}</Link>
   );

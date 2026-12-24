@@ -13,19 +13,32 @@ const options = qrElementOptions(
     "外部",
     (element, group) => `${element}（${group}）`,
   ),
+  "ja",
 );
 
-it("ポイント、ルートの順に、グループ名を添えて並べる", () => {
-  expect(options[0]).toMatchObject({
-    element: { kind: "node", id: "ph_stairs2f" },
-    label: "2F 階段（2F）",
-  });
-  expect(options.map((o) => o.element.kind)).toEqual(
-    options.map((o) => o.element.kind).toSorted((a, b) => (a < b ? 1 : -1)),
-  );
+it("ポイント、ルートの順に、グループと名前の順で並べる", () => {
+  const kinds = options.map((o) => o.element.kind);
+  expect(kinds).toEqual(kinds.toSorted((a, b) => (a < b ? 1 : -1)));
+  const floors = options
+    .filter((o) => o.element.kind === "node")
+    .map((o) => o.label.match(/（(.+)）$/)?.[1]);
+  expect(new Set(floors)).toEqual(new Set(["1F", "2F"]));
+  expect(floors).toEqual(floors.toSorted());
   expect(options.find((o) => o.element.id === "ph_e8")?.label).toBe(
     "1F 階段（1F） ⇌ 2F 階段（2F）",
   );
+});
+
+it("名前の数字は、全角と半角を区別せず大きさの順に並べる", () => {
+  const nodes = ["10", "５０４", "502", "9"].map((label) => ({
+    id: label,
+    type: "graph" as const,
+    position: { x: 0, y: 0 },
+    data: { label, labels: { ja: label }, nodeType: "GOAL" as const },
+  }));
+  expect(
+    qrElementOptions({ nodes, edges: [] }, "ja").map((o) => o.label),
+  ).toEqual(["9", "10", "502", "５０４"]);
 });
 
 it("グループ、外部ポイント、外部ポイントとつながるルートを除く", () => {

@@ -12,7 +12,7 @@ const nameField = (page: Page) =>
 const kindField = (page: Page) =>
   dialog(page).getByRole("textbox", { name: "種類" });
 const place = (page: Page) =>
-  dialog(page).getByRole("button", { name: "場所（ポイントまたはルート）" });
+  dialog(page).getByRole("combobox", { name: "場所（ポイントまたはルート）" });
 const add = (page: Page) =>
   page.getByRole("button", { name: "QR 設置箇所を追加" });
 const save = (page: Page) =>
@@ -20,7 +20,7 @@ const save = (page: Page) =>
 const unpublished = (page: Page) =>
   page.getByRole("status").filter({ hasText: "未公開の変更があります" });
 const choosePlace = async (page: Page, name: string) => {
-  await place(page).click();
+  await place(page).fill(name);
   await page.getByRole("option", { name, exact: true }).click();
 };
 const overrideMock = async (page: Page, overrides: MockRouterOverrides) => {
@@ -85,7 +85,7 @@ test("観測点がある場所は、理由を示して選べない", async ({ pa
   await page.reload();
 
   await add(page).click();
-  await place(page).click();
+  await place(page).press("ArrowDown");
   const observed = page
     .getByRole("option")
     .filter({ hasText: "観測点があるため選べません" });
@@ -111,7 +111,7 @@ test("保存をサーバーに断られたら、理由と場所を示し、入�
   await expect(page.getByText(MOCK_SERVER_MESSAGE)).toHaveCount(0);
   await expect(nameField(page)).toHaveValue("正面の掲示");
   await expect(kindField(page)).toHaveValue("展示");
-  await expect(place(page)).toContainText("ブースA（1F）");
+  await expect(place(page)).toHaveValue("ブースA（1F）");
 
   await choosePlace(page, "壁展示（1F）");
   await save(page).click();
@@ -134,4 +134,23 @@ test("ルート図にポイントがなければ、先に作るよう案内す�
     page.getByRole("link", { name: "ルート図を編集" }),
   ).toBeVisible();
   await expect(add(page)).toHaveCount(0);
+});
+
+test("場所は名前や階で絞り込め、一致しなければその旨を示す", async ({
+  page,
+}) => {
+  await page.goto(`${event}/qr-locations`);
+  await add(page).click();
+  await nameField(page).fill("正面の掲示");
+  await kindField(page).fill("展示");
+  await place(page).fill("２ｆ 階段");
+  await expect(page.getByRole("option").first()).toHaveText("2F 階段（2F）");
+  for (const option of await page.getByRole("option").all())
+    await expect(option).toContainText("2F 階段");
+
+  await place(page).fill("存在しない場所");
+  await expect(page.getByText("一致する場所がありません。")).toBeVisible();
+  await place(page).press("Tab");
+  await expect(place(page)).toHaveValue("");
+  await expect(save(page)).toBeDisabled();
 });
