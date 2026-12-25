@@ -42,9 +42,11 @@ test("内部の /tenant パスに直接アクセスすると 404 になる", asy
 test("サブドメイン名 test のホストでイベントのパスにアクセスすると、test を持つテナントのページが表示される", async ({
   page,
 }) => {
-  await page.goto("http://test.localhost:3100/event/test/guest");
+  await page.goto(
+    "http://test.localhost:3100/event/0000000000000002/management/settings",
+  );
   await expect(
-    page.getByRole("heading", { level: 1, name: seedTenantId }),
+    page.getByRole("heading", { name: "テストテナント イベント設定" }),
   ).toBeVisible();
 });
 

@@ -1884,10 +1884,18 @@ export const router = {
         }),
       )
       .handler(
-        async ({ input }): Promise<{ components: GuestPageComponent[] }> => {
+        async ({
+          input,
+        }): Promise<{
+          components: GuestPageComponent[];
+          eventName?: string;
+        }> => {
           try {
             const res = await guestPageClient.openGuestPage(input);
-            return { components: toGuestPageComponents(res.components) };
+            return {
+              components: toGuestPageComponents(res.components),
+              eventName: res.eventName,
+            };
           } catch (err) {
             throw toORPCError(err);
           }

@@ -49,8 +49,18 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/event/test/guest");
   await Promise.all([opened, guideMap]);
   await expect(
-    page.getByRole("heading", { level: 1, name: "0123456789abcdef" }),
+    page.getByRole("heading", { level: 1, name: "ゲストページ" }),
   ).toBeVisible();
+});
+
+test("イベント名が分かるゲストページの見出しにはイベント名が表示される", async ({
+  page,
+}) => {
+  await page.goto("/event/0000000000000002/guest");
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Event B" }),
+  ).toBeVisible();
+  await expect(page.getByText("ゲストページ", { exact: true })).toBeVisible();
 });
 
 test("ゲストページを開くと各情報セクションの見出しが表示される", async ({
@@ -442,7 +452,9 @@ test("言語を English に切り替えると英語で表示され再読み込�
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
 
   await page.reload();
-  await expect(page.getByText("Guest Page")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Guest Page" }),
+  ).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
 });
 

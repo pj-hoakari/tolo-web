@@ -252,7 +252,7 @@ test.describe("online standalone app", () => {
   }) => {
     await page.goto("/event/test/guest");
     await expect(
-      page.getByRole("heading", { level: 1, name: "0123456789abcdef" }),
+      page.getByRole("heading", { level: 1, name: "ゲストページ" }),
     ).toBeVisible();
     await expect(installButton(page)).toHaveCount(0);
     // 目的地はプルダウンから選ぶ
