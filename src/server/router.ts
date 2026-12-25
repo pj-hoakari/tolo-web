@@ -1892,7 +1892,10 @@ export const router = {
         }> => {
           try {
             const res = await guestPageClient.openGuestPage(input);
-            return { components: toGuestPageComponents(res.components) };
+            return {
+              components: toGuestPageComponents(res.components),
+              eventName: res.eventName,
+            };
           } catch (err) {
             throw toORPCError(err);
           }

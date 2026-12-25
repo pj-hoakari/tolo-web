@@ -1791,6 +1791,7 @@ describe("guest", () => {
   it("opens the guest page with the QR location and session and returns the known components in order", async () => {
     const open = vi.spyOn(guestPageClient, "openGuestPage").mockResolvedValue(
       create(OpenGuestPageResponseSchema, {
+        eventName: "Event A",
         components: [
           GuestComponent.STAFF_MESSAGES,
           GuestComponent.UNSPECIFIED,
@@ -1805,7 +1806,10 @@ describe("guest", () => {
         qrLocationId: "gate east",
         sessionId: "session-1",
       }),
-    ).resolves.toEqual({ components: ["staffMessages", "crowd"] });
+    ).resolves.toEqual({
+      eventName: "Event A",
+      components: ["staffMessages", "crowd"],
+    });
     expect(open).toHaveBeenCalledWith({
       eventId,
       qrLocationId: "gate east",
@@ -1830,7 +1834,10 @@ describe("guest", () => {
         qrLocationId: "",
         sessionId: "session-1",
       }),
-    ).resolves.toEqual({ components: ["queues", "guideMap", "crowd"] });
+    ).resolves.toEqual({
+      eventName: "",
+      components: ["queues", "guideMap", "crowd"],
+    });
   });
 
   it("reads the event page components from the guest settings", async () => {
