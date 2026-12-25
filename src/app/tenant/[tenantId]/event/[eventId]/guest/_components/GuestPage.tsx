@@ -43,14 +43,17 @@ export function GuestPage({ tenantId, eventId, qrLocationId }: GuestPageProps) {
   const [pageComponents, setPageComponents] = useState<
     readonly GuestPageComponent[]
   >([]);
+  const [eventName, setEventName] = useState<string>();
 
   useEffect(() => {
     let active = true;
     orpc.guest
       .openGuestPage({ eventId, qrLocationId, sessionId: guestSessionId() })
       .then(
-        ({ components }) => {
-          if (active) setPageComponents(components);
+        ({ components, eventName }) => {
+          if (!active) return;
+          setPageComponents(components);
+          setEventName(eventName);
         },
         () => {
           if (active) setPageComponents(DEFAULT_GUEST_PAGE_COMPONENTS);
@@ -64,6 +67,7 @@ export function GuestPage({ tenantId, eventId, qrLocationId }: GuestPageProps) {
   return (
     <div className="guest-theme guest-glow min-h-full">
       <GuestHeader
+        eventName={eventName}
         tenantId={tenantId}
         eventId={eventId}
         showStaffMessages={pageComponents.includes("staffMessages")}

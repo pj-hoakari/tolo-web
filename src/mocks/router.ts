@@ -1175,7 +1175,14 @@ export function createMockRouter(overrides: MockRouterOverrides = {}) {
           }),
         )
         .handler(
-          async ({ input }): Promise<{ components: GuestPageComponent[] }> => ({
+          async ({
+            input,
+          }): Promise<{
+            components: GuestPageComponent[];
+            eventName?: string;
+          }> => ({
+            eventName: events.find(({ eventId }) => eventId === input.eventId)
+              ?.name,
             components:
               (!input.qrLocationId && eventPageComponents.get(input.eventId)) ||
               guestComponents,

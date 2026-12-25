@@ -53,6 +53,16 @@ test.beforeEach(async ({ page }) => {
   ).toBeVisible();
 });
 
+test("イベント名が分かるゲストページの見出しにはイベント名が表示される", async ({
+  page,
+}) => {
+  await page.goto("/event/0000000000000002/guest");
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Event B" }),
+  ).toBeVisible();
+  await expect(page.getByText("ゲストページ", { exact: true })).toBeVisible();
+});
+
 test("ゲストページを開くと各情報セクションの見出しが表示される", async ({
   page,
 }) => {

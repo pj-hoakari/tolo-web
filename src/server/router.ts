@@ -1884,7 +1884,12 @@ export const router = {
         }),
       )
       .handler(
-        async ({ input }): Promise<{ components: GuestPageComponent[] }> => {
+        async ({
+          input,
+        }): Promise<{
+          components: GuestPageComponent[];
+          eventName?: string;
+        }> => {
           try {
             const res = await guestPageClient.openGuestPage(input);
             return { components: toGuestPageComponents(res.components) };
