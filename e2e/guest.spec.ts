@@ -49,7 +49,7 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/event/test/guest");
   await Promise.all([opened, guideMap]);
   await expect(
-    page.getByRole("heading", { level: 1, name: "0123456789abcdef" }),
+    page.getByRole("heading", { level: 1, name: "ゲストページ" }),
   ).toBeVisible();
 });
 
@@ -442,7 +442,9 @@ test("言語を English に切り替えると英語で表示され再読み込�
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
 
   await page.reload();
-  await expect(page.getByText("Guest Page")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Guest Page" }),
+  ).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
 });
 

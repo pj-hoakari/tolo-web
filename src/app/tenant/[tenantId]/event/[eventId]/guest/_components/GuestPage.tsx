@@ -40,9 +40,6 @@ export type GuestPageProps = {
 };
 
 export function GuestPage({ tenantId, eventId, qrLocationId }: GuestPageProps) {
-  // TODO: Fetch tenant details using tenantId
-  const tenantName = tenantId;
-
   const [pageComponents, setPageComponents] = useState<
     readonly GuestPageComponent[]
   >([]);
@@ -67,7 +64,6 @@ export function GuestPage({ tenantId, eventId, qrLocationId }: GuestPageProps) {
   return (
     <div className="guest-theme guest-glow min-h-full">
       <GuestHeader
-        tenantName={tenantName}
         tenantId={tenantId}
         eventId={eventId}
         showStaffMessages={pageComponents.includes("staffMessages")}
